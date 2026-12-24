@@ -1,0 +1,93 @@
+/* ===== Computers: the profile picture window redesigned (owner, 2026-12-24, a picture of it: "redesign this both
+   employee and admin"; then "Build it") =====
+   Wider than 700px, for "Change profile picture" (app.js, .photo-settings-dialog) and the crop window after it
+   (.photo-crop-dialog), on the admin's and the employees' pages. A navy band with the 3D blocks (employee-page-head.css's
+   --eph-* on the employees' pages, blocks-picture.css's --ph-* on the admin's; plain navy without them), the photo large
+   and over the band's edge, choosing a photo as one wide tile with the file kinds in it, and the message in a mint strip.
+   Phones keep theirs (account-sheets-phone.css). ===== */
+@media (min-width: 701px) {
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_):not(#_) {
+    --pw-surface: #fff; --pw-ink: #0f1e3d; --pw-muted: #5b6b84; --pw-soft: #f3f8fb; --pw-line: #d5dfec; --pw-mint: #0f766e; --pw-mint-soft: #e3f7f3; --pw-off: #eaeff5; --pw-off-ink: #6b7a92;
+    width: min(440px, calc(100vw - 40px)); border: 0; border-radius: 24px; background: var(--pw-surface); color: var(--pw-ink); box-shadow: 0 40px 90px -30px #050d1fcc, 0 0 0 1px #0f1e3d14;
+  }
+  html[data-theme=dark]:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_):not(#_) {
+    --pw-surface: #0f1d3a; --pw-ink: #eef3ff; --pw-muted: #9db0cc; --pw-soft: #13244a; --pw-line: #2b4470; --pw-mint: #5eead4; --pw-mint-soft: #11343f; --pw-off: #1a2c52; --pw-off-ink: #8fa3c0;
+    box-shadow: 0 40px 90px -30px #000, 0 0 0 1px #24395f;
+  }
+
+  /* (the navy band) */
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_):not(#_):not(#_):not(#_) .leave-dialog-head {
+    position: relative; display: block; min-height: 0; padding: 24px 150px 24px 26px; border: 0; color: #fff;
+    background:
+      var(--eph-teal-a, var(--ph-teal-a, none)) right 62px center / auto 84px no-repeat, var(--eph-teal-b, var(--ph-teal-b, none)) right 62px center / auto 84px no-repeat,
+      var(--eph-blocks, var(--ph-blocks, none)) right 62px center / auto 84px no-repeat,
+      radial-gradient(70% 140% at 100% 0, #14b8a640 0, transparent 65%),
+      linear-gradient(120deg, #0f1e3d, #12306a 60%, #0f5f6b) !important; /* (over blocks-picture.css, which draws its own on the admin pages) */
+  }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_):not(#_):not(#_):not(#_) .leave-dialog-head { padding-bottom: 92px; background-position: right 62px top 14px, right 62px top 14px, right 62px top 14px, 0 0, 0 0 !important; }
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_):not(#_):not(#_):not(#_) .leave-dialog-head::before,
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_):not(#_):not(#_):not(#_) .leave-dialog-head::after { content: none !important; }
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_):not(#_) .leave-dialog-head small {
+    display: block; margin: 0 0 5px; font-size: 12px; font-weight: 650; letter-spacing: 0; text-transform: lowercase; color: #7fe3d0;
+  }
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_):not(#_) .leave-dialog-head small::first-letter { text-transform: uppercase; }
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_):not(#_) .leave-dialog-head h3 {
+    margin: 0; font-size: 21px; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; color: #fff;
+  }
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_):not(#_) .leave-dialog-close {
+    position: absolute; top: 18px; right: 18px; width: 34px; height: 34px; border: 1px solid #ffffff2e; border-radius: 11px; box-shadow: none; font-size: 0;
+    background: #ffffff1c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / 16px no-repeat;
+  }
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_):not(#_) .leave-dialog-close:hover { background-color: #ffffff33; }
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_):not(#_) .leave-dialog-close:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* (the photo, over the band's edge) */
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_):not(#_) .photo-settings-body {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0 26px 22px; overflow: visible; background: transparent; text-align: center;
+  }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_):not(#_) .photo-settings-preview {
+    box-sizing: border-box; width: 156px; height: 156px; margin: -74px 0 0; border: 5px solid var(--pw-surface); border-radius: 50%;
+    background: linear-gradient(135deg, #1e40af, #0d9488 60%, #2dd4bf); color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 0 0 3px #2dd4bf, 0 20px 34px -16px #0b142b99;
+  }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_):not(#_) .photo-settings-body > p:not(.photo-settings-status) { max-width: 280px; margin: 18px 0 18px; font-size: 14px; line-height: 1.5; color: var(--pw-muted); }
+
+  /* (choosing a photo: one wide tile, the file kinds in it) */
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_):not(#_) .photo-settings-picker {
+    display: block; box-sizing: border-box; width: 100%; min-height: 72px; margin: 0; padding: 16px 16px 36px 74px; border: 1.5px dashed var(--pw-line); border-radius: 16px;
+    background: var(--pw-soft); box-shadow: none; color: var(--pw-ink); font-size: 15px; font-weight: 700; line-height: 1.3; text-align: left;
+  }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_):not(#_) .photo-settings-picker::before {
+    content: ""; position: absolute; left: 16px; top: 50%; width: 44px; height: 44px; margin: -22px 0 0; border-radius: 13px;
+    background: linear-gradient(135deg, #14b8a6, #0f766e) no-repeat; box-shadow: 0 10px 18px -10px #0f766e;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E"), linear-gradient(135deg, #14b8a6, #0f766e);
+    background-position: center; background-size: 22px, cover;
+  }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_):not(#_) .photo-settings-picker:hover { border-color: #14b8a6; background: var(--pw-mint-soft); }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_):not(#_) .photo-settings-body > small {
+    position: relative; align-self: stretch; margin: -35px 0 0 76px; padding: 0 0 15px; font-size: 12.5px; line-height: 20px; color: var(--pw-muted); text-align: left; pointer-events: none;
+  }
+
+  /* (the message) */
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_):not(#_) .photo-settings-status { box-sizing: border-box; width: 100%; min-height: 0; margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--pw-mint-soft); color: var(--pw-mint); font-size: 13px; font-weight: 650; line-height: 1.4; }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_):not(#_) .photo-settings-status:empty { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; background: none; }
+
+  /* (the buttons) */
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_):not(#_) .leave-dialog-footer { display: flex; gap: 10px; padding: 0 26px 24px; border: 0; background: transparent; }
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_):not(#_) .leave-dialog-footer button { flex: 1; min-height: 48px; border-radius: 14px; font-size: 15px; font-weight: 700; }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_):not(#_) .photo-settings-save:disabled:not(.is-saving, .is-saved) { border: 0; background: var(--pw-off); color: var(--pw-off-ink); box-shadow: none; opacity: 1; }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_):not(#_) .photo-settings-save:not(:disabled, .is-saving, .is-saved),
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_):not(#_) .crop-apply { border: 0; background: linear-gradient(115deg, #0f766e, #12306a); color: #fff; box-shadow: 0 14px 26px -14px #0f766e; }
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_):not(#_) .crop-cancel { border: 1px solid var(--pw-line); background: transparent; color: var(--pw-ink); }
+
+  /* (cropping) */
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_):not(#_) .crop-editor-host { padding: 24px 26px 20px; background: transparent; }
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_):not(#_) .photo-crop-editor canvas { width: 248px; height: 248px; border: 0; border-radius: 50%; box-shadow: 0 0 0 5px var(--pw-surface), 0 0 0 8px #2dd4bf, 0 24px 40px -18px #0b142b99; }
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_):not(#_) .photo-crop-editor p { color: var(--pw-muted); font-size: 13px; }
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_):not(#_) .photo-crop-editor input[type=range] {
+    appearance: none; -webkit-appearance: none; height: 6px; padding: 0; border: 0; border-radius: 999px; background: var(--pw-off); box-shadow: none; accent-color: #14b8a6;
+  }
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_):not(#_) .photo-crop-editor input[type=range]::-webkit-slider-thumb {
+    appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border: 3px solid #fff; border-radius: 50%; background: #14b8a6; box-shadow: 0 3px 8px #0b142b59; cursor: pointer;
+  }
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_):not(#_) .photo-crop-editor input[type=range]:focus-visible { outline: 2px solid #14b8a6; outline-offset: 5px; }
+}

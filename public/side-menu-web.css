@@ -6,7 +6,9 @@
    "Go to" in place of "Workspace"; each page with its icon in a tile and a short line under its name (from the link's
    address, so the pages' markup is unchanged); the page you are on in a mint card with a soft glow and an arrow; the
    version in a small pill. The menu's width, its instant page change and its no-box click (topbar.css) stay; the admin
-   pages keep theirs. ===== */
+   pages have it too since 2026-12-24 (owner, with a picture of this menu: "this one design i want it also on the admin as
+   well on the web version on the mobile version i want it the mobile version design of it"; then "Build it"): their blocks
+   are blocks-picture.css's (--ph-blocks, --ph-teal-a, --ph-teal-b), and each has its own short line below. ===== */
 @media (min-width: 701px) {
   html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) {
     padding: 0 0 16px; border-right: 1px solid #1a2b4d; color: #d8e3f2;
@@ -17,8 +19,8 @@
   html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) > .brand {
     position: relative; display: block; margin: 0 0 4px; padding: 26px 96px 24px 22px; border: 0; border-bottom: 1px solid #ffffff14; overflow: hidden;
     background:
-      var(--eph-teal-a, none) right 12px center / auto 70px no-repeat, var(--eph-teal-b, none) right 12px center / auto 70px no-repeat,
-      var(--eph-blocks, none) right 12px center / auto 70px no-repeat,
+      var(--eph-teal-a, var(--ph-teal-a, none)) right 12px center / auto 70px no-repeat, var(--eph-teal-b, var(--ph-teal-b, none)) right 12px center / auto 70px no-repeat,
+      var(--eph-blocks, var(--ph-blocks, none)) right 12px center / auto 70px no-repeat,
       radial-gradient(70% 120% at 100% 0, #14b8a633 0, transparent 65%),
       linear-gradient(160deg, #0f1e3d, #12306a 60%, #0f5f6b);
   }
@@ -57,6 +59,13 @@
   html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="employee-payroll"]::before { content: "Payslips and pay"; }
   html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="announcements"]::before { content: "Company news"; }
   html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="leave-requests"]::before { content: "Leave, overtime, reports"; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="admin-dashboard"]::before { content: "Today at a glance"; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="admin-employees"]::before { content: "Accounts, attendance"; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="admin-payroll"]::before { content: "Payslips and pay setup"; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="admin-leaves"]::before { content: "Requests and credits"; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="admin-overtime"]::before { content: "Filings to approve"; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="admin-incidents"]::before { content: "Reports to review"; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="admin-announcements"]::before { content: "News and events"; }
 
   /* (the page you are on) */
   html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a.active,

@@ -1,0 +1,323 @@
+.admin-overview { padding:20px 0 24px; margin:0 24px; min-width:0; color:#22385f; }
+.overview-heading { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:26px 28px; border:1px solid #e5ebf4; border-radius:16px; background:linear-gradient(110deg,#fff 35%,#f0f5ff); }
+.overview-eyebrow { font-size:10px; letter-spacing:.13em; font-weight:650; color:#8191aa; }
+.overview-heading h1 { margin:10px 0; font-size:28px; letter-spacing:-.8px; color:#1a3358; }
+.overview-heading p { font-size:13px; margin:0; color:#8390a4; }
+.overview-primary { flex-shrink:0; padding:12px 16px; border-radius:8px; background:#2861df; color:white; font-size:12px; font-weight:600; text-decoration:none; }
+.overview-primary span { margin-left:12px; }
+.overview-date { margin:22px 0 12px; font-size:11px; color:#8191a7; }
+.overview-metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; margin-top:24px; }
+.overview-metric { min-width:0; }
+.overview-symbol.red { background:#fcebee; color:#b85364; }
+.overview-symbol.purple { background:#d5f3ee; color:#2563eb; }
+.overview-metric:has(.red):is(:hover,:focus-visible) { background:#fff0f2; border-color:#e6b6c0; }
+.overview-metric:has(.purple):is(:hover,:focus-visible) { background:#ecf8f6; border-color:#2dd4bf; }
+html[data-theme=dark] .overview-metric:has(.red):is(:hover,:focus-visible) { background:#442d38; border-color:#956070; }
+html[data-theme=dark] .overview-metric:has(.purple):is(:hover,:focus-visible) { background:#12306a; border-color:#0f766e; }
+@container module (max-width:1100px) { .overview-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@container module (max-width:700px) { .overview-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container module (max-width:440px) { .overview-metrics { grid-template-columns:1fr; } }
+.overview-metric { padding:20px 22px; border:1px solid #e5ebf4; border-radius:12px; background:white; text-decoration:none; color:inherit; transition:transform .15s,border-color .15s,background-color .15s; }
+.overview-metric:hover { transform:translateY(-2px); border-color:#bbcfed; }
+.overview-metric:is(:hover,:focus-visible) { background:#edf3ff; border-color:#bbcfed; }
+.overview-metric:has(.green):is(:hover,:focus-visible) { background:#edf8f3; border-color:#b3dcc8; }
+.overview-metric:has(.amber):is(:hover,:focus-visible) { background:#fff7e8; border-color:#ead29f; }
+.overview-metric:focus-visible { outline:2px solid #5282ce; outline-offset:3px; }
+html[data-theme=dark] .overview-metric:is(:hover,:focus-visible) { background:#22385f; border-color:#5274a1; }
+html[data-theme=dark] .overview-metric:has(.green):is(:hover,:focus-visible) { background:#203e37; border-color:#4b826d; }
+html[data-theme=dark] .overview-metric:has(.amber):is(:hover,:focus-visible) { background:#403827; border-color:#927b49; }
+@media(prefers-reduced-motion:reduce) { .overview-metric { transition:none; } .overview-metric:hover { transform:none; } }
+.overview-metric-label { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:#6c7f99; }
+.overview-symbol { display:grid; place-items:center; background:#edf3ff; color:#587ec7; width:30px; height:30px; border-radius:8px; font-size:18px; }
+.overview-symbol.green { background:#edf8f3; color:#4e9c7c; }.overview-symbol.amber { background:#fff7e8; color:#b38c40; }
+.overview-metric > strong { display:block; margin:12px 0 16px; font-size:32px; letter-spacing:-1px; font-weight:650; }
+.overview-metric > small { display:flex; justify-content:space-between; font-size:10px; color:#95a1b3; border-top:1px solid #f0f3f8; padding-top:12px; }
+.overview-load-status { font-size:11px; color:#8a7781; }.overview-load-status:empty { display:none; }
+.overview-panels { display:grid; grid-template-columns:1.2fr 1fr; gap:18px; margin-top:22px; }
+.overview-panel { background:white; border:1px solid #e5ebf4; border-radius:12px; padding:22px; min-width:0; }
+.overview-panel > header { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:20px; }
+.overview-panel h2 { margin:0 0 7px; font-size:15px; color:#2b4470; }.overview-panel header p { margin:0; color:#94a0b2; font-size:11px; }.overview-panel header a { font-size:11px; color:#6080b4; text-decoration:none; white-space:nowrap; }
+.overview-actions { display:grid; gap:8px; }.overview-actions a { display:flex; align-items:center; gap:12px; padding:12px; text-decoration:none; background:#fafbfd; border:1px solid #f0f3f7; border-radius:9px; color:#8b9bb1; }.overview-actions a:hover { background:#f2f6fd; }.overview-action-icon { width:30px; height:30px; display:grid; place-items:center; background:white; border:1px solid #e6ecf4; border-radius:7px; color:#7590b5; }.overview-actions a > span:nth-child(2) { flex:1; }.overview-actions strong { display:block; color:#4a607c; font-size:12px; font-weight:600; }.overview-actions small { display:block; color:#98a4b6; font-size:10px; margin-top:4px; }
+.overview-announcements { font-size:12px; color:#8c9aaf; }.overview-announcements a { display:block; padding:16px 0; border-bottom:1px solid #edf2f7; text-decoration:none; }.overview-announcements a:first-child { padding-top:0; }.overview-announcements strong { display:block; color:#34507e; font-size:13px; font-weight:600; }.overview-announcements small { display:block; margin-top:8px; color:#96a3b6; font-size:10px; }
+@media(max-width:850px) { .overview-panels { grid-template-columns:1fr; } .overview-heading { align-items:flex-start; flex-direction:column; } }
+@media(max-width:560px) { .overview-metrics { grid-template-columns:1fr; }.overview-heading { padding:20px; }.overview-heading h1 { font-size:24px; } }
+/* Use the same content gutters as the admin Employees module. */
+@container module (max-width:780px) { .admin-overview { margin-left:14px; margin-right:14px; } }
+.overview-calendar { --oc-bg:#f8fafc; --oc-border:#dce5f1; --oc-text:#2b4470; --oc-muted:#64748b; --oc-selected:#eaf3ff; --oc-accent:#3567af; color:var(--oc-text); }
+.oc-toolbar,.oc-controls { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.oc-toolbar { margin-bottom:16px; flex-wrap:wrap; }
+.overview-calendar .oc-nav { width:auto; padding:7px 11px; border-radius:7px; border:1px solid var(--oc-border); background:var(--oc-bg); color:var(--oc-text); box-shadow:none; font-size:12px; }
+.oc-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+.oc-weekday { text-align:center; color:var(--oc-muted); font-size:11px; padding:6px 0; }
+.oc-day-cell { display:flex; flex-direction:column; gap:5px; min-width:0; min-height:76px; padding:7px; background:var(--oc-bg); color:var(--oc-text); border:1px solid transparent; border-radius:8px; font-size:13px; transition:border-color .15s ease, background .15s ease; }
+.oc-day-cell:hover { border-color:#b7c9e8; background:#f1f6ff; }
+.oc-day-cell.is-today { border-color:var(--oc-accent); }
+.oc-day-cell.has-events { background:#dff7f3; border-color:#2dd4bf; }
+.oc-day-cell.has-events:hover { background:#d5f3ee; border-color:#14b8a6; }
+.oc-day-cell.is-selected { background:var(--oc-selected); box-shadow:inset 0 0 0 1px var(--oc-accent); }
+.oc-day-cell.is-selected:hover { background:var(--oc-selected); }
+.oc-day-number { align-self:flex-start; width:auto; padding:2px 7px; background:transparent; color:var(--oc-text); border:0; border-radius:6px; box-shadow:none; font-size:13px; }
+.oc-day-number:hover { background:var(--oc-selected); transform:none; }
+.oc-post { display:block; width:100%; padding:4px 7px; background:#e7effc; color:#2f5aa8; border:0; border-left:3px solid var(--oc-accent); border-radius:5px; font-size:10.5px; font-weight:600; text-align:left; text-decoration:none; overflow-wrap:anywhere; line-height:1.4; box-shadow:none; transition:background .15s ease; }
+.oc-post:hover { background:#d7e3fa; }
+.overview-calendar button:focus-visible,.oc-event:focus-visible,.oc-post:focus-visible { outline:2px solid var(--oc-accent); outline-offset:2px; }
+.oc-agenda { margin-top:18px; padding-top:16px; border-top:1px solid var(--oc-border); }
+.oc-agenda h3 { font-size:13px; margin:0 0 12px; }
+.oc-event { display:grid; gap:5px; border-left:3px solid var(--oc-accent); padding:10px 12px; margin-top:8px; background:var(--oc-bg); border-radius:0 8px 8px 0; text-decoration:none; overflow-wrap:anywhere; transition:background .15s ease; }
+.oc-event:hover { background:var(--oc-selected); }
+.oc-event strong { color:var(--oc-text); font-size:13px; }
+.oc-event small,.oc-note,.oc-empty { color:var(--oc-muted); font-size:11px; line-height:1.6; }
+.oc-note { margin:14px 0 0; }
+html[data-theme=dark] .overview-calendar { --oc-bg:#1a3358; --oc-border:#34507e; --oc-text:#d8e3f2; --oc-muted:#aebfd7; --oc-selected:#2b4470; --oc-accent:#8bb4ff; }
+html[data-theme=dark] .oc-day-cell:hover { background:#22385f; border-color:#4a6b9c; }
+html[data-theme=dark] .oc-day-cell.has-events { background:#12306a; border-color:#0f766e; }
+html[data-theme=dark] .oc-day-cell.has-events:hover { background:#22385f; border-color:#0d9488; }
+html[data-theme=dark] .oc-post { background:#22385f; color:#bcd4fb; }
+html[data-theme=dark] .oc-post:hover { background:#2b4470; }
+
+/* Overview: coordinated accents and a compact action rail. */
+.admin-overview .overview-heading { position:relative; overflow:hidden; isolation:isolate; padding:32px; border-radius:20px; background:linear-gradient(115deg,#eaf2ff,#d5f3ee); border-color:#cdd9ed; }
+.admin-overview .overview-heading::after { content:''; position:absolute; right:-45px; top:-105px; width:270px; height:270px; border:40px solid #0d948819; border-radius:50%; z-index:-1; }
+.admin-overview .overview-heading h1 { font-size:32px; line-height:1.2; letter-spacing:-.8px; }
+.admin-overview .overview-eyebrow { color:#0f766e; letter-spacing:.16em; }
+.admin-overview .overview-heading p { color:#607895; font-size:13px; }
+.admin-overview .overview-metric { --metric-accent:#77a3e4; border-top:3px solid var(--metric-accent); border-radius:14px; padding:20px; }
+.admin-overview .overview-metric:has(.green) { --metric-accent:#68b69c; }
+.admin-overview .overview-metric:has(.red) { --metric-accent:#d9849b; }
+.admin-overview .overview-metric:has(.amber) { --metric-accent:#d7b667; }
+.admin-overview .overview-metric:has(.purple) { --metric-accent:#14b8a6; }
+.admin-overview .overview-metric-label { font-size:12px; font-weight:550; }
+.admin-overview .overview-symbol { width:34px; height:34px; border-radius:10px; flex-shrink:0; }
+.admin-overview .overview-metric > strong { margin:18px 0 3px; font-size:36px; }
+.admin-overview .overview-panels { grid-template-columns:minmax(0,2fr) minmax(280px,1fr); align-items:start; gap:20px; }
+.admin-overview .overview-panel { border-radius:16px; padding:24px; }
+.admin-overview .overview-panel > header { padding-bottom:17px; border-bottom:1px solid #e0e7f1; }
+.admin-overview .overview-panel h2 { font-size:18px; letter-spacing:-.3px; }
+.admin-overview .overview-panel header p { font-size:12px; line-height:1.6; }
+.admin-overview .overview-actions { gap:12px; }
+.admin-overview .overview-actions a { padding:17px 14px; border-radius:11px; gap:13px; }
+.admin-overview .overview-actions strong { font-size:13px; }
+.admin-overview .overview-actions small { font-size:11px; line-height:1.6; }
+.admin-overview .overview-action-icon { width:38px; height:38px; flex-shrink:0; background:#eaf1ff; color:#507bbd; border-color:#cadcf5; border-radius:10px; font-size:19px; }
+.admin-overview .overview-actions a:nth-child(2) .overview-action-icon { background:#e7f6ef; color:#338469; border-color:#bde2d4; }
+.admin-overview .overview-actions a:nth-child(3) .overview-action-icon { background:#d5f3ee; color:#0f766e; border-color:#5eead4; }
+.admin-overview .oc-toolbar { padding:4px 0 12px; }
+.admin-overview .oc-controls { background:#f4f7fb; padding:4px; border:1px solid #e0e7f1; border-radius:10px; }
+.admin-overview .oc-day-cell { border-radius:10px; min-height:85px; }
+.admin-overview .oc-agenda { background:#f8faff; border:1px solid #e0e7f1; padding:16px; border-radius:12px; }
+.admin-overview .overview-load-status:not(:empty) { padding:10px 13px; border-left:3px solid #d6a17b; border-radius:6px; background:#fff5ea; color:#966037; margin-top:12px; }
+html[data-theme=dark] .admin-overview .overview-heading { background:linear-gradient(115deg,#0b1a38,#22385f 80%,#22385f); border-color:#4b587c; }
+html[data-theme=dark] .admin-overview .overview-eyebrow { color:#2dd4bf; }
+html[data-theme=dark] .admin-overview .overview-heading h1 { color:#eef3ff; }
+html[data-theme=dark] .admin-overview .overview-heading p { color:#b6c9e4; }
+html[data-theme=dark] .admin-overview .overview-metric { border-top-color:var(--metric-accent); background:#1c2e52; }
+html[data-theme=dark] .admin-overview .overview-metric:hover { background:#22385f; }
+html[data-theme=dark] .admin-overview .overview-panel { background:#13244a; border-color:#2b4470; }
+html[data-theme=dark] .admin-overview .overview-panel > header { border-color:#2b4470; }
+html[data-theme=dark] .admin-overview .overview-action-icon { background:#2b4470; color:#adcdff; border-color:#415c80; }
+html[data-theme=dark] .admin-overview .overview-actions a:nth-child(2) .overview-action-icon { background:#23463d; color:#a2dfc4; border-color:#3d7160; }
+html[data-theme=dark] .admin-overview .overview-actions a:nth-child(3) .overview-action-icon { background:#22385f; color:#2dd4bf; border-color:#0f766e; }
+html[data-theme=dark] .admin-overview .oc-controls,html[data-theme=dark] .admin-overview .oc-agenda { background:#1c2e52; border-color:#34507e; }
+html[data-theme=dark] .admin-overview .overview-load-status:not(:empty) { background:#3c3028; color:#e3c09e; }
+@media(max-width:950px) { .admin-overview .overview-panels { grid-template-columns:1fr; } }
+@media(max-width:560px) { .admin-overview .overview-heading { padding:24px; } .admin-overview .overview-heading h1 { font-size:26px; } .admin-overview .overview-panel { padding:16px; } .admin-overview .oc-day-cell { padding:4px; min-height:64px; } }
+
+/* Compact calendar navigation without nested outlined boxes. */
+.admin-overview .overview-calendar .oc-controls { gap:5px; padding:4px; border:0; border-radius:12px; background:#edf2fa; }
+.admin-overview .overview-calendar .oc-controls .oc-nav { display:grid; place-items:center; width:34px; height:34px; min-height:34px; padding:0; border:0; border-radius:8px; background:transparent; color:#536c91; font-size:19px; line-height:1; box-shadow:none; }
+.admin-overview .overview-calendar .oc-controls .oc-nav[aria-label="Go to today"] { width:auto; min-width:70px; padding:0 14px; background:#dce8fc; color:#315c9a; font-size:12px; font-weight:650; }
+.admin-overview .overview-calendar .oc-controls .oc-nav:hover { background:#d6e3f7; color:#254e89; transform:none; }
+.admin-overview .overview-calendar .oc-controls .oc-nav:focus-visible { outline:2px solid #719cde; outline-offset:2px; }
+html[data-theme=dark] .admin-overview .overview-calendar .oc-controls { background:#13244a; }
+html[data-theme=dark] .admin-overview .overview-calendar .oc-controls .oc-nav { background:transparent; color:#b4cbed; }
+html[data-theme=dark] .admin-overview .overview-calendar .oc-controls .oc-nav[aria-label="Go to today"] { background:#2b4470; color:#d5e5ff; }
+html[data-theme=dark] .admin-overview .overview-calendar .oc-controls .oc-nav:hover { background:#34507e; color:#fff; }
+
+/* Status-specific hover rules must override the redesigned base cards. */
+html[data-theme=dark] .admin-overview .overview-metric:is(:hover,:focus-visible) { background:#2b4470; border-color:#8bb4ff; }
+html[data-theme=dark] .admin-overview .overview-metric:has(.green):is(:hover,:focus-visible) { background:#275044; border-color:#8bd9b4; }
+html[data-theme=dark] .admin-overview .overview-metric:has(.red):is(:hover,:focus-visible) { background:#523343; border-color:#f0a6b1; }
+html[data-theme=dark] .admin-overview .overview-metric:has(.amber):is(:hover,:focus-visible) { background:#51452d; border-color:#e8cc86; }
+html[data-theme=dark] .admin-overview .overview-metric:has(.purple):is(:hover,:focus-visible) { background:#22385f; border-color:#2dd4bf; }
+
+.overview-attendance-scroll { overflow:auto; max-height:560px; }
+.overview-attendance table { width:100%; border-collapse:collapse; text-align:left; font-size:12px; }
+.overview-attendance thead th { padding:11px 10px; background:#edf3fc; color:#607591; font-size:11px; font-weight:600; }
+.overview-attendance tbody th,.overview-attendance td { padding:16px 10px; border-bottom:1px solid #e3eaf3; color:#34507e; }
+.overview-attendance tbody th { font-weight:600; overflow-wrap:anywhere; }
+.overview-attendance td { white-space:nowrap; font-variant-numeric:tabular-nums; }
+/* the holiday's name under a name that reads Present because of it (admin-overview.js, 2026-11-03) */
+.overview-attendance-holiday { display:block; margin-top:2px; color:#92400e; font-size:11px; font-weight:600; }
+html[data-theme=dark] .overview-attendance-holiday { color:#fcd34d; }
+.overview-attendance tbody tr:hover { background:#f4f7fd; }
+.overview-attendance-note { margin:14px 0 0; font-size:11px; color:#71839c; }
+html[data-theme=dark] .overview-attendance thead th { background:#22385f; color:#b9cdea; }
+html[data-theme=dark] .overview-attendance tbody th,html[data-theme=dark] .overview-attendance td { color:#d2dff1; border-color:#2b4470; }
+html[data-theme=dark] .overview-attendance tbody tr:hover { background:#22385f; }
+
+.overview-attendance-person { display:flex; align-items:center; gap:10px; }
+.overview-attendance-avatar { position:relative; display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border-radius:50%; overflow:hidden; background:#e6effc; color:#426aaa; border:1px solid #ccdcf3; font-size:11px; font-weight:650; }
+.overview-attendance-avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+html[data-theme=dark] .overview-attendance-avatar { background:#2b4470; color:#a8c9ff; border-color:#34507e; }
+
+/* Refined overview workspace */
+.admin-overview .overview-metric { position:relative; overflow:hidden; border-radius:18px; padding:24px; background:linear-gradient(135deg,#f0f5ff,#fff); box-shadow:0 5px 18px #22385f09; transition:transform .2s,background .2s,box-shadow .2s; }
+.admin-overview .overview-metric::after { content:''; position:absolute; width:100px; height:100px; border:20px solid var(--metric-accent,#8aabed); opacity:.07; border-radius:50%; right:-34px; bottom:-48px; pointer-events:none; }
+.admin-overview .overview-metric strong { font-size:36px; letter-spacing:-1px; line-height:1.2; margin-top:22px; }
+.admin-overview .overview-metric-label { font-size:12px; font-weight:650; }
+.admin-overview .overview-symbol { width:36px; height:36px; border-radius:12px; }
+.admin-overview .overview-metric:hover { transform:translateY(-4px); box-shadow:0 10px 26px #4a538c1c; }
+.admin-overview .overview-panel { border-radius:22px; padding:24px; box-shadow:0 6px 24px #22385f08; }
+.admin-overview .overview-panel > header { padding:0 0 20px; margin-bottom:18px; }
+.admin-overview .overview-panel h2 { font-size:19px; }
+.admin-overview .overview-panel h2::before { content:''; display:inline-block; width:5px; height:18px; margin-right:10px; border-radius:4px; background:linear-gradient(#829cf0,#0d9488); vertical-align:-2px; }
+.admin-overview .overview-attendance h2::before { background:linear-gradient(#65c4b4,#639bdf); }
+.admin-overview .oc-day-cell { background:#f2f5fc; border:1px solid #e5eaf5; border-radius:12px; transition:background .18s,border-color .18s; }
+.admin-overview .oc-day-cell:hover { background:#d5f3ee; border-color:#14b8a6; }
+.admin-overview .oc-agenda { border-left:3px solid #14b8a6; background:linear-gradient(110deg,#f0f3ff,#e7f6f3); }
+.admin-overview .overview-attendance-scroll { border-radius:14px; scrollbar-width:thin; scrollbar-color:#14b8a6 transparent; }
+.admin-overview .overview-attendance thead th { position:sticky; top:0; z-index:1; padding:14px 12px; background:#d5f3ee; color:#0f766e; }
+.admin-overview .overview-attendance tbody th,.admin-overview .overview-attendance td { padding:15px 12px; font-size:12px; }
+.admin-overview .overview-attendance td:nth-child(2) { color:#368c79; }
+.admin-overview .overview-attendance td:nth-child(3) { color:#0f766e; }
+.admin-overview .overview-attendance-avatar { width:38px; height:38px; flex-basis:38px; border-radius:13px; background:linear-gradient(140deg,#617cd2,#0d9488); color:#fff; border:0; }
+html[data-theme=dark] .admin-overview .overview-metric { background:linear-gradient(130deg,#1a3358,#1c2e52); border-color:#2b4470; border-top-color:var(--metric-accent); }
+html[data-theme=dark] .admin-overview .overview-panel { background:linear-gradient(155deg,#1c2e52,#13244a); border-color:#2b4470; }
+html[data-theme=dark] .admin-overview .oc-day-cell { background:#1a3358; border-color:#2b4470; }
+html[data-theme=dark] .admin-overview .oc-day-cell:hover { background:#22385f; border-color:#0d9488; }
+html[data-theme=dark] .admin-overview .oc-agenda { background:linear-gradient(110deg,#1a3358,#12306a); border-left-color:#14b8a6; }
+html[data-theme=dark] .admin-overview .overview-attendance thead th { background:#1a3358; color:#2dd4bf; }
+html[data-theme=dark] .admin-overview .overview-attendance tbody tr:hover { background:#1a3358; }
+html[data-theme=dark] .admin-overview .overview-attendance td:nth-child(2) { color:#98d8c7; }
+html[data-theme=dark] .admin-overview .overview-attendance td:nth-child(3) { color:#2dd4bf; }
+@media(max-width:560px) { .admin-overview .overview-panel { padding:16px; } .admin-overview .overview-metric { padding:18px; } }
+@media(prefers-reduced-motion:reduce) { .admin-overview .overview-metric,.admin-overview .oc-day-cell { transition:none; } .admin-overview .overview-metric:hover { transform:none; } }
+
+/* Overview layout: compact header, readable metrics, consistent calendar. */
+.admin-overview .overview-heading { padding:8px 0 22px; background:transparent; border:0; border-radius:0; box-shadow:none; }
+.admin-overview .overview-heading::after { display:none; }
+.admin-overview .overview-heading h1 { font-size:30px; margin:8px 0; }
+.admin-overview .overview-heading p { line-height:1.6; }
+.overview-header-link { display:inline-flex; align-items:center; gap:24px; padding:12px 18px; border:1px solid #d9ddee; border-radius:12px; color:#0f766e; background:#dff7f3; text-decoration:none; font-size:12px; font-weight:650; }
+.overview-header-link:hover { background:#cfe7e3; }
+.admin-overview .overview-metrics { margin-top:24px; gap:16px; }
+.admin-overview .overview-metric { padding:20px; border-top-width:1px; border-radius:16px; }
+.admin-overview .overview-metric::after { display:none; }
+.admin-overview .overview-metric > strong { font-size:38px; margin:12px 0 18px; }
+.admin-overview .overview-metric > small { color:#8390a7; font-size:10px; line-height:1.5; }
+.admin-overview .overview-panels { grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr); align-items:start; gap:22px; }
+.admin-overview .overview-panel { border-radius:18px; padding:22px; }
+.admin-overview .oc-grid { gap:7px; }
+.admin-overview .oc-day-cell { min-height:112px; padding:9px; border-radius:10px; gap:5px; }
+.admin-overview .oc-day-number { min-height:24px; }
+.admin-overview .oc-post { font-size:10px; line-height:1.4; padding:4px 6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-radius:5px; }
+.admin-overview .oc-more { width:auto; align-self:flex-start; padding:3px 5px; background:transparent; border:0; box-shadow:none; color:#0f766e; font-size:10px; font-weight:650; }
+.admin-overview .oc-day-cell.has-events { background:#d5f3ee; border-color:#cfe7e3; }
+.admin-overview .oc-day-cell.is-today .oc-day-number { background:#647bd2; color:white; border-radius:7px; padding:3px 7px; }
+.admin-overview .oc-day-cell.is-selected { background:#ebefff; border-color:#8b9bd9; box-shadow:inset 0 0 0 1px #8b9bd9; }
+.admin-overview .overview-attendance-scroll { max-height:610px; }
+.admin-overview .overview-attendance thead th { background:#f1f4fa; font-size:10px; letter-spacing:.04em; }
+.admin-overview .overview-attendance tbody th { font-weight:550; }
+html[data-theme=dark] .admin-overview .overview-heading { background:transparent; border:0; }
+html[data-theme=dark] .overview-header-link { background:#1a3358; border-color:#2b4470; color:#2dd4bf; }
+html[data-theme=dark] .overview-header-link:hover { background:#22385f; }
+html[data-theme=dark] .admin-overview .overview-metric { background:#1c2e52; }
+html[data-theme=dark] .admin-overview .overview-metric > small { border-color:#2b4470; color:#99abc5; }
+html[data-theme=dark] .admin-overview .oc-day-cell.has-events { background:#12306a; border-color:#0f766e; }
+html[data-theme=dark] .admin-overview .oc-day-cell.is-selected { background:#22385f; border-color:#819edf; box-shadow:inset 0 0 0 1px #819edf; }
+html[data-theme=dark] .admin-overview .oc-more { color:#2dd4bf; }
+html[data-theme=dark] .admin-overview .overview-attendance thead th { background:#1a3358; color:#adbed8; }
+@media(max-width:1100px) { .admin-overview .overview-panels { grid-template-columns:1fr; } }
+@media(max-width:600px) { .admin-overview .oc-day-cell { min-height:90px; padding:4px; } .admin-overview .oc-grid { gap:3px; } .admin-overview .overview-heading h1 { font-size:26px; } }
+
+/* Overview visual hierarchy and category colors */
+.admin-overview .overview-heading { padding:30px 32px; border-radius:24px; background:linear-gradient(115deg,#e5edff,#d5f3ee); }
+.admin-overview .overview-heading::after { border-radius:30px; transform:rotate(-25deg); opacity:.1; }
+.admin-overview .overview-heading h1 { font-size:32px; font-weight:750; letter-spacing:-1px; }
+.admin-overview .overview-eyebrow { display:inline-block; padding:6px 10px; border:1px solid #14b8a633; border-radius:7px; background:#ffffff24; }
+.admin-overview .overview-metric { --tile-tint:#edf3ff; --tile-dark:#22385f; --tile-color:#86b3ff; background:var(--tile-tint); border-top-width:1px; border-left:4px solid var(--tile-color); }
+.admin-overview .overview-metric:has(.green) { --tile-tint:#eaf8f3; --tile-dark:#203d3b; --tile-color:#72d6b5; }
+.admin-overview .overview-metric:has(.red) { --tile-tint:#fff0f4; --tile-dark:#3c2c3e; --tile-color:#ee9bb2; }
+.admin-overview .overview-metric:has(.amber) { --tile-tint:#fff7e7; --tile-dark:#3b352b; --tile-color:#edc76e; }
+.admin-overview .overview-metric:has(.purple) { --tile-tint:#dff7f3; --tile-dark:#12306a; --tile-color:#14b8a6; }
+.admin-overview .overview-metric::after { display:none; }
+.admin-overview .overview-metric strong { margin-bottom:4px; font-size:38px; }
+.admin-overview .overview-panel > header { background:linear-gradient(110deg,#e7f6f3,#f6f9ff); padding:18px; border-radius:14px; border-bottom:0; }
+.admin-overview .oc-grid { gap:7px; }
+.admin-overview .oc-weekday { padding:9px 0; font-weight:650; }
+.admin-overview .oc-day-cell.has-events { background:#d5f3ee; border-color:#2dd4bf; }
+.admin-overview .oc-day-cell.is-today .oc-day-number { background:#6279d6; color:#fff; border-radius:8px; }
+.admin-overview .oc-day-cell.is-selected { background:#e5edff; border-color:#829be3; box-shadow:inset 0 0 0 1px #829be3; }
+.admin-overview .oc-post { padding:6px 8px; border-radius:7px; background:#cfe7e3; color:#0f766e; border-left-color:#0d9488; }
+.admin-overview .oc-post:hover { background:#cfe7e3; }
+.admin-overview .overview-attendance tbody tr:nth-child(even) { background:#f6f7fc; }
+html[data-theme=dark] .admin-overview .overview-heading { background:linear-gradient(115deg,#2b4470,#22385f); }
+html[data-theme=dark] .admin-overview .overview-metric { background:var(--tile-dark); border-left-color:var(--tile-color); border-top-color:#ffffff18; }
+html[data-theme=dark] .admin-overview .overview-metric strong { color:var(--tile-color); }
+html[data-theme=dark] .admin-overview .overview-panel > header { background:linear-gradient(110deg,#12306a,#1a3358); }
+html[data-theme=dark] .admin-overview .oc-day-cell.has-events { background:#1a3358; border-color:#0f766e; }
+html[data-theme=dark] .admin-overview .oc-day-cell.is-selected { background:#2b4470; border-color:#8ba9e6; box-shadow:inset 0 0 0 1px #8ba9e6; }
+html[data-theme=dark] .admin-overview .oc-post { background:#22385f; color:#cfe7e3; border-left-color:#14b8a6; }
+html[data-theme=dark] .admin-overview .oc-post:hover { background:#0f766e; }
+html[data-theme=dark] .admin-overview .overview-attendance tbody tr:nth-child(even) { background:#1c2e52; }
+html[data-theme=dark] .admin-overview .overview-attendance tbody tr:hover { background:#22385f; }
+@media(max-width:560px) { .admin-overview .overview-heading { padding:24px; } .admin-overview .overview-heading h1 { font-size:26px; } .admin-overview .oc-grid { gap:4px; } .admin-overview .overview-panel > header { padding:14px; } }
+
+.overview-day-dialog { width:min(560px,calc(100vw - 28px)); max-height:85dvh; overflow:auto; }
+.overview-day-dialog .leave-dialog-head { padding:24px; background:linear-gradient(120deg,#e9efff,#d5f3ee); }
+.overview-day-list { padding:22px; display:grid; gap:12px; }
+.overview-day-list > p { margin:0 0 6px; font-size:12px; color:#8191a8; }
+.overview-day-entry { display:flex; flex-direction:column; gap:9px; width:100%; padding:17px; text-align:left; border:1px solid #cfe7e3; border-radius:13px; background:#ecf8f6; color:#2b4470; box-shadow:none; }
+.overview-day-entry small { color:#0d9488; font-size:10px; }
+.overview-day-entry strong { font-size:14px; overflow-wrap:anywhere; }
+.overview-day-entry span { color:#0f766e; font-size:11px; }
+.overview-day-entry:hover { background:#cfe7e3; }
+html[data-theme=dark] .overview-day-dialog .leave-dialog-head { background:linear-gradient(120deg,#22385f,#1a3358); }
+html[data-theme=dark] .overview-day-entry { background:#12306a; border-color:#22385f; color:#e0e8f5; }
+html[data-theme=dark] .overview-day-entry:hover { background:#22385f; }
+html[data-theme=dark] .overview-day-entry small,html[data-theme=dark] .overview-day-entry span { color:#2dd4bf; }
+
+/* Compact announcement chooser and attendance directory */
+.leave-request-dialog.overview-day-dialog { width:min(600px,calc(100vw - 28px)); border-radius:24px; }
+.overview-day-dialog .leave-dialog-head { padding:24px; }
+.overview-day-dialog .leave-dialog-head h3 { font-size:23px; letter-spacing:-.5px; }
+.overview-day-dialog .overview-day-list { gap:10px; padding:20px 24px 24px; }
+.overview-day-dialog .overview-day-entry { position:relative; gap:7px; padding:16px 42px 16px 18px; border:1px solid #cfe7e3; border-left:3px solid #0d9488; background:#ecf8f6; border-radius:12px; transition:background .18s,transform .18s; }
+.overview-day-dialog .overview-day-entry::after { content:'›'; position:absolute; right:18px; top:50%; transform:translateY(-50%); color:#0d9488; font-size:24px; }
+.overview-day-dialog .overview-day-entry[data-kind=event] { border-left-color:#6f9fe5; background:#f0f5fd; }
+.overview-day-dialog .overview-day-entry small { font-size:9px; text-transform:uppercase; letter-spacing:.07em; }
+.overview-day-dialog .overview-day-entry strong { font-size:14px; font-weight:650; line-height:1.5; }
+.overview-day-dialog .overview-day-entry span { font-size:10px; font-weight:500; }
+.overview-day-dialog .overview-day-entry:hover { transform:translateX(3px); background:#d5f3ee; }
+.overview-day-dialog .overview-day-entry:focus-visible { outline:2px solid #0d9488; outline-offset:2px; }
+.admin-overview .overview-attendance table { border-collapse:separate; border-spacing:0 7px; }
+.admin-overview .overview-attendance tbody th,.admin-overview .overview-attendance tbody td { border:0; background:#f4f6fc; padding:13px 12px; }
+.admin-overview .overview-attendance tbody th { border-radius:12px 0 0 12px; }
+.admin-overview .overview-attendance tbody td:last-child { border-radius:0 12px 12px 0; }
+.admin-overview .overview-attendance tbody tr:hover > * { background:#d5f3ee; }
+.admin-overview .overview-attendance tbody tr { background:transparent; }
+.admin-overview .overview-attendance-avatar { border-radius:50%; box-shadow:0 0 0 3px #0d948815; }
+.admin-overview .attendance-time { display:inline-block; padding:6px 9px; border-radius:8px; font-size:11px; background:#e4f4ee; color:#378473; }
+.admin-overview .attendance-time.time-out { background:#d5f3ee; color:#0f766e; }
+.admin-overview .overview-attendance-scroll { padding-right:5px; scrollbar-color:#0d9488 transparent; }
+html[data-theme=dark] .overview-day-dialog .overview-day-entry { background:#12306a; border-color:#22385f; border-left-color:#14b8a6; }
+html[data-theme=dark] .overview-day-dialog .overview-day-entry[data-kind=event] { background:#25344b; border-left-color:#7da9e8; }
+html[data-theme=dark] .overview-day-dialog .overview-day-entry:hover { background:#22385f; }
+html[data-theme=dark] .admin-overview .overview-attendance tbody th,html[data-theme=dark] .admin-overview .overview-attendance tbody td { background:#1a3358; }
+html[data-theme=dark] .admin-overview .overview-attendance tbody tr:hover > * { background:#22385f; }
+html[data-theme=dark] .admin-overview .attendance-time { background:#24413f; color:#a0d9c9; }
+html[data-theme=dark] .admin-overview .attendance-time.time-out { background:#1a3358; color:#2dd4bf; }
+@media(prefers-reduced-motion:reduce) { .overview-day-dialog .overview-day-entry { transition:none; } .overview-day-dialog .overview-day-entry:hover { transform:none; } }
+
+.overview-day-dialog .leave-dialog-close { transition:transform .15s ease,background .15s ease; }
+.overview-day-dialog .leave-dialog-close:active { transform:scale(.9); }
+.overview-day-dialog[data-closing] { pointer-events:none; }
+@media(prefers-reduced-motion:reduce) { .overview-day-dialog .leave-dialog-close { transition:none; } .overview-day-dialog .leave-dialog-close:active { transform:none; } }
+
+/* Pending incident reports: an orange tile next to Pending leave requests */
+.overview-symbol.orange { background:#fff0e8; color:#d4692f; font-weight:800; }
+html[data-theme=dark] .overview-symbol.orange { background:#45302a; color:#f5a57a; }
+.overview-metric:has(.orange):is(:hover,:focus-visible) { background:#fff4ee; border-color:#f0c2a8; }
+html[data-theme=dark] .overview-metric:has(.orange):is(:hover,:focus-visible) { background:#4a3530; border-color:#f5a57a; }
+.admin-overview .overview-metric:has(.orange) { --metric-accent:#ec9a6d; --tile-tint:#fff3ec; --tile-dark:#3d2f2b; --tile-color:#f2a579; }
+html[data-theme=dark] .admin-overview .overview-metric:has(.orange):is(:hover,:focus-visible) { background:#523a33; border-color:#f5b08a; }

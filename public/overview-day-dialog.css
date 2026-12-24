@@ -1,0 +1,104 @@
+/* The day window of the dashboard calendar ("Wednesday, Sep 16" + its announcements), redesigned:
+   a wide window with a date tile, a count of events / announcements, and the updates as cards
+   (icon, kind, title, one-line preview) — two columns on wider screens. */
+.leave-request-dialog.overview-day-dialog {
+  --od-ink: #0f1e3d; --od-text: #3d4b63; --od-muted: #64748b; --od-border: #dde5f0; --od-surface: #fff; --od-soft: #f4f7fb;
+  --od-event: #3f7fe0; --od-post: #0d9488;
+  width: min(760px, calc(100vw - 48px)); max-height: min(84vh, 760px); margin: auto; padding: 0;
+  display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--od-border); border-radius: 26px;
+  background: var(--od-surface); color: var(--od-ink); box-shadow: 0 40px 90px -40px #061226b3;
+}
+.leave-request-dialog.overview-day-dialog:not([open]) { display: none; }
+html[data-theme=dark] .leave-request-dialog.overview-day-dialog {
+  --od-ink: #eef3ff; --od-text: #c9d6ea; --od-muted: #8fa3c0; --od-border: #1c2e52; --od-surface: #0f1d3a; --od-soft: #13244a;
+  --od-event: #8fb4f5; --od-post: #2dd4bf;
+}
+.overview-day-dialog::backdrop { background: #0612268c; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* Header: date tile | title + counts | close */
+.overview-day-dialog .leave-dialog-head,
+html[data-theme=dark] .overview-day-dialog .leave-dialog-head {
+  flex: none; display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 16px;
+  margin: 0; padding: 22px 24px; border: 0; border-bottom: 1px solid var(--od-border);
+  background: radial-gradient(at 100% 0, #d5f3ee 0, transparent 55%), linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #eef5ff 100%);
+}
+html[data-theme=dark] .overview-day-dialog .leave-dialog-head {
+  background: radial-gradient(at 100% 0, #0f3346 0, transparent 55%), linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%);
+}
+.overview-day-dialog .overview-day-tile {
+  display: grid; justify-items: center; align-content: center; gap: 1px; width: 64px; height: 64px; border-radius: 18px;
+  background: linear-gradient(145deg, #2563eb, #14b8a6 60%, #0d9488); color: #fff; box-shadow: 0 12px 24px -12px #0f766e;
+}
+.overview-day-dialog .overview-day-tile small, .overview-day-dialog .overview-day-tile strong { color: #fff; }
+.overview-day-dialog .overview-day-tile small { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+.overview-day-dialog .overview-day-tile strong { font-size: 26px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.overview-day-dialog .overview-day-heading { display: grid; gap: 8px; min-width: 0; }
+.overview-day-dialog .leave-dialog-head h3 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; color: var(--od-ink); }
+.overview-day-dialog .overview-day-summary { display: flex; flex-wrap: wrap; gap: 6px; }
+.overview-day-dialog .overview-day-summary span {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: #ffffffa6; box-shadow: inset 0 0 0 1px #0d94881f; color: var(--od-text);
+}
+html[data-theme=dark] .overview-day-dialog .overview-day-summary span { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff14; }
+.overview-day-dialog .overview-day-summary span::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--od-post); }
+.overview-day-dialog .overview-day-summary span.is-event::before { background: var(--od-event); }
+.overview-day-dialog .leave-dialog-close,
+html[data-theme=dark] .overview-day-dialog .leave-dialog-close {
+  position: static; display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0 0 2px; border: 1px solid var(--od-border);
+  border-radius: 13px; background: var(--od-surface); color: var(--od-text); font-size: 22px; line-height: 1; box-shadow: none; cursor: pointer;
+}
+.overview-day-dialog .leave-dialog-close:hover { transform: rotate(90deg); }
+
+/* Body: cards */
+.overview-day-dialog .overview-day-list {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start;
+  gap: 12px; padding: 20px 24px 24px;
+}
+.overview-day-dialog .overview-day-list > p { display: none; }
+.overview-day-dialog .overview-day-entry,
+html[data-theme=dark] .overview-day-dialog .overview-day-entry,
+html[data-theme=dark] .overview-day-dialog .overview-day-entry[data-kind=event] {
+  --k: var(--od-post);
+  position: relative; display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: start; gap: 12px;
+  width: 100%; min-width: 0; margin: 0; padding: 14px 36px 14px 14px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--k) 26%, var(--od-border)); border-left-width: 1px; border-radius: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--k) 10%, var(--od-surface)), var(--od-surface) 70%); box-shadow: none;
+  transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.overview-day-dialog .overview-day-entry[data-kind=event],
+html[data-theme=dark] .overview-day-dialog .overview-day-entry[data-kind=event] { --k: var(--od-event); }
+.overview-day-dialog .overview-day-entry:hover,
+html[data-theme=dark] .overview-day-dialog .overview-day-entry:hover {
+  transform: translateY(-2px); border-color: color-mix(in srgb, var(--k) 55%, var(--od-border)); box-shadow: 0 14px 28px -20px var(--k);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--k) 14%, var(--od-surface)), var(--od-surface) 70%);
+}
+.overview-day-dialog .overview-day-entry::after { content: '›'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 22px; line-height: 1; color: var(--k); }
+.overview-day-dialog .overview-day-icon {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px;
+  background: color-mix(in srgb, var(--k) 16%, var(--od-surface)); color: var(--k); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 26%, transparent);
+}
+.overview-day-dialog .overview-day-icon svg { width: 20px; height: 20px; }
+.overview-day-dialog .overview-day-text { display: grid; gap: 3px; min-width: 0; }
+.overview-day-dialog .overview-day-entry small,
+html[data-theme=dark] .overview-day-dialog .overview-day-entry small { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--k); }
+.overview-day-dialog .overview-day-entry strong { font-size: 15px; font-weight: 750; line-height: 1.3; color: var(--od-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.overview-day-dialog .overview-day-entry em {
+  font-style: normal; font-size: 12.5px; line-height: 1.4; color: var(--od-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.overview-day-dialog .overview-day-read { display: none; }
+.overview-day-dialog .overview-day-entry:focus-visible { outline: 2px solid var(--k); outline-offset: 2px; }
+
+/* A single update doesn't need two columns; phones get one column */
+.overview-day-dialog .overview-day-list:has(> .overview-day-entry:only-of-type) { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 640px) {
+  .leave-request-dialog.overview-day-dialog { width: calc(100vw - 24px); }
+  .overview-day-dialog .overview-day-list { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .overview-day-dialog .leave-dialog-head { grid-template-columns: 54px minmax(0, 1fr) auto; padding: 18px; gap: 12px; }
+  .overview-day-dialog .overview-day-tile { width: 54px; height: 54px; border-radius: 16px; }
+  .overview-day-dialog .overview-day-tile strong { font-size: 22px; }
+  .overview-day-dialog .leave-dialog-head h3 { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .overview-day-dialog .overview-day-entry, .overview-day-dialog .leave-dialog-close { transition: none; }
+  .overview-day-dialog .overview-day-entry:hover, .overview-day-dialog .leave-dialog-close:hover { transform: none; }
+}

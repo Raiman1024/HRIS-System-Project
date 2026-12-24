@@ -1,0 +1,337 @@
+/* ===== Admin Employees: "Remove this employee" =====
+   The quiet section at the end of the Account profile tab, and the window that lists what will be removed and asks for
+   the employee's name. Red is kept for the one thing that removes; everything else stays neutral.
+   Web (wider than 700px): a centred window. Phones: a sheet from the bottom. No tap or focus boxes. */
+html body.admin-employees-page {
+  --rm-ink: #172033; --rm-text: #3d4b63; --rm-muted: #64748b; --rm-line: #e3e8f2; --rm-surface: #fff; --rm-soft: #f5f7fc;
+  --rm-red: #d6304f; --rm-red-deep: #b9233f; --rm-red-ink: #b4233d; --rm-red-soft: #fff3f5; --rm-red-line: #f6cdd5; --rm-green: #13a27d;
+}
+html[data-theme=dark] body.admin-employees-page {
+  --rm-ink: #eef3ff; --rm-text: #c9d6ea; --rm-muted: #9fb0c8; --rm-line: #2c3a50; --rm-surface: #172131; --rm-soft: #1d2a3d;
+  --rm-red: #b93a55; --rm-red-deep: #a23049; --rm-red-ink: #f3a0b3; --rm-red-soft: #261b27; --rm-red-line: #55303f; --rm-green: #5fd1a5;
+}
+
+/* ----- The section on the Account profile tab ----- */
+html body.admin-employees-page #paPanelProfile .emp-remove-zone,
+html[data-theme=dark] body.admin-employees-page #paPanelProfile .emp-remove-zone {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 16px 0 0; padding: 16px 18px;
+  border: 1px solid var(--rm-red-line); border-radius: 22px; background: var(--rm-red-soft); box-shadow: none;
+}
+html body.admin-employees-page #paPanelProfile .emp-remove-zone-text { min-width: 0; }
+html body.admin-employees-page #paPanelProfile .emp-remove-zone h4,
+html[data-theme=dark] body.admin-employees-page #paPanelProfile .emp-remove-zone h4 {
+  display: block; margin: 0; padding: 0; border: 0; background: none; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; text-transform: none; color: var(--rm-ink);
+}
+html body.admin-employees-page #paPanelProfile .emp-remove-zone h4::before,
+html body.admin-employees-page #paPanelProfile .emp-remove-zone h4::after { content: none; display: none; }
+html body.admin-employees-page #paPanelProfile .emp-remove-zone p,
+html[data-theme=dark] body.admin-employees-page #paPanelProfile .emp-remove-zone p {
+  margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--rm-muted); overflow-wrap: anywhere;
+}
+html body.admin-employees-page #paPanelProfile .emp-remove-open,
+html body.admin-employees-page #paPanelProfile .emp-remove-open:is(:hover, :focus, :active),
+html[data-theme=dark] body.admin-employees-page #paPanelProfile .emp-remove-open,
+html[data-theme=dark] body.admin-employees-page #paPanelProfile .emp-remove-open:is(:hover, :focus, :active) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; width: auto; min-width: 0; height: 42px; margin: 0; padding: 0 16px;
+  border: 1px solid var(--rm-red-line); border-radius: 13px; background: var(--rm-surface); color: var(--rm-red-ink);
+  font: inherit; font-size: 13.5px; font-weight: 750; line-height: 1; white-space: nowrap; box-shadow: none; transform: none; outline: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+html body.admin-employees-page #paPanelProfile .emp-remove-open::before {
+  content: ""; width: 15px; height: 15px; flex: none; background: currentColor;
+  -webkit-mask: var(--rm-ic-trash) center / contain no-repeat; mask: var(--rm-ic-trash) center / contain no-repeat;
+}
+html body.admin-employees-page {
+  --rm-ic-trash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3Cpath d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/%3E%3Cpath d='M10 11v6M14 11v6'/%3E%3C/svg%3E");
+}
+@media (hover: hover) {
+  html body.admin-employees-page #paPanelProfile .emp-remove-open:hover,
+  html[data-theme=dark] body.admin-employees-page #paPanelProfile .emp-remove-open:hover { background: var(--rm-red); border-color: var(--rm-red); color: #fff; }
+}
+
+/* ----- The window: "Navy bar + red action" (owner, 2026-12-09, with pictures of "Remove SIR TOTO?" and "SIR TOTO was
+   removed": "redesign this both mobile and web version"; chose "Navy bar + red action") -----
+   - a navy header as the other admin windows': the 3D blocks on the right with their teal boxes floating, the same x;
+     a red bin tile beside the title (a green check once removed);
+   - what will be removed as white row cards, each with its icon in its own colour, the count on the right;
+   - the backup note a teal strip with a folder; once removed, the backup folder a teal card;
+   - the name box red when typing in it; Cancel white, Remove employee red, Done teal.
+   Computers: a centred window. Phones (700px and narrower): a sheet from the bottom, its navy top straight at its foot,
+   on a light ground. */
+html body.admin-employees-page {
+  --rw-ground: #fff; --rw-card: #fff; --rw-line: #e5e9f2; --rw-ink: #0f1e3d; --rw-text: #3d4b63; --rw-muted: #6b7a93;
+  --rw-red: linear-gradient(135deg, #be123c, #e11d48); --rw-red-ink: #be123c; --rw-red-soft: #fff3f5; --rw-red-line: #f6cdd5;
+  --rw-red-shadow: 0 10px 22px -12px #e11d48; --rw-red-ring: color-mix(in srgb, #e11d48 16%, transparent); --rw-red-edge: #e11d48;
+  --rw-teal: linear-gradient(135deg, #0f766e, #0d9488); --rw-teal-ink: #0f766e; --rw-teal-soft: #effaf8; --rw-teal-line: #bfe6e0;
+  --rw-teal-shadow: 0 10px 22px -12px #0d9488;
+  --rw-amber-soft: #fff8ec; --rw-amber-line: #f6dcae; --rw-amber-ink: #9a5b0b;
+  --rw-navy: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+}
+html[data-theme=dark] body.admin-employees-page {
+  --rw-ground: #0f1d3a; --rw-card: #15264a; --rw-line: #2b3e63; --rw-ink: #eef3ff; --rw-text: #d8e3f2; --rw-muted: #a6b5cd;
+  --rw-red: linear-gradient(135deg, #b4233d, #d6304f); --rw-red-ink: #f3a0b3; --rw-red-soft: #2a1a2a; --rw-red-line: #5a2c40;
+  --rw-red-shadow: none; --rw-red-ring: color-mix(in srgb, #fb7185 16%, transparent); --rw-red-edge: #fb7185;
+  --rw-teal-ink: #5eead4; --rw-teal-soft: #11303f; --rw-teal-line: #1f5a5f; --rw-teal-shadow: none;
+  --rw-amber-soft: #2a2213; --rw-amber-line: #5a4520; --rw-amber-ink: #f5c77a;
+  --rw-navy: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+}
+
+html body.admin-employees-page #paRemoveOverlay { z-index: 2100; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-modal,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-modal {
+  width: min(520px, 100%); max-height: min(90vh, 760px); border: 0; border-radius: 22px; background: var(--rw-ground); color: var(--rw-text);
+  box-shadow: 0 30px 70px -20px #0b142b80;
+}
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-modal { box-shadow: 0 0 0 1px var(--rw-line), 0 40px 90px -30px #000000cc; }
+html body.admin-employees-page #paRemoveOverlay .pa-view-modal-body,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .pa-view-modal-body { padding: 0; background: none; }
+
+/* the navy header: the bin (or the check) in its tile, the title, the x; the blocks on the right, left of the x */
+html body.admin-employees-page #paRemoveOverlay .emp-remove-head,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-head {
+  --rw-place: right 64px center / auto min(calc(100% + 4px), 124px) no-repeat;
+  position: sticky; top: 0; z-index: 3; isolation: isolate; overflow: clip; box-sizing: border-box;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 14px;
+  min-height: 92px; margin: 0; padding: 22px 192px 22px 24px; border: 0;
+  background: var(--ph-blocks) var(--rw-place), var(--rw-navy);
+}
+html body.admin-employees-page #paRemoveOverlay .emp-remove-head::before,
+html body.admin-employees-page #paRemoveOverlay .emp-remove-head::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; display: block; background: var(--ph-teal-a) var(--rw-place); pointer-events: none;
+}
+html body.admin-employees-page #paRemoveOverlay .emp-remove-head::after { background-image: var(--ph-teal-b); }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-icon,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-icon {
+  display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 14px;
+  background: linear-gradient(135deg, #be123c, #f43f5e); color: #fff; box-shadow: 0 8px 18px -8px #e11d48, inset 0 1px 0 #ffffff40;
+}
+html body.admin-employees-page #paRemoveOverlay .emp-remove-icon svg { width: 21px; height: 21px; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-icon-done,
+html body.admin-employees-page #paRemoveOverlay[data-state=done] .emp-remove-icon-bin { display: none; }
+html body.admin-employees-page #paRemoveOverlay[data-state=done] .emp-remove-icon-done { display: block; }
+html body.admin-employees-page #paRemoveOverlay[data-state=done] .emp-remove-icon,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay[data-state=done] .emp-remove-icon {
+  background: linear-gradient(135deg, #0d9488, #10b981); box-shadow: 0 8px 18px -8px #10b981, inset 0 1px 0 #ffffff40; color: #fff;
+}
+html body.admin-employees-page #paRemoveOverlay #paRemoveTitle,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay #paRemoveTitle {
+  margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; color: #fff; text-align: left; overflow-wrap: anywhere;
+}
+/* (the x: the same corner as every window's, 20px inside the top and right edges - close-buttons.css) */
+html body.admin-employees-page #paRemoveOverlay .emp-remove-x { position: absolute; top: 20px; right: 20px; z-index: 3; margin: 0; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-x:disabled { opacity: .5; cursor: not-allowed; }
+
+/* the body */
+html body.admin-employees-page #paRemoveOverlay #paRemoveForm { display: block; margin: 0; padding: 18px 24px 0; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-lead,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-lead { margin: 0 0 14px; font-size: 13.5px; line-height: 1.55; color: var(--rw-muted); }
+
+/* what will be removed: one white card a row, its icon in its own colour */
+html body.admin-employees-page #paRemoveOverlay .emp-remove-what { margin: 0; padding: 0; border: 0; background: none; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-what:empty { display: none; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-what h4,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-what h4 {
+  margin: 0 0 8px; padding: 0; border: 0; background: none; font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--rw-muted);
+}
+html body.admin-employees-page #paRemoveOverlay .emp-remove-what h4::before,
+html body.admin-employees-page #paRemoveOverlay .emp-remove-what h4::after { content: none; display: none; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-what dl { display: grid; gap: 6px; margin: 0; padding: 0; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-what dl > div,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-what dl > div {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 6px 14px 6px 6px;
+  border: 1px solid var(--rw-line); border-radius: 14px; background: var(--rw-card); box-shadow: 0 6px 14px -12px #1e2a5a59;
+}
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-what dl > div { box-shadow: none; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-what dt,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-what dt {
+  display: flex; align-items: center; gap: 10px; flex: none; margin: 0; font-size: 13.5px; font-weight: 750; color: var(--rw-ink);
+}
+html body.admin-employees-page #paRemoveOverlay .emp-remove-what dd,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-what dd {
+  margin: 0; min-width: 0; font-size: 13px; line-height: 1.4; text-align: right; color: var(--rw-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+html body.admin-employees-page #paRemoveOverlay .emp-remove-ic {
+  display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px;
+  background: color-mix(in srgb, var(--k, #64748b) 13%, var(--rw-card)); color: var(--k, #64748b);
+}
+html body.admin-employees-page #paRemoveOverlay .emp-remove-ic svg { width: 16px; height: 16px; }
+html body.admin-employees-page #paRemoveOverlay [data-kind=Account] { --k: #2563eb; }
+html body.admin-employees-page #paRemoveOverlay [data-kind=Attendance] { --k: #0d9488; }
+html body.admin-employees-page #paRemoveOverlay [data-kind=Leave] { --k: #d97706; }
+html body.admin-employees-page #paRemoveOverlay [data-kind=Overtime] { --k: #7c3aed; }
+html body.admin-employees-page #paRemoveOverlay [data-kind=Payroll] { --k: #059669; }
+html body.admin-employees-page #paRemoveOverlay [data-kind=Incidents] { --k: #e11d48; }
+html body.admin-employees-page #paRemoveOverlay [data-kind=Announcements] { --k: #0284c7; }
+html body.admin-employees-page #paRemoveOverlay :is([data-kind=Other], [data-kind="Old files"]) { --k: #64748b; }
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay [data-kind=Account] { --k: #60a5fa; }
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay [data-kind=Attendance] { --k: #2dd4bf; }
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay [data-kind=Leave] { --k: #fbbf24; }
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay [data-kind=Overtime] { --k: #a78bfa; }
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay [data-kind=Payroll] { --k: #34d399; }
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay [data-kind=Incidents] { --k: #fb7185; }
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay [data-kind=Announcements] { --k: #38bdf8; }
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay :is([data-kind=Other], [data-kind="Old files"]) { --k: #94a3b8; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-loading,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-loading {
+  margin: 0; padding: 14px 16px; border: 1px dashed var(--rw-line); border-radius: 14px; font-size: 13px; line-height: 1.5; color: var(--rw-muted);
+}
+
+/* the backup: a teal strip with a folder; once removed, the folder a teal card */
+html body.admin-employees-page #paRemoveOverlay .emp-remove-backup,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-backup {
+  --k: var(--rw-teal-ink);
+  display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 10px 12px 10px 10px;
+  border: 1px solid var(--rw-teal-line); border-radius: 14px; background: var(--rw-teal-soft); font-size: 12.5px; line-height: 1.55; color: var(--rw-text);
+}
+html body.admin-employees-page #paRemoveOverlay .emp-remove-backup:empty { display: none; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-backup .emp-remove-ic { width: 30px; height: 30px; border-radius: 9px; background: color-mix(in srgb, #0d9488 15%, var(--rw-card)); }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-backup b { color: var(--rw-teal-ink); font-weight: 750; overflow-wrap: anywhere; }
+/* (once removed, it says only what could not be cleared from the server's folders: amber) */
+html body.admin-employees-page #paRemoveOverlay[data-state=done] .emp-remove-backup,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay[data-state=done] .emp-remove-backup { padding: 10px 14px; border-color: var(--rw-amber-line); background: var(--rw-amber-soft); color: var(--rw-amber-ink); }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-folder,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-folder {
+  --k: var(--rw-teal-ink);
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--rw-teal-line); border-radius: 16px; background: var(--rw-teal-soft);
+}
+html body.admin-employees-page #paRemoveOverlay .emp-remove-folder .emp-remove-ic { width: 36px; height: 36px; border-radius: 11px; background: color-mix(in srgb, #0d9488 15%, var(--rw-card)); }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-folder .emp-remove-ic svg { width: 19px; height: 19px; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-where,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-where { margin: 0; min-width: 0; font-size: 13px; line-height: 1.6; color: var(--rw-text); }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-where b,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-where b { color: var(--rw-ink); font-weight: 750; overflow-wrap: anywhere; }
+
+/* the name to type */
+html body.admin-employees-page #paRemoveOverlay .emp-remove-confirm { display: grid; gap: 8px; margin: 16px 0 0; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-confirm span,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-confirm span { font-size: 13px; line-height: 1.45; color: var(--rw-text); }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-confirm b,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-confirm b { color: var(--rw-ink); font-weight: 800; overflow-wrap: anywhere; user-select: all; }
+html body.admin-employees-page #paRemoveOverlay #paRemoveName,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay #paRemoveName {
+  box-sizing: border-box; width: 100% !important; height: 46px !important; margin: 0 !important; padding: 0 14px !important;
+  border: 1.5px solid var(--rw-line) !important; border-radius: 12px !important; background: var(--rw-card) !important; color: var(--rw-ink) !important;
+  font: inherit; font-size: 15px !important; font-weight: 600; box-shadow: none !important; outline: none !important; -webkit-tap-highlight-color: transparent;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+html body.admin-employees-page #paRemoveOverlay #paRemoveName:focus,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay #paRemoveName:focus { border-color: var(--rw-red-edge) !important; box-shadow: 0 0 0 3px var(--rw-red-ring) !important; outline: none !important; }
+html body.admin-employees-page #paRemoveOverlay #paRemoveName:disabled { opacity: .6; }
+html body.admin-employees-page #paRemoveOverlay:is([data-state=loading], [data-state=refused], [data-state=done]) .emp-remove-confirm { display: none; }
+
+/* a message: an error a soft rose card */
+html body.admin-employees-page #paRemoveOverlay .emp-remove-message,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-message { margin: 10px 0 0; min-height: 0; font-size: 12.5px; line-height: 1.5; color: var(--rw-muted); }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-message:empty { display: none; }
+html body.admin-employees-page #paRemoveOverlay .emp-remove-message.is-error,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-message.is-error {
+  padding: 10px 12px; border: 1px solid var(--rw-red-line); border-radius: 12px; background: var(--rw-red-soft); color: var(--rw-red-ink); font-weight: 600;
+}
+html body.admin-employees-page #paRemoveOverlay[data-state=refused] .emp-remove-message { margin-top: 0; font-size: 13.5px; }
+
+/* the buttons: under a thin line; Cancel white, Remove employee red, Done teal */
+html body.admin-employees-page #paRemoveOverlay .emp-remove-actions,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-actions {
+  display: flex; justify-content: flex-end; gap: 10px; margin: 18px -24px 0; padding: 16px 24px 20px; border: 0; border-top: 1px solid var(--rw-line); background: none;
+}
+html body.admin-employees-page #paRemoveOverlay .emp-remove-actions button,
+html body.admin-employees-page #paRemoveOverlay .emp-remove-actions button:is(:hover, :focus, :active),
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-actions button,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-actions button:is(:hover, :focus, :active) {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: auto; min-width: 110px; height: 44px; margin: 0; padding: 0 18px;
+  border-radius: 12px; font: inherit; font-size: 14px; font-weight: 750; line-height: 1; white-space: nowrap; transform: none; outline: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, border-color .15s ease, opacity .15s ease, filter .15s ease;
+}
+html body.admin-employees-page #paRemoveOverlay #paRemoveCancel,
+html body.admin-employees-page #paRemoveOverlay #paRemoveCancel:is(:hover, :focus, :active),
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay #paRemoveCancel,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay #paRemoveCancel:is(:hover, :focus, :active) { border: 1px solid var(--rw-line); background: var(--rw-card); color: var(--rw-ink); box-shadow: none; }
+html body.admin-employees-page #paRemoveOverlay #paRemoveGo,
+html body.admin-employees-page #paRemoveOverlay #paRemoveGo:is(:hover, :focus, :active),
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay #paRemoveGo,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay #paRemoveGo:is(:hover, :focus, :active) { border: 0; background: var(--rw-red); color: #fff; box-shadow: var(--rw-red-shadow); }
+html body.admin-employees-page #paRemoveOverlay #paRemoveGo:disabled,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay #paRemoveGo:disabled { opacity: .45; box-shadow: none; cursor: not-allowed; }
+html body.admin-employees-page #paRemoveOverlay #paRemoveCancel:disabled { opacity: .5; cursor: not-allowed; }
+html body.admin-employees-page #paRemoveOverlay[data-state=done] #paRemoveGo,
+html body.admin-employees-page #paRemoveOverlay[data-state=done] #paRemoveGo:is(:hover, :focus, :active),
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay[data-state=done] #paRemoveGo,
+html[data-theme=dark] body.admin-employees-page #paRemoveOverlay[data-state=done] #paRemoveGo:is(:hover, :focus, :active) { background: var(--rw-teal); box-shadow: var(--rw-teal-shadow); color: #fff; }
+html body.admin-employees-page #paRemoveOverlay[data-state=done] #paRemoveCancel,
+html body.admin-employees-page #paRemoveOverlay:is([data-state=loading], [data-state=refused]) #paRemoveGo { display: none; }
+@media (hover: hover) {
+  html body.admin-employees-page #paRemoveOverlay #paRemoveGo:hover:not(:disabled),
+  html[data-theme=dark] body.admin-employees-page #paRemoveOverlay #paRemoveGo:hover:not(:disabled) { filter: brightness(1.07); }
+  html body.admin-employees-page #paRemoveOverlay #paRemoveCancel:hover:not(:disabled),
+  html[data-theme=dark] body.admin-employees-page #paRemoveOverlay #paRemoveCancel:hover:not(:disabled) { border-color: var(--rw-teal-line); background: var(--rw-teal-soft); color: var(--rw-ink); }
+}
+/* the teal boxes float, each on its own pace (not with "reduce motion") */
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-head::before { animation: rwFloat 1.8s ease-in-out .5s infinite alternate both; }
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-head::after { animation: rwFloat 2.1s ease-in-out 1.1s infinite alternate both; }
+}
+@keyframes rwFloat { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+
+/* ----- Phones: the section stacks; the window is a sheet from the bottom, a straight navy top on a light ground ----- */
+@media (max-width: 700px) {
+  html body.admin-employees-page #paPanelProfile .emp-remove-zone,
+  html[data-theme=dark] body.admin-employees-page #paPanelProfile .emp-remove-zone { display: block; margin-top: 12px; padding: 14px; border-radius: 18px; }
+  html body.admin-employees-page #paPanelProfile .emp-remove-open,
+  html body.admin-employees-page #paPanelProfile .emp-remove-open:is(:hover, :focus, :active),
+  html[data-theme=dark] body.admin-employees-page #paPanelProfile .emp-remove-open,
+  html[data-theme=dark] body.admin-employees-page #paPanelProfile .emp-remove-open:is(:hover, :focus, :active) { display: flex; width: 100%; height: 46px; margin-top: 12px; font-size: 14.5px; }
+
+  html body.admin-employees-page { --rw-ground: #f3f6fb; --rw-card: #fff; --rw-line: #e3e8f2; }
+  html[data-theme=dark] body.admin-employees-page { --rw-ground: #0e1729; --rw-card: #172131; --rw-line: #2c3a50; }
+  html body.admin-employees-page #paRemoveOverlay { padding: 0; place-items: end stretch; }
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-modal,
+  html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-modal {
+    width: 100%; max-width: none; max-height: 92dvh; margin: 0; border-radius: 26px 26px 0 0; transform: none; box-shadow: 0 -24px 50px -20px #0b142b99;
+  }
+  html body.admin-employees-page #paRemoveOverlay.is-open .emp-remove-modal { animation: empRemoveUp .3s cubic-bezier(.2, .8, .2, 1); }
+  html body.admin-employees-page #paRemoveOverlay.is-closing .emp-remove-modal { animation: empRemoveDown .2s ease-in forwards; }
+  html body.admin-employees-page #paRemoveOverlay .pa-view-modal-body { overscroll-behavior: contain; }
+
+  /* the navy top: the tile and the title, the blocks on the right (80px on a normal phone, as the other windows' tops),
+     straight at its foot; no x (Cancel and Done close it) */
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-head,
+  html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-head {
+    --rw-bw: clamp(64px, 21.4vw, 80px); --rw-place: right 16px center / var(--rw-bw) auto no-repeat;
+    grid-template-columns: 44px minmax(0, 1fr); gap: 12px; min-height: calc(var(--rw-bw) * .854 + 40px);
+    padding: 22px calc(var(--rw-bw) + 26px) 20px 18px; border-radius: 26px 26px 0 0;
+    background: var(--as-blocks) var(--rw-place), radial-gradient(70% 120% at 0% 100%, #14b8a647 0%, transparent 62%), radial-gradient(60% 100% at 100% 0%, #14b8a62e 0%, transparent 65%), linear-gradient(180deg, #0f1e3d 0%, #12306a 70%, #0f4f69 100%);
+  }
+  html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-head {
+    background: var(--as-blocks) var(--rw-place), radial-gradient(70% 120% at 0% 100%, #2dd4bf24 0%, transparent 62%), radial-gradient(60% 100% at 100% 0%, #2dd4bf1a 0%, transparent 65%), linear-gradient(180deg, #0a1834 0%, #10264d 70%, #0f3b56 100%);
+  }
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-head::before { background: var(--as-teal-a) var(--rw-place); }
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-head::after { background: var(--as-teal-b) var(--rw-place); }
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-x { display: none !important; }
+
+  /* the body: the rows white cards on the light ground; the buttons side by side, 48px */
+  html body.admin-employees-page #paRemoveOverlay #paRemoveForm { padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); }
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-lead,
+  html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-lead { margin: 0 4px 14px; font-size: 14px; }
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-what h4,
+  html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-what h4 { margin-inline: 4px; }
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-what dl > div,
+  html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-what dl > div { padding: 9px 14px 9px 9px; border-radius: 16px; }
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-actions,
+  html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-actions { display: grid; grid-template-columns: 1fr 1fr; margin: 16px 0 0; padding: 0; border-top: 0; }
+  html body.admin-employees-page #paRemoveOverlay:is([data-state=loading], [data-state=refused], [data-state=done]) .emp-remove-actions { grid-template-columns: 1fr; }
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-actions button,
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-actions button:is(:hover, :focus, :active),
+  html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-actions button,
+  html[data-theme=dark] body.admin-employees-page #paRemoveOverlay .emp-remove-actions button:is(:hover, :focus, :active) { width: 100%; min-width: 0; height: 48px; border-radius: 14px; font-size: 15px; }
+  html body.admin-employees-page #paRemoveOverlay #paRemoveName,
+  html[data-theme=dark] body.admin-employees-page #paRemoveOverlay #paRemoveName { height: 48px !important; font-size: 16px !important; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-head::before { animation: as-float 1.8s ease-in-out .5s infinite alternate both; }
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-head::after { animation: as-float 2.1s ease-in-out 1.1s infinite alternate both; }
+}
+@keyframes empRemoveUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes empRemoveDown { from { transform: none; } to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  html body.admin-employees-page #paRemoveOverlay .emp-remove-modal { animation: none !important; transition: none !important; }
+}

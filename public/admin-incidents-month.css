@@ -1,0 +1,218 @@
+/* Incident Reports: month calendar (the same month picker as Leave & Filings). The base picker styles below are copied
+   from admin-leaves-desktop.css (that file isn't loaded here: its page-wide rules would restyle this page). */
+/* ===== Month picker (Total requests) ===== */
+.leave-month-bar { position: relative; z-index: 5; }
+.lmp {
+  --lmp-ink: #0f1e3d; --lmp-text: #3d4b63; --lmp-muted: #64748b; --lmp-border: #dde5f0; --lmp-surface: #fff; --lmp-soft: #f4f7fb;
+  --lmp-accent: #0d9488; --lmp-grad: linear-gradient(115deg, #1e40af, #0d9488);
+  position: relative; display: flex; align-items: center; gap: 10px;
+}
+html[data-theme=dark] .lmp {
+  --lmp-ink: #eef3ff; --lmp-text: #c9d6ea; --lmp-muted: #8fa3c0; --lmp-border: #1c2e52; --lmp-surface: #0f1d3a; --lmp-soft: #13244a;
+  --lmp-accent: #5eead4; --lmp-grad: linear-gradient(115deg, #1d4ed8, #0f766e);
+}
+.lmp-trigger {
+  display: grid; grid-template-columns: 42px auto auto 14px; align-items: center; gap: 12px; width: auto; min-height: 58px; margin: 0;
+  padding: 8px 16px 8px 8px; border: 1px solid var(--lmp-border); border-radius: 18px; background: var(--lmp-surface); color: inherit;
+  font: inherit; text-align: left; box-shadow: 0 1px 2px #1018280a; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease;
+}
+.lmp-trigger:hover { border-color: color-mix(in srgb, var(--lmp-accent) 45%, var(--lmp-border)); }
+.lmp.is-open .lmp-trigger { border-color: color-mix(in srgb, var(--lmp-accent) 65%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lmp-accent) 16%, transparent); }
+.lmp-trigger-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--lmp-grad); color: #fff; box-shadow: 0 8px 16px -10px var(--lmp-accent); }
+.lmp-trigger-icon svg { width: 20px; height: 20px; }
+.lmp-trigger-text { display: grid; gap: 1px; }
+.lmp-trigger-text small { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--lmp-muted); }
+.lmp-trigger-text strong { font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: var(--lmp-ink); white-space: nowrap; }
+.lmp-trigger-count { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 750; white-space: nowrap; background: color-mix(in srgb, var(--lmp-accent) 14%, transparent); color: var(--lmp-accent); }
+.lmp-caret { width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid var(--lmp-muted); border-bottom: 2px solid var(--lmp-muted); transform: rotate(45deg); transition: transform .2s ease, margin-top .2s ease; }
+.lmp.is-open .lmp-caret { transform: rotate(-135deg); margin-top: 4px; }
+.lmp-clear {
+  width: auto; min-height: 36px; margin: 0; padding: 0 14px; border: 1px solid var(--lmp-border); border-radius: 999px;
+  background: var(--lmp-soft); color: var(--lmp-text); font: inherit; font-size: 12.5px; font-weight: 700; box-shadow: none; cursor: pointer;
+}
+.lmp-clear:hover { color: #c14d6c; border-color: color-mix(in srgb, #d45c78 40%, var(--lmp-border)); }
+
+/* Panel */
+.lmp-panel {
+  position: absolute; left: 0; top: calc(100% + 10px); width: 360px; padding: 16px; box-sizing: border-box;
+  border: 1px solid var(--lmp-border); border-radius: 22px; background: var(--lmp-surface); box-shadow: 0 30px 60px -28px #061226b3;
+}
+.lmp-panel[hidden] { display: none; }
+.lmp-year { display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px; align-items: center; gap: 8px; margin-bottom: 14px; text-align: center; }
+.lmp-year strong { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--lmp-ink); }
+.lmp-year small { font-size: 12px; font-weight: 600; color: var(--lmp-muted); }
+.lmp-nav {
+  display: grid; place-items: center; width: 38px; height: 38px; min-width: 0; margin: 0; padding: 0 0 2px; border: 1px solid var(--lmp-border);
+  border-radius: 12px; background: var(--lmp-soft); color: var(--lmp-ink); font-size: 20px; font-weight: 700; line-height: 1; box-shadow: none; cursor: pointer;
+}
+.lmp-nav:disabled { opacity: .35; cursor: default; }
+.lmp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lmp-month {
+  position: relative; display: grid; justify-items: center; gap: 4px; min-width: 0; margin: 0; padding: 10px 4px 9px; border: 1px solid var(--lmp-border);
+  border-radius: 14px; background: var(--lmp-soft); color: var(--lmp-text); font: inherit; box-shadow: none; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+.lmp-month span { font-size: 13.5px; font-weight: 750; }
+.lmp-month b { min-width: 20px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; background: color-mix(in srgb, var(--lmp-accent) 16%, transparent); color: var(--lmp-accent); box-sizing: border-box; }
+.lmp-month i { font-style: normal; font-size: 11px; color: var(--lmp-muted); opacity: .6; }
+.lmp-month:disabled { opacity: .45; cursor: default; background: transparent; }
+.lmp-month.has-leave:hover { border-color: color-mix(in srgb, var(--lmp-accent) 50%, var(--lmp-border)); background: color-mix(in srgb, var(--lmp-accent) 8%, var(--lmp-soft)); transform: translateY(-1px); }
+.lmp-month.is-now::after { content: ''; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: #d99a1e; }
+.lmp-month[aria-pressed="true"] { border-color: transparent; background: var(--lmp-grad); color: #fff; box-shadow: 0 10px 20px -12px var(--lmp-accent); }
+.lmp-month[aria-pressed="true"] b { background: #ffffff33; color: #fff; }
+.lmp-all {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; margin: 12px 0 0; border: 1px dashed var(--lmp-border);
+  border-radius: 13px; background: transparent; color: var(--lmp-text); font: inherit; font-size: 13px; font-weight: 700; box-shadow: none; cursor: pointer;
+}
+.lmp-all b { padding: 1px 8px; border-radius: 999px; font-size: 11.5px; background: var(--lmp-soft); }
+.lmp-all[aria-pressed="true"] { border-style: solid; border-color: color-mix(in srgb, var(--lmp-accent) 45%, var(--lmp-border)); color: var(--lmp-accent); }
+.lmp :is(button):focus:not(:focus-visible) { outline: none; }
+.lmp :is(button):focus-visible { outline: 2px solid var(--lmp-accent); outline-offset: 2px; }
+@media (max-width: 520px) {
+  .lmp-trigger { grid-template-columns: 38px minmax(0, 1fr) 14px; }
+  .lmp-trigger-count { display: none; }
+  .lmp-panel { width: min(340px, calc(100vw - 48px)); }
+}
+@media (prefers-reduced-motion: reduce) { .lmp-caret, .lmp-month, .lmp-trigger { transition: none; } .lmp-month.has-leave:hover { transform: none; } }
+
+/* ===== Incident Reports: the month calendar, laid out like Leave & Filings =====
+   Web: the section title and the month control share a row (‹ [📅 Month filed · September 2026 · count ▾] ›), then the
+   status tiles, then the reports. Phones: the tiles, then a gradient month card ("September 2026 ▾" with ← →), then
+   the reports. Every month and year in the grid can be picked. */
+body.admin-incidents-page .lmp-steps { display: none; }
+
+@media (min-width: 701px) {
+  html body.admin-incidents-page .leave-directory:has(#incidentMonthBar) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head bar" "tiles tiles" "list list"; align-items: end; align-content: start; column-gap: 24px;
+  }
+  html body.admin-incidents-page .leave-directory:has(#incidentMonthBar) > .leave-review-heading { grid-area: head; min-width: 0; margin-bottom: 0; }
+  html body.admin-incidents-page .leave-directory:has(#incidentMonthBar) > #incidentStatusTiles { grid-area: tiles; margin-top: 20px; }
+  html body.admin-incidents-page .leave-directory:has(#incidentMonthBar) > #adminIncidentList { grid-area: list; }
+  html body.admin-incidents-page #incidentMonthBar { grid-area: bar; margin: 0; }
+  html body.admin-incidents-page #incidentMonthBar .lmp { display: flex; align-items: center; gap: 8px; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-steps { display: contents; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-step[data-month-step="-1"] { order: 0; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-trigger { order: 1; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-step[data-month-step="1"] { order: 2; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-step,
+  html body.admin-incidents-page #incidentMonthBar .lmp-step:is(:hover, :focus, :active) {
+    display: grid; place-items: center; width: 44px; height: 44px; min-width: 0; margin: 0; padding: 0 0 2px; border: 1px solid var(--lmp-border); border-radius: 14px;
+    background: var(--lmp-surface); color: var(--lmp-ink); font: inherit; font-size: 17px; font-weight: 700; line-height: 1; box-shadow: 0 1px 2px #1018280a;
+    transform: none; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+  }
+  html body.admin-incidents-page #incidentMonthBar .lmp-step:hover { border-color: color-mix(in srgb, var(--lmp-accent) 45%, var(--lmp-border)); background: color-mix(in srgb, var(--lmp-accent) 7%, var(--lmp-surface)); }
+  html body.admin-incidents-page #incidentMonthBar .lmp-step:active { transform: scale(.94); }
+  html body.admin-incidents-page #incidentMonthBar .lmp-trigger { min-height: 52px; padding: 6px 14px 6px 6px; border-radius: 16px; grid-template-columns: 40px auto auto 14px; gap: 12px; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-trigger-icon { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #1e40af 0%, #0d9488 60%, #2dd4bf 100%); box-shadow: 0 8px 16px -10px #0f766e; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-trigger-text strong { font-size: 15.5px; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-panel { left: auto; right: 0; z-index: 30; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-month { cursor: pointer; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-month:not([aria-pressed="true"]):hover {
+    border-color: color-mix(in srgb, var(--lmp-accent) 50%, var(--lmp-border)); background: color-mix(in srgb, var(--lmp-accent) 8%, var(--lmp-soft)); transform: translateY(-1px);
+  }
+  html body.admin-incidents-page #incidentMonthBar .lmp-month[aria-pressed="true"] i { color: #fff; opacity: .8; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-nav:hover { border-color: color-mix(in srgb, var(--lmp-accent) 45%, var(--lmp-border)); }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  html body.admin-incidents-page .leave-directory:has(#incidentMonthBar) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "bar" "tiles" "list"; row-gap: 16px; }
+  html body.admin-incidents-page .leave-directory:has(#incidentMonthBar) > #incidentStatusTiles { margin-top: 4px; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-panel { left: 0; right: auto; }
+}
+
+@media (max-width: 700px) {
+  html body.admin-incidents-page #incidentMonthBar { margin: 0 0 16px; }
+  html body.admin-incidents-page #incidentMonthBar .lmp,
+  html[data-theme=dark] body.admin-incidents-page #incidentMonthBar .lmp {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "trigger steps"; align-items: center; gap: 0 10px;
+    padding: 14px 14px 14px 16px; border-radius: 22px;
+    background: linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #fff0f6 100%); box-shadow: inset 0 0 0 1px #dff3f0;
+  }
+  html[data-theme=dark] body.admin-incidents-page #incidentMonthBar .lmp { background: linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%); box-shadow: inset 0 0 0 1px #ffffff12; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-trigger,
+  html[data-theme=dark] body.admin-incidents-page #incidentMonthBar .lmp-trigger,
+  html body.admin-incidents-page #incidentMonthBar .lmp.is-open .lmp-trigger {
+    grid-area: trigger; display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: 8px;
+    width: auto; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-tap-highlight-color: transparent;
+  }
+  html body.admin-incidents-page #incidentMonthBar .lmp-trigger:focus { outline: none; }
+  html body.admin-incidents-page #incidentMonthBar :is(.lmp-trigger-icon, .lmp-trigger-text small, .lmp-trigger-count) { display: none; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-trigger-text { min-width: 0; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-trigger-text strong {
+    display: flex; align-items: baseline; gap: 7px; min-width: 0; overflow: hidden; white-space: nowrap;
+    font-size: clamp(21px, 6.4vw, 25px); font-weight: 800; letter-spacing: -.03em; line-height: 1.15; color: var(--lmp-ink);
+  }
+  html[data-theme=dark] body.admin-incidents-page #incidentMonthBar .lmp-trigger-text strong { color: #fff; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-trigger-text .lmp-m { font-size: clamp(22px, 6.9vw, 27px); }
+  html body.admin-incidents-page #incidentMonthBar .lmp-trigger-text .lmp-y { font-size: clamp(16px, 5.1vw, 20px); font-weight: 600; letter-spacing: -.02em; color: #5b6b84; }
+  html[data-theme=dark] body.admin-incidents-page #incidentMonthBar .lmp-trigger-text .lmp-y { color: #ffffff8c; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-caret { align-self: center; margin-top: -4px; }
+  html body.admin-incidents-page #incidentMonthBar .lmp.is-open .lmp-caret { margin-top: 4px; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-steps { grid-area: steps; display: flex; gap: 6px; align-self: center; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-step,
+  html body.admin-incidents-page #incidentMonthBar .lmp-step:is(:hover, :focus, :active) {
+    display: grid; place-items: center; width: 36px; height: 36px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 12px; outline: none;
+    background: #fff; color: #0f766e; box-shadow: inset 0 0 0 1px #d3e2ef, 0 2px 6px -3px #0f766e33; font: inherit; font-size: 15px; font-weight: 700; line-height: 1;
+    transform: none; -webkit-tap-highlight-color: transparent; transition: transform .15s ease; cursor: pointer;
+  }
+  html[data-theme=dark] body.admin-incidents-page #incidentMonthBar .lmp-step,
+  html[data-theme=dark] body.admin-incidents-page #incidentMonthBar .lmp-step:is(:hover, :focus, :active) { background: #1a3358; color: #e6fffa; box-shadow: inset 0 0 0 1px #ffffff1f, 0 4px 10px -6px #000; }
+  html[data-theme] body.admin-incidents-page #incidentMonthBar .lmp-step:active { transform: scale(.92); }
+  html body.admin-incidents-page #incidentMonthBar .lmp-panel { left: 0; right: 0; top: calc(100% + 8px); width: auto; z-index: 20; }
+  html body.admin-incidents-page #incidentMonthBar :is(.lmp-month, .lmp-nav) { -webkit-tap-highlight-color: transparent; cursor: pointer; }
+  html body.admin-incidents-page #incidentMonthBar :is(.lmp-month, .lmp-nav):focus:not(:focus-visible) { outline: none; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-month:active { transform: scale(.95); }
+  html body.admin-incidents-page #incidentMonthBar .lmp-month[aria-pressed="true"] i { color: #fff; opacity: .8; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body.admin-incidents-page #incidentMonthBar :is(.lmp-step, .lmp-month) { transition: none; }
+  html body.admin-incidents-page #incidentMonthBar .lmp-month:hover { transform: none; }
+}
+
+/* ===== Phones: the month bar as the admin Payroll's "Viewing month" switch (2026-10-28) =====
+   Owner, with pictures of Payroll's and of this bar: "can you do on the incident reports in the admin the 1st picture is
+   what i want the current one is the 2nd picture of it" - as admin Announcements' month bar (admin-announcements-mobile.css):
+   the card's gradient stays (now on the bar's holder), and in it a see-through rounded box (admin-payroll.css
+   .payroll-month-switch: its sizes and colours) - the arrows as 44px squares at both ends with a chevron (the ← → stay in
+   the markup at no size), "VIEWING MONTH" over the month and year in the middle. A tap on the month still opens the month
+   picker; no caret, icon or count on phones. Only this page (Leave & Filings has the same picker). */
+@media (max-width: 700px) {
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) {
+    --im-ink: #0f1e3d; --im-muted: #5b6b84; --im-line: #dde5f0; --im-surface: #fff; --im-brand: #0d9488;
+    padding: 14px; border-radius: 22px; background: linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #fff0f6 100%); box-shadow: inset 0 0 0 1px #dff3f0;
+  }
+  html[data-theme=dark]:root body.admin-incidents-page #incidentMonthBar:not(#_) {
+    --im-ink: #eef3ff; --im-muted: #8fa3c0; --im-line: #1c2e52; --im-surface: #0f1d3a; --im-brand: #5eead4;
+    background: linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%); box-shadow: inset 0 0 0 1px #ffffff12;
+  }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp, html[data-theme=dark]:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp {
+    grid-template-columns: 44px minmax(0, 1fr) 44px; grid-template-areas: "prev trigger next"; gap: 6px; padding: 6px; border-radius: 18px;
+    background: #ffffffb3; box-shadow: inset 0 0 0 1px #0d94881f, 0 8px 20px -16px #0f1e3d66;
+  }
+  html[data-theme=dark]:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff17; }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-steps { display: contents; }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-step[data-month-step="-1"] { grid-area: prev; }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-step[data-month-step="1"] { grid-area: next; }
+  /* the month in the middle */
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-trigger, html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp.is-open .lmp-trigger, html[data-theme=dark]:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-trigger {
+    grid-template-columns: minmax(0, 1fr); justify-content: stretch; justify-items: center; padding: 4px 6px; border-radius: 12px; text-align: center;
+  }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-trigger:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-caret { display: none; }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-trigger-text { display: grid; justify-items: center; gap: 1px; }
+  /* ("Month filed" stays for screen readers; the words shown are Payroll's) */
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-trigger-text small { display: block; font-size: 0; line-height: 0; }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-trigger-text small::before {
+    content: 'Viewing month' / ''; display: block; color: var(--im-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase;
+  }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-trigger-text strong, html[data-theme=dark]:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-trigger-text strong { display: block; gap: 0; color: var(--im-ink); font-size: 17px; letter-spacing: -.02em; line-height: 1.3; }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-trigger-text :is(.lmp-m, .lmp-y), html[data-theme=dark]:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-trigger-text :is(.lmp-m, .lmp-y) { color: var(--im-ink); font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+  /* the arrows: Payroll's squares with a chevron in the middle */
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-step, html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-step:is(:hover, :focus, :active),
+  html[data-theme=dark]:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-step, html[data-theme=dark]:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-step:is(:hover, :focus, :active) {
+    position: relative; width: 44px; height: 44px; border-radius: 13px; font-size: 0; color: var(--im-brand); background: var(--im-surface); box-shadow: inset 0 0 0 1px var(--im-line);
+  }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-step::before { content: ''; position: absolute; inset: 0; width: 18px; height: 18px; margin: auto; background: currentColor; }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-step[data-month-step="-1"]::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-step[data-month-step="1"]::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-incidents-page #incidentMonthBar:not(#_) .lmp-step:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+}

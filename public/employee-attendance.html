@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="/auth-guard.js?v=same-person-1"></script>
+    <title>HRIS</title><link rel="icon" type="image/png" href="/favicon.png?v=teal-1" /><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=teal-1" />
+    <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme.js?v=instant-switch-1"></script><link rel="stylesheet" href="/theme.css?v=look-3" />
+  <link rel="stylesheet" href="/close-buttons.css" />
+  <link rel="stylesheet" href="/employee-attendance.css?v=no-satpay-2" />
+  <link rel="stylesheet" href="/attendance-capture.css?v=look-1" />
+  <link rel="stylesheet" href="/attendance-agenda.css?v=no-satpay-2" />
+<link rel="stylesheet" href="/employee-mobile-header.css?v=look-3" /><link rel="stylesheet" href="/day-photo-reason.css?v=no-satpay-2" /><link rel="stylesheet" href="/attendance-navigation.css?v=line-up-1" /><link rel="stylesheet" href="/attendance-capture-desktop.css?v=look-1" /><link rel="stylesheet" href="/topbar.css?v=no-box-1" /><script src="/work-schedule.js?v=no-satpay-3"></script><script src="/work-schedule-changes.js"></script><link rel="stylesheet" href="/employee-page-head.css?v=heads-4" /><link rel="stylesheet" href="/attendance-kpi-web.css?v=navy-1" /><link rel="stylesheet" href="/notification-panel-web.css?v=no-satpay-1" /><link rel="stylesheet" href="/profile-menu-web.css?v=look-4" /><link rel="stylesheet" href="/attendance-time-web.css?v=photo-2" /><link rel="stylesheet" href="/attendance-time-phone.css?v=navy-2" /><link rel="stylesheet" href="/attendance-day-web.css?v=dayhead-3" /><link rel="stylesheet" href="/attendance-day-phone.css?v=navy-1" />
+<link rel="stylesheet" href="/attendance-overview-phone.css?v=navy-4" /><link rel="stylesheet" href="/attendance-month-nav-web.css?v=navy-1" /><link rel="stylesheet" href="/attendance-day-tags-web.css?v=2" /><link rel="stylesheet" href="/attendance-day-times-web.css?v=2" /><link rel="stylesheet" href="/attendance-calendar-lines-web.css?v=lively-1" /><link rel="stylesheet" href="/page-switch.css?v=2" /><link rel="stylesheet" href="/attendance-time-check.css?v=look-1" /><script src="/page-switch.js?v=2"></script>
+<link rel="stylesheet" href="/side-menu-phone.css?v=3" /><!-- (phones: the side menu, owner 2026-12-22) --><link rel="stylesheet" href="/side-menu-web.css?v=2" /><!-- (computers: the side menu, owner 2026-12-22) -->
+<link rel="stylesheet" href="/account-sheets-phone.css?v=menu-straight-1" /><!-- (phones: the account sheets in navy + white cards, owner 2026-12-09) -->
+</head>
+  <body class="employee-attendance-page employee-mobile-header">
+    <script>
+      // One page serves Overview, Calendar and Time In / Out; the address decides which tab opens first.
+      (function () {
+        var path = location.pathname, requested = new URLSearchParams(location.search).get('tab');
+        var tab = /\/attendance-calendar\.html$/.test(path) ? 'calendar' : /\/attendance-time\.html$/.test(path) ? 'time' : (requested === 'calendar' || requested === 'time' ? requested : 'overview');
+        if (tab === 'calendar' && window.matchMedia('(min-width: 701px)').matches) tab = 'overview'; // desktop: the calendar is inside Overview
+        document.documentElement.dataset.attendanceTab = tab;
+        if (tab === 'time') { document.body.classList.remove('employee-attendance-page'); document.body.classList.add('attendance-capture-page'); }
+      })();
+    </script>
+    <div class="app-shell">
+      <aside class="sidebar workspace-sidebar">
+        <div class="brand">
+          <a href="/employee-dashboard.html" class="brand-link" aria-label="Go to dashboard">
+            <img src="/logo.png?v=teal-1" alt="HRIS logo" class="sidebar-logo" />
+          </a>
+        </div>
+        <nav><div class="sidebar-section-label">WORKSPACE</div>
+          <a href="/employee-dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <path d="M3 12l9-9 9 9" />
+              <path d="M4 10v10h16V10" />
+            </svg>
+            Dashboard
+          </a>
+          <a href="/employee-attendance.html" class="active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 8v4l3 2" />
+            </svg>
+            Attendance
+          </a>
+          <a href="/employee-payroll.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="M2 10h20" />
+              <path d="M6 14h4" />
+            </svg>
+            Payroll
+          </a>
+          <a href="/announcements.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <path d="M4 5h16" />
+              <path d="M4 10h10" />
+              <path d="M4 15h16" />
+              <path d="M4 20h8" />
+            </svg>
+            Announcements
+          </a>
+          <a href="/leave-requests.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4" />
+              <path d="M8 2v4" />
+              <path d="M3 10h18" />
+            </svg>
+            Filings
+          </a>
+        </nav>
+      </aside>
+      <main class="main-content">
+        <div class="dashboard page-shell">
+          <div class="topbar">
+            <div class="topbar-header-row">
+              <div class="topbar-left-actions">
+                <button id="sidebarToggle" class="icon-button icon-button-compact" type="button" aria-label="Toggle sidebar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 17h16" />
+                  </svg>
+                </button>
+              </div>
+              <div class="topbar-user topbar-user-compact">
+                <div class="topbar-meta">
+                  <div class="topbar-pill topbar-pill-outline">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4" />
+                        <path d="M8 2v4" />
+                        <path d="M3 10h18" />
+                      </svg>
+                      Today
+                    </span>
+                    <strong id="currentDate">Loading...</strong>
+                  </div>
+                  <div class="topbar-pill-divider" aria-hidden="true"></div>
+                  <div class="topbar-pill topbar-pill-outline topbar-pill-clock">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                      Time
+                    </span>
+                    <strong id="liveClock">00:00:00</strong>
+                  </div>
+                </div>
+                <div class="notification-menu-wrapper">
+                  <button id="notificationToggle" class="icon-button" type="button" aria-label="Open notifications" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span class="notification-dot is-hidden"></span>
+                  </button>
+                  <div id="notificationDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Notifications</div>
+                    <a class="notification-item" href="/announcements.html?message=company-policy">
+                      <strong>New Announcement</strong>
+                      <span>New Company Policy has been published.</span>
+                    </a>
+                    <a class="notification-item" href="/announcements.html?message=leave-approved">
+                      <strong>Leave Approved</strong>
+                      <span>Your leave request for May 20–22 was approved by the admin.</span>
+                    </a>
+                  </div>
+                </div>
+                <div class="profile-menu-wrapper">
+                  <button id="profileMenuToggle" class="avatar avatar-user" type="button" aria-label="Open profile menu" aria-haspopup="true" aria-expanded="false"></button>
+                  <div id="profileDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Profile Menu</div>
+                    <a href="/employee-profile.html">Edit Profile Info</a>
+                    <a href="/login.html">Logout</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+<header data-attendance-tab="overview" class="attendance-page-heading">
+            <span class="attendance-eyebrow">EMPLOYEE WORKSPACE</span>
+            <h1>My attendance</h1>
+            <p>Your workdays, arrival times, and attendance history in one place.</p>
+          </header>
+          <header data-attendance-tab="calendar" class="attendance-page-heading">
+            <span class="attendance-eyebrow">EMPLOYEE WORKSPACE</span>
+            <h1>My attendance</h1>
+            <p>Browse any month and open a day to see its time logs.</p>
+          </header>
+          <div data-attendance-tab="time" class="section-header capture-heading">
+            <div>
+              <span class="capture-eyebrow">YOUR WORKDAY · ATTENDANCE</span><h1>My attendance</h1>
+              <p id="captureHeroHint">Start your shift with a secure attendance record and photo capture.</p>
+            </div>
+          </div>
+          <nav class="attendance-module-nav" aria-label="Attendance sections"><a href="/employee-attendance.html" aria-current="page">Overview</a><a href="/attendance-calendar.html">Calendar</a><a href="/attendance-time.html">Time In / Out</a></nav>
+          <div data-attendance-tab="overview" class="stats-row attendance-kpis" aria-label="Monthly attendance totals">
+            <button type="button" data-attendance-status="present" class="stat-card attendance-kpi attendance-kpi-present">
+              <div class="attendance-kpi-icon" aria-hidden="true">✓</div>
+              <h3>On time</h3><strong id="count-present">0</strong>
+              <span>On-time workdays</span><small class="attendance-kpi-period"></small>
+            </button>
+            <button type="button" data-attendance-status="late" class="stat-card attendance-kpi attendance-kpi-late">
+              <div class="attendance-kpi-icon" aria-hidden="true">◷</div>
+              <h3>Late</h3><strong id="count-late">0</strong>
+              <span>Late arrivals</span><small class="attendance-kpi-period"></small>
+            </button>
+            <button type="button" data-attendance-status="absent" class="stat-card attendance-kpi attendance-kpi-absent">
+              <div class="attendance-kpi-icon" aria-hidden="true">−</div>
+              <h3>Absent</h3><strong id="count-absent">0</strong>
+              <span>Missed workdays</span><small class="attendance-kpi-period"></small>
+            </button>
+            <button type="button" data-attendance-status="undertime" class="stat-card attendance-kpi attendance-kpi-undertime">
+              <div class="attendance-kpi-icon" aria-hidden="true">↘</div>
+              <h3>Undertime</h3><strong id="count-undertime">0</strong>
+              <span>Recorded undertime days</span><small class="attendance-kpi-period"></small>
+            </button>
+            <button type="button" data-attendance-status="halfday" class="stat-card attendance-kpi attendance-kpi-halfday">
+              <div class="attendance-kpi-icon" aria-hidden="true">◐</div>
+              <h3>Half Day</h3><strong id="count-halfday">0</strong>
+              <span>Half-day records</span><small class="attendance-kpi-period"></small>
+            </button>
+            <button type="button" data-attendance-status="leave" class="stat-card attendance-kpi attendance-kpi-leave">
+              <div class="attendance-kpi-icon" aria-hidden="true">☀</div>
+              <h3>On Leave</h3><strong id="count-leave">0</strong>
+              <span>Approved leave days</span><small class="attendance-kpi-period"></small>
+            </button>
+          </div>
+          <div data-attendance-tab="calendar" class="attendance-panel-grid">
+            <div class="panel-card">
+              <div class="attendance-performance-block" style="margin-top: 1rem;">
+                <div class="performance-chart" aria-label="Attendance chart">
+                  <div class="calendar-grid">
+                    <div class="calendar-header">
+                      <div class="month-nav">
+                        <button class="month-nav-button" id="prevMonthButton" type="button" aria-label="View previous month">←</button>
+                        <label class="month-select-wrap" for="attendanceMonthSelect">
+                          <select id="attendanceMonthSelect" class="month-select" aria-label="Select month"></select>
+                        </label>
+                        <button class="month-nav-button" id="nextMonthButton" type="button" aria-label="View next month">→</button>
+                      </div>
+                      <span id="attendanceMonthSummary">Attendance history for this month</span>
+                    </div>
+                    <div class="attendance-legend" aria-label="Attendance status legend"><span class="legend-present">Present</span><span class="legend-late">Late</span><span class="legend-absent">Absent</span><span class="legend-leave">On leave</span><span class="legend-undertime">Undertime</span><span class="legend-rest">No work</span><span class="legend-holiday">Philippine holiday</span></div>
+                    <div class="month-chart" id="monthChart" role="group" aria-label="Monthly attendance calendar"></div>
+                    <div class="attendance-agenda" id="attendanceAgenda" aria-label="Attendance by day"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div data-attendance-tab="time" class="time-mode-switch" id="timeModeSwitch" role="group" aria-label="Choose what to record">
+            <button type="button" data-mode="in" aria-pressed="true"><span class="time-mode-icon" aria-hidden="true">↓</span>Time In</button>
+            <button type="button" data-mode="out" aria-pressed="false"><span class="time-mode-icon" aria-hidden="true">↑</span>Time Out</button>
+          </div>
+          <div data-attendance-tab="time" class="hero-row capture-layout">
+            <div class="left-column">
+              <div class="page-card" style="margin: 0;">
+                <div class="at-head"><div class="at-clock"><strong id="atClock">--:--</strong><span id="atDate"></span></div></div>
+                <div class="page-card-header" style="margin-bottom: 0.8rem;">
+                  <div>
+                    <h3 style="margin-bottom: 0.25rem;" id="captureCardTitle">Attendance Capture</h3>
+                    <p class="text-small" style="margin: 0;" id="captureCardHint">Review your camera preview, then capture your attendance photo.</p>
+                  </div>
+                </div>
+                <div class="capture-guide"><span><b>01</b> Get camera ready</span><span><b>02</b> Capture your photo</span><span><b>03</b> Review &amp; confirm</span></div>
+                <form id="attendanceTimeForm">
+                  <div class="camera-shell">
+                    <div class="camera-shell-preview"><span class="capture-frame-label">CAMERA PREVIEW</span>
+                      <video id="attendanceVideo" autoplay playsinline muted></video>
+                    </div>
+                    <canvas id="attendanceCanvas" hidden></canvas>
+                  </div>
+                  <div id="imagePreviewModal" class="modal-overlay" style="display: none;">
+                    <div class="modal-card modal-card-large photo-confirmation-modal" role="dialog" aria-modal="true" aria-label="Captured image preview">
+                      <div class="modal-header">
+                        <div><span class="capture-eyebrow">REVIEW YOUR ATTENDANCE</span><h3>Photo confirmation</h3><p class="photo-review-hint">Check your photo and details before submitting.</p></div>
+                        <button type="button" class="modal-close" id="closeImagePreviewModal" aria-label="Close preview">×</button>
+                      </div>
+                      <div class="modal-body">
+                        <img id="imagePreviewModalImage" src="" alt="Full-size captured image preview" />
+                        <div class="photo-confirmation-meta" id="photoConfirmationMeta">
+                          <div class="photo-confirmation-meta-item">
+                            <span>Employee</span>
+                            <strong id="photoConfirmationEmployeeName">Employee User</strong>
+                          </div>
+                          <div class="photo-confirmation-meta-item">
+                            <span>Date</span>
+                            <strong id="photoConfirmationDate">--</strong>
+                          </div>
+                          <div class="photo-confirmation-meta-item">
+                            <span>Time</span>
+                            <strong id="photoConfirmationTime">--</strong>
+                          </div>
+                        </div>
+                        <p class="photo-confirmation-status" id="photoConfirmationStatus" role="status" aria-live="polite" hidden></p>
+                        <div class="hero-actions photo-confirmation-actions">
+                          <button type="button" id="retakePhotoBtn" class="btn btn-secondary">Retake</button>
+                          <button type="button" id="cancelPhotoBtn" class="btn btn-secondary">Cancel</button>
+                          <button type="button" id="confirmPhotoSubmitBtn" class="btn btn-primary">Confirm &amp; Submit</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="hero-actions">
+                    <button type="button" id="capturePhotoBtn" class="btn btn-secondary"><span aria-hidden="true">◎</span> Capture photo</button>
+                  </div>
+                  <input type="hidden" id="attendanceImageData" />
+                </form>
+                <p class="message" id="attendanceMessage"></p>
+              </div>
+              
+            </div>
+            <div class="hero-card hero-profile" style="width: 100%; margin: 0;">
+              <div class="at-person"><span class="at-avatar avatar-user" aria-hidden="true">E</span><div><strong id="atName">Employee</strong><span id="atMeta" hidden></span></div></div>
+              <section class="at-today" aria-labelledby="atTodayTitle"><h3 id="atTodayTitle">Today</h3><p class="at-shift" id="atShift"></p><ol class="at-steps" id="atSteps"></ol></section>
+              <div class="hero-profile-top">
+                <div>
+                  <span class="capture-eyebrow">EMPLOYEE DETAILS</span><h3 id="dashboardEmployeeName">Employee</h3>
+                </div>
+              </div>
+              <div class="hero-profile-grid">
+                <div class="hero-profile-item">
+                  <span>Employee number</span>
+                  <strong id="dashboardEmployeeNumber">Not assigned</strong>
+                </div>
+                <div class="hero-profile-separator" aria-hidden="true"></div>
+                <div class="hero-profile-item">
+                  <span>Date hired</span>
+                  <strong id="dashboardEmployeeDateHired">Not assigned</strong>
+                </div>
+                <div class="hero-profile-separator" aria-hidden="true"></div>
+                <div class="hero-profile-item">
+                  <span>Role</span>
+                  <strong id="dashboardEmployeeRole">Not specified</strong>
+                </div>
+                <div class="hero-profile-separator" aria-hidden="true"></div>
+                <div class="hero-profile-item">
+                  <span>Position</span>
+                  <strong id="dashboardEmployeePosition">Not assigned</strong>
+                </div>
+              </div>
+              <div class="page-card time-history-card">
+                <div class="page-card-header" style="margin-bottom: 0.75rem;">
+                  <div>
+                    <h3 style="margin-bottom: 0.2rem;">Today’s attendance</h3>
+                    <p class="text-small" style="margin: 0;">Your latest check-in and check-out, in one place.</p>
+                  </div>
+                </div>
+                <div id="timeInOutHistoryList" class="card-list"></div><div class="capture-tip"><strong>A clear photo makes a difference</strong><p>Face the camera, use good lighting, and review your photo before confirming your attendance.</p></div>
+              </div>
+            </div>
+          </div>
+          <div id="attendanceDetailModal" class="modal-overlay" hidden aria-hidden="true" style="display: none;">
+            <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="attendanceModalTitle">
+              <div class="modal-header">
+                <div><span class="attendance-detail-eyebrow">YOUR ATTENDANCE</span><h3 id="attendanceModalTitle">Attendance Detail</h3></div>
+                <button id="closeAttendanceModal" class="modal-close" type="button" aria-label="Close details">×</button>
+              </div>
+              <div id="attendanceModalBody" class="modal-body"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="/philippine-holidays.js"></script>
+    <script src="/employee-attendance-module.js?v=recent-1"></script>
+    <script src="/attendance-month-picker.js?v=navy-1"></script>
+        <script>
+      // The Time page records either direction; the switch picks which, and ?mode= preselects it.
+      (() => {
+        const group = document.getElementById('timeModeSwitch');
+        if (!group) return;
+        const buttons = [...group.querySelectorAll('button')];
+        const copy = {
+          in: {
+            hero: 'Start your shift with a secure attendance record and photo capture.',
+            title: 'Attendance Capture',
+            hint: 'Review your camera preview, then capture your time in photo.'
+          },
+          out: {
+            hero: 'End your shift securely with a photo that closes out your day.',
+            title: 'Attendance Closure',
+            hint: 'Review your camera preview, then capture your time out photo.'
+          }
+        };
+        let chosenByUser = false;
+        const apply = (mode) => {
+          buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+          group.dataset.mode = mode;
+          document.getElementById('captureHeroHint').textContent = copy[mode].hero;
+          document.getElementById('captureCardTitle').textContent = copy[mode].title;
+          document.getElementById('captureCardHint').textContent = copy[mode].hint;
+          window.refreshTimeCaptureView?.();
+        };
+        // The day the employee picked a side themselves - a tap, or the link's ?mode= - is kept in data-chosen-on: on a new
+        // day without a Time In, app.js puts a page still on Time Out back on Time In unless it was chosen that day
+        // (2026-12-02). The page moving on by itself (app.js clicks Time Out after a Time In) is not a choice.
+        const choose = (mode) => { chosenByUser = true; group.dataset.chosenOn = new Date().toDateString(); apply(mode); };
+        buttons.forEach((button) => button.addEventListener('click', (event) => {
+          if (event.isTrusted) choose(button.dataset.mode);
+          else apply(button.dataset.mode);
+        }));
+
+        const requested = new URLSearchParams(window.location.search).get('mode');
+        if (requested === 'in' || requested === 'out') choose(requested);
+        else apply('in');
+
+        // Once today's record is known, land on the step the employee still owes.
+        if (!chosenByUser) {
+          const settle = () => {
+            const list = document.getElementById('timeInOutHistoryList');
+            if (!list || chosenByUser) return;
+            const captured = document.getElementById('attendanceImageData');
+            if (captured && captured.value) return;
+            if (list.querySelector('[data-capture="in"] img')) apply('out');
+          };
+          setTimeout(settle, 1200);
+        }
+      })();
+    </script>
+    <script src="/app.js?v=slide-down-1"></script>
+    <script src="/attendance-navigation.js?v=hris-2"></script>
+    <script src="/attendance-time-web.js?v=phone-2"></script>
+    <script src="/attendance-time-phone.js?v=navy-2"></script>
+    <script src="/attendance-kpi-web.js?v=recent-1"></script>
+    <script src="/attendance-calendar-phone.js?v=navy-1"></script>
+    <script src="/attendance-day-web.js?v=dayhead-2"></script>
+    <script src="/attendance-day-phone.js?v=slide-down-1"></script>
+    <script src="/attendance-day-tags-web.js?v=1"></script>
+    <script src="/attendance-day-times-web.js?v=1"></script>
+  </body>
+</html>

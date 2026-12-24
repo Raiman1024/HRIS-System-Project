@@ -1,0 +1,204 @@
+/* ===== Payroll page: the employee table, redesigned for computers (2026-10-16) =====
+   Owner's request, with a picture of the table: "redesign this make it modern look and professional and add a separation
+   for the 15th and 30th so it can be identified immediately". The 15th and the 30th payroll each have a column of their
+   own: a tinted band in its colour - blue for the 15th, violet for the 30th - from its head (the payroll's name and its
+   payday) to the last row, set apart by a gap; each cell shows that payslip's take-home and where it stands (Signed,
+   Awaiting signature, Sign again, Not final yet, Not prepared). The month's total follows, with two bars in the
+   payrolls' colours. A narrower table folds the department under the name. Phones keep their card (data-phone parts;
+   the data-web parts are hidden there). Script: admin-payroll.js (renderTable). */
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page .payroll-salary-table [data-web] { display: none; }
+}
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page .payroll-salary-table :is(th, td)[data-phone],
+  html:root body.admin-payroll-page .payroll-salary-table .pt-dept-inline { display: none; }
+  html:root body.admin-payroll-page .payroll-directory .payroll-employee-list { container: ptable / inline-size; }
+
+  html:root body.admin-payroll-page .payroll-salary-table {
+    --pt-h1: #2f6fe4; --pt-h2: #0d9488; --pt-t1: color-mix(in srgb, var(--pt-h1) 6%, transparent); --pt-t2: color-mix(in srgb, var(--pt-h2) 6%, transparent);
+    --pt-gap: var(--py-surface); border-collapse: separate; border-spacing: 0;
+  }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-salary-table { --pt-h1: #7fa6ff; --pt-h2: #2dd4bf; --pt-t1: color-mix(in srgb, #4f7df0 11%, transparent); --pt-t2: color-mix(in srgb, #14b8a6 11%, transparent); }
+  html:root body.admin-payroll-page .payroll-salary-table [data-half="1"] { --pt-accent: var(--pt-h1); --pt-tint: var(--pt-t1); }
+  html:root body.admin-payroll-page .payroll-salary-table [data-half="2"] { --pt-accent: var(--pt-h2); --pt-tint: var(--pt-t2); }
+
+  /* rows: a little taller, the employee's column wide enough for the name */
+  html:root body.admin-payroll-page .payroll-salary-table :is(th, td) { padding: 13px 16px; }
+  html:root body.admin-payroll-page .payroll-salary-table thead th { vertical-align: bottom; padding-bottom: 12px; }
+  html:root body.admin-payroll-page .payroll-salary-table td.payroll-cell-employee { min-width: 220px; }
+
+  /* the 15th and the 30th: a band each, in its colour, set apart from its neighbours */
+  html:root body.admin-payroll-page .payroll-salary-table :is(th.pt-head, td.pt-half) { min-width: 156px; border-left: 8px solid var(--pt-gap); background: var(--pt-tint); }
+  html:root body.admin-payroll-page .payroll-salary-table th.pt-head { position: relative; padding-top: 16px; border-radius: 16px 16px 0 0; border-bottom-color: color-mix(in srgb, var(--pt-accent) 22%, var(--py-line)); }
+  html:root body.admin-payroll-page .payroll-salary-table th.pt-head::before { content: ''; position: absolute; top: 0; left: 14px; right: 14px; height: 3px; border-radius: 0 0 4px 4px; background: var(--pt-accent); }
+  html:root body.admin-payroll-page .payroll-salary-table tbody tr:last-child td.pt-half { border-radius: 0 0 16px 16px; }
+  html:root body.admin-payroll-page .payroll-salary-table tbody td.pt-half { border-bottom-color: color-mix(in srgb, var(--pt-accent) 12%, var(--py-line)); }
+  html:root body.admin-payroll-page .payroll-salary-table tbody tr:hover td.pt-half { background: color-mix(in srgb, var(--pt-accent) 11%, transparent); }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-head-in { display: grid; gap: 4px; }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-head-in b { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .07em; color: var(--pt-accent); }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-head-in b::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--pt-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pt-accent) 22%, transparent); }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-head-in small { font-size: 11.5px; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--py-muted); }
+
+  /* a payslip: its take-home, and where it stands */
+  html:root body.admin-payroll-page .payroll-salary-table .pt-slip { display: grid; justify-items: start; gap: 5px; }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-amt { font-size: 15px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; color: var(--py-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-amt.is-negative { color: #c8385d; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-salary-table .pt-amt.is-negative { color: #f0879e; }
+  html:root body.admin-payroll-page .payroll-salary-table :is(.pt-slip:is([data-state="none"], [data-state="unknown"]) .pt-amt, .pt-amt.is-empty) { font-weight: 600; color: var(--py-muted); }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-state { --pt-c: var(--py-muted); display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--pt-c) 12%, transparent); color: var(--pt-c); font-size: 11.5px; font-weight: 750; line-height: 1.3; white-space: nowrap; }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-state i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  html:root body.admin-payroll-page .payroll-salary-table [data-state="signed"] .pt-state { --pt-c: #0f8a62; }
+  html:root body.admin-payroll-page .payroll-salary-table [data-state="unsigned"] .pt-state { --pt-c: #b26b00; }
+  html:root body.admin-payroll-page .payroll-salary-table [data-state="changed"] .pt-state { --pt-c: #c8385d; }
+  html:root body.admin-payroll-page .payroll-salary-table [data-state="open"] .pt-state { --pt-c: #4c5f86; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-salary-table [data-state="signed"] .pt-state { --pt-c: #5fcf9f; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-salary-table [data-state="unsigned"] .pt-state { --pt-c: #f2b45a; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-salary-table [data-state="changed"] .pt-state { --pt-c: #f0879e; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-salary-table [data-state="open"] .pt-state { --pt-c: #a9b8d6; }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-slip:is([data-state="none"], [data-state="unknown"]) .pt-state { padding: 2px 9px 2px 7px; background: none; box-shadow: inset 0 0 0 1px var(--py-line); font-weight: 650; }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-slip:is([data-state="none"], [data-state="unknown"]) .pt-state i { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+
+  /* a row opens its payslip of the chosen cutoff (2026-10-16; the Month total and View payroll went): a pointer and the
+     row's tint on hover (the arrow at its end went the same day); a row without a payslip for that cutoff stays still */
+  html:root body.admin-payroll-page .payroll-salary-table tbody tr[data-pt-open] { cursor: pointer; outline: none; }
+  html:root body.admin-payroll-page .payroll-salary-table tbody tr:not([data-pt-open]):hover,
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-salary-table tbody tr:not([data-pt-open]):hover { background: transparent; }
+  html:root body.admin-payroll-page .payroll-salary-table tbody tr:not([data-pt-open]):hover td.pt-half { background: var(--pt-tint); }
+  html:root body.admin-payroll-page .payroll-salary-table tbody tr[data-pt-open]:focus-visible { background: color-mix(in srgb, var(--py-brand) 6%, transparent); }
+  html:root body.admin-payroll-page .payroll-salary-table tbody tr[data-pt-open]:focus-visible td.pt-half { background: color-mix(in srgb, var(--pt-accent) 11%, transparent); }
+  /* the payroll's band: the last column, only as wide as it needs (owner, 2026-10-16: "can you small the color in the 15th
+     payroll? at make it at the end of it"); the employee's column takes the room left */
+  html:root body.admin-payroll-page .payroll-salary-table :is(th.pt-head, td.pt-half) { width: 1%; min-width: 0; padding-left: 18px; padding-right: 22px; white-space: nowrap; }
+  html:root body.admin-payroll-page .payroll-salary-table td.pt-half .pt-slip { min-width: 156px; }
+  html:root body.admin-payroll-page .payroll-salary-table td.payroll-cell-dept { width: 1%; padding-right: 28px; white-space: nowrap; }
+
+  /* the department, a quiet chip */
+  html:root body.admin-payroll-page .payroll-salary-table .payroll-dept { padding: 4px 11px; font-size: 12px; font-weight: 700; }
+
+  /* a much narrower table: the position under the name, in place of the email */
+  @container ptable (max-width: 640px) {
+    html:root body.admin-payroll-page .payroll-salary-table :is(th.pt-dept-th, td.payroll-cell-dept),
+    html:root body.admin-payroll-page .payroll-salary-table .payroll-employee-meta { display: none; }
+    html:root body.admin-payroll-page .payroll-salary-table .pt-dept-inline { display: block; overflow: hidden; font-size: 12.5px; font-weight: 600; color: var(--py-muted); text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize; }
+    html:root body.admin-payroll-page .payroll-salary-table td.payroll-cell-employee { min-width: 190px; }
+  }
+  @container ptable (max-width: 800px) {
+    html:root body.admin-payroll-page .payroll-salary-table :is(th, td) { padding-left: 12px; padding-right: 12px; }
+    html:root body.admin-payroll-page .payroll-salary-table :is(th.pt-head, td.pt-half) { min-width: 132px; border-left-width: 6px; }
+    html:root body.admin-payroll-page .payroll-salary-table td.payroll-cell-employee { min-width: 160px; }
+    html:root body.admin-payroll-page .payroll-salary-table .pt-state { gap: 5px; padding: 2px 8px 2px 7px; font-size: 11px; }
+  }
+}
+
+/* ===== 15th payroll | 30th payroll: tabs above the table (2026-10-16) =====
+   Owner's request: "can you make a button for the 15th and 30th on the dashboard?", then with a picture of Pay setup's
+   Automatic | Manual tabs: "like this one". The same look as those tabs: a soft track, a highlight that slides to the
+   chosen one, a tile (15 / 30, blue / violet when chosen), the payroll's name with how many payslips are prepared (green
+   all, amber some, grey none) and its payday. The table shows the chosen payroll's column. Computers only. */
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tabs { display: none; }
+}
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tabs { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 2px 0 16px; padding: 5px; border-radius: 18px; background: var(--py-soft); box-shadow: inset 0 0 0 1px var(--py-line); }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tabs:empty { display: none; }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tabs-glider { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 8px); border-radius: 13px; background: var(--py-surface); box-shadow: 0 1px 2px rgba(15, 23, 42, .10), 0 8px 18px -12px rgba(15, 23, 42, .42), inset 0 0 0 1px var(--py-line); pointer-events: none; transition: transform .34s cubic-bezier(.2, .8, .2, 1); }
+  html:root[data-theme=dark] body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tabs-glider { box-shadow: inset 0 0 0 1px var(--py-line); }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tabs[data-at="2"] .pt-tabs-glider { transform: translateX(calc(100% + 6px)); }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab,
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab:is(:hover, :focus, :focus-visible, :active),
+  html:root[data-theme=dark] body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab,
+  html:root[data-theme=dark] body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab:is(:hover, :focus, :focus-visible, :active) {
+    position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-width: 0; height: auto; min-height: 56px; margin: 0; padding: 8px 14px 8px 10px;
+    border: 0; border-radius: 13px; background: none; box-shadow: none; color: var(--py-muted); font: inherit; text-align: left; transform: none; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; transition: color .2s ease, background-color .2s ease;
+  }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab:not([aria-selected="true"]):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--py-ink) 4%, transparent); color: var(--py-ink); }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab[aria-selected="true"] { color: var(--py-ink); cursor: default; }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab > i { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: color-mix(in srgb, var(--py-ink) 8%, transparent); color: var(--py-muted); font-size: 14px; font-style: normal; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; transition: background .25s ease, color .25s ease, transform .25s cubic-bezier(.2, .8, .2, 1); }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab:not([aria-selected="true"]):hover > i { transform: scale(1.07); }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab[data-pt-half="1"][aria-selected="true"] > i { background: linear-gradient(135deg, #4b8df8 0%, #2f5fe0 100%); color: #fff; box-shadow: 0 8px 16px -10px #2f5fe0; }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab[data-pt-half="2"][aria-selected="true"] > i { background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%); color: #fff; box-shadow: 0 8px 16px -10px #0d9488; }
+  html:root[data-theme=dark] body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab[data-pt-half="1"][aria-selected="true"] > i { background: linear-gradient(135deg, #3d6fd6 0%, #2a4fb3 100%); box-shadow: none; }
+  html:root[data-theme=dark] body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab[data-pt-half="2"][aria-selected="true"] > i { background: linear-gradient(135deg, #14b8a6 0%, #0f766e 100%); box-shadow: none; }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab > span { display: grid; gap: 2px; min-width: 0; }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab b { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab small { overflow: hidden; font-size: 12px; font-weight: 600; color: var(--py-muted); text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab em { flex: none; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; font-style: normal; letter-spacing: .02em; white-space: nowrap; }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab em[data-state="done"] { background: color-mix(in srgb, var(--py-green) 16%, transparent); color: color-mix(in srgb, var(--py-green) 88%, var(--py-ink)); }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab em[data-state="partial"] { background: color-mix(in srgb, var(--py-amber) 18%, transparent); color: color-mix(in srgb, var(--py-amber) 82%, var(--py-ink)); }
+  html:root body.admin-payroll-page :is(.payroll-directory, #payrollHistoryDialog) .pt-tab em[data-state="none"] { background: color-mix(in srgb, var(--py-ink) 10%, transparent); color: var(--py-muted); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root body.admin-payroll-page .payroll-directory :is(.pt-tabs-glider, .pt-tab, .pt-tab > i) { transition: none; }
+}
+
+/* (the position in place of the department, 2026-10-16: none typed reads "No position", quieter) */
+html:root body.admin-payroll-page :is(.payroll-dept, .pt-dept-inline).is-empty { color: var(--py-muted); font-style: italic; font-weight: 600; text-transform: none; }
+
+/* ===== Position and Date hired, side by side and aligned (2026-10-16) =====
+   Owner's request: "add it also the employee date of hired and align the position and the date of hired". Two columns
+   of the same width before the payroll's band, their headings and contents starting at the same line; the date with a
+   small calendar tile ("Not on file", quieter, when there is none). Below 640px both fold under the name. Computers only. */
+@media (min-width: 701px) {
+  /* (the room the payroll's band leaves is shared - Employee 40%, Position 30%, Date hired 30% - so no big gap opens
+     between them on a wide screen: owner asked 2026-10-16) */
+  html:root body.admin-payroll-page .payroll-salary-table td.payroll-cell-employee { width: 40%; }
+  html:root body.admin-payroll-page .payroll-salary-table :is(th.pt-dept-th, td.payroll-cell-dept, th.pt-hired-th, td.pt-hired-cell) { width: 30%; min-width: 0; padding-left: 16px; padding-right: 20px; text-align: left; white-space: nowrap; }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-hired { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--py-ink); font-variant-numeric: tabular-nums; }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-hired i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--py-brand) 11%, transparent); color: var(--py-brand); }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-hired i svg { width: 14px; height: 14px; }
+  html:root body.admin-payroll-page .payroll-salary-table .pt-hired.is-empty { font-style: italic; font-weight: 600; color: var(--py-muted); }
+  @container ptable (max-width: 800px) {
+    html:root body.admin-payroll-page .payroll-salary-table :is(th.pt-dept-th, td.payroll-cell-dept, th.pt-hired-th, td.pt-hired-cell) { padding-left: 10px; padding-right: 10px; }
+  }
+  @container ptable (max-width: 640px) {
+    html:root body.admin-payroll-page .payroll-salary-table :is(th.pt-hired-th, td.pt-hired-cell) { display: none; }
+  }
+}
+
+/* ===== The switch and the column names in the dashboard-picture style (owner 2026-12-04, a picture of the Payroll page:
+   "redesign this one too"; chose "Teal switch + navy row") =====
+   15th payroll | 30th payroll as two separate buttons, each half the width with a gap between: the chosen one teal with
+   white words (its 15 / 30 tile and its "x of 12 prepared" chip in light glass), the other white with a hairline (no
+   sliding highlight). The table's column names on a navy row with light words (one gradient across the row: it is
+   drawn on the row, so it runs on across the cells); the payroll's column head navy too, its name white and its dot in
+   its colour, the band under it as before. Computers only; the Payroll history window's tabs keep their look. */
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) { gap: 12px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  html:root body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tabs-glider { display: none; }
+  html:root body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab,
+  html:root body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab:is(:hover, :focus, :focus-visible, :active) {
+    min-height: 62px; padding: 10px 16px 10px 12px; border-radius: 16px; background: var(--py-surface); color: var(--py-muted);
+    box-shadow: inset 0 0 0 1px var(--py-line), 0 1px 2px #0f1e3d0a, 0 14px 30px -24px #0f1e3d66;
+    transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
+  }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab,
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab:is(:hover, :focus, :focus-visible, :active) { box-shadow: inset 0 0 0 1px var(--py-line); }
+  html:root body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab:not([aria-selected="true"]):hover {
+    background: color-mix(in srgb, #0d9488 6%, var(--py-surface)); color: var(--py-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, #0d9488 35%, var(--py-line));
+  }
+  html:root body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab[aria-selected="true"],
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab[aria-selected="true"] {
+    background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; box-shadow: 0 10px 22px -14px #0d9488;
+  }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab[aria-selected="true"] { box-shadow: none; }
+  html:root body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab:focus-visible { outline-color: #5eead4; }
+  html:root body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab[aria-selected="true"] > i,
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab[aria-selected="true"] > i { background: #ffffff26; color: #fff; box-shadow: inset 0 0 0 1px #ffffff33; }
+  html:root body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab[aria-selected="true"] small { color: #ccfbf1; }
+  html:root body.admin-payroll-page .payroll-directory .pt-tabs:not(#_) .pt-tab[aria-selected="true"] em[data-state] { background: #ffffff26; color: #fff; }
+
+  html:root body.admin-payroll-page .payroll-directory .payroll-salary-table:not(#_) thead tr { background: linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-directory .payroll-salary-table:not(#_) thead tr { background: linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.admin-payroll-page .payroll-directory .payroll-salary-table:not(#_) thead th {
+    padding-top: 14px; padding-bottom: 14px; vertical-align: middle; border-bottom: 0; background: transparent; color: #c9d6ea;
+  }
+  html:root body.admin-payroll-page .payroll-directory .payroll-salary-table:not(#_) thead th:first-child { border-radius: 14px 0 0 14px; }
+  html:root body.admin-payroll-page .payroll-directory .payroll-salary-table:not(#_) thead th.pt-head { border-left-color: transparent; border-radius: 0 14px 14px 0; }
+  html:root body.admin-payroll-page .payroll-directory .payroll-salary-table:not(#_) thead th.pt-head::before { display: none; }
+  html:root body.admin-payroll-page .payroll-directory .payroll-salary-table:not(#_) thead th.pt-head[data-half="1"] { --pt-dot: #7fa6ff; }
+  html:root body.admin-payroll-page .payroll-directory .payroll-salary-table:not(#_) thead th.pt-head[data-half="2"] { --pt-dot: #5eead4; }
+  html:root body.admin-payroll-page .payroll-directory .payroll-salary-table:not(#_) .pt-head-in b { color: #fff; }
+  html:root body.admin-payroll-page .payroll-directory .payroll-salary-table:not(#_) .pt-head-in b::before { background: var(--pt-dot); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pt-dot) 30%, transparent); }
+  html:root body.admin-payroll-page .payroll-directory .payroll-salary-table:not(#_) .pt-head-in small { color: #b9c6db; }
+}

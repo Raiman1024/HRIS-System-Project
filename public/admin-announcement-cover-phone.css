@@ -1,0 +1,83 @@
+/* Phones: the admin's announcement window in the employee's design, "Cover + pinned action" (owner 2026-10-28, with a
+   picture of the admin's window: "in the admin side of the announcement what i want is the same design in the employee but
+   difference function of it only the design"). As announcement-cover-phone.css draws the employee's:
+   - a cover in the "My attendance" banner's look: the type badge, the title big in white, the date (and the
+     acknowledgement / vote counts) as chips;
+   - the message in large, easy-to-read text, then the file, the poll results and who acknowledged it;
+   - the admin's buttons pinned to the foot of the sheet: Edit as the full-width gradient button, Delete quiet under it.
+   What they do is unchanged (app.js, admin-announcement-sheet.js). Admin Announcements and the Overview's Events tab;
+   computers keep their window. */
+@media (max-width: 700px) {
+  /* ----- the sheet ----- */
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) {
+    --ac-grad: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    scrollbar-width: none;
+  }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) { --ac-grad: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  /* (no scrollbar drawn, as on the employee's sheet - it still scrolls - so the cover meets both edges) */
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_)::-webkit-scrollbar { display: none; }
+  /* the grab handle, white over the cover */
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_)::before { top: 9px; background: #fff; opacity: .6; }
+
+  /* ----- the cover ----- */
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .leave-dialog-head {
+    padding: 32px 18px 22px; border: 0; color: #fff;
+    background: radial-gradient(circle at 100% 0%, #ffffff2e 0 90px, transparent 91px), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), var(--ac-grad);
+  }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .leave-dialog-head small {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 0; border-radius: 999px;
+    background: #ffffff2b; box-shadow: inset 0 0 0 1px #ffffff40; color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .leave-dialog-head small::before {
+    content: ''; width: 13px; height: 13px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z'/%3E%3Cpath d='M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .leave-dialog-head h3 {
+    margin: 12px 0 14px; color: #fff; font-size: 27px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; overflow-wrap: anywhere;
+  }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .as-chips { gap: 8px; }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) :is(.admin-announcement-meta, .as-chip:not([hidden])) {
+    display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 11px; border: 0; border-radius: 999px;
+    background: #ffffff24; box-shadow: none; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.2;
+  }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .admin-announcement-meta svg { width: 13px; height: 13px; color: #fff; }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .as-chip::before { background: #fff; }
+
+  /* ----- the message, the file, the poll results, who acknowledged ----- */
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .leave-dialog-content { gap: 22px; padding: 22px 18px 10px; }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .admin-announcement-section:not(.announcement-replies-column):not(:has(#adminAnnouncementPoll)) > p {
+    margin: 0 2px; color: var(--as-text); font-size: 16.5px; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere;
+  }
+
+  /* ----- the admin's buttons, pinned to the foot of the sheet ----- */
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .admin-announcement-footer {
+    position: sticky; bottom: 0; z-index: 4; margin: 14px 0 0; padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
+    border: 0; border-top: 1px solid var(--as-border); background: var(--as-surface); box-shadow: 0 -14px 26px -20px #06122680;
+  }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .admin-announcement-footer-actions { gap: 10px; }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .announcement-edit,
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .announcement-edit:is(:hover, :focus, :active) {
+    display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 52px; margin: 0; padding: 0 18px;
+    border: 0; border-radius: 16px; background: var(--ac-grad); color: #fff; font: inherit; font-size: 16px; font-weight: 800; letter-spacing: -.01em;
+    box-shadow: 0 12px 24px -14px #0f766e; -webkit-tap-highlight-color: transparent;
+  }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .announcement-edit::before {
+    content: ''; flex: none; width: 20px; height: 20px; border-radius: 50%;
+    background: #ffffff33 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3C/svg%3E") center / 12px no-repeat;
+  }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .announcement-edit:active { transform: scale(.98); }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .announcement-edit:focus { outline: none; }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .announcement-edit:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .announcement-delete { min-height: 48px; border-radius: 16px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .announcement-edit:active { transform: none; }
+}
+
+/* ===== Phones: the cover in the Pay setup window's background (2026-10-28) =====
+   Owner, with a picture of Pay setup's header: "can you do on the window header on the announcement in the admin the background is the same on the photo". Its gradient
+   and corner circle (admin-payroll.css #paySetupDialog .pst-head; every admin window's head on computers, page-hero.css). */
+@media (max-width: 700px) {
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .leave-dialog-head { background: radial-gradient(circle at 100% 0, #ffffff24 0 110px, transparent 111px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_) .leave-dialog-head { background: radial-gradient(circle at 100% 0, #ffffff1a 0 110px, transparent 111px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+}

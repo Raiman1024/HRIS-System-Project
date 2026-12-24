@@ -1,0 +1,193 @@
+/* Employees page: the Set status menu, "Navy head + status rows" (owner, 2026-12-09: a picture of the menu + "redesign
+   this both mobile and web version"; chose "A: Navy head + rows" and, on phones, "Dim layer, tap closes").
+   - a navy head: a teal calendar tile, "Set status", the day (Today · Wed, Dec 9) and its status now (auto or set by admin);
+   - each status a row with its icon in its own colour, the status now tinted and ticked;
+   - Time in / out a teal row with Adjust (Adjusted: a filled teal tag); Clear override at the foot.
+   Computers: a small card beside the day's status (placed by the page's script). Phones (700px and narrower): a sheet
+   from the bottom, its navy top straight at its foot, over a dim layer that only closes it. Loaded after the page's own
+   older menu rules, which this file overrides. */
+html body.admin-employees-page {
+  --sm-card: #fff; --sm-line: #e5e9f2; --sm-ink: #0f1e3d; --sm-muted: #6b7a93; --sm-hover: #f3f6fb;
+  --sm-teal: #0d9488; --sm-teal-ink: #0f766e; --sm-teal-soft: #effaf8; --sm-teal-line: #bfe6e0; --sm-teal-hover: #e1f5f1;
+  --sm-navy: radial-gradient(80% 140% at 100% 0%, #14b8a633 0%, transparent 60%), linear-gradient(120deg, #0f1e3d 0%, #12306a 58%, #0f5f6b 100%);
+  --sm-shadow: 0 26px 50px -20px rgba(15, 30, 61, 0.42), 0 3px 10px rgba(15, 30, 61, 0.1);
+}
+html[data-theme=dark] body.admin-employees-page {
+  --sm-card: #13233f; --sm-line: #2b3e63; --sm-ink: #eef3ff; --sm-muted: #a6b5cd; --sm-hover: #1b2e52;
+  --sm-teal: #2dd4bf; --sm-teal-ink: #5eead4; --sm-teal-soft: #11303f; --sm-teal-line: #1f5a5f; --sm-teal-hover: #153b4b;
+  --sm-navy: radial-gradient(80% 140% at 100% 0%, #14b8a626 0%, transparent 60%), linear-gradient(120deg, #0a1834 0%, #10264d 58%, #0f3b56 100%);
+  --sm-shadow: 0 26px 50px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px #ffffff0a;
+}
+
+/* each status's own colour (lighter in dark mode) */
+html body.admin-employees-page .pa-status-menu [data-status-choice="Present"] { --sm-tone: #15803d; }
+html body.admin-employees-page .pa-status-menu [data-status-choice="Late"] { --sm-tone: #b45309; }
+html body.admin-employees-page .pa-status-menu [data-status-choice="Half Day"] { --sm-tone: #6d28d9; }
+html body.admin-employees-page .pa-status-menu [data-status-choice="Undertime"] { --sm-tone: #c2410c; }
+html body.admin-employees-page .pa-status-menu [data-status-choice="Absent"] { --sm-tone: #b91c1c; }
+html[data-theme=dark] body.admin-employees-page .pa-status-menu [data-status-choice="Present"] { --sm-tone: #4ade80; }
+html[data-theme=dark] body.admin-employees-page .pa-status-menu [data-status-choice="Late"] { --sm-tone: #fbbf24; }
+html[data-theme=dark] body.admin-employees-page .pa-status-menu [data-status-choice="Half Day"] { --sm-tone: #a78bfa; }
+html[data-theme=dark] body.admin-employees-page .pa-status-menu [data-status-choice="Undertime"] { --sm-tone: #fb923c; }
+html[data-theme=dark] body.admin-employees-page .pa-status-menu [data-status-choice="Absent"] { --sm-tone: #f87171; }
+
+/* the card */
+html body.admin-employees-page .pa-status-menu {
+  width: 268px; min-width: 0; padding: 0; gap: 0; overflow: hidden;
+  background: var(--sm-card); border: 1px solid var(--sm-line); border-radius: 18px; box-shadow: var(--sm-shadow);
+  color: var(--sm-ink); animation: sm-pop 0.16s ease-out both;
+}
+html body.admin-employees-page .pa-status-menu[hidden],
+html body.admin-employees-page .pa-status-scrim[hidden] { display: none !important; }
+html body.admin-employees-page .pa-status-scrim { display: none; }
+@keyframes sm-pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+
+/* the navy head */
+html body.admin-employees-page .pa-status-menu-head {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--sm-navy); color: #fff;
+}
+html body.admin-employees-page .pa-status-menu-day-ico {
+  flex: 0 0 auto; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+  background: #2dd4bf24; border: 1px solid #5eead459; color: #5eead4;
+}
+html body.admin-employees-page .pa-status-menu svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html body.admin-employees-page .pa-status-menu-day-ico svg { width: 20px; height: 20px; }
+html body.admin-employees-page .pa-status-menu-head-text { min-width: 0; }
+html body.admin-employees-page .pa-status-menu .pa-status-menu-label,
+html[data-theme=dark] body.admin-employees-page .pa-status-menu .pa-status-menu-label {
+  padding: 0; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #9fe3d8;
+}
+html body.admin-employees-page .pa-status-menu-day { font-size: 1.02rem; font-weight: 800; line-height: 1.25; color: #fff; }
+html body.admin-employees-page .pa-status-menu-now { margin-top: 1px; font-size: 0.74rem; font-weight: 600; color: #c9d7ee; }
+html body.admin-employees-page .pa-status-menu-now:empty { display: none; }
+
+/* the rows */
+html body.admin-employees-page .pa-status-menu-body { display: flex; flex-direction: column; gap: 2px; padding: 8px; }
+html body.admin-employees-page .pa-status-menu .pa-status-menu-body button,
+html[data-theme=dark] body.admin-employees-page .pa-status-menu .pa-status-menu-body button {
+  width: 100%; min-height: 40px; margin: 0; display: flex; align-items: center; gap: 10px; padding: 6px 8px;
+  border: 1px solid transparent; border-radius: 11px; background: transparent; box-shadow: none; transform: none;
+  color: var(--sm-ink); font-size: 0.86rem; font-weight: 650; text-align: left; line-height: 1.2; cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+html body.admin-employees-page .pa-status-menu .pa-status-menu-body button:hover,
+html[data-theme=dark] body.admin-employees-page .pa-status-menu .pa-status-menu-body button:hover { background: var(--sm-hover); transform: none; }
+html body.admin-employees-page .pa-status-menu .pa-status-menu-body button:focus-visible { outline: 2px solid var(--sm-teal); outline-offset: 1px; }
+html body.admin-employees-page .pa-status-menu-ico {
+  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--sm-tone, var(--sm-teal)) 14%, transparent); color: var(--sm-tone, var(--sm-teal));
+}
+html body.admin-employees-page .pa-status-menu-ico svg { width: 16px; height: 16px; stroke-width: 2.3; }
+html body.admin-employees-page .pa-status-menu-name { flex: 1; min-width: 0; }
+html body.admin-employees-page .pa-status-menu-tick { display: none; color: var(--sm-tone); }
+html body.admin-employees-page .pa-status-menu-tick svg { width: 18px; height: 18px; stroke-width: 2.4; }
+
+/* the status now: tinted, ticked */
+html body.admin-employees-page .pa-status-menu .pa-status-menu-body button.is-now,
+html[data-theme=dark] body.admin-employees-page .pa-status-menu .pa-status-menu-body button.is-now,
+html body.admin-employees-page .pa-status-menu .pa-status-menu-body button.is-now:hover,
+html[data-theme=dark] body.admin-employees-page .pa-status-menu .pa-status-menu-body button.is-now:hover {
+  background: color-mix(in srgb, var(--sm-tone) 9%, var(--sm-card)); border-color: color-mix(in srgb, var(--sm-tone) 30%, transparent);
+}
+html body.admin-employees-page .pa-status-menu-choice.is-now .pa-status-menu-tick { display: grid; }
+
+/* Time in / out: a teal row */
+html body.admin-employees-page .pa-status-menu .pa-status-menu-body button.pa-status-menu-time,
+html[data-theme=dark] body.admin-employees-page .pa-status-menu .pa-status-menu-body button.pa-status-menu-time {
+  margin-top: 6px; background: var(--sm-teal-soft); border-color: var(--sm-teal-line); color: var(--sm-teal-ink);
+}
+html body.admin-employees-page .pa-status-menu .pa-status-menu-body button.pa-status-menu-time:hover,
+html[data-theme=dark] body.admin-employees-page .pa-status-menu .pa-status-menu-body button.pa-status-menu-time:hover { background: var(--sm-teal-hover); }
+html body.admin-employees-page .pa-status-menu-tag {
+  flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: var(--sm-card); border: 1px solid var(--sm-teal-line);
+  color: var(--sm-teal-ink); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.02em;
+}
+html body.admin-employees-page .pa-status-menu-tag.is-adjusted { background: var(--sm-teal); border-color: transparent; color: #fff; }
+html[data-theme=dark] body.admin-employees-page .pa-status-menu-tag.is-adjusted { color: #062a26; }
+
+/* Clear override: quiet, at the foot (stronger when the day has an admin's status) */
+html body.admin-employees-page .pa-status-menu .pa-status-menu-body button.pa-status-menu-clear,
+html[data-theme=dark] body.admin-employees-page .pa-status-menu .pa-status-menu-body button.pa-status-menu-clear {
+  margin-top: 6px; min-height: 36px; justify-content: center; gap: 6px; border-top-color: var(--sm-line);
+  border-radius: 0 0 11px 11px; color: var(--sm-muted); font-size: 0.76rem; font-weight: 600;
+}
+html body.admin-employees-page .pa-status-menu .pa-status-menu-body button.pa-status-menu-clear.is-override,
+html[data-theme=dark] body.admin-employees-page .pa-status-menu .pa-status-menu-body button.pa-status-menu-clear.is-override { color: var(--sm-ink); }
+html body.admin-employees-page .pa-status-menu-clear svg { width: 14px; height: 14px; flex: 0 0 auto; }
+
+/* Phones: a sheet from the bottom over a dim layer */
+@media (max-width: 700px) {
+  html body.admin-employees-page .pa-status-scrim {
+    display: block; position: fixed; inset: 0; z-index: 2099; background: rgba(7, 17, 39, 0.5);
+    animation: sm-fade 0.18s ease-out both; -webkit-tap-highlight-color: transparent;
+  }
+  html body.admin-employees-page .pa-status-menu {
+    left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-height: 88vh; overflow-y: auto;
+    border: 0; border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: sm-rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  html body.admin-employees-page .pa-status-menu-head { position: relative; gap: 14px; padding: 24px 20px 18px; }
+  /* the pull handle, on the sheet over its head (2026-12-09: the head's own layers carry the teal boxes, below) */
+  html body.admin-employees-page .pa-status-menu::before {
+    content: ''; position: absolute; top: 9px; left: 50%; z-index: 3; width: 40px; height: 4px; margin-left: -20px;
+    border-radius: 999px; background: #ffffff59; pointer-events: none;
+  }
+  html body.admin-employees-page .pa-status-menu-day-ico { width: 46px; height: 46px; border-radius: 13px; }
+  html body.admin-employees-page .pa-status-menu-day-ico svg { width: 23px; height: 23px; }
+  html body.admin-employees-page .pa-status-menu .pa-status-menu-label,
+  html[data-theme=dark] body.admin-employees-page .pa-status-menu .pa-status-menu-label { font-size: 0.72rem; }
+  html body.admin-employees-page .pa-status-menu-day { font-size: 1.2rem; }
+  html body.admin-employees-page .pa-status-menu-now { font-size: 0.84rem; }
+  html body.admin-employees-page .pa-status-menu-body { gap: 4px; padding: 12px 14px 14px; }
+  html body.admin-employees-page .pa-status-menu .pa-status-menu-body button,
+  html[data-theme=dark] body.admin-employees-page .pa-status-menu .pa-status-menu-body button {
+    min-height: 52px; gap: 12px; padding: 8px 12px; border-radius: 14px; font-size: 1rem;
+  }
+  html body.admin-employees-page .pa-status-menu-ico { width: 36px; height: 36px; border-radius: 11px; }
+  html body.admin-employees-page .pa-status-menu-ico svg { width: 19px; height: 19px; }
+  html body.admin-employees-page .pa-status-menu-tick svg { width: 21px; height: 21px; }
+  html body.admin-employees-page .pa-status-menu .pa-status-menu-body button.pa-status-menu-time,
+  html[data-theme=dark] body.admin-employees-page .pa-status-menu .pa-status-menu-body button.pa-status-menu-time { margin-top: 8px; min-height: 54px; }
+  html body.admin-employees-page .pa-status-menu-tag { padding: 4px 11px; font-size: 0.76rem; }
+  html body.admin-employees-page .pa-status-menu .pa-status-menu-body button.pa-status-menu-clear,
+  html[data-theme=dark] body.admin-employees-page .pa-status-menu .pa-status-menu-body button.pa-status-menu-clear {
+    min-height: 48px; margin-top: 8px; border-radius: 0; font-size: 0.86rem;
+  }
+  html body.admin-employees-page .pa-status-menu-clear svg { width: 16px; height: 16px; }
+}
+@keyframes sm-fade { from { opacity: 0; } }
+@keyframes sm-rise { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  html body.admin-employees-page .pa-status-menu,
+  html body.admin-employees-page .pa-status-scrim { animation: none; }
+}
+
+/* ===== Phones: the sheet pulled down to close, and the 3D blocks on its navy top (owner, 2026-12-09, pictures of the
+   sheet, the Adjust time window and the 3D blocks: "the slide down on the mobile version is bug fix it, removed the cancel
+   button only slide down for cancel removed the x button as well and add this one also"; chose "Both windows") =====
+   The pull itself: admin-employees-mobile.js. Here: nothing behind the sheet moves - a drag on the dim layer, or a scroll
+   that reaches the end of the sheet's list, stays where it is (the page closes the menu on a scroll of its own); the head
+   has the 3D blocks on the right, the two teal boxes floating, the same size as the other phone windows'
+   (employees-sheet-heads-phone.css), and the words keep clear of them. */
+@media (max-width: 700px) {
+  html body.admin-employees-page .pa-status-scrim:not(#_) { touch-action: none; }
+  html body.admin-employees-page .pa-status-menu:not(#_) { overscroll-behavior: contain; }
+  html body.admin-employees-page .pa-status-menu:not(#_) .pa-status-menu-head {
+    --sh-bw: clamp(64px, 21.4vw, 80px); --sh-wb: right 16px center / var(--sh-bw) auto no-repeat;
+    isolation: isolate; overflow: hidden; padding-right: calc(var(--sh-bw) + 28px);
+    background: var(--ph-blocks) var(--sh-wb), radial-gradient(70% 120% at 0% 100%, #14b8a638 0%, transparent 62%), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+  }
+  html[data-theme=dark] body.admin-employees-page .pa-status-menu:not(#_) .pa-status-menu-head {
+    background: var(--ph-blocks) var(--sh-wb), radial-gradient(70% 120% at 0% 100%, #2dd4bf1f 0%, transparent 62%), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+  }
+  html body.admin-employees-page .pa-status-menu:not(#_) .pa-status-menu-head::before,
+  html body.admin-employees-page .pa-status-menu:not(#_) .pa-status-menu-head::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ph-teal-a) var(--sh-wb); pointer-events: none;
+  }
+  html body.admin-employees-page .pa-status-menu:not(#_) .pa-status-menu-head::after { background-image: var(--ph-teal-b); }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html body.admin-employees-page .pa-status-menu:not(#_) .pa-status-menu-head::before { animation: sm-float 1.8s ease-in-out .5s infinite alternate both; }
+  html body.admin-employees-page .pa-status-menu:not(#_) .pa-status-menu-head::after { animation: sm-float 2.1s ease-in-out 1.1s infinite alternate both; }
+  @keyframes sm-float { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+}

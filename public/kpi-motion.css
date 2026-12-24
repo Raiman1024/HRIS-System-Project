@@ -1,0 +1,30 @@
+/* ===== The click animation of the admin pages' KPI cards (2026-10-14; the same as the Overtime page's): a ripple in the
+   card's colour from the spot clicked, a quick press, and the icon's bounce on the Overview and Employees cards; the
+   Employees list window's rows come in one after another. Script: kpi-motion.js. Nothing moves with "reduce motion". ===== */
+html body .kpi-motion { isolation: isolate; }
+html body .kpi-motion > .kpi-ripple { position: absolute; inset: 0; z-index: -1; display: block; overflow: hidden; margin: 0; padding: 0; border-radius: inherit; background: none; pointer-events: none; }
+/* (the whole card, its corners rounded, always: a page's rule for its cards' spans - Leave & Filings' labels, kpi-cards.css -
+   once put the ripple in the label's corner with square corners, a pale box on the card; owner asked 2026-10-20) */
+html:root body .kpi-motion:not(#_):not(#_) > .kpi-ripple { grid-area: auto; position: absolute; inset: 0; z-index: -1; display: block; width: auto; height: auto; min-width: 0; max-width: none;
+  overflow: hidden; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; box-shadow: none; opacity: 1; transform: none; pointer-events: none; }
+html body .kpi-motion > .kpi-ripple > i { position: absolute; display: block; border-radius: 50%; opacity: 0; animation: kpi-ripple .65s cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes kpi-ripple { from { opacity: .26; transform: scale(0); } to { opacity: 0; transform: scale(1); } }
+html body .kpi-pressed { animation: kpi-press .42s cubic-bezier(.3, .7, .3, 1) !important; }
+@keyframes kpi-press { 30% { scale: .965; } 70% { scale: 1.012; } }
+html body .kpi-pressed :is(.overview-symbol, .pa-stat-icon) { animation: kpi-ico-pop .55s cubic-bezier(.3, 1.6, .5, 1) !important; }
+@keyframes kpi-ico-pop { 40% { scale: 1.16; rotate: -8deg; } }
+/* the Employees cards' list window: its rows one after another */
+html body #paStatModal.kpi-rows-in .pa-stat-modal-row { animation: kpi-row-in .36s cubic-bezier(.2, .7, .3, 1) both; }
+html body #paStatModal.kpi-rows-in .pa-stat-modal-row:nth-child(2 of .pa-stat-modal-row) { animation-delay: .04s; }
+html body #paStatModal.kpi-rows-in .pa-stat-modal-row:nth-child(3 of .pa-stat-modal-row) { animation-delay: .08s; }
+html body #paStatModal.kpi-rows-in .pa-stat-modal-row:nth-child(4 of .pa-stat-modal-row) { animation-delay: .12s; }
+html body #paStatModal.kpi-rows-in .pa-stat-modal-row:nth-child(5 of .pa-stat-modal-row) { animation-delay: .16s; }
+html body #paStatModal.kpi-rows-in .pa-stat-modal-row:nth-child(6 of .pa-stat-modal-row) { animation-delay: .2s; }
+html body #paStatModal.kpi-rows-in .pa-stat-modal-row:nth-child(7 of .pa-stat-modal-row) { animation-delay: .24s; }
+html body #paStatModal.kpi-rows-in .pa-stat-modal-row:nth-child(8 of .pa-stat-modal-row) { animation-delay: .28s; }
+html body #paStatModal.kpi-rows-in .pa-stat-modal-row:nth-child(n+9 of .pa-stat-modal-row) { animation-delay: .32s; }
+@keyframes kpi-row-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  html body :is(.kpi-pressed, .kpi-pressed .overview-symbol, .kpi-pressed .pa-stat-icon, #paStatModal.kpi-rows-in .pa-stat-modal-row) { animation: none !important; }
+  html body .kpi-motion > .kpi-ripple { display: none; }
+}

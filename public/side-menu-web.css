@@ -1,0 +1,84 @@
+/* ===== Computers: the side menu redesigned (owner, 2026-12-22, a picture of the computer side menu: "redesign this on
+   make it look modern and professional look and have a impact when the employee use this one"; then "Build it" on the
+   drawing) =====
+   Employee pages, wider than 700px (phones have side-menu-phone.css). A navy band at the top with the logo and the 3D
+   blocks (--eph-blocks, --eph-teal-a, --eph-teal-b from employee-page-head.css; without them the band is plain navy);
+   "Go to" in place of "Workspace"; each page with its icon in a tile and a short line under its name (from the link's
+   address, so the pages' markup is unchanged); the page you are on in a mint card with a soft glow and an arrow; the
+   version in a small pill. The menu's width, its instant page change and its no-box click (topbar.css) stay; the admin
+   pages keep theirs. ===== */
+@media (min-width: 701px) {
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) {
+    padding: 0 0 16px; border-right: 1px solid #1a2b4d; color: #d8e3f2;
+    background: radial-gradient(120% 50% at 0 100%, #0f334633 0, transparent 60%), linear-gradient(180deg, #081429, #0a1834);
+  }
+
+  /* (the navy band) */
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) > .brand {
+    position: relative; display: block; margin: 0 0 4px; padding: 26px 96px 24px 22px; border: 0; border-bottom: 1px solid #ffffff14; overflow: hidden;
+    background:
+      var(--eph-teal-a, none) right 12px center / auto 70px no-repeat, var(--eph-teal-b, none) right 12px center / auto 70px no-repeat,
+      var(--eph-blocks, none) right 12px center / auto 70px no-repeat,
+      radial-gradient(70% 120% at 100% 0, #14b8a633 0, transparent 65%),
+      linear-gradient(160deg, #0f1e3d, #12306a 60%, #0f5f6b);
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) > .brand .brand-link,
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) > .brand .brand-link:hover {
+    display: grid; justify-content: start; width: 150px; padding: 0; background: transparent; border: 0; box-shadow: none;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) > .brand .sidebar-logo { width: 150px; max-width: 100%; height: auto; margin: 0; }
+
+  /* (the list) */
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav { gap: 4px; padding: 14px 12px 0; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) .sidebar-section-label { padding: 0 10px 6px; font-size: 0; letter-spacing: 0; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) .sidebar-section-label::before {
+    content: "Go to"; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; color: #7f97b8;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a,
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a:hover {
+    position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; align-content: center; column-gap: 12px;
+    min-height: 56px; padding: 9px 10px; border-radius: 15px; border: 1px solid transparent; background: transparent; box-shadow: none; transform: none;
+    color: #e6eefb; font-size: 14.5px; font-weight: 650; line-height: 1.2;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a:not(.active):hover { background: #ffffff0d; border-color: #ffffff0f; color: #fff; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a:not(.active):is(:focus, :active) { box-shadow: none; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a .nav-icon {
+    grid-column: 1; grid-row: 1 / 3; box-sizing: border-box; width: 38px; height: 38px; padding: 9px; border-radius: 12px;
+    background: #12264a; border: 1px solid #1f3764; color: #7fe3d0; transform: none; box-shadow: none;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a:not(.active):hover .nav-icon { border-color: #2dd4bf55; color: #a7f3e4; }
+  /* (the short line under each name) */
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a::before {
+    display: block; grid-column: 2; grid-row: 2; position: static; width: auto; height: auto; margin: 3px 0 0; border-radius: 0; background: none; box-shadow: none; opacity: 1; transform: none;
+    overflow: hidden; font-size: 11.5px; font-weight: 500; color: #7f93b3; text-overflow: ellipsis; white-space: nowrap;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="employee-dashboard"]::before { content: "Your day at a glance"; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="employee-attendance"]::before { content: "Time in, calendar"; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="employee-payroll"]::before { content: "Payslips and pay"; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="announcements"]::before { content: "Company news"; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a[href*="leave-requests"]::before { content: "Leave, overtime, reports"; }
+
+  /* (the page you are on) */
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a.active,
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a.active:hover {
+    background: linear-gradient(115deg, #14b8a6, #0f766e); border-color: #5eead466; color: #fff; font-weight: 750;
+    box-shadow: 0 12px 26px -14px #14b8a6, inset 0 1px 0 #ffffff26;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a.active .nav-icon { background: #ffffff26; border-color: #ffffff33; color: #fff; box-shadow: none; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a.active::before { color: #d6fff8; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a.active::after {
+    content: ""; grid-column: 3; grid-row: 1 / 3; width: 26px; height: 26px; border-radius: 8px;
+    background: #ffffff26 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 14px no-repeat;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* (the version, in a pill with a dot) */
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) > .sidebar-version:not([hidden]) {
+    display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; margin: auto 0 0 18px !important; padding: 5px 11px !important; border-radius: 999px;
+    background: #12264a; border: 1px solid #1f3764; color: #9fb0c8 !important; opacity: 1 !important; font-size: 11px !important;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) > .sidebar-version:not([hidden])::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a { transition: background-color .18s, border-color .18s, color .18s; }
+}

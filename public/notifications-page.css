@@ -1,0 +1,141 @@
+/* Notifications page — matches the employee pages: gradient heading card, filter chips, feed card. */
+.notifications-page {
+  --np-surface: #ffffff;
+  --np-soft: #f4f7fc;
+  --np-border: #e3e9f3;
+  --np-ink: #1a3358;
+  --np-muted: #7a8aa1;
+  --np-accent: #0f766e;
+  --np-unread: #e7f6f3;
+}
+html[data-theme=dark] .notifications-page {
+  --np-surface: #0f1d3a;
+  --np-soft: #1a3358;
+  --np-border: #2b4470;
+  --np-ink: #e6eefb;
+  --np-muted: #97a9c3;
+  --np-accent: #2dd4bf;
+  --np-unread: #1c2e52;
+}
+
+.np { max-width: 760px; margin: 20px auto 32px; display: flex; flex-direction: column; gap: 14px; }
+
+/* Heading card */
+.np-hero {
+  position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; gap: 6px;
+  padding: 18px 20px 22px; border: 1px solid #dce3f3; border-radius: 20px;
+  background: linear-gradient(115deg, #eaf3ff, #d5f3ee);
+}
+.np-hero::after {
+  content: ''; position: absolute; z-index: -1; right: -60px; top: -90px; width: 220px; height: 220px;
+  border: 34px solid #0d94881c; border-radius: 50%; pointer-events: none;
+}
+.np-hero-actions { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.np-back, .np-mark {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; margin: 0; flex-shrink: 0;
+  border: 1px solid #ffffffa0; border-radius: 12px; background: #ffffff8c; color: #34507e;
+  box-shadow: none; cursor: pointer; transition: background-color .18s ease, transform .18s ease, color .18s ease;
+}
+.np-back svg, .np-mark svg { width: 19px; height: 19px; }
+.np-back:hover { background: #fff; transform: translateX(-2px); }
+.np-mark { color: #0f766e; }
+.np-mark:hover:not(:disabled) { background: #fff; }
+.np-mark:disabled { color: #9aa7ba; cursor: default; opacity: .7; }
+.np-mark span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.np-eyebrow { font-size: 10px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; color: #0f766e; }
+.np-title h1 { margin: 2px 0 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em; color: #1a3358; }
+.np-title p { margin: 4px 0 0; font-size: 13px; color: #607895; }
+
+/* Filter chips */
+.np-filters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.np-filters::-webkit-scrollbar { display: none; }
+.np-filter {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; width: auto; margin: 0;
+  padding: 8px 14px; border: 1px solid var(--np-border); border-radius: 999px; background: var(--np-surface);
+  color: var(--np-muted); font-size: 13px; font-weight: 650; box-shadow: none; cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+.np-filter:hover { background: var(--np-soft); color: var(--np-ink); }
+.np-filter[aria-selected="true"] { background: linear-gradient(110deg, #5269ca, #0f766e); border-color: transparent; color: #fff; box-shadow: 0 6px 14px -8px #0f766e; }
+.np-count { min-width: 18px; padding: 0 6px; border-radius: 999px; background: var(--np-soft); color: var(--np-ink); font-size: 11px; line-height: 18px; text-align: center; }
+.np-filter[aria-selected="true"] .np-count { background: #ffffff33; color: #fff; }
+
+/* Feed card */
+.np-list { background: var(--np-surface); border: 1px solid var(--np-border); border-radius: 20px; overflow: hidden; padding: 4px 0 6px; }
+.np-loading { margin: 0; padding: 32px 20px; text-align: center; color: var(--np-muted); font-size: 13px; }
+.np-group { margin: 0; padding: 14px 18px 4px; font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--np-muted); }
+.np-items { list-style: none; margin: 0; padding: 0; }
+.np-items li + li .np-item { border-top: 1px solid var(--np-border); }
+.np-item {
+  position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px;
+  color: inherit; text-decoration: none; transition: background-color .18s ease;
+}
+.np-item:hover { background: var(--np-soft); }
+.np-item:focus-visible { outline: 3px solid #14b8a6; outline-offset: -3px; }
+.np-item.is-unread { background: var(--np-unread); }
+
+.np-icon {
+  --np-tone: #0f766e; --np-tint: #d5f3ee;
+  display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 14px;
+  background: var(--np-tint); color: var(--np-tone);
+}
+.np-icon svg { width: 21px; height: 21px; }
+.np-item[data-tone="leave"] .np-icon { --np-tone: #17856d; --np-tint: #e8f7f1; }
+.np-item[data-tone="announcement"] .np-icon { --np-tone: #0f766e; --np-tint: #d5f3ee; }
+.np-item[data-tone="message"] .np-icon { --np-tone: #3b6dc4; --np-tint: #edf3ff; }
+.np-item[data-tone="incident"] .np-icon, .np-item[data-tone="absent"] .np-icon { --np-tone: #c4546e; --np-tint: #fdeef2; }
+.np-item[data-tone="late"] .np-icon, .np-item[data-tone="attendance"] .np-icon { --np-tone: #a76a08; --np-tint: #fff5df; }
+html[data-theme=dark] .np-icon { background: color-mix(in srgb, var(--np-tone) 26%, #0f1d3a); color: color-mix(in srgb, var(--np-tone) 45%, #ffffff); }
+
+.np-copy { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; padding-right: 16px; }
+.np-copy strong { font-size: 14.5px; font-weight: 600; line-height: 1.3; color: var(--np-ink); overflow-wrap: anywhere; }
+.np-item.is-unread .np-copy strong { font-weight: 750; }
+.np-text { font-size: 13px; line-height: 1.45; color: var(--np-muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.np-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--np-muted); }
+.np-item.is-unread time { color: var(--np-accent); font-weight: 700; }
+.np-tag { padding: 2px 8px; border-radius: 999px; background: var(--np-soft); font-size: 11px; font-weight: 650; color: var(--np-muted); }
+.np-item.is-unread .np-tag { background: var(--np-surface); }
+.np-dot { position: absolute; top: 50%; right: 16px; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: linear-gradient(135deg, #5269ca, #0d9488); }
+
+.np-empty { display: grid; justify-items: center; gap: 8px; margin: 14px; padding: 32px 16px; text-align: center; border: 1px dashed var(--np-border); border-radius: 16px; }
+.np-empty span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #d5f3ee; color: #0f766e; font-size: 20px; }
+.np-empty strong { font-size: 15px; color: var(--np-ink); }
+.np-empty p { margin: 0; font-size: 13px; color: var(--np-muted); }
+
+/* Dark heading card and controls */
+html[data-theme=dark] .np-hero { background: linear-gradient(115deg, #0b1a38, #22385f); border-color: #475572; }
+html[data-theme=dark] .np-hero::after { border-color: #2dd4bf14; }
+html[data-theme=dark] :is(.np-back, .np-mark) { background: #ffffff14; border-color: #ffffff22; color: #dce6f7; }
+html[data-theme=dark] .np-mark { color: #cfe7e3; }
+html[data-theme=dark] .np-mark:disabled { color: #8193ad; }
+html[data-theme=dark] :is(.np-back, .np-mark):hover:not(:disabled) { background: #ffffff24; }
+html[data-theme=dark] .np-eyebrow { color: #2dd4bf; }
+html[data-theme=dark] .np-title h1 { color: #eef3ff; }
+html[data-theme=dark] .np-title p { color: #b6c9e4; }
+html[data-theme=dark] .np-empty span { background: #1a3358; color: #cfe7e3; }
+
+/* Phones: same 14px page gutter as the other employee pages */
+@media (max-width: 700px) {
+  .notifications-page .main-content { padding: 0; }
+  .notifications-page .dashboard.page-shell { padding: 14px; width: 100%; box-sizing: border-box; }
+  .notifications-page .dashboard > .topbar { margin-bottom: 14px; }
+  .np { margin: 0 0 20px; gap: 12px; }
+  .np-hero { padding: 14px 16px 18px; border-radius: 18px; }
+  .np-title h1 { font-size: 26px; }
+  .np-list { border-radius: 18px; }
+  .np-item { padding: 13px 14px; }
+  .np-group { padding: 12px 14px 4px; }
+  .np-dot { right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .np-back, .np-mark, .np-filter, .np-item { transition: none; } .np-back:hover { transform: none; } }
+/* Phones: heading card shows only the Notifications title (no back / mark-all / eyebrow) */
+@media (max-width: 700px) {
+  .np-hero-actions, .np-eyebrow { display: none; }
+  .np-hero { padding: 18px 16px; }
+  .np-title h1 { margin: 0; }
+}
+@media (max-width: 700px) {
+  /* Heading card keeps just the title on phones */
+  #notificationsPageSummary { display: none; }
+  .np-hero { padding: 16px; }
+}

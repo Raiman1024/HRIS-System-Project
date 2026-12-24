@@ -1,0 +1,243 @@
+#paEditOverlay .pa-edit-modal { width: min(960px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); border-radius: 16px; overflow: hidden; background: #fff; }
+#paEditOverlay .pa-view-modal-body { padding: 0; display: flex; flex-direction: column; overflow: hidden; max-height: calc(100dvh - 40px); }
+#paEditOverlay .pa-edit-title { padding: 24px 60px 4px 28px; margin: 0; font-size: 21px; font-weight: 650; }
+#paEditIdentity { margin: 0; padding: 0 28px 18px; color: #64748b; font-size: 13px; }
+#paEditMessage { margin: 0; min-height: 0; padding: 0 28px; flex-shrink: 0; }
+#paEditMessage:not(:empty) { padding: 12px 28px; background: #f8fafc; }
+#paEditForm { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.employee-edit-tabs { display: flex; gap: 6px; padding: 0 24px; border-bottom: 1px solid #e2e8f0; background: #fff; flex-shrink: 0; flex-wrap: wrap; }
+.employee-edit-tabs button { width: auto; padding: 12px 14px; background: #fff; color: #64748b; border: 0; border-bottom: 3px solid transparent; border-radius: 0; box-shadow: none; font-size: 13px; font-weight: 600; }
+.employee-edit-tabs button[aria-selected="true"] { color: #245fe5; border-bottom-color: #245fe5; }
+.employee-edit-tabs button:hover { background: #f8fafc; transform: none; }
+.employee-edit-content { overflow-y: auto; padding: 24px 28px; min-height: 0; overscroll-behavior: contain; }
+#paEditOverlay .pa-profile-group { margin-bottom: 22px; }
+#paEditOverlay .pa-profile-group:last-child { margin-bottom: 0; }
+#paEditOverlay .pa-profile-group h4 { text-transform: none; letter-spacing: 0; color: #26364c; font-size: 14px; }
+#paEditOverlay .pa-edit-grid { gap: 14px 20px; }
+#paEditOverlay .pa-edit-field { font-weight: 500; gap: 6px; }
+#paEditOverlay .pa-edit-field input, #paEditOverlay .pa-edit-field select { min-height: 42px; border-radius: 7px; background: #fff; font-size: 14px; }
+#paEditOverlay .pa-edit-actions { margin: 0; padding: 16px 28px; border-top: 1px solid #e2e8f0; background: #fff; flex-shrink: 0; align-items: center; }
+.employee-edit-save-note { margin-right: auto; font-size: 12px; color: #64748b; }
+#paEditOverlay .pa-edit-doc-list { grid-template-columns: 1fr 1fr; gap: 12px; }
+#paEditOverlay .pa-edit-doc-item { border: 1px dashed #cbd5e1; background: #fafcff; padding: 16px; flex-wrap: wrap; gap: 12px; }
+#paEditOverlay [hidden] { display: none !important; }
+#paEditOverlay .pa-file-delete { width:auto; padding:9px 12px; border:1px solid #e5b9c3; border-radius:7px; background:#fff0f2; color:#9e3049; font-size:13px; box-shadow:none; }
+#paEditOverlay .pa-file-delete:hover { background:#ffe0e6; transform:none; }
+@media(max-width:600px) {
+  #paEditOverlay .pa-edit-title { padding-left: 18px; font-size: 18px; }
+  #paEditIdentity { padding-left: 18px; }
+  .employee-edit-tabs { padding: 0 12px; gap: 0; }
+  .employee-edit-tabs button { padding: 10px 8px; font-size: 12px; }
+  .employee-edit-content { padding: 18px; }
+  #paEditOverlay .pa-edit-grid, #paEditOverlay .pa-edit-doc-list { grid-template-columns: 1fr; }
+  #paEditOverlay .pa-edit-actions { padding: 14px 18px; }
+  .employee-edit-save-note { display: none; }
+}
+
+/* Read-only account profile, paired with the tabbed employee editor. */
+#paDetailCard:has(#paPanelProfile:not([hidden])) .pa-view-modal { width: min(1080px, calc(100vw - 32px)); }
+#paPanelProfile .pa-profile-edit-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 0 0 20px; padding: 4px 0 18px; border-bottom: 1px solid #e5eaf1; flex-wrap: wrap; }
+#paPanelProfile .account-profile-heading { margin: 0; color: #17253b; font-size: 19px; letter-spacing: -.3px; }
+#paPanelProfile .account-profile-caption { margin: 5px 0 0; color: #64748b; font-size: 13px; }
+#paPanelProfile .pa-edit-btn { background: #245fe5; color: white; border: 1px solid #245fe5; border-radius: 8px; padding: 10px 16px; width: auto; font-size: 13px; }
+#paPanelProfile .pa-edit-btn:hover { background: #1d4ed8; }
+.account-profile-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+#paPanelProfile .account-profile-section { background: #fff; border: 1px solid #e4eaf2; border-radius: 12px; padding: 20px; margin: 0; min-width: 0; }
+#paPanelProfile .account-profile-section h4 { font-size: 14px; color: #26364c; text-transform: none; letter-spacing: 0; border: 0; margin: 0 0 18px; padding: 0; }
+#paPanelProfile .pa-profile-grid { gap: 16px 20px; }
+#paPanelProfile .pa-profile-item { min-width: 0; }
+#paPanelProfile .pa-profile-item span { color: #6b778b; font-size: 12px; margin-bottom: 4px; }
+#paPanelProfile .pa-profile-item strong { color: #243349; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+#paPanelProfile .pa-profile-item .account-profile-missing { color: #8792a3; font-weight: 400; }
+.account-profile-wide { grid-column: 1 / -1; }
+#paPanelProfile .account-profile-documents { margin-top: 16px; }
+#paPanelProfile .pa-doc-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+#paPanelProfile .pa-doc-item { display: flex; justify-content: space-between; gap: 12px; align-items: center; border: 1px solid #e8edf4; border-radius: 8px; background: #f8fafc; padding: 12px 14px; flex-wrap: wrap; min-width: 0; }
+#paPanelProfile .pa-doc-link { overflow-wrap: anywhere; }
+@media(max-width:760px) {
+  .account-profile-sections { grid-template-columns: 1fr; }
+  #paPanelProfile .pa-doc-list { grid-template-columns: 1fr; }
+  #paPanelProfile .account-profile-section { padding: 16px; }
+}
+@media(max-width:420px) {
+  #paPanelProfile .pa-profile-grid { grid-template-columns: 1fr; }
+}
+
+#paDetailCard .pa-view-modal { width: min(1080px, calc(100vw - 32px)); }
+.record-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 18px; }
+.record-heading h3 { margin: 0; font-size: 19px; color: #17253b; }
+.record-heading p { margin: 5px 0 0; font-size: 12px; color: #64748b; }
+.attendance-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-bottom: 22px; }
+#paAttendanceMetrics { grid-template-columns:repeat(6,minmax(145px,1fr)); overflow-x:auto; padding-bottom:6px; scrollbar-width:thin; }
+#paAttendanceMetrics .attendance-metric { min-width:0; }
+.attendance-metric { display: grid; gap: 5px; padding: 16px; border: 1px solid #e4eaf2; border-radius: 10px; background: #fff; }
+.attendance-metric > span { color: #53637a; font-size: 13px; }
+.attendance-metric strong { color: #17253b; font-size: 27px; font-weight: 650; }
+.attendance-metric small { font-size: 11px; color: #64748b; }
+#paPanelAttendance .pa-cal { border: 1px solid #e4eaf2; border-radius: 12px; padding: 18px; margin-bottom: 24px; }
+#paPanelAttendance .pa-cal-cell { min-height: 65px; border-radius: 8px; }
+#paPanelAttendance .pa-cal-header { flex-wrap: wrap; gap: 12px; }
+.record-table-wrap { width: 100%; overflow-x: auto; border: 1px solid #e4eaf2; border-radius: 10px; }
+.record-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.record-table th { text-align: left; background: #f8fafc; color: #64748b; font-weight: 500; padding: 12px 16px; white-space: nowrap; }
+.record-table td { padding: 14px 16px; border-top: 1px solid #edf1f6; color: #26364c; }
+#paPanelLeave .pa-leave-total-card { background: #fff; border: 1px solid #e4eaf2; border-radius: 12px; padding: 20px; align-content: start; gap: 10px; }
+#paPanelLeave .pa-leave-total-label { text-transform: none; letter-spacing: 0; font-size: 13px; color: #53637a; }
+#paPanelLeave .pa-leave-total-value { color: #17253b; font-size: 30px; }
+#paPanelLeave .pa-leave-total-caption { font-size: 12px; color: #64748b; }
+#paPanelLeave .pa-leave-totals { margin-bottom: 28px; }
+#paPanelLeave .pa-leave-totals-header { flex-wrap: wrap; }
+#paPanelLeave .pa-leave-totals-edit { border: 1px solid #dbe4f0; background: #fff; color: #245fe5; padding: 9px 14px; border-radius: 7px; }
+.record-empty { text-align: center; padding: 36px 18px; border: 1px dashed #dce4ee; border-radius: 12px; background: #fafcff; }
+.record-empty strong { font-size: 15px; color: #334155; }
+.record-empty p { font-size: 13px; color: #64748b; margin: 8px 0 0; }
+@media(max-width:600px) {
+  .attendance-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #paPanelLeave .pa-leave-totals { grid-template-columns: 1fr; }
+  #paPanelAttendance .pa-cal { padding: 10px; }
+  #paPanelAttendance .pa-cal-cell { min-height: 48px; padding: 3px; }
+  #paPanelAttendance .pa-cal-badge { font-size: 9px; white-space: normal; overflow-wrap: anywhere; }
+  .record-table td, .record-table th { padding: 10px; }
+}
+#paPanelAttendance .pa-cal-month-picker:not(.is-open) { display: none; }
+@media(max-width:600px) {
+  #paDetailCard .pa-view-modal-body { padding: 48px 16px 20px; }
+  #paPanelAttendance .pa-cal-nav { gap: 5px; }
+  #paPanelAttendance .pa-cal-month-btn { font-size: 13px; padding: 7px; }
+  #paPanelAttendance .pa-cal-month-picker { width: 230px; left: -32px; }
+}
+
+.new-employee-button { width: auto; background: #245fe5; color: #fff; border: 1px solid #245fe5; border-radius: 8px; padding: 10px 16px; font-size: 13px; font-weight: 600; box-shadow: none; white-space: nowrap; }
+.employee-create-dialog { padding: 0; border: 0; border-radius: 18px; background: #fff; width: min(1080px, calc(100vw - 32px)); max-width: none; height: min(880px, calc(100dvh - 48px)); max-height: none; overflow: hidden; box-shadow: 0 30px 70px rgba(15,23,42,.3); }
+.employee-create-dialog::backdrop { background: rgba(15,23,42,.5); }
+.employee-create-dialog.is-opening { animation: employeeCreateDialogOpen 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.employee-create-dialog.is-opening::backdrop { animation: employeeCreateBackdropOpen 0.32s ease; }
+.employee-create-dialog.is-closing { animation: employeeCreateDialogClose 0.22s ease forwards; }
+.employee-create-dialog.is-closing::backdrop { animation: employeeCreateBackdropClose 0.22s ease forwards; }
+@keyframes employeeCreateDialogOpen {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes employeeCreateBackdropOpen {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes employeeCreateDialogClose {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.94); }
+}
+@keyframes employeeCreateBackdropClose {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.employee-create-dialog iframe { display: block; border: 0; width: 100%; height: 100%; }
+.employee-create-close {
+  position: absolute; right: 18px; top: 18px; z-index: 5; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 1px solid #e5e9f2; border-radius: 10px; background: #f8fafc; color: #64748b; font-size: 24px; line-height: 1; cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+.employee-create-close:hover {
+  background: #fef2f2; color: #dc2626; border-color: #fecaca;
+  box-shadow: 0 6px 14px rgba(220, 38, 38, 0.14); transform: none;
+}
+.employee-create-close:active { transform: scale(0.92); box-shadow: none; }
+.employee-create-close:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+/* Employees directory: light workspace with a compact branded header. */
+body:has(#paDirectoryCard) .main-content { background: #f7f9fd; }
+#paHero { position: relative; overflow: hidden; isolation: isolate; background: #edf3ff; border: 1px solid #e1e9fa; border-radius: 16px; padding: 26px 28px; align-items: center; margin-top: 20px; margin-bottom: 20px; }
+#paHero::before, #paHero::after { content: ''; position: absolute; z-index: -1; pointer-events: none; border-radius: 50%; }
+#paHero::before { width: 240px; height: 240px; right: -80px; top: -115px; background: #dce7fc; }
+#paHero::after { width: 150px; height: 150px; right: 165px; bottom: -110px; background: #e2def9; }
+#paHero .pa-hero-icon { background: #fff; border: 1px solid #dfe8fa; width: 48px; height: 48px; }
+.employees-eyebrow { color: #58729b; font-size: 10px; font-weight: 650; letter-spacing: 1.4px; }
+#paHero h1 { font-size: 29px; font-weight: 650; letter-spacing: -.7px; margin: 3px 0 5px; }
+#paHero p { font-size: 13px; color: #536781; }
+.employees-header-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+#paHero .pa-pill { background: rgba(255,255,255,.8); color: #536781; font-size: 12px; border-radius: 7px; }
+#paStats { gap: 12px; }
+#paStats .pa-stat-card { padding: 18px 20px; border-radius: 11px; border-color: #e4eaf3; }
+#paStats .pa-stat-label { font-size: 12px; margin-bottom: 10px; }
+#paStats .pa-stat-value { font-size: 28px; font-weight: 650; margin-bottom: 8px; }
+#paStats .pa-stat-value small { font-size: 13px; font-weight: 400; color: #64748b; }
+#paStats .pa-stat-caption { color: #6b7b92; font-size: 12px; line-height: 1.5; }
+#paDirectoryCard { padding: 0; border-radius: 13px; border-color: #e4eaf3; overflow: hidden; }
+#paDirectoryCard .pa-card-header { padding: 20px 22px; margin: 0; align-items: center; }
+#paDirectoryCard h2 { font-size: 17px; font-weight: 650; }
+#paDirectoryCard .pa-card-header p { color: #64748b; font-size: 12px; margin-top: 4px; }
+#paDirectoryCard .pa-directory-controls input, #paDirectoryCard .pa-directory-controls select { min-height: 40px; border-radius: 7px; background: #fff; font-size: 13px; }
+#paDirectoryCard .pa-table thead th { text-transform: none; letter-spacing: 0; background: #f8fafc; color: #64748b; font-size: 12px; font-weight: 500; padding: 12px 20px; }
+#paDirectoryCard .pa-table tbody td { padding: 16px 20px; color: #3a4b63; font-size: 13px; }
+#paDirectoryCard .pa-avatar-sm { width: 40px; height: 40px; background: #edf2fd; border: 1px solid #dfe8fb; color: #345bb0; }
+#paDirectoryCard .pa-row-name { font-weight: 600; font-size: 14px; }
+#paDirectoryCard .pa-row-email { color: #708097; font-size: 12px; margin-top: 3px; }
+#paDirectoryCard .pa-status-pill { border-radius: 6px; font-size: 11px; font-weight: 500; }
+.employee-view-action { width: auto; padding: 8px 0; border: 0; background: transparent; color: #245fe5; white-space: nowrap; font-size: 12px; font-weight: 600; box-shadow: none; }
+.employee-view-action:hover { background: transparent; color: #1d4ed8; transform: none; box-shadow: none; text-decoration: underline; }
+#paDirectoryCard .pa-table-footer { padding: 14px 22px; margin: 0; border-top: 1px solid #edf1f6; color: #708097; font-size: 12px; }
+@container module (max-width: 780px) {
+  #paHero { padding: 20px; }
+  #paHero, #paStats, #paDirectoryCard { margin-left: 14px; margin-right: 14px; }
+  #paDirectoryCard .pa-card-header { padding: 16px; }
+  #paDirectoryCard .pa-directory-controls { width: 100%; }
+  #paDirectoryCard .pa-directory-controls input { flex: 1; min-width: 140px; }
+  .employees-header-actions { width: 100%; justify-content: space-between; }
+}
+
+/* Fit the directory to its module instead of scrolling sideways. */
+#paDirectoryCard .pa-table-wrap { overflow-x: visible; }
+#paDirectoryCard .pa-table { table-layout: fixed; width: 100%; }
+#paDirectoryCard .pa-table th, #paDirectoryCard .pa-table td { white-space: normal; overflow-wrap: anywhere; padding-left: 12px; padding-right: 12px; }
+#paDirectoryCard .pa-table th:first-child { width: 30%; }
+#paDirectoryCard .pa-row-identity, #paDirectoryCard .pa-row-identity > div { min-width: 0; }
+#paDirectoryCard .employee-view-action { white-space: normal; }
+#paDirectoryCard .pa-status-pill { white-space: normal; }
+@container module (max-width: 800px) {
+  #paDirectoryCard .pa-table, #paDirectoryCard .pa-table tbody { display: block; }
+  #paDirectoryCard .pa-table thead { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  #paDirectoryCard .pa-table tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 18px; padding: 18px; border-bottom: 1px solid #edf1f6; }
+  #paDirectoryCard .pa-table tbody td { display: block; padding: 0; border: 0; min-width: 0; }
+  #paDirectoryCard .pa-table tbody td:first-child, #paDirectoryCard .pa-table tbody td:last-child { grid-column: 1/-1; }
+  #paDirectoryCard .pa-table td:nth-child(2)::before { content: 'Role'; }
+  #paDirectoryCard .pa-table td:nth-child(3)::before { content: 'Position'; }
+  #paDirectoryCard .pa-table td:nth-child(4)::before { content: 'Today'; }
+  #paDirectoryCard .pa-table td:nth-child(5)::before { content: 'Time in'; }
+  #paDirectoryCard .pa-table td:nth-child(6)::before { content: 'Time out'; }
+  #paDirectoryCard .pa-table td::before { display: block; font-size: 11px; color: #64748b; margin-bottom: 4px; }
+}
+/* Edit information opens above employee details, like request previews. */
+#paEditOverlay { z-index:2100; }
+#paEditOverlay.is-open { animation:payslipBackdropEnter .24s ease-out; }
+#paEditOverlay.is-open .pa-view-modal { animation:payslipDialogEnter .24s cubic-bezier(.22,.61,.36,1); }
+#paEditOverlay.is-closing { animation:payslipBackdropExit .2s ease-in forwards; pointer-events:none; }
+#paEditOverlay.is-closing .pa-view-modal { animation:payslipDialogExit .2s ease-in forwards; }
+@media(prefers-reduced-motion:reduce) { #paEditOverlay, #paEditOverlay .pa-view-modal { animation:none!important; transition:none!important; } }
+/* Compact account directory in the KPI detail dialog. */
+#paStatModal.accounts-view .pa-stat-modal { width: min(780px, calc(100vw - 32px)); max-width: 780px; border: 1px solid #e4eaf3; border-radius: 18px; box-shadow: 0 24px 80px #14243d30; }
+#paStatModal.accounts-view .pa-view-modal-body { padding: 28px; }
+#paStatModal.accounts-view .pa-stat-modal-header { padding: 0 46px 22px 0; margin-bottom: 16px; gap: 14px; border-color: #e8edf5; }
+#paStatModal.accounts-view .pa-stat-modal-header h3 { font-size: 21px; font-weight: 650; letter-spacing: -.03em; color: #20314d; }
+#paStatModal.accounts-view .pa-stat-modal-header p { font-size: 12px; color: #718199; margin-top: 6px; line-height: 1.6; }
+#paStatModal.accounts-view .pa-stat-modal-icon { width: 44px; height: 44px; border-radius: 12px; background: #edf3ff; color: #4877c8; }
+#paStatModal.accounts-view .pa-stat-modal-column { padding: 0; border: 0; gap: 6px; }
+#paStatModal.accounts-view .pa-stat-modal-column-title { font-size: 11px; font-weight: 600; padding: 0 12px 12px; border: 0; margin: 0; color: #718199; }
+#paStatModal.accounts-view .pa-stat-modal-column-title span { font-size: 10px; background: #edf3ff; color: #4877c8; padding: 3px 8px; }
+#paStatModal.accounts-view .pa-stat-modal-row { align-items: center; padding: 15px 12px; border: 1px solid #e8edf5; border-radius: 10px; background: #fff; gap: 16px; }
+#paStatModal.accounts-view .pa-stat-modal-row:hover { background: #f1f6ff; border-color: #cbdcf7; }
+#paStatModal.accounts-view .pa-stat-modal-row:focus-visible { outline: 2px solid #5282ce; outline-offset: -2px; background: #f1f6ff; }
+#paStatModal.accounts-view .pa-row-name { font-size: 14px; font-weight: 600; color: #20314d; }
+#paStatModal.accounts-view .pa-row-email { font-size: 11px; color: #718199; margin-top: 5px; }
+#paStatModal.accounts-view .pa-avatar-sm { width: 38px; height: 38px; background: #edf3ff; color: #4877c8; font-size: 12px; }
+#paStatModal.accounts-view .pa-row-account-meta { gap: 5px; max-width: 35%; }
+#paStatModal.accounts-view .pa-row-account-meta strong { font-size: 10px; font-weight: 500; color: #55739d; }
+#paStatModal.accounts-view .pa-row-account-meta span { font-size: 12px; color: #405570; white-space: normal; overflow-wrap: anywhere; }
+html[data-theme=dark] #paStatModal.accounts-view :is(.pa-stat-modal,.pa-stat-modal-row) { background: #1b2636; border-color: #34445b; }
+html[data-theme=dark] #paStatModal.accounts-view :is(.pa-stat-modal-header h3,.pa-row-name,.pa-row-account-meta span) { color: #e0e9f7; }
+html[data-theme=dark] #paStatModal.accounts-view :is(.pa-row-email,.pa-row-account-meta strong,.pa-stat-modal-header p) { color: #a6b7ce; }
+html[data-theme=dark] #paStatModal.accounts-view .pa-stat-modal-row:is(:hover,:focus-visible) { background: #263b56; }
+@media(max-width:560px) {
+  #paStatModal.accounts-view .pa-view-modal-body { padding: 22px 16px; }
+  #paStatModal.accounts-view .pa-stat-modal-row { flex-wrap: wrap; gap: 10px; }
+  #paStatModal.accounts-view .pa-row-account-meta { margin-left: 50px; max-width: 100%; text-align: left; }
+}

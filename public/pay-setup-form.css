@@ -1,0 +1,426 @@
+/* ===== Payroll > Pay setup: an employee's form, redesigned for computers (2026-10-19) =====
+   Owner asked, with a picture of the form: "redesign this to look more modern and professional and easy to understand
+   it" (chose "Form + live preview", "Form first, then preview"; this is part 1, the form side). A slim employee line with
+   "Last saved" as a chip (amber "Not set up yet"); the rule ("Type each amount once...") as one line with an info icon;
+   the steps as pills that stay on top while the form scrolls and mark the part in view (a tick once something is typed
+   in it); each part a clean card with an icon tile in its own colour, its title and one line of help, "Same on the 30th"
+   as a small button with a copy icon; the amounts in tidy 15th | 30th columns; loans folded as a dashed line; custom
+   items in the same grid, "Add custom item" a dashed button; the foot with "Unsaved changes" beside Save.
+   Phones keep their form (all of it is for 701px and wider). */
+@media (max-width: 700px) {
+  html body.admin-payroll-page #paySetupDialog .pst-unsaved { display: none; }
+}
+@media (min-width: 701px) {
+  /* (every row its own height: in the form's fixed-height box a row holding the sideways-scrolling steps could shrink) */
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-form { grid-auto-rows: max-content; gap: 16px; padding: 0 22px 20px 24px; }
+
+  /* who, and when the setup was last saved */
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-person { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; margin: 0; padding: 18px 0 0; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-person .pst-avatar { width: 44px; height: 44px; border-radius: 50%; font-size: 14px; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-person .pst-who b { font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: var(--py-ink); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-person .pst-who small { font-size: 12.5px; font-weight: 600; color: var(--py-muted); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-last {
+    display: inline-flex; align-items: center; gap: 6px; justify-self: end; margin: 0; padding: 5px 11px; border: 1px solid var(--py-line); border-radius: 999px;
+    background: var(--py-soft); color: var(--py-muted); font-size: 12px; font-weight: 700; text-align: left; white-space: nowrap;
+  }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-last::before { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-last[data-state="new"] { border-color: color-mix(in srgb, var(--py-amber) 35%, var(--py-line)); background: color-mix(in srgb, var(--py-amber) 10%, var(--py-surface)); color: color-mix(in srgb, var(--py-amber) 85%, var(--py-ink)); }
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-last[data-state="new"] { color: var(--py-amber); }
+  /* the one rule, as a line */
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-lead { position: relative; margin: -2px 0 0; padding-left: 24px; color: var(--py-muted); font-size: 13px; font-weight: 600; line-height: 1.5; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-lead::before { content: ''; position: absolute; top: 2px; left: 0; width: 16px; height: 16px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 7.6v.4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 7.6v.4'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+  /* the steps: pills that stay on top while the form scrolls; the part in view marked, a tick once something is typed */
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps,
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps {
+    position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0 -22px 0 -24px; padding: 10px 22px 12px 24px;
+    overflow-x: auto; border-bottom: 1px solid var(--py-line); background: color-mix(in srgb, var(--py-surface) 94%, transparent); backdrop-filter: blur(8px); scrollbar-width: none;
+  }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps::-webkit-scrollbar { display: none; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button,
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button:is(:hover, :focus, :focus-visible, :active),
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button,
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button:is(:hover, :focus, :focus-visible, :active) {
+    display: inline-flex; flex: none; align-items: center; gap: 8px; width: auto; height: 36px; min-height: 0; margin: 0; padding: 0 14px 0 6px;
+    border: 1px solid var(--py-line); border-radius: 999px; background: var(--py-surface); box-shadow: none; color: var(--py-muted);
+    font: inherit; font-size: 13px; font-weight: 750; white-space: nowrap; transform: none; cursor: pointer; outline: none;
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+  }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button:hover { border-color: color-mix(in srgb, var(--py-brand) 40%, var(--py-line)); color: var(--py-ink); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button i { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--py-soft); color: var(--py-muted); font-size: 12px; font-style: normal; font-weight: 800; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button.is-current,
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button.is-current { border-color: color-mix(in srgb, var(--py-brand) 55%, var(--py-line)); background: color-mix(in srgb, var(--py-brand) 9%, var(--py-surface)); color: var(--py-ink); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button.is-current:not(.is-done) i { background: var(--py-brand); color: #fff; }
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button.is-current:not(.is-done) i { color: #101828; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button.is-done { color: var(--py-ink); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button.is-done i { background: var(--py-green); color: transparent; font-size: 0; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button.is-done i::before { content: ''; width: 12px; height: 12px; background: #fff; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.5 4.5 8.5-9.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.5 4.5 8.5-9.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps button.is-done i::before { background: #0f1a2a; }
+
+  /* each part: a clean card - an icon tile in its colour, the title and one line of help, "Same on the 30th" on the right */
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group,
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group { gap: 12px; margin: 0; padding: 18px 20px; border: 1px solid var(--py-line); border-radius: 16px; background: var(--py-surface); box-shadow: none; scroll-margin-top: 74px; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group > header { grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 14px; margin: 0; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group .pst-num,
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group .pst-num { --tone: var(--py-brand); position: relative; display: block; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--tone) 14%, var(--py-surface)); box-shadow: none; color: transparent; font-size: 0; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group .pst-num::before { content: ''; position: absolute; inset: 0; width: 19px; height: 19px; margin: auto; background: var(--tone); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group[data-step="rate"] .pst-num { --tone: var(--py-brand); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group[data-step="rate"] .pst-num::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='6' width='19' height='12' rx='2.5'/%3E%3Ccircle cx='12' cy='12' r='2.6'/%3E%3Cpath d='M6 9.5v.01M18 14.5v.01'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='6' width='19' height='12' rx='2.5'/%3E%3Ccircle cx='12' cy='12' r='2.6'/%3E%3Cpath d='M6 9.5v.01M18 14.5v.01'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group[data-step="add"] .pst-num { --tone: var(--py-green); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group[data-step="add"] .pst-num::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v8M8 12h8'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v8M8 12h8'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group[data-step="gov"] .pst-num { --tone: var(--py-blue); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group[data-step="gov"] .pst-num::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group[data-step="loans"] .pst-num { --tone: var(--py-amber); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group[data-step="loans"] .pst-num::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2Z'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2Z'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h3'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group[data-step="custom"] .pst-num { --tone: var(--py-violet); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group[data-step="custom"] .pst-num::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M17 7h3M4 17h3M11 17h9'/%3E%3Ccircle cx='15' cy='7' r='2'/%3E%3Ccircle cx='9' cy='17' r='2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M17 7h3M4 17h3M11 17h9'/%3E%3Ccircle cx='15' cy='7' r='2'/%3E%3Ccircle cx='9' cy='17' r='2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-head-text { gap: 3px; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-head-text h4 { font-size: 15.5px; font-weight: 800; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-head-text small { font-size: 12.5px; line-height: 1.5; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-copy,
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-copy:is(:hover, :focus, :focus-visible, :active),
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-copy,
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-copy:is(:hover, :focus, :focus-visible, :active) {
+    display: inline-flex; align-items: center; gap: 6px; height: 32px; margin: 0; padding: 0 12px 0 10px; border: 1px solid var(--py-line); border-radius: 10px;
+    background: var(--py-surface); box-shadow: none; color: var(--py-text); font: inherit; font-size: 12.5px; font-weight: 750; white-space: nowrap; cursor: pointer; transform: none; outline: none;
+  }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-copy::before { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2.5'/%3E%3Cpath d='M5 15V5.5A2.5 2.5 0 0 1 7.5 3H15'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2.5'/%3E%3Cpath d='M5 15V5.5A2.5 2.5 0 0 1 7.5 3H15'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-copy:hover { border-color: color-mix(in srgb, var(--py-brand) 45%, var(--py-line)); color: var(--py-ink); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-copy[hidden] { display: none; }
+
+  /* the daily rate: one big box */
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-rate-box { display: flex; margin: 0; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-money.is-big,
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-money.is-big { width: 300px; max-width: 100%; height: 56px; padding: 0 16px; border-radius: 14px; background: var(--py-soft); box-shadow: inset 0 0 0 1px var(--py-line); font-size: 18px; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-money.is-big input { font-size: 24px !important; font-weight: 800 !important; letter-spacing: -.01em; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-money.is-big:focus-within { background: var(--py-surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--py-brand) 65%, transparent), 0 0 0 4px color-mix(in srgb, var(--py-brand) 14%, transparent); }
+
+  /* the amounts: headings over tidy 15th | 30th columns, a line between rows */
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-cols { padding: 0 0 2px; border-bottom: 1px solid var(--py-line); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-cols b { font-size: 10.5px; letter-spacing: .08em; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-cols:not(.is-shared) b { padding-left: 2px; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-item { padding: 9px 0; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-item + .pst-item { border-top: 1px solid color-mix(in srgb, var(--py-line) 70%, transparent); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-item-name { color: var(--py-text); font-size: 14px; font-weight: 650; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-item.is-filled .pst-item-name { color: var(--py-ink); font-weight: 750; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-money,
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-money { height: 40px; padding: 0 12px; border-radius: 11px; background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line); transition: box-shadow .15s ease, background-color .15s ease; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-money input { font-size: 14.5px !important; font-weight: 700 !important; font-variant-numeric: tabular-nums; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-money:focus-within { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--py-brand) 65%, transparent), 0 0 0 3px color-mix(in srgb, var(--py-brand) 12%, transparent); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-item.is-filled .pst-money:not(:focus-within) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--py-brand) 22%, var(--py-line)); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-amount.is-company .pst-money { background: color-mix(in srgb, var(--py-blue) 5%, var(--py-surface)); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-company-note:not([hidden]) { margin: 0; padding: 9px 12px; border-radius: 11px; background: color-mix(in srgb, var(--py-amber) 10%, var(--py-surface)); color: color-mix(in srgb, var(--py-amber) 80%, var(--py-ink)); font-size: 12.5px; font-weight: 650; line-height: 1.5; }
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-company-note:not([hidden]) { color: var(--py-amber); }
+
+  /* loans folded away: a dashed line with its button */
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group.is-folded .pst-none { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px dashed var(--py-line); border-radius: 12px; color: var(--py-muted); font-size: 13px; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-none .pst-link,
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-none .pst-link:is(:hover, :focus, :focus-visible, :active) {
+    display: inline-flex; align-items: center; gap: 6px; flex: none; width: auto; height: 32px; margin: 0; padding: 0 12px 0 10px; border: 0; border-radius: 10px;
+    background: color-mix(in srgb, var(--py-amber) 12%, var(--py-surface)); box-shadow: none; color: color-mix(in srgb, var(--py-amber) 85%, var(--py-ink));
+    font: inherit; font-size: 12.5px; font-weight: 750; text-decoration: none; white-space: nowrap; cursor: pointer;
+  }
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-none .pst-link { color: var(--py-amber); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-none .pst-link::before { content: ''; flex: none; width: 13px; height: 13px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+  /* custom items: the same columns; Add custom item as a dashed button across */
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-custom { padding: 9px 0; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-text { height: 40px; border-radius: 11px; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-add,
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-add:is(:hover, :focus, :focus-visible, :active),
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-add,
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-add:is(:hover, :focus, :focus-visible, :active) {
+    justify-self: stretch; justify-content: center; width: 100%; height: 42px; margin: 2px 0 0; padding: 0 16px; border: 1px dashed color-mix(in srgb, var(--py-violet) 45%, var(--py-line)); border-radius: 12px;
+    background: color-mix(in srgb, var(--py-violet) 5%, var(--py-surface)); box-shadow: none; color: color-mix(in srgb, var(--py-violet) 85%, var(--py-ink)); outline: none;
+  }
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-add { color: var(--py-violet); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-add:hover:not(:disabled) { background: color-mix(in srgb, var(--py-violet) 10%, var(--py-surface)); border-style: solid; }
+
+  /* what saving said */
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-message:not(:empty) { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--py-soft); color: var(--py-text); font-size: 13px; font-weight: 650; line-height: 1.5; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-message[data-tone="error"]:not(:empty) { background: color-mix(in srgb, #c8385d 9%, var(--py-surface)); color: #b0304f; }
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-message[data-tone="error"]:not(:empty) { color: #f094a9; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-message[data-tone="warn"]:not(:empty) { background: color-mix(in srgb, var(--py-amber) 10%, var(--py-surface)); color: color-mix(in srgb, var(--py-amber) 85%, var(--py-ink)); }
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-message[data-tone="warn"]:not(:empty) { color: var(--py-amber); }
+
+  /* the foot: All employees on the left; "Unsaved changes" beside Save once something is typed */
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-foot { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-top: 1px solid var(--py-line); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-foot [data-pst-back],
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-foot [data-pst-back]:is(:hover, :focus, :focus-visible, :active) {
+    display: inline-flex; align-items: center; gap: 6px; margin: 0 auto 0 0; height: 42px; padding: 0 16px 0 12px; border: 1px solid var(--py-line); border-radius: 12px;
+    background: var(--py-surface); box-shadow: none; color: var(--py-text); font-size: 13.5px; font-weight: 750;
+  }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-foot [data-pst-back]:hover { background: var(--py-soft); color: var(--py-ink); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-unsaved { display: none; align-items: center; gap: 8px; color: color-mix(in srgb, var(--py-amber) 85%, var(--py-ink)); font-size: 13px; font-weight: 700; }
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-unsaved { color: var(--py-amber); }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"][data-dirty] .pst-unsaved { display: inline-flex; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-unsaved::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+}
+/* (a narrower window scrolls its whole body - form, then preview - which has its own padding: the steps reach its very top
+   and its full width there) */
+@media (min-width: 701px) and (max-width: 1179px) {
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps,
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps { top: -18px; margin: 0 -46px 0 -48px; padding: 10px 46px 12px 48px; }
+}
+/* (a wide window has the preview beside the form: no "Preview" step there - a narrower one keeps it, the preview is below) */
+@media (min-width: 1180px) {
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps [data-pst-step="preview"],
+  html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-steps [data-pst-step="preview"] { display: none; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] :is(.pst-steps button, .pst-money) { transition: none; }
+}
+
+/* ===== The payslip preview's heading: Full view beside the 15th / 30th switch (2026-10-19) =====
+   Owner asked, with a picture of "The system makes this payslip by itself...": "move the full view next to the
+   15th/30th, also removed this". The switch and Full view sit together on the right of "Payslip preview" (the dates
+   under the title wrap when the column is narrow); the foot holds only "Create this payslip now" (from the Manual tab).
+   Computers and phones (on a phone the two share the line under the title). */
+html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-pv-head { flex-wrap: wrap; align-items: center; }
+html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-pv-title { flex: 1 1 140px; }
+html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-pv-title small span { white-space: nowrap; }
+html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-pv-tools { display: flex; flex: none; align-items: center; gap: 8px; margin-left: auto; }
+html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-pv-tools .pst-pv-full,
+html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-pv-tools .pst-pv-full:is(:hover, :focus, :focus-visible, :active) {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 10px; border-radius: 12px; font-size: 13px; white-space: nowrap;
+}
+html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-pv-tools .pst-pv-full::before { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E") center / contain no-repeat; }
+html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-pv-tools .pst-pv-full[hidden] { display: none; }
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-pv-tools { flex: 1 1 100%; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-pv-tools .pst-pv-switch { flex: 1 1 auto; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-pv-tools .pst-pv-switch button { flex: 1 1 0; }
+  html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-pv-tools .pst-pv-full,
+  html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-pv-tools .pst-pv-full:is(:hover, :focus, :focus-visible, :active) { height: 38px; }
+}
+
+/* (2026-10-19: the sentence under each part's title removed, owner's request - on a phone each title is centred on its
+   number tile; computers centre it already) */
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page #paySetupDialog:not(#_)[data-view="form"] .pst-group > header { align-items: center; }
+}
+
+/* (Add holiday: a Saturday or a Sunday picked - "No office that day" in rose; it cannot be added. Owner asked 2026-10-19) */
+html:root body.admin-payroll-page #paySetupDialog:not(#_) .pst-hol-when b + span.is-off { background: color-mix(in srgb, #d45c78 14%, transparent); color: #b0304f; }
+html:root[data-theme=dark] body.admin-payroll-page #paySetupDialog:not(#_) .pst-hol-when b + span.is-off { color: #f094a9; }
+
+/* ===== Phones: an employee's form as "Rate hero + compact rows" (2026-10-29) =====
+   Owner, with a picture of the form on a phone: "redesign this on the admin mobile version make it more modern and
+   professional and easy to understand it and have a impact on it"; chose "Rate hero + compact rows". The employee as a
+   hero on the Pay setup background (photo in a white ring, name, position, "Last saved" as a chip); the daily rate a
+   white card over its edge; the step chips stay at the top while the form scrolls (a part jumped to stops under them);
+   each part a card - its number, its title, "Same on the 30th" as a pill at the right; each amount box carries its own
+   label (15th / 30th) above the amount; a contribution is a 2 x 2 grid (Employee / Company rows, 15th / 30th columns);
+   the foot's two buttons on one line. Quiet: no line under "Pay setup" on the form. */
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-sub { display: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form { display: flex; flex-direction: column; gap: 14px; }
+  /* the hero */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-person, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-person {
+    order: -3; display: grid; grid-template-columns: 54px minmax(0, 1fr); grid-template-areas: "av who" "av last"; align-items: center; gap: 2px 14px; margin: 0; padding: 18px 18px 54px; border: 0; border-radius: 20px;
+    background: radial-gradient(circle at 100% 0, #ffffff24 0 110px, transparent 111px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); box-shadow: 0 14px 30px -20px #0f1e3d80;
+  }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-person { background: radial-gradient(circle at 100% 0, #ffffff1a 0 110px, transparent 111px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); box-shadow: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-person > .pst-avatar, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-person > .pst-avatar { grid-area: av; width: 54px; height: 54px; border: 0; background: #06122640; box-shadow: 0 0 0 2px #ffffff66; color: #fff; font-size: 17px; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-person > .pst-who { grid-area: who; align-self: end; display: grid; gap: 2px; min-width: 0; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-person > .pst-who b, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-person > .pst-who b { overflow: hidden; font-size: 17px; font-weight: 800; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-person > .pst-who small, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-person > .pst-who small { font-size: 13px; font-weight: 600; color: #fff; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-person > .pst-last, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-person > .pst-last { grid-area: last; justify-self: start; align-self: start; margin: 6px 0 0; padding: 3px 10px; border-radius: 999px; background: #06122638; box-shadow: inset 0 0 0 1px #ffffff40; font-size: 11.5px; font-weight: 700; color: #fff; }
+  /* the daily rate, over the hero's edge */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-rate-group, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-rate-group {
+    order: -2; position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; margin: -54px 12px 0; padding: 12px 12px 12px 16px; border: 0; border-radius: 18px;
+    background: var(--py-surface); box-shadow: 0 14px 28px -18px #0f1e3d8c, inset 0 0 0 1px var(--py-line);
+  }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-rate-group { box-shadow: 0 14px 28px -18px #000, inset 0 0 0 1px var(--py-line); }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-rate-group > header { display: block; margin: 0; padding: 0; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-rate-group > header .pst-num { display: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-rate-group > header h4 { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: #5a6a82; }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-rate-group > header h4 { color: #a3b2c9; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-rate-group .pst-rate-box { display: block; min-width: 0; margin: 0; }
+  /* the step chips, kept at the top */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-steps, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-steps {
+    order: -1; position: sticky; top: -14px; z-index: 4; display: flex; gap: 8px; margin: 0 -14px; padding: 12px 14px 10px; overflow-x: auto; scrollbar-width: none;
+    background: var(--py-surface); box-shadow: 0 8px 12px -12px #0f1e3d66;
+  }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-steps::-webkit-scrollbar { display: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-steps button { flex: none; }
+  /* (the chips' numbers a shade darker, the tick white on a deep green - 4.5:1 and more) */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-steps button i { background: color-mix(in srgb, #0d9488 12%, var(--py-surface)); color: color-mix(in srgb, #0d9488 85%, #000); }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-steps button i { background: color-mix(in srgb, #5eead4 18%, var(--py-surface)); color: #99f6e4; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-steps button.is-done i, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-steps button.is-done i { background: #14735f; color: #fff; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > :is(.pst-group, .pst-preview) { scroll-margin-top: 66px; }
+  /* the parts */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group), html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) { margin: 0; padding: 16px; border: 0; border-radius: 18px; background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line), 0 10px 22px -18px #0f1e3d59; }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) { box-shadow: inset 0 0 0 1px var(--py-line); }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) > header { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; margin: 0 0 6px; padding: 0; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) > header > .pst-num { grid-column: 1; grid-row: 1; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) > header > .pst-head-text { grid-column: 2; grid-row: 1; min-width: 0; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) > header .pst-num { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; font-size: 13px; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) > header h4 { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) > header .pst-copy, html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) > header .pst-copy:is(:hover, :focus, :focus-visible, :active), html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) > header .pst-copy, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) > header .pst-copy:is(:hover, :focus, :focus-visible, :active) {
+    grid-column: 3; grid-row: 1; justify-self: end; width: auto; height: 30px; min-height: 0; margin: 0; padding: 0 12px; border: 0; border-radius: 999px; background: color-mix(in srgb, #0d9488 11%, var(--py-surface)); box-shadow: none;
+    font-size: 12px; font-weight: 800; white-space: nowrap; color: color-mix(in srgb, #0d9488 85%, #000);
+  }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) > header .pst-copy, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) > header .pst-copy:is(:hover, :focus, :focus-visible, :active) { background: color-mix(in srgb, #5eead4 16%, var(--py-surface)); color: #99f6e4; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-cols { display: none; }
+  /* an item: its name, then the 15th and 30th boxes side by side, each labelled inside */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item:not(.is-shared):not(.pst-custom), html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item:not(.is-shared):not(.pst-custom) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "name name" "a b"; gap: 6px 10px; margin: 0; padding: 12px 0 0; border: 0; background: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item > .pst-item-name { grid-area: name; margin: 0; font-size: 13.5px; font-weight: 750; color: var(--py-ink); }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-amount, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-amount { display: grid; gap: 1px; min-width: 0; margin: 0; padding: 7px 12px 6px; border: 0; border-radius: 13px; background: var(--py-soft); box-shadow: inset 0 0 0 1px var(--py-line); }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-amount:focus-within { background: var(--py-surface); box-shadow: inset 0 0 0 2px #14b8a6; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-amount .pst-amount-label, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-amount .pst-amount-label { display: block; margin: 0; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #5a6a82; }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-amount .pst-amount-label { color: #a3b2c9; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-amount .pst-money, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-amount .pst-money { display: flex; align-items: center; gap: 6px; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-amount .pst-money > span { font-size: 14px; font-weight: 700; color: #5a6a82; }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-amount .pst-money > span { color: #a3b2c9; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-amount .pst-money input, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-amount .pst-money input { flex: 1 1 auto; width: 100%; min-width: 0; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent !important; box-shadow: none !important; outline: none; text-align: right; font-size: 17px; font-weight: 800; color: var(--py-ink); }
+  /* a contribution: Employee / Company rows, 15th / 30th columns */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared { display: grid; grid-template-columns: 76px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px; margin: 0; padding: 14px 0 0; border: 0; background: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared > .pst-item-name { grid-row: 1; grid-column: 1; font-size: 14px; font-weight: 800; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared > .pst-pair { display: contents; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared > .pst-pair > .pst-pair-name, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared > .pst-pair > .pst-pair-name { grid-row: 1; margin: 0; padding-left: 2px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; color: #5a6a82; }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared > .pst-pair > .pst-pair-name { color: #a3b2c9; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared > .pst-pair:nth-of-type(1) > * { grid-column: 2; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared > .pst-pair:nth-of-type(2) > * { grid-column: 3; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared > .pst-pair > .pst-amount:not(.is-company) { grid-row: 2; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared > .pst-pair > .pst-amount.is-company { grid-row: 3; }
+  /* (positioned, so the hidden label inside stays in its box - placed against the window it made the window taller than
+     the screen, and a part jumped to scrolled the window's head away) */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared .pst-amount { position: relative; padding: 9px 10px; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared .pst-amount .pst-amount-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared .pst-amount .pst-money input { font-size: 15.5px; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared::before, html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared::after { position: static; display: block; width: auto; height: auto; margin: 0; border: 0; background: none; font-size: 12.5px; font-weight: 800; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared::before { content: 'Employee'; grid-row: 2; grid-column: 1; color: color-mix(in srgb, #a2620b 88%, #000); }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared::after { content: 'Company'; grid-row: 3; grid-column: 1; color: color-mix(in srgb, #2f6fdc 88%, #000); }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared::before { color: #f0c16c; }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.is-shared::after { color: #8ab4ff; }
+  /* a custom item: its name, kind and x above its two boxes */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.pst-custom, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.pst-custom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "what what" "a b"; gap: 8px 10px; margin: 0; padding: 14px 0 0; border: 0; background: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form .pst-group:not(.pst-rate-group) .pst-item.pst-custom > .pst-custom-what { grid-area: what; }
+  /* the foot: the two buttons on one line */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-foot { flex-wrap: nowrap; gap: 10px; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-foot [data-pst-back], html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-foot [data-pst-back]:is(:hover, :focus, :focus-visible, :active), html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-foot [data-pst-back] { flex: none; width: auto; min-width: 0; height: 48px; padding: 0 16px; white-space: nowrap; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-foot [data-pst-save], html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-foot [data-pst-save]:is(:hover, :focus, :focus-visible, :active), html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-foot [data-pst-save] { flex: 1 1 auto; width: auto; min-width: 0; height: 48px; white-space: nowrap; }
+}
+
+/* ===== Phones: Pay setup | Payslip preview, one side at a time (2026-10-29) =====
+   Owner: "when you clicking the row in the pay set up on the automatic can you separate the preview on it not just on
+   the lower part?"; chose "Setup | Preview switch". Under the hero and its daily rate card, the switch in the other
+   switches' look (a #edf1f9 track, the gradient pill gliding to the chosen side, 44px): "Pay setup" shows the step chips
+   and the parts, "Payslip preview" the preview (its title is the switch's word). pay-setup.js (setSide) keeps the side
+   on the window; a form opens on Pay setup. The Preview step chip is not shown on phones (the switch does it). */
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page #paySetupDialog .pst-form [data-phone] { display: none; }
+}
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-steps, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-steps { order: 0; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side {
+    order: -1; position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin: 2px 0 0; padding: 5px;
+    border: 1px solid #dce3f0; border-radius: 14px; background: #edf1f9;
+  }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side { border-color: #3c4b66; background: #1c293c; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side::before { content: ''; position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 16px) / 2); border-radius: 10px; background: linear-gradient(110deg, #2563eb, #0d9488); transition: transform .22s cubic-bezier(.22, .61, .36, 1); pointer-events: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side[data-at="preview"]::before { transform: translateX(calc(100% + 6px)); }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side button, html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side button:is(:hover, :focus, :focus-visible, :active), html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side button, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side button:is(:hover, :focus, :focus-visible, :active) {
+    width: 100%; height: 44px; min-height: 0; margin: 0; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; box-shadow: none; color: #586a82;
+    font: inherit; font-size: 13.5px; font-weight: 800; white-space: nowrap; transform: none; transition: color .18s ease; -webkit-tap-highlight-color: transparent;
+  }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side button, html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side button:is(:hover, :focus, :focus-visible, :active) { color: #c5d2e6; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side button[aria-selected="true"], html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side button[aria-selected="true"]:is(:hover, :focus, :focus-visible, :active), html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side button[aria-selected="true"], html:root[data-theme=dark] body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side button[aria-selected="true"]:is(:hover, :focus, :focus-visible, :active) { color: #fff; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side button:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+  /* one side at a time */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_)[data-side="preview"] .pst-form > :is(.pst-steps, .pst-group:not(.pst-rate-group), .pst-message) { display: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not([data-side="preview"]) .pst-body > .pst-preview { display: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-body > .pst-preview { margin-top: 14px; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-body > .pst-preview .pst-pv-title h4 { display: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-steps [data-pst-step="preview"] { display: none; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side::before, html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_) .pst-form > .pst-side button { transition: none; }
+}
+
+/* ===== Phones: no x on Pay setup - the window is dragged down to close (2026-10-29) =====
+   Owner: "can you do on the pay set up removed the x button instead drag down for closing it"; chose "Phones only". The x
+   is not shown on phones; a grab bar sits on the head (white on its colour); the window is pulled down by its head, or
+   from anywhere while it is scrolled to its top (pay-setup.js dragToClose) - a pulled-away window slides out without the
+   close animation. A tap above it and Esc still close it; computers keep the x. */
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_):not(#_) .pst-head > .pst-x { display: none !important; }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-head { position: relative; padding-top: 26px; touch-action: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-head::before { content: ''; position: absolute; top: 9px; left: 50%; z-index: 2; width: 44px; height: 5px; margin-left: -22px; border-radius: 999px; background: #ffffffa6; pointer-events: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_)[open].pst-closing.is-swiped { animation: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_):focus { outline: none; }
+}
+
+/* ===== Pay setup: an employee's form in the dashboard-picture style (owner 2026-12-04, with a picture of the form: "this one
+   also on the automatic"; chose "Same as the editor", like the payslip editor of the eight pictures) =====
+   The step in view solid teal, the others white with a thin line (a teal edge under the pointer), a ticked step's tick
+   teal; each part's title (Daily rate, Allowances, Government contributions, Loans and advances, Custom items) on a navy
+   bar with white words, its icon on a light tile, "Same on the 30th" as light glass on the bar; the 15th payroll / 30th
+   payroll and Employee / Company names on a navy row under the bar; Save pay setup solid teal, All employees white with a
+   thin line. Computers only; phones keep their form. */
+@media (min-width: 701px) {
+  /* the steps */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button,
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button:is(:focus, :focus-visible, :active) {
+    border-color: color-mix(in srgb, var(--py-muted) 22%, var(--py-line)); background: var(--py-surface); color: var(--py-muted);
+  }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button.is-done { color: var(--py-ink); }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button:hover {
+    border-color: color-mix(in srgb, #0d9488 45%, var(--py-line)); background: color-mix(in srgb, #0d9488 6%, var(--py-surface)); color: var(--py-ink);
+  }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button.is-done i { background: #0d9488; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button.is-done i::before { background: #fff; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button.is-current,
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button.is-current:is(:hover, :focus, :focus-visible, :active) {
+    border-color: transparent; background: linear-gradient(135deg, #0f766e, #0d9488); box-shadow: 0 8px 18px -12px #0d9488; color: #fff;
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button.is-current,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button.is-current:is(:hover, :focus, :focus-visible, :active) { box-shadow: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button.is-current i { background: #ffffff2e; color: #fff; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button:focus-visible { outline-color: #5eead4; }
+  /* (the steps share the whole row, each as wide as it can be, and a little taller - owner 2026-12-04, with a picture of
+     the steps: first "center this", then "revised it instead of center maximized the sized of the buttons"; a narrow
+     window keeps each step's words whole and the row scrolls) */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button,
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-steps button:is(:hover, :focus, :focus-visible, :active) { flex: 1 1 0; min-width: max-content; justify-content: center; height: 44px; padding: 0 12px 0 8px; }
+
+  /* each part's title: the navy bar (over the card's line) */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-form > .pst-group > header {
+    margin: -19px -21px 0; padding: 14px 21px; border-radius: 16px 16px 0 0; background: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-form > .pst-group > header { background: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-form > .pst-group > header h4 { color: #fff; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-form > .pst-group > header .pst-num { background: color-mix(in srgb, var(--tone) 16%, #fff); }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-form > .pst-group > header .pst-num { background: color-mix(in srgb, var(--tone) 26%, #ffffff0f); box-shadow: inset 0 0 0 1px #ffffff1f; }
+  /* "Same on the 30th": light glass on the bar */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-group > header .pst-copy,
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-group > header .pst-copy:is(:focus, :active) { border-color: #ffffff2e; background: #ffffff14; color: #fff; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-group > header .pst-copy:hover { border-color: #ffffff4d; background: #ffffff26; color: #fff; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-group > header .pst-copy:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* the column names: a navy row under the bar */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-group > header + .pst-cols,
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-group > header + .pst-none + .pst-cols {
+    margin: -12px -21px 0; padding: 10px 21px; border-bottom: 0; background: linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); box-shadow: inset 0 1px 0 #ffffff1a;
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-group > header + .pst-cols,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-group > header + .pst-none + .pst-cols { background: linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-group > .pst-cols b { color: #c9d6ea; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-group > .pst-cols.is-shared .pst-pair { border-color: #ffffff2e; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-group > .pst-cols.is-shared em[data-share="ee"] { background: #f59e0b33; color: #fde68a; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-group > .pst-cols.is-shared em[data-share="er"] { background: #7fa6ff33; color: #c7d7fe; }
+
+  /* Save pay setup solid teal; All employees white with a thin line */
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-foot [data-pst-save],
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-foot [data-pst-save]:is(:hover, :focus, :focus-visible, :active) { background: linear-gradient(135deg, #0f766e, #0d9488); box-shadow: 0 10px 22px -12px #0d9488; color: #fff; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-foot [data-pst-save],
+  html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-foot [data-pst-save]:is(:hover, :focus, :focus-visible, :active) { box-shadow: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-foot [data-pst-save]:hover:not(:disabled) { filter: brightness(1.06); }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-foot [data-pst-back],
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-foot [data-pst-back]:is(:focus, :active) { border-color: color-mix(in srgb, var(--py-muted) 22%, var(--py-line)); background: var(--py-surface); color: var(--py-ink); }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-foot [data-pst-back]:hover { border-color: color-mix(in srgb, #0d9488 45%, var(--py-line)); background: color-mix(in srgb, #0d9488 6%, var(--py-surface)); color: var(--py-ink); }
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-foot button:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog[data-view="form"]:not(#_):not(#_) .pst-foot button:focus-visible { outline-color: #5eead4; }
+}

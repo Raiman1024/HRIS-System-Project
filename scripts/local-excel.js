@@ -1,0 +1,16 @@
+const ExcelJS=require('exceljs');const path=require('path');const fs=require('fs');
+// Written to the file row by row (2026-10-22: built whole in memory, with 1000 employees and three months of attendance
+// the backup thread took 1.5 GB); every sheet looks as before
+module.exports=async function exportLocalExcel(snapshots){
+ const output=path.join(__dirname,'..','data','hr-local.xlsx'),temp=output+'.tmp';
+ const workbook=new ExcelJS.stream.xlsx.WorkbookWriter({filename:temp,useStyles:true,useSharedStrings:false});workbook.creator='HR Platform';
+ const configs={attendance:['Attendance',['id','employee_id','attendance_type','notes','image_path','timestamp']],leave_requests:['Leave Filings',['id','employee_id','leave_type','start_date','end_date','reason','status','admin_message']],employee_payslips:['Payslips',['employee_id','month','period','basic','allowance','overtime','deductions','notes','updated_at']],payroll_dates:['Payroll Dates',['employee_id','month','period','cutoff','release_date']]};
+ try{
+ for(const [table,rows] of snapshots){const [name,defaults]=configs[table];const keys=[...new Set([...defaults,...(rows.length?Object.keys(rows[0]):[])])].filter(k=>k!=='image_data');const sheet=workbook.addWorksheet(name,{views:[{state:'frozen',ySplit:3}]});sheet.columns=keys.map(k=>({key:k,width:/notes|reason|message|path/.test(k)?42:22}));sheet.mergeCells(1,1,1,keys.length);sheet.getCell(1,1).value=name;sheet.getCell(1,1).font={name:'Calibri',size:18,bold:true,color:{argb:'FF203650'}};sheet.getRow(1).height=30;sheet.mergeCells(2,1,2,keys.length);sheet.getCell(2,1).value='Database snapshot · '+new Date().toISOString()+' · '+rows.length+' records';sheet.getCell(2,1).font={size:10,color:{argb:'FF708198'}};
+ sheet.getRow(3).values=keys.map(k=>k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()));sheet.getRow(3).height=24;sheet.getRow(3).eachCell(c=>{c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF284D78'}};c.font={bold:true,color:{argb:'FFFFFFFF'}};});sheet.getRow(3).commit();
+ sheet.autoFilter={from:{row:3,column:1},to:{row:3+rows.length,column:keys.length}};
+ rows.forEach(source=>{const row=sheet.addRow(keys.map(k=>{const v=source[k];if(v==null)return null;if(/^(basic|allowance|overtime|deductions|night_diff|excess_pay|medical_allowance|transport_allowance|holiday_regular_pay|holiday_special_pay|sss_er|philhealth_er|pagibig_er|cash_advance|company_loan|overpayment|sss|philhealth|pagibig|salary_loan|calamity_loan|pagibig_salary_loan|pagibig_calamity_loan)$/.test(k))return Number(v);return v instanceof Date?v:String(v);}));row.eachCell((cell,i)=>{cell.alignment={vertical:'top',wrapText:true};if(cell.value instanceof Date)cell.numFmt='yyyy-mm-dd hh:mm';if(/^(basic|allowance|overtime|deductions|night_diff|excess_pay|medical_allowance|transport_allowance|holiday_regular_pay|holiday_special_pay|cash_advance|company_loan|overpayment|sss|philhealth|pagibig|salary_loan|calamity_loan)$/.test(keys[i-1]))cell.numFmt='"PHP "#,##0.00';});row.commit();});if(!rows.length){sheet.getCell(4,1).value='No records yet';sheet.getCell(4,1).font={italic:true,color:{argb:'FF8190A5'}};}sheet.commit();}
+ await workbook.commit();
+ }catch(e){fs.rmSync(temp,{force:true});throw e;}
+ try{fs.renameSync(temp,output);}catch(e){fs.rmSync(temp,{force:true});throw e;}
+};

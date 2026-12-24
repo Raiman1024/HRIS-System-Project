@@ -1,0 +1,198 @@
+/* Phones: Leave history, redesigned — a big title with the total, a status switcher whose coloured highlight
+   slides to the chosen tab (amber pending, green approved, rose rejected), and cards washed in their status
+   colour (edge bar, icon tile, readable dates, reason box, "View details ›"). Desktop keeps its layout. */
+@media (max-width: 700px) {
+  html body.leave-workspace {
+    --lh-ink: #0f1e3d; --lh-text: #3d4b63; --lh-muted: #64748b; --lh-border: #dde5f0; --lh-surface: #fff; --lh-soft: #f4f7fb;
+  }
+  html[data-theme=dark] body.leave-workspace {
+    --lh-ink: #eef3ff; --lh-text: #c9d6ea; --lh-muted: #8fa3c0; --lh-border: #1c2e52; --lh-surface: #0f1d3a; --lh-soft: #13244a;
+  }
+
+  /* Panel: no box of its own, just the content */
+  html body.leave-workspace .leave-dashboard-panel[data-leave-panel="history"],
+  html[data-theme=dark] body.leave-workspace .leave-dashboard-panel[data-leave-panel="history"] {
+    padding: 4px 0 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+
+  /* Title row: "Leave history" + a total pill */
+  html body.leave-workspace .leave-history-heading {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 0 2px; border: 0;
+  }
+  html body.leave-workspace .leave-history-heading h3 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.035em; color: var(--lh-ink); }
+  html body.leave-workspace .leave-history-heading p { display: none; }
+  html body.leave-workspace .leave-history-heading[data-total]::after {
+    content: attr(data-total); flex: none; padding: 5px 11px; border-radius: 999px;
+    background: color-mix(in srgb, #0d9488 12%, var(--lh-surface)); color: #0f766e; font-size: 12px; font-weight: 700;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #0d9488 22%, transparent);
+  }
+  html[data-theme=dark] body.leave-workspace .leave-history-heading[data-total]::after { color: #cfe7e3; }
+
+  /* ----- Status switcher ----- */
+  html body.leave-workspace .lh-tabs,
+  html[data-theme=dark] body.leave-workspace .lh-tabs {
+    position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+    margin: 0 0 14px; padding: 5px; border: 0; border-radius: 18px;
+    background: linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #eef5ff 100%); box-shadow: inset 0 0 0 1px #dff3f0;
+  }
+  html[data-theme=dark] body.leave-workspace .lh-tabs {
+    background: linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%); box-shadow: inset 0 0 0 1px #ffffff12;
+  }
+  html body.leave-workspace .lh-tabs { --g1: #f6b84a; --g2: #e08c22; }
+  html body.leave-workspace .lh-tabs[data-active="approved"] { --g1: #2cc08a; --g2: #13936c; }
+  html body.leave-workspace .lh-tabs[data-active="rejected"] { --g1: #f5728c; --g2: #d6456a; }
+  html body.leave-workspace .lh-glider {
+    position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 13px; opacity: 0;
+    background: linear-gradient(135deg, var(--g1), var(--g2)); box-shadow: 0 8px 18px -10px var(--g2);
+    transition: transform .38s cubic-bezier(.3, 1.2, .45, 1), width .38s cubic-bezier(.3, 1.2, .45, 1), background .3s ease;
+    pointer-events: none;
+  }
+  html body.leave-workspace .lh-glider.is-placed { opacity: 1; }
+  html body.leave-workspace .lh-tabs .lh-tab,
+  html[data-theme=dark] body.leave-workspace .lh-tabs .lh-tab {
+    display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px;
+    margin: 0; padding: 0 4px; border: 0; border-radius: 13px; background: transparent; box-shadow: none; transform: none;
+    font: inherit; font-size: 12.5px; font-weight: 700; color: var(--lh-muted); white-space: nowrap;
+    -webkit-tap-highlight-color: transparent; transition: color .25s ease;
+  }
+  html body.leave-workspace .lh-tabs .lh-tab:hover { background: transparent; }
+  html body.leave-workspace .lh-tabs .lh-tab:focus:not(:focus-visible) { outline: none; }
+  html body.leave-workspace .lh-tab-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #e0a02e; }
+  html body.leave-workspace .lh-tab-approved .lh-tab-dot { background: #1fa77f; }
+  html body.leave-workspace .lh-tab-rejected .lh-tab-dot { background: #dc5577; }
+  html body.leave-workspace .lh-tabs .lh-tab .lh-tab-count,
+  html[data-theme=dark] body.leave-workspace .lh-tabs .lh-tab .lh-tab-count {
+    min-width: 18px; padding: 1px 6px; box-sizing: border-box; border-radius: 999px; text-align: center;
+    background: color-mix(in srgb, var(--lh-muted) 16%, transparent); color: var(--lh-muted); font-size: 11px; font-weight: 800;
+  }
+  /* The selected tab sits on the glider (it keeps its own fill until the glider is placed) */
+  html body.leave-workspace .lh-tabs .lh-tab[aria-selected="true"],
+  html[data-theme=dark] body.leave-workspace .lh-tabs .lh-tab[aria-selected="true"] { color: #fff; background: linear-gradient(135deg, var(--g1), var(--g2)); }
+  html body.leave-workspace .lh-tabs:has(.lh-glider.is-placed) .lh-tab[aria-selected="true"] { background: transparent; }
+  html body.leave-workspace .lh-tabs .lh-tab[aria-selected="true"] .lh-tab-dot { background: #fff; }
+  html body.leave-workspace .lh-tabs .lh-tab[aria-selected="true"] .lh-tab-count { background: #ffffff33; color: #fff; }
+  html body.leave-workspace .lh-tabs .lh-tab:active { transform: scale(.96); }
+
+  /* ----- Cards ----- */
+  html body.leave-workspace .leave-dashboard-panel #leaveHistoryList { gap: 12px; margin-top: 0 !important; padding: 0; max-height: none; overflow: visible; }
+  html body.leave-workspace .leave-history-card { --lhc: var(--lh-accent); }
+  html[data-theme=dark] body.leave-workspace .leave-history-card { --lhc: var(--lh-dark-ink); }
+  html body.leave-workspace .leave-history-card,
+  html body.leave-workspace .leave-history-card:is(:hover, :focus, .is-selected),
+  html[data-theme=dark] body.leave-workspace .leave-history-card,
+  html[data-theme=dark] body.leave-workspace .leave-history-card:is(:hover, :focus, .is-selected) {
+    position: relative; overflow: hidden; gap: 12px; padding: 14px 14px 12px 18px; border-radius: 20px; transform: none;
+    border: 1px solid color-mix(in srgb, var(--lhc) 30%, var(--lh-border));
+    background: linear-gradient(115deg, color-mix(in srgb, var(--lhc) 13%, var(--lh-surface)), color-mix(in srgb, var(--lhc) 3%, var(--lh-surface)) 60%, var(--lh-surface));
+    box-shadow: 0 1px 2px #13244a0d, 0 12px 26px -20px var(--lhc);
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[data-theme=dark] body.leave-workspace .leave-history-card { box-shadow: 0 12px 26px -20px #000; }
+  html body.leave-workspace .leave-history-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--lhc); }
+  html body.leave-workspace .leave-history-card:active { transform: scale(.985); }
+  html body.leave-workspace .leave-history-card:focus:not(:focus-visible) { outline: none; }
+  html body.leave-workspace .leave-history-card .lh-icon,
+  html[data-theme=dark] body.leave-workspace .leave-history-card .lh-icon {
+    width: 46px; height: 46px; border-radius: 15px; background: color-mix(in srgb, var(--lhc) 18%, var(--lh-surface)); color: var(--lhc);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lhc) 24%, transparent);
+  }
+  html body.leave-workspace .leave-history-card .lh-icon svg { width: 24px; height: 24px; }
+  html body.leave-workspace .leave-history-card .lh-body { gap: 9px; }
+  html body.leave-workspace .leave-history-card .lh-top { align-items: flex-start; }
+  html body.leave-workspace .leave-history-card .lh-title { margin-top: 2px; font-size: 16px; font-weight: 750; letter-spacing: -.015em; color: var(--lh-ink); }
+  html body.leave-workspace .leave-history-card .lh-status { padding: 4px 10px; font-size: 11px; font-weight: 750; background: color-mix(in srgb, var(--lhc) 16%, transparent); color: var(--lhc); }
+  html body.leave-workspace .leave-history-card .lh-chips { gap: 6px; }
+  html body.leave-workspace .leave-history-card .lh-chip,
+  html[data-theme=dark] body.leave-workspace .leave-history-card .lh-chip {
+    padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 650;
+    background: color-mix(in srgb, var(--lhc) 7%, var(--lh-soft)); color: var(--lh-text); box-shadow: inset 0 0 0 1px var(--lh-border);
+  }
+  html body.leave-workspace .leave-history-card .lh-chip svg { color: var(--lhc); }
+  html body.leave-workspace .leave-history-card .lh-chip.lh-chip-soft,
+  html[data-theme=dark] body.leave-workspace .leave-history-card .lh-chip.lh-chip-soft {
+    background: color-mix(in srgb, var(--lhc) 16%, transparent); color: var(--lhc); box-shadow: none; font-weight: 750;
+  }
+  html body.leave-workspace .leave-history-card :is(.lh-reason, .lh-reply) {
+    margin: 0; padding: 9px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; -webkit-line-clamp: 2;
+    background: color-mix(in srgb, var(--lhc) 6%, var(--lh-soft)); color: var(--lh-ink);
+  }
+  html body.leave-workspace .leave-history-card .lh-reply { background: color-mix(in srgb, #0d9488 10%, var(--lh-soft)); }
+  html body.leave-workspace .leave-history-card .lh-label { margin-bottom: 3px; font-size: 9.5px; font-weight: 800; letter-spacing: .12em; color: var(--lh-muted); }
+  html body.leave-workspace .leave-history-card .lh-reply .lh-label { color: #0d9488; }
+  html[data-theme=dark] body.leave-workspace .leave-history-card .lh-reply .lh-label { color: #2dd4bf; }
+  html body.leave-workspace .leave-history-card .lh-foot { padding-top: 2px; border: 0; font-size: 11.5px; font-weight: 600; color: var(--lh-muted); }
+  html body.leave-workspace .leave-history-card .lh-more {
+    display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 750;
+    background: color-mix(in srgb, var(--lhc) 14%, transparent); color: var(--lhc);
+  }
+
+  /* Empty state */
+  html body.leave-workspace .lh-empty,
+  html[data-theme=dark] body.leave-workspace .lh-empty { border-radius: 20px; border: 1.5px dashed var(--lh-border); background: var(--lh-soft); }
+}
+@media (max-width: 370px) {
+  html body.leave-workspace .lh-tabs .lh-tab { gap: 4px; font-size: 11.5px; }
+  html body.leave-workspace .lh-tab-dot { display: none; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html body.leave-workspace :is(.lh-glider, .lh-tab) { transition: none; }
+}
+
+/* Phones: the Pending / Approved / Rejected tabs use the same flat switch as "New request / Leave history"
+   (plain labels, one blue→purple fill on the selected tab), and the title has no request-count pill */
+@media (max-width: 700px) {
+  html body.leave-workspace .leave-history-heading[data-total]::after { content: none; display: none; }
+
+  html body.leave-workspace .lh-tabs,
+  html[data-theme=dark] body.leave-workspace .lh-tabs {
+    gap: 6px; margin: 0 0 16px; padding: 5px; border: 1px solid #dce3f0; border-radius: 14px; background: #edf1f9; box-shadow: none;
+  }
+  html[data-theme=dark] body.leave-workspace .lh-tabs { background: #13244a; border-color: #34507e; }
+  html body.leave-workspace .lh-tabs .lh-glider,
+  html body.leave-workspace .lh-tabs:is([data-active="approved"], [data-active="rejected"]) .lh-glider {
+    top: 5px; bottom: 5px; border-radius: 10px; background: linear-gradient(110deg, #2563eb, #0d9488); box-shadow: none;
+  }
+  html body.leave-workspace .lh-tabs .lh-tab,
+  html[data-theme=dark] body.leave-workspace .lh-tabs .lh-tab {
+    min-height: 44px; padding: 12px 4px; border-radius: 10px; font-size: 13px; font-weight: 650; line-height: 20px; color: #62748c;
+  }
+  html[data-theme=dark] body.leave-workspace .lh-tabs .lh-tab { color: #c5d2e6; }
+  html body.leave-workspace .lh-tabs .lh-tab[aria-selected="true"],
+  html[data-theme=dark] body.leave-workspace .lh-tabs .lh-tab[aria-selected="true"] { color: #fff; background: linear-gradient(110deg, #2563eb, #0d9488); }
+  html body.leave-workspace .lh-tabs:has(.lh-glider.is-placed) .lh-tab[aria-selected="true"] { background: transparent; }
+  html body.leave-workspace .lh-tabs :is(.lh-tab-dot, .lh-tab-count) { display: none; }
+  html body.leave-workspace .lh-tabs .lh-tab:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+}
+
+/* Phones: no "Leave history" title — the section switch above already names it */
+@media (max-width: 700px) {
+  html body.leave-workspace .leave-history-heading { display: none; }
+}
+
+/* The sliding highlight is a phone-only piece: on wider screens it must not take a slot in the tab row */
+.leave-workspace .lh-tabs > .lh-glider { display: none; }
+@media (max-width: 700px) {
+  html body.leave-workspace .lh-tabs > .lh-glider { display: block; }
+}
+
+/* Wider screens: the same sliding highlight, styled like the desktop tabs (white card / dark slate), and the
+   cards slide in from the side of the chosen tab (app.js) */
+@media (min-width: 701px) {
+  .leave-workspace .lh-tabs { position: relative; isolation: isolate; }
+  .leave-workspace .lh-tabs > .lh-glider {
+    display: block; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 9px; opacity: 0;
+    background: #fff; box-shadow: 0 2px 8px #1a33581a; pointer-events: none;
+    transition: transform .38s cubic-bezier(.3, 1.2, .45, 1), width .38s cubic-bezier(.3, 1.2, .45, 1);
+  }
+  html[data-theme=dark] .leave-workspace .lh-tabs > .lh-glider { background: #1a3358; box-shadow: none; }
+  .leave-workspace .lh-tabs > .lh-glider.is-placed { opacity: 1; }
+  .leave-workspace .lh-tabs:has(> .lh-glider.is-placed) .lh-tab[aria-selected="true"] { background: transparent; box-shadow: none; }
+  /* Only the text colour fades; a fading tab background would flash behind the sliding highlight */
+  .leave-workspace .lh-tabs .lh-tab { transition: color .25s ease; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  .leave-workspace .lh-tabs > .lh-glider { transition: none; }
+}
+
+/* Cards slide in sideways when switching tabs: never let that show a sideways scrollbar */
+.leave-workspace #leaveHistoryList { overflow-x: hidden; }

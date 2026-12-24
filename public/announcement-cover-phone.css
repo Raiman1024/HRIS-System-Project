@@ -1,0 +1,116 @@
+/* Announcements on phones: "Cover + pinned action" (owner 2026-10-28, with a picture of an announcement's window: "redesign
+   this mobile version to look more modern and professional and easy to understand on it and make a impact"; chose
+   "Cover + pinned action"). The window is a sheet from the bottom, in one column, up to 700px wide:
+   - a cover in the "My attendance" banner's look (employee-page-head.css): the type badge, the title big in white, and the
+     date, who it is for and - for an event - its day as chips;
+   - the message in large, easy-to-read text, then the poll and the attached file;
+   - the acknowledgement pinned to the foot of the sheet: one short line and a full-width button; once acknowledged, a
+     green bar with the day (no Undo since 2026-11-09); changed since, an amber one.
+   Computers keep their window (announcement-detail-web.css). */
+#announcementDetail .employee-message-event { display: none; }
+
+@media (max-width: 700px) {
+  /* ----- the sheet ----- */
+  html:root body #announcementDetail:not(#_) .announcement-detail-overlay { padding: 0; align-items: end; place-items: end stretch; }
+  html:root body #announcementDetail:not(#_) .announcement-detail-content {
+    --ac-surface: #fff; --ac-soft: #f5f7fc; --ac-line: #dde5f0; --ac-ink: #0f1e3d; --ac-text: #3d4b63; --ac-muted: #64748b;
+    --ac-grad: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    display: flex; flex-direction: column; gap: 0; width: 100%; max-width: 100%; max-height: 92dvh; box-sizing: border-box;
+    margin: 0; padding: 0 18px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+    border: 0; border-radius: 24px 24px 0 0; background: var(--ac-surface); box-shadow: 0 -18px 44px -18px #050c2359;
+  }
+  html[data-theme=dark]:root body #announcementDetail:not(#_) .announcement-detail-content {
+    --ac-surface: #0f1d3a; --ac-soft: #1c2e52; --ac-line: #1c2e52; --ac-ink: #eef3ff; --ac-text: #d3deee; --ac-muted: #8fa3c0;
+    --ac-grad: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+  }
+  /* (no scrollbar drawn, as the page has none on phones - styles.css; it still scrolls - so the cover meets both edges) */
+  html:root body #announcementDetail:not(#_) .announcement-detail-content { scrollbar-width: none; }
+  html:root body #announcementDetail:not(#_) .announcement-detail-content::-webkit-scrollbar { display: none; }
+  /* (the computer's two columns, flattened so every block stacks and the acknowledgement can pin) */
+  html:root body #announcementDetail:not(#_) :is(.announcement-split-layout, .announcement-main-column, .announcement-replies-column) { display: contents; }
+  /* the grab handle, over the cover */
+  html:root body #announcementDetail:not(#_) .announcement-detail-content::before {
+    content: ''; position: absolute; z-index: 6; top: 9px; left: 50%; width: 40px; height: 4px; margin: 0; transform: translateX(-50%);
+    border-radius: 4px; background: #fff; opacity: .6;
+  }
+  /* the x, light on the cover */
+  html:root body #announcementDetail:not(#_) .announcement-detail-content > .modal-close {
+    order: -2; position: sticky; top: 14px; z-index: 5; align-self: flex-end; width: 34px; height: 34px; margin: 4px -4px -38px 0;
+    border: 0; border-radius: 11px; box-shadow: none;
+    background: #ffffff2e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / 16px no-repeat;
+  }
+
+  /* ----- the cover ----- */
+  html:root body #announcementDetail:not(#_) .employee-message-heading {
+    order: -1; position: relative; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 8px;
+    margin: 0 -18px; padding: 32px 62px 22px 18px; border: 0; border-radius: 0; color: #fff;
+    background: radial-gradient(circle at 100% 0%, #ffffff2e 0 90px, transparent 91px), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), var(--ac-grad);
+  }
+  html:root body #announcementDetail:not(#_) .employee-message-heading > .employee-message-badge {
+    display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; margin: 0 100% 0 0; padding: 5px 11px; border: 0; border-radius: 999px;
+    background: #ffffff2b; box-shadow: inset 0 0 0 1px #ffffff40; color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  }
+  html:root body #announcementDetail:not(#_) .employee-message-heading > .employee-message-badge::before {
+    content: ''; width: 13px; height: 13px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z'/%3E%3Cpath d='M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body #announcementDetail:not(#_) .employee-message-heading > h3 {
+    flex: 0 0 100%; margin: 4px 0 6px; color: #fff; font-size: 27px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; overflow-wrap: anywhere;
+  }
+  html:root body #announcementDetail:not(#_) .employee-message-heading > :is(.employee-message-audience, .employee-message-date, .employee-message-event) {
+    display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 11px; border-radius: 999px;
+    background: #ffffff24; box-shadow: none; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.2;
+  }
+  html:root body #announcementDetail:not(#_) .employee-message-heading > .employee-message-audience::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+  html:root body #announcementDetail:not(#_) .employee-message-heading svg { width: 13px; height: 13px; color: currentColor; }
+  /* an event's day stands out: white with the brand's colour */
+  html:root body #announcementDetail:not(#_) .employee-message-heading > .employee-message-event { background: #fff; color: #1d4ed8; box-shadow: 0 8px 18px -12px #0f1e3d; }
+  html[data-theme=dark]:root body #announcementDetail:not(#_) .employee-message-heading > .employee-message-event { color: #1d4ed8; }
+  /* (the "Published" line under the cover said the date again) */
+  html:root body #announcementDetail:not(#_) .announcement-detail-meta { display: none; }
+
+  /* ----- the message, the poll, the file ----- */
+  html:root body #announcementDetail:not(#_) .employee-message-body { order: 2; margin: 22px 2px 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  html:root body #announcementDetail:not(#_) .employee-message-body h4 { display: none; }
+  html:root body #announcementDetail:not(#_) .employee-message-body p { margin: 0; color: var(--ac-text); font-size: 16.5px; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+  html:root body #announcementDetail:not(#_) .announcement-poll-vote { order: 3; margin: 22px 0 0; }
+  html:root body #announcementDetail:not(#_) .announcement-attachment { order: 4; margin: 20px 0 0; }
+  html:root body #announcementDetail:not(#_) .employee-replies-heading { display: none; }
+
+  /* ----- the acknowledgement, pinned to the foot of the sheet ----- */
+  html:root body #announcementDetail:not(#_) #announcementAck {
+    order: 9; position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+    margin: 24px -18px 0; padding: 14px 18px calc(16px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--ac-line); border-radius: 0;
+    background: var(--ac-surface); box-shadow: 0 -14px 26px -20px #06122680;
+  }
+  html:root body #announcementDetail:not(#_) #announcementAck .announcement-ack-text { flex: 1 1 100%; margin: 0; color: var(--ac-muted); font-size: 13.5px; line-height: 1.45; }
+  html:root body #announcementDetail:not(#_) #announcementAck .announcement-ack-button {
+    display: flex; align-items: center; justify-content: center; gap: 9px; flex: 1 1 100%; width: 100%; min-height: 52px; margin: 0; padding: 0 18px;
+    border: 0; border-radius: 16px; background: var(--ac-grad); color: #fff; font: inherit; font-size: 16px; font-weight: 800; letter-spacing: -.01em;
+    box-shadow: 0 12px 24px -14px #0f766e; -webkit-tap-highlight-color: transparent;
+  }
+  html:root body #announcementDetail:not(#_) #announcementAck .announcement-ack-button::before {
+    content: ''; width: 20px; height: 20px; border-radius: 50%; background: #ffffff33 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 13px no-repeat;
+  }
+  html:root body #announcementDetail:not(#_) #announcementAck .announcement-ack-button:active { transform: scale(.98); }
+  /* acknowledged: a green bar with the day */
+  html:root body #announcementDetail:not(#_) #announcementAck[data-state="done"] { flex-wrap: nowrap; border-top-color: #b7e4d2; background: #ecfaf3; }
+  html[data-theme=dark]:root body #announcementDetail:not(#_) #announcementAck[data-state="done"] { border-top-color: #1f6b54; background: #12352c; }
+  html:root body #announcementDetail:not(#_) #announcementAck .announcement-ack-done {
+    display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; margin: 0; color: #116a50; font-size: 13.5px; font-weight: 700; line-height: 1.35;
+  }
+  html[data-theme=dark]:root body #announcementDetail:not(#_) #announcementAck .announcement-ack-done { color: #8be0c2; }
+  html:root body #announcementDetail:not(#_) #announcementAck .announcement-ack-check {
+    display: grid; place-items: center; flex: none; width: 30px; height: 30px; margin: 0; border-radius: 50%; background: #16a37c; color: #fff; font-size: 15px; font-weight: 900;
+  }
+  /* changed since: amber */
+  html:root body #announcementDetail:not(#_) #announcementAck[data-state="changed"] { border-top-color: #f1d29d; background: #fff8eb; }
+  html[data-theme=dark]:root body #announcementDetail:not(#_) #announcementAck[data-state="changed"] { border-top-color: #6b4a1a; background: #33260f; }
+  html:root body #announcementDetail:not(#_) #announcementAck[data-state="changed"] .announcement-ack-text { color: #8a5a06; }
+  html[data-theme=dark]:root body #announcementDetail:not(#_) #announcementAck[data-state="changed"] .announcement-ack-text { color: #f3c76c; }
+  html:root body #announcementDetail:not(#_) #announcementAck .announcement-ack-status { flex: 1 1 100%; margin: 0; font-size: 13px; }
+  html:root body #announcementDetail:not(#_) #announcementAck .announcement-ack-status:empty { display: none; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body #announcementDetail:not(#_) #announcementAck .announcement-ack-button:active { transform: none; }
+}

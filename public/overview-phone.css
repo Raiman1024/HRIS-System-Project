@@ -1,0 +1,344 @@
+/* ===== The employee Overview on phones, "A · Navy Today card" (owner, 2026-12-10, a picture of the phone Overview: "can
+   you overhaul the design of this on the mobile version make it modern and professional look and every time the employee
+   used it, it has a impact to it"; chose "A · Navy Today card" and "Lively, as on computers"). Part 1 of 3: the welcome
+   card and today's attendance are one navy card - "Good morning · Thu, Dec 10" and "Welcome back, R!" (no photo since 2026-12-10),
+   the clock big, today's state, one big button for the next step (Time in now, teal and pulsing / Time out, white / See my
+   attendance) and the In / Out chips. The old Today card goes; the Events tab keeps only the greeting.
+   It is the computers' Command center header (dashboard-modules.js fills it from the page's own Today card), laid out
+   for a phone. Part 2: the to-do chips, three figure tiles and the leave credits as bars; part 3: "You're in, on time". ===== */
+.employee-dashboard-page .ov-times { display: none; }
+.employee-dashboard-page .hero-welcome-art { display: none; }
+@keyframes ov-blocks-float { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+
+@media (max-width: 700px) {
+  /* ----- the card ----- */
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "hello" "title" "now" "times";
+    column-gap: 14px; row-gap: 0; align-items: center; min-height: 0; padding: 20px 18px 18px; border: 0; border-radius: 26px;
+    background: linear-gradient(150deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); color: #fff; box-shadow: 0 18px 34px -24px #0f766e;
+  }
+  html[data-theme=dark]:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) {
+    background: linear-gradient(150deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); box-shadow: inset 0 0 0 1px #ffffff12;
+  }
+  /* (a soft teal glow in the bottom-left corner) */
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_)::before {
+    content: ''; display: block; position: absolute; inset: 0; z-index: -1; width: auto; height: auto; margin: 0; border: 0; border-radius: inherit;
+    opacity: 1; transform: none; pointer-events: none;
+    background: radial-gradient(120% 90% at 0% 100%, #2dd4bf1f, transparent 60%); /* (the round light in the top-right corner: gone, owner 2026-12-10, "removed the circle one") */
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_)::after { content: none; display: none; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) :is(.dashboard-eyebrow, p, .hero-welcome-meta, .dm-today, .ov-figures) { display: none; }
+
+  /* ----- greeting and name (across the card: no photo on phones - owner 2026-12-10, a picture of the photo in the card:
+     "removed this on the mobile version"; chose "Remove photo, keep light") ----- */
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-hello {
+    display: block; grid-area: hello; align-self: end; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: #99f6e4; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; line-height: 1.5;
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) h1 {
+    grid-area: title; align-self: start; min-width: 0; margin: 2px 0 0; color: #fff;
+    font-size: 23px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; overflow-wrap: anywhere;
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .hero-welcome-avatar { display: none; }
+
+  /* ----- the 3D blocks (owner 2026-12-10, a picture of the blocks and of this card: "can you add this also on the 2nd
+     picture"; chose "Title-card size"; then a picture with a red box drawn from the greeting to below the clock: "removed the
+     circle one and resized this one on the sized of the red box"; chose "Shrink to fit"). On the Overview tab: on the card's
+     right, their top level with the greeting, 170px wide on a large phone (430px) and smaller on narrower ones so they always
+     stay beside the big clock (about 113px at 375, 128 at 390, 88 at 320); the card keeps its height. The greeting and the name stop
+     before them; the clock and today's state sit at the left, the state always under the clock. On the Events tab, where the
+     card is only the greeting: the title cards' size (110px, 94 at 320), at the middle, 12px inside the edge (it ran 14px past
+     it until "pushed too far against the border", 2026-12-10); there the greeting may take two lines on narrow phones. The soft round
+     light that was in the corner is gone (above). Their two teal boxes float. The pictures are account-sheets-phone.css's
+     (--as-blocks, --as-teal-a, --as-teal-b), which this page loads. ----- */
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) { --ov-bw: clamp(88px, 29.4vw, 110px); }
+  html:root body.employee-dashboard-page .dashboard:not([data-mobile-tab="events"]) .hero-row .hero-welcome:not(#_):not(#_):not(#_) { --ov-bw: clamp(88px, 100vw - 262px, 170px); }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .hero-welcome-art {
+    position: absolute; top: 18px; right: 12px; z-index: 0; display: block; width: var(--ov-bw); aspect-ratio: 197.6 / 168.8;
+    background: var(--as-blocks) center / contain no-repeat; pointer-events: none;
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .hero-welcome-art::before,
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .hero-welcome-art::after { content: ''; position: absolute; inset: 0; background: var(--as-teal-a) center / contain no-repeat; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .hero-welcome-art::after { background-image: var(--as-teal-b); }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) :is(.ov-hello, h1) { position: relative; z-index: 1; padding-right: calc(var(--ov-bw) + 4px); }
+  html:root body.employee-dashboard-page .dashboard:not([data-mobile-tab="events"]) .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-hello { overflow: visible; white-space: normal; text-wrap: balance; }
+  html:root body.employee-dashboard-page .dashboard:not([data-mobile-tab="events"]) .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-clock { flex-direction: column; align-items: flex-start; }
+  /* (on the Events tab a little smaller than 110px on phones under 375px wide, so "Good afternoon · Wed, Dec 30" still fits on
+     one line beside them) */
+  html:root body.employee-dashboard-page .dashboard[data-mobile-tab="events"] .hero-row .hero-welcome:not(#_):not(#_):not(#_) { --ov-bw: clamp(88px, 100vw - 262px, 110px); }
+  html:root body.employee-dashboard-page .dashboard[data-mobile-tab="events"] .hero-row .hero-welcome:not(#_):not(#_):not(#_) .hero-welcome-art { top: 50%; right: 12px; transform: translateY(-50%); }
+  html:root body.employee-dashboard-page .dashboard[data-mobile-tab="events"] .hero-row .hero-welcome:not(#_):not(#_):not(#_) :is(.ov-hello, h1) { padding-right: calc(var(--ov-bw) + 4px); }
+  html:root body.employee-dashboard-page .dashboard[data-mobile-tab="events"] .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-hello { overflow: visible; white-space: normal; text-wrap: balance; }
+
+  /* ----- the clock, today's state and the one button ----- */
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-now {
+    --dot: #e2e8f0;
+    display: grid; grid-area: now; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; margin-top: 18px;
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-now[data-state="working"] { --dot: #5eead4; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-now[data-state="late"] { --dot: #fbbf24; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-now[data-state="done"] { --dot: #93c5fd; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-now[data-state="absent"] { --dot: #fda4af; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-clock {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-width: 0;
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-clock strong {
+    color: #fff; font-size: 40px; font-weight: 800; letter-spacing: -.035em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-state {
+    display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; padding: 5px 11px; border-radius: 999px; background: #ffffff1f;
+    color: #fff; font-size: 12.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-state > span { overflow: hidden; text-overflow: ellipsis; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-state i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot) 28%, transparent); }
+
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-action,
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-action:is(:hover, :focus, :focus-visible, :active) {
+    position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 62px; padding: 9px 18px 9px 10px; border-radius: 19px;
+    background: linear-gradient(135deg, #2dd4bf, #0f766e); box-shadow: 0 16px 28px -16px #14b8a6, inset 0 1px 0 #ffffff47;
+    color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform .15s ease;
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-action:active { transform: scale(.98); }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-action:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-action::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-action-icon {
+    display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px; background: #ffffff2e;
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-action-icon svg { width: 22px; height: 22px; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-action-text { display: grid; gap: 1px; min-width: 0; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-action-text b { font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; white-space: nowrap; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-action-text small { overflow: hidden; color: #ffffffd9; font-size: 12.5px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-action-text small[hidden] { display: none; }
+  /* (Time out: a white button; See my attendance: a glass one) */
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-now[data-next="out"] .ov-action { background: #fff; box-shadow: 0 16px 28px -16px #000a; color: #0f1e3d; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-now[data-next="out"] .ov-action-icon { background: #ccfbf1; color: #0f766e; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-now[data-next="out"] .ov-action-text small { color: #475569; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-now[data-next="view"] .ov-action { background: #ffffff1f; box-shadow: inset 0 0 0 1px #ffffff33; }
+
+  /* ----- the In / Out chips ----- */
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-times { display: grid; grid-area: times; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-time {
+    --t: #5eead4;
+    display: grid; gap: 2px; min-width: 0; padding: 10px 12px; border-radius: 16px; background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff24;
+    color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform .15s ease, background .15s ease;
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-time[data-kind="out"] { --t: #fcd34d; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-time:active { transform: scale(.97); background: #ffffff21; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-time:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-time-label {
+    display: inline-flex; align-items: center; gap: 6px; color: #c7d7f0; font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-time-label svg { width: 14px; height: 14px; color: var(--t); }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-time strong { color: #fff; font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-time strong.is-empty { color: #ffffff73; letter-spacing: .04em; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-time small { overflow: hidden; color: #ffffffb3; font-size: 11.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ----- the old Today card goes; the Events tab keeps only the greeting ----- */
+  html:root body.employee-dashboard-page .mobile-overview > .mo-today:not(#_) { display: none; }
+  html:root body.employee-dashboard-page .dashboard[data-mobile-tab="events"] .hero-row .hero-welcome:not(#_):not(#_):not(#_) :is(.ov-now, .ov-times) { display: none; }
+}
+
+/* short screens (phones with browser bars): a little tighter, so the Overview still fits */
+@media (max-width: 700px) and (max-height: 760px) {
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) { padding: 16px 16px 14px; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-now { gap: 12px; margin-top: 14px; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-clock strong { font-size: 34px; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-times { margin-top: 10px; }
+}
+
+/* ----- Lively (as on computers): the parts rise in on each visit (and when the Overview tab comes back), the Time in
+   button pulses until the employee times in, the state's dot breathes while on the clock; none of it with "reduce motion" */
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  /* (the blocks' two teal boxes float, each in its own time, as on the other title cards) */
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .hero-welcome-art::before { animation: ov-blocks-float 1.8s ease-in-out .5s infinite alternate both; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .hero-welcome-art::after { animation: ov-blocks-float 2.1s ease-in-out 1.1s infinite alternate both; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) :is(.ov-hello, h1) { animation: ov-rise .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) h1 { animation-delay: .05s; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-now { animation: ov-rise .55s cubic-bezier(.2, .8, .2, 1) .1s backwards; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-times { animation: ov-rise .55s cubic-bezier(.2, .8, .2, 1) .18s backwards; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-now[data-next="in"] .ov-action::after { animation: ov-pulse 2.4s ease-out 1.2s infinite; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-now:is([data-state="working"], [data-state="late"]) .ov-state i { animation: ov-breathe 2s ease-in-out infinite; }
+}
+@keyframes ov-breathe { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--dot) 0%, transparent); } }
+
+/* ===== Part 2 of 3 (2026-12-10, owner: "Yes, do part 2"): under the Overview / Events switch, the to-do chips (payslips to
+   sign "Needs you", leave / overtime / incident reports "With the admin", or "You're all caught up") two in each row (since 2026-12-10; they first slid sideways in one row); then three tiles - Payday ("In 5 days", the day, a bar of the pay period gone), On time ("4 of 9", late
+   / absent) and Take-home ("₱8,840", which payroll) - each opening its page; and the leave credits as bars of the days left
+   of the year's allowance ("13 of 15"). Each visit the chips and tiles rise one after another, the numbers count up and
+   the bars slide to their length (dashboard-modules.js fills them; the chips are the computers' own). ===== */
+.employee-dashboard-page .mo-figs { display: none; }
+@media (max-width: 700px) {
+  /* ----- the to-do chips (the Overview tab only); two in each row and nothing slides (owner, 2026-12-10, a picture of the
+     row: "can you do make it permanent it don't slide it"; chose "Two per row"): the words on two lines; a single chip,
+     or an odd last one, fills its row and keeps its › ----- */
+  html:root body.employee-dashboard-page .dashboard[data-mobile-tab="overview"] > .ov-needs:not(#_):not(#_) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 0; padding: 0 16px;
+  }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_):empty { display: none; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) + .dm-modules { margin-top: 0; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip,
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip:is(:hover, :focus, :focus-visible, :active) {
+    --c: #2563eb; --c-soft: #eff4ff;
+    display: flex; min-width: 0; align-items: center; gap: 10px; min-height: 52px; padding: 9px 10px 9px 8px; border-radius: 16px; box-sizing: border-box;
+    background: var(--ed-surface); box-shadow: inset 0 0 0 1px var(--ed-border), 0 8px 20px -18px #1e2a5a80; color: var(--ed-ink);
+    text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform .15s ease;
+  }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip:last-child:nth-child(odd) { grid-column: 1 / -1; padding-right: 14px; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) a.ov-chip:active { transform: scale(.97); }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) a.ov-chip:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip[data-kind="act"] { --c: #b45309; --c-soft: #fef3c7; background: #fffbeb; box-shadow: inset 0 0 0 1px #fde68a, 0 10px 22px -18px #b45309; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip[data-kind="clear"] { --c: #0f766e; --c-soft: #ccfbf1; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 12px; background: var(--c-soft); color: var(--c); }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip-icon svg { width: 18px; height: 18px; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip-text { display: grid; gap: 1px; flex: 1; min-width: 0; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip-text b { font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip-text small { color: var(--ed-muted); font-size: 11.5px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip[data-kind="act"] .ov-chip-text small { color: #b45309; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip-go { display: none; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip:last-child:nth-child(odd) .ov-chip-go { display: block; flex: none; color: var(--ed-muted); font-size: 18px; line-height: 1; }
+  html[data-theme=dark]:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip { --c: #8fa6ff; --c-soft: #8fa6ff24; box-shadow: inset 0 0 0 1px var(--ed-border); }
+  html[data-theme=dark]:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip[data-kind="act"] { --c: #f0c16c; --c-soft: #f0c16c24; background: #2a2210; box-shadow: inset 0 0 0 1px #f0c16c55; }
+  html[data-theme=dark]:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip[data-kind="act"] .ov-chip-text small { color: #f0c16c; }
+  html[data-theme=dark]:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip[data-kind="clear"] { --c: #2dd4bf; --c-soft: #2dd4bf24; }
+
+  /* ----- the three tiles ----- */
+  html:root body.employee-dashboard-page .mobile-overview > .mo-figs { display: grid; flex: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig {
+    --k: #3b82f6;
+    position: relative; display: grid; align-content: start; gap: 1px; min-width: 0; padding: 13px 12px 12px; overflow: hidden; border-radius: 18px;
+    background: var(--ed-surface); border: 1px solid var(--ed-border); box-shadow: 0 1px 2px #0f1e3d0a, 0 10px 22px -18px #1c2e524d;
+    color: var(--ed-ink); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform .15s ease;
+  }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--k); }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig[data-k="ontime"] { --k: #10b981; }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig[data-k="pay"] { --k: #f59e0b; }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig:active { transform: scale(.97); }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig:focus-visible { outline: 2px solid var(--k); outline-offset: 2px; }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig > span:first-child { color: var(--ed-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig strong {
+    overflow: hidden; color: var(--ed-ink); font-size: 17px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3;
+    font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap;
+  }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig small { overflow: hidden; color: var(--ed-muted); font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig-bar { display: block; height: 4px; margin-top: 7px; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--k) 16%, transparent); }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig-bar > i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--k); transition: width 1s cubic-bezier(.2, .8, .2, 1) .4s; }
+  html[data-theme=dark]:root body.employee-dashboard-page .mo-figs .mo-fig { box-shadow: none; }
+  html[data-theme=dark]:root body.employee-dashboard-page .mo-figs .mo-fig { --k: #60a5fa; }
+  html[data-theme=dark]:root body.employee-dashboard-page .mo-figs .mo-fig[data-k="ontime"] { --k: #34d399; }
+  html[data-theme=dark]:root body.employee-dashboard-page .mo-figs .mo-fig[data-k="pay"] { --k: #fbbf24; }
+
+  /* ----- the leave credits as bars ----- */
+  html:root body.employee-dashboard-page .mo-leave .mo-credit-bars { display: grid; gap: 13px; margin: 0; padding: 0; list-style: none; }
+  html:root body.employee-dashboard-page .mo-leave .mo-credit-bars li {
+    --c: #e11d48;
+    display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-width: 0;
+  }
+  html:root body.employee-dashboard-page .mo-leave .mo-credit-bars li[data-type="vacation"] { --c: #0f9f7a; }
+  html:root body.employee-dashboard-page .mo-leave .mo-credit-bars li[data-type="sil"] { --c: #d97706; }
+  html[data-theme=dark]:root body.employee-dashboard-page .mo-leave .mo-credit-bars li { --c: #fb7185; }
+  html[data-theme=dark]:root body.employee-dashboard-page .mo-leave .mo-credit-bars li[data-type="vacation"] { --c: #34d399; }
+  html[data-theme=dark]:root body.employee-dashboard-page .mo-leave .mo-credit-bars li[data-type="sil"] { --c: #fbbf24; }
+  html:root body.employee-dashboard-page .mo-leave .mo-cb-name { color: var(--ed-ink); font-size: 13.5px; font-weight: 700; }
+  html:root body.employee-dashboard-page .mo-leave .mo-bar { display: block; height: 8px; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--c) 15%, transparent); }
+  html:root body.employee-dashboard-page .mo-leave .mo-bar > i {
+    display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 55%, #fff), var(--c));
+    transition: width 1s cubic-bezier(.2, .8, .2, 1) .45s;
+  }
+  html:root body.employee-dashboard-page .mo-leave .mo-credit-bars b { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 4px; min-width: 62px; white-space: nowrap; }
+  html:root body.employee-dashboard-page .mo-leave .mo-credit-bars b strong { color: var(--ed-ink); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  html:root body.employee-dashboard-page .mo-leave .mo-credit-bars b small { color: var(--ed-muted); font-size: 11.5px; font-weight: 600; }
+}
+/* very narrow phones (360px and under): the tiles' words a little smaller, so "In 5 days" and "Take-home" fit; the chips'
+   icons smaller, to leave their words room */
+@media (max-width: 360px) {
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip { gap: 8px; padding: 8px 8px 8px 7px; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip-icon { width: 30px; height: 30px; border-radius: 10px; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip-icon svg { width: 16px; height: 16px; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip-text b { font-size: 13px; }
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) .ov-chip-text small { font-size: 11px; }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig { padding: 12px 10px 11px; }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig > span:first-child { overflow: hidden; font-size: 9.5px; letter-spacing: .04em; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig strong { font-size: 15px; }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig small { font-size: 10.5px; }
+  html:root body.employee-dashboard-page .mo-leave .mo-credit-bars li { grid-template-columns: 60px minmax(0, 1fr) auto; gap: 10px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html:root body.employee-dashboard-page .dashboard > .ov-needs:not(#_):not(#_) > .ov-chip { animation: ov-rise .5s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(.22s + var(--i, 0) * .07s); }
+  html:root body.employee-dashboard-page .mo-figs .mo-fig { animation: ov-rise .5s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(.3s + var(--i, 0) * .07s); }
+  html:root body.employee-dashboard-page .mobile-overview > .mo-leave { animation: ov-rise .5s cubic-bezier(.2, .8, .2, 1) .5s backwards; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.employee-dashboard-page :is(.mo-fig-bar, .mo-bar) > i { transition: none; }
+}
+
+/* ===== Part 3 of 3 (2026-12-10, owner: "Yes, do part 3"): the "You're in, on time" moment on phones, as on computers -
+   over the navy Today card for about three seconds, the first time the Overview sees today's Time In within an hour of
+   it: a teal check that draws itself in with a burst of sparks, "You're in, on time" and "Timed in at 7:58 AM · Have a
+   great day" under it; a late Time In an amber check, "You're in", no burst. A tap closes it sooner. Only on the
+   Overview tab (dashboard-modules.js decides when; the keyframes are dashboard-modules.css's). ===== */
+@media (max-width: 700px) {
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment:not([hidden]) {
+    position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
+    padding: 24px 22px; border-radius: inherit; cursor: pointer; color: #fff; text-align: center; -webkit-tap-highlight-color: transparent;
+    --spark-from: -32px; --spark-to: -70px; /* (a shorter burst than on computers: the words sit under the check here) */
+    background: radial-gradient(70% 55% at 50% 40%, #14b8a64d, transparent 72%), linear-gradient(150deg, #0f1e3d, #12306a 55%, #0f5f6b);
+  }
+  html[data-theme=dark]:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment:not([hidden]) {
+    background: radial-gradient(70% 55% at 50% 40%, #14b8a640, transparent 72%), linear-gradient(150deg, #0a1834, #10264d 55%, #0f3b56);
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment[data-kind="late"]:not([hidden]) {
+    background: radial-gradient(70% 55% at 50% 40%, #f59e0b2e, transparent 72%), linear-gradient(150deg, #0f1e3d, #12306a 55%, #0f5f6b);
+  }
+  html[data-theme=dark]:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment[data-kind="late"]:not([hidden]) {
+    background: radial-gradient(70% 55% at 50% 40%, #f59e0b24, transparent 72%), linear-gradient(150deg, #0a1834, #10264d 55%, #0f3b56);
+  }
+  html:root body.employee-dashboard-page .dashboard[data-mobile-tab="events"] .hero-welcome:not(#_):not(#_):not(#_) .ov-moment { display: none; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment-mark { position: relative; display: grid; flex: none; place-items: center; width: 88px; height: 88px; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment-mark svg { position: relative; width: 88px; height: 88px; overflow: visible; filter: drop-shadow(0 12px 22px #0f766e99); }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment-mark circle { fill: #14b8a6; stroke: #5eead4; stroke-width: 3; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment-mark path { fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment[data-kind="late"] .ov-moment-mark svg { filter: drop-shadow(0 12px 22px #b4530966); }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment[data-kind="late"] .ov-moment-mark circle { fill: #f59e0b; stroke: #fcd34d; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment-burst { position: absolute; inset: 0; pointer-events: none; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment-burst i {
+    position: absolute; top: 50%; left: 50%; width: 6px; height: 14px; margin: -7px 0 0 -3px; border-radius: 3px; background: #5eead4; opacity: 0;
+  }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment-burst i:nth-child(even) { background: #fff; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment-burst i:nth-child(3n) { background: #fde68a; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment[data-kind="late"] .ov-moment-burst { display: none; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment-text { display: grid; gap: 6px; min-width: 0; max-width: 100%; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment-text strong { color: #fff; font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment-text span { color: #ccfbf1; font-size: 13.5px; font-weight: 600; line-height: 1.45; text-wrap: balance; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment[data-kind="late"] .ov-moment-text span { color: #fde68a; }
+}
+@media (max-width: 700px) and (max-height: 760px) {
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment:not([hidden]) { gap: 26px; --spark-from: -28px; --spark-to: -60px; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) :is(.ov-moment-mark, .ov-moment-mark svg) { width: 76px; height: 76px; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment-text strong { font-size: 23px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment:not([hidden]) { animation: ov-moment-in .35s ease-out both; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment.is-leaving { animation: ov-moment-out .45s ease-in both; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment:not([hidden]) .ov-moment-mark svg { animation: ov-moment-pop .6s cubic-bezier(.2, 1.5, .4, 1) .1s both; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment:not([hidden]) .ov-moment-mark circle { stroke-dasharray: 100; animation: ov-moment-ring .7s ease-out .15s both; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment:not([hidden]) .ov-moment-mark path { stroke-dasharray: 100; animation: ov-moment-stroke .4s ease-out .6s both; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment:not([hidden]) .ov-moment-burst i { animation: ov-moment-spark-phone .85s ease-out .6s both; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-moment:not([hidden]) .ov-moment-text { animation: ov-rise .5s cubic-bezier(.2, .8, .2, 1) .3s backwards; }
+}
+@keyframes ov-moment-spark-phone {
+  0% { opacity: 0; transform: rotate(calc(var(--i) * 30deg)) translateY(var(--spark-from, -30px)) scaleY(.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(calc(var(--i) * 30deg)) translateY(var(--spark-to, -62px)) scaleY(.8); }
+}
+
+/* ===== The welcome card's 3D blocks on phones under 350px wide, the Overview tab (2026-12-10): they start beside the name, so
+   "Good morning · Thu, Dec 10" keeps one whole line over them instead of breaking before its "·". ===== */
+@media (max-width: 349px) {
+  html:root body.employee-dashboard-page .dashboard:not([data-mobile-tab="events"]) .hero-row .hero-welcome:not(#_):not(#_):not(#_) .hero-welcome-art { top: 40px; }
+  html:root body.employee-dashboard-page .dashboard:not([data-mobile-tab="events"]) .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-hello { padding-right: 0; }
+  /* (the Events tab the same; the name keeps the blocks' height, so they are not cut at the card's foot) */
+  html:root body.employee-dashboard-page .dashboard[data-mobile-tab="events"] .hero-row .hero-welcome:not(#_):not(#_):not(#_) .hero-welcome-art { top: 40px; transform: none; }
+  html:root body.employee-dashboard-page .dashboard[data-mobile-tab="events"] .hero-row .hero-welcome:not(#_):not(#_):not(#_) .ov-hello { padding-right: 0; white-space: nowrap; }
+  html:root body.employee-dashboard-page .dashboard[data-mobile-tab="events"] .hero-row .hero-welcome:not(#_):not(#_):not(#_) h1 { min-height: calc(var(--ov-bw) * .8543 - 7px); }
+}

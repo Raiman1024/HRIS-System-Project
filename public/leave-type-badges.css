@@ -1,0 +1,43 @@
+/* The type of leave as a coloured badge with an icon in the leave lists on computers (owner asked 2026-10-22; chose both
+   lists and "Coloured badge with icon"): the admin's Leave & Filings request list (its Leave column) and the employee's
+   Leave history table. Sick = rose, Vacation = blue, Emergency = orange, Paternity = teal, Half Day = indigo, anything
+   else = grey; in the admin's narrow Leave column without the word "Leave". leave-type-badges.js
+   marks the labels; phones keep theirs (no icon there). */
+.leave-type-badge > .ltb-icon { display: none; }
+/* the word "Leave" keeps the label's colour and size (".panel-card span" and the "Filed …" line's span rule would grey it) */
+html:root body .leave-type-badge > .ltb-name:not(#_):not(#_):not(#_),
+html:root body .leave-type-badge > .ltb-name > .ltb-tail:not(#_):not(#_):not(#_) { color: inherit; font: inherit; }
+html:root body .leave-type-badge > .ltb-name:not(#_):not(#_):not(#_) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.leave-type-badge { --ltb: #475569; --ltb-bg: #f1f5f9; }
+.leave-type-badge[data-leave-type=sick] { --ltb: #be123c; --ltb-bg: #ffe4e6; }
+.leave-type-badge[data-leave-type=vacation] { --ltb: #1d4ed8; --ltb-bg: #dbeafe; }
+.leave-type-badge[data-leave-type=emergency] { --ltb: #c2410c; --ltb-bg: #ffedd5; }
+.leave-type-badge[data-leave-type=family] { --ltb: #0f766e; --ltb-bg: #ccfbf1; }
+.leave-type-badge[data-leave-type=halfday] { --ltb: #4338ca; --ltb-bg: #e0e7ff; }
+/* (Service Incentive Leave, 2026-10-28: gold, with its star) */
+.leave-type-badge[data-leave-type=sil] { --ltb: #a16207; --ltb-bg: #fef3c7; }
+.leave-type-badge[data-leave-type=unpaid] { --ltb: #475569; --ltb-bg: #e9edf3; } /* Leave Without Pay, 2026-11-09: slate */
+html[data-theme=dark] .leave-type-badge { --ltb: #cbd5e1; --ltb-bg: #26344a; }
+html[data-theme=dark] .leave-type-badge[data-leave-type=sick] { --ltb: #fda4af; --ltb-bg: #4c1d2a; }
+html[data-theme=dark] .leave-type-badge[data-leave-type=vacation] { --ltb: #93c5fd; --ltb-bg: #1e3355; }
+html[data-theme=dark] .leave-type-badge[data-leave-type=emergency] { --ltb: #fdba74; --ltb-bg: #4a2a14; }
+html[data-theme=dark] .leave-type-badge[data-leave-type=family] { --ltb: #5eead4; --ltb-bg: #123b38; }
+html[data-theme=dark] .leave-type-badge[data-leave-type=halfday] { --ltb: #a5b4fc; --ltb-bg: #272b5a; }
+html[data-theme=dark] .leave-type-badge[data-leave-type=sil] { --ltb: #fcd34d; --ltb-bg: #3d3112; }
+html[data-theme=dark] .leave-type-badge[data-leave-type=unpaid] { --ltb: #c3cddb; --ltb-bg: #283244; }
+
+@media (min-width: 701px) {
+  /* the admin's Leave column (it stays centred) and the employee's Leave column */
+  html:root body.admin-leaves-page #leaveRequestsSection:not(#_):not(#_) #leaveRequestList .leave-request-row .leave-review-top > strong.leave-type-badge,
+  html:root body.leave-workspace #leaveHistoryList > .leave-history-card > .lt-who > strong.leave-type-badge:not(#_):not(#_) {
+    display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 100%; min-width: 0; box-sizing: border-box;
+    padding: 4px 11px 4px 8px; border-radius: 999px; background: var(--ltb-bg); color: var(--ltb);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ltb) 24%, transparent);
+    font-size: 13px; font-weight: 750; line-height: 1.25; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html:root body .leave-type-badge > .ltb-icon:not(#_) { display: inline-grid; flex: none; place-items: center; width: 15px; height: 15px; color: var(--ltb); }
+  html:root body .leave-type-badge > .ltb-icon:not(#_) svg { width: 15px; height: 15px; }
+  /* the admin's Leave column is narrow: "Emergency", not "Emergency Leave" (the heading says Leave; the full name when
+     pointing at it) */
+  html:root body.admin-leaves-page #leaveRequestList .leave-type-badge > .ltb-name > .ltb-tail:not(#_) { display: none; }
+}

@@ -1,0 +1,376 @@
+/* ===== Every employee module's top header like Payroll's (2026-10-21) =====
+   Owner asked: "what i want is like the same on the payroll top header ... in all top header module in the employee".
+   On computers the Dashboard welcome card, the Attendance headings (Overview, Calendar, Time In / Out), the
+   Announcements heading and the Filings card (Leave, Overtime, Incident reports) take the Payroll page's header
+   (employee-payroll.css .ep-hero): the blue-violet gradient with the soft light in the corner, the 32px white title,
+   with the same padding, corners and shadow. Each stays where it is on its page. Then, the same day ("removed this"),
+   the small label over the title and the line under it went from every one of them, Payroll's too: only the title.
+   Phones keep theirs (they already showed only the title). ===== */
+@media (min-width: 701px) {
+  html:root :is(body.employee-dashboard-page .hero-row .hero-welcome,
+    body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body.employee-announcements-page .announcement-page-heading,
+    body .filings-head .filings-title):not(#_) {
+    position: relative; isolation: isolate; overflow: hidden;
+    padding: 28px 30px !important; border: 0; border-radius: 26px;
+    background: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); color: #fff; box-shadow: 0 22px 40px -28px #0f766e;
+  }
+  html[data-theme=dark]:root :is(body.employee-dashboard-page .hero-row .hero-welcome,
+    body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body.employee-announcements-page .announcement-page-heading,
+    body .filings-head .filings-title):not(#_) {
+    background: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); box-shadow: none;
+  }
+  /* the soft light in the top-right corner, as on Payroll; the old rings and stripes go */
+  html:root :is(body.employee-dashboard-page .hero-row .hero-welcome,
+    body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body.employee-announcements-page .announcement-page-heading,
+    body .filings-head .filings-title):not(#_)::before {
+    content: ''; display: block; position: absolute; inset: 0; z-index: -1; width: auto; height: auto; margin: 0; border: 0;
+    border-radius: inherit; opacity: 1; transform: none; pointer-events: none;
+    background: radial-gradient(circle at 100% 0%, #ffffff2e 0 110px, transparent 111px), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%);
+  }
+  html:root :is(body.employee-dashboard-page .hero-row .hero-welcome,
+    body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body.employee-announcements-page .announcement-page-heading,
+    body .filings-head .filings-title):not(#_)::after { content: none; display: none; }
+
+  html:root :is(body.employee-dashboard-page .hero-row .hero-welcome,
+    body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > .attendance-page-heading,
+    body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > .capture-heading > div,
+    body.employee-announcements-page .announcement-page-heading > div,
+    body .filings-head .filings-title):not(#_) {
+    display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-content: start; justify-items: start; min-width: 0;
+  }
+  html:root :is(body.employee-dashboard-page .hero-row .hero-welcome,
+    body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body.employee-announcements-page .announcement-page-heading,
+    body .filings-head .filings-title):not(#_) h1 {
+    margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; color: #fff;
+  }
+  /* only the title: no small label over it, no line under it (Payroll's header too) */
+  html:root :is(body.employee-payroll-page .ep-hero .ep-hero-text > :is(.ep-eyebrow, p),
+    body.employee-dashboard-page .hero-row .hero-welcome > :is(.dashboard-eyebrow, p),
+    body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > .attendance-page-heading > :is(.attendance-eyebrow, p),
+    body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > .capture-heading :is(.capture-eyebrow, p),
+    body.employee-announcements-page .announcement-page-heading p):not(#_) { display: none; }
+  /* (the Attendance headings, one height on every tab, so the tab bar stays put: the title's) */
+  html:root body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading)[data-attendance-tab]:not(#_) { min-height: 0; }
+  /* the Profile page's heading too (owner, 2026-12-03, with the navy and teal look): the same navy banner, corner light
+     and white title; it keeps its small label and its line under the title, which tell the employee to ask the admin */
+  html:root body.employee-profile-page .profile-heading:not(#_) {
+    position: relative; isolation: isolate; overflow: hidden;
+    padding: 28px 30px; border: 0; border-radius: 26px;
+    background: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); color: #fff; box-shadow: 0 22px 40px -28px #0f766e;
+  }
+  html[data-theme=dark]:root body.employee-profile-page .profile-heading:not(#_) {
+    background: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); box-shadow: none;
+  }
+  html:root body.employee-profile-page .profile-heading:not(#_)::before {
+    content: ''; display: block; position: absolute; inset: 0; z-index: -1; margin: 0; border: 0;
+    border-radius: inherit; pointer-events: none;
+    background: radial-gradient(circle at 100% 0%, #ffffff2e 0 110px, transparent 111px), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%);
+  }
+  html:root body.employee-profile-page .profile-heading:not(#_) h1 {
+    margin: 6px 0 8px; font-size: 32px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; color: #fff;
+  }
+  html:root body.employee-profile-page .profile-heading:not(#_) > span { color: #99f6e4; }
+  html:root body.employee-profile-page .profile-heading:not(#_) p { color: #ffffffcc; }
+}
+
+/* ===== Phones: every employee page header in the Dashboard's colours (2026-10-26) =====
+   Owner sent a picture of the phone's "My attendance" header with "can you make the same on the dashboard header
+   background", and chose that the headers take the Dashboard's "Welcome back" card look, on all employee pages: the
+   Attendance headings (Overview, Calendar, Time In / Out), Filings (Leave, Overtime, Incident reports), Announcements,
+   Payroll (its title, which had no card on phones, now sits on one) and Profile. The blue-violet gradient (deeper in dark
+   mode), the soft light in the top-right corner, white words; the pale gradient and the rings go. Each keeps its size.
+   The Dashboard card's own edge gets the same small fix (below).
+   (The Notifications page opens the bell's panel on phones, so it has no header there.) Computers unchanged. */
+@media (max-width: 700px) {
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_) {
+    position: relative; isolation: isolate; overflow: hidden; border-color: transparent; color: #fff;
+    background: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); background-origin: border-box; box-shadow: 0 18px 32px -24px #0f766e;
+  }
+  html[data-theme=dark]:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_) { background: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); background-origin: border-box; box-shadow: none; }
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_)::before {
+    content: ''; display: block; position: absolute; inset: 0; z-index: -1; width: auto; height: auto; margin: 0; border: 0;
+    border-radius: inherit; opacity: 1; transform: none; pointer-events: none;
+    background: radial-gradient(circle at 100% 0%, #ffffff2e 0 90px, transparent 91px), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%);
+  }
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_)::after { content: none; display: none; }
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_) :is(h1, h2, p, span, small, .eyebrow),
+  html[data-theme=dark]:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_) :is(h1, h2, p, span, small, .eyebrow) { color: #fff; }
+  /* the corner light reaches the very edge (it stopped 1px short, inside the border), the Dashboard card's too; and the
+     Dashboard card's gradient no longer repeats as a thin blue line at its right edge in dark mode */
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_)::before { inset: -1px; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_) { background-origin: border-box; }
+  html:root body.employee-dashboard-page .hero-row .hero-welcome:not(#_):not(#_)::before { inset: -1px; }
+  /* Payroll's title had no card on phones: now it sits on one, like the others */
+  html:root body.employee-payroll-page .ep-hero .ep-hero-text:not(#_) { display: block; margin: 0 0 2px; padding: 26px 22px; border: 0; border-radius: 20px; }
+}
+
+/* ===== Phones: every employee page's banner the size of the Dashboard's welcome card, at one place (2026-10-28) =====
+   Owner, with a picture of the "Welcome back" card: "the welcome banner and the top banner is not the same sized on the
+   other module in the employee can you fix it". Measured before: the welcome card 16px from the sides, 89px tall, 16px
+   under the top bar; Attendance 14 / 83 / 22; Payroll 16 / 81 / 14; Announcements 14 / 72 / 18; Filings 14 / 64 / 10;
+   Profile 51px in, with a label and a line under its title. Now: 14px from the sides on every page (Attendance's,
+   Announcements' and Filings' margin - the Dashboard, Payroll and Profile pages take it too), 16px under the top bar,
+   the welcome card's padding and corners, its title (26px on a 39px line), and the title only. */
+@media (max-width: 700px) {
+  html:root :is(body.employee-dashboard-page .hero-row .hero-welcome,
+    body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_):not(#_) {
+    box-sizing: border-box; min-height: 0; padding: 24px 18px; border-width: 1px; border-style: solid; border-radius: 20px;
+  }
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_):not(#_) { border-color: transparent; }
+  html:root :is(body.employee-dashboard-page .hero-row .hero-welcome,
+    body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_):not(#_) :is(h1, h2) {
+    margin: 0; font-size: 26px; font-weight: 750; line-height: 39px; letter-spacing: -1px;
+  }
+  /* (the title only - Profile's label and line too) */
+  html:root body.employee-profile-page .profile-heading:not(#_):not(#_) > :not(h1, h2) { display: none; }
+
+  /* one place: 14px from the sides, 16px under the top bar */
+  html:root body.employee-dashboard-page .hero-row:not(#_):not(#_) { margin: 16px 14px 0; }
+  html:root body.employee-dashboard-page .dashboard.page-shell > :is(.mobile-overview, .admin-overview):not(#_):not(#_) { margin-left: 14px; margin-right: 14px; }
+  html:root body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading)[data-attendance-tab]:not(#_):not(#_) { margin-top: 16px; }
+  html:root body.employee-payroll-page .ep-page:not(#_):not(#_) { padding-top: 16px; padding-left: 14px; padding-right: 14px; }
+  /* (Announcements' heading had its padding and margin fixed with !important - announcement-composer.css) */
+  html:root body.employee-announcements-page .announcement-page-heading:not(#_):not(#_) { margin: 16px 0 0 !important; padding: 24px 18px !important; }
+  html:root body .filings-head:not(#_):not(#_) { margin-top: 16px !important; }
+  html:root body.employee-overtime-page .ot-page:not(#_):not(#_) { margin-top: 0; }
+  html:root body.employee-profile-page .main-content:not(#_):not(#_) { padding-left: 0; padding-right: 0; }
+  html:root body.employee-profile-page .dashboard.page-shell:not(#_):not(#_) { padding-left: 14px; padding-right: 14px; }
+  html:root body.employee-profile-page .profile-heading:not(#_):not(#_) { margin: 16px 0; }
+  html:root body.employee-profile-page .profile-workspace:not(#_):not(#_) { margin-left: 0; margin-right: 0; }
+  /* (Profile's cards the page's width, like the banner: theme.css's photo-settings column sat at its cards' own width) */
+  html:root body.employee-profile-page .profile-layout:not(#_):not(#_) { box-sizing: border-box; width: 100%; max-width: none; margin: 0; gap: 14px; justify-self: stretch; }
+  html:root body.employee-profile-page .profile-layout:not(#_):not(#_) > * { box-sizing: border-box; width: 100%; align-self: stretch; }
+}
+
+/* ===== Phones: the profile picture sheets' header in the Dashboard welcome card's colours (2026-11-11) =====
+   Owner, with pictures of the "Welcome back!" card and the "YOUR ACCOUNT · Change profile picture" sheet: "can
+   you make the background the same on the first picture as well?". The blue-violet gradient (deeper in dark mode) with
+   the soft light in the top-right corner (in the background: the header's ::before is the grab handle), white words and
+   handle, no line under it - as the welcome card (employee-dashboard.css) and the attendance day sheet. The crop sheet
+   that follows ("PROFILE PHOTO · Crop and position") the same. Employee pages only (this file); admin pages keep theirs. */
+@media (max-width: 700px) {
+  html:root body.employee-mobile-header dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_) .leave-dialog-head {
+    color: #fff; border-bottom-color: transparent;
+    background: radial-gradient(circle at 100% 0%, #ffffff2e 0 90px, transparent 91px), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    background-origin: border-box; /* (else the corner light repeats as a thin line in the bottom edge) */
+  }
+  html[data-theme=dark]:root body.employee-mobile-header dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_) .leave-dialog-head {
+    background: radial-gradient(circle at 100% 0%, #ffffff2e 0 90px, transparent 91px), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+    background-origin: border-box;
+  }
+  :is(html, html[data-theme=dark]):root body.employee-mobile-header dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_) .leave-dialog-head h3 { color: #fff; }
+  :is(html, html[data-theme=dark]):root body.employee-mobile-header dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_) .leave-dialog-head small { color: #ffffffc7; }
+  :is(html, html[data-theme=dark]):root body.employee-mobile-header dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_) .leave-dialog-head::before { background: #fff; opacity: .6; }
+}
+
+/* ===== Phones: the profile menu's card in the Dashboard welcome card's colours too (2026-11-11) =====
+   Owner, with a picture of the menu's card (photo, name, department and number, the moon button): "here
+   as well" - right after the profile picture sheet got the welcome card's header. The blue-violet gradient (deeper in
+   dark mode) with the soft light in the top-right corner (in the background: the card's ::before is the sheet's grab
+   handle, above the card), white name, light line under it and hire-date pill, a white rim on the photo; the moon button
+   see-through white (dark mode keeps its gold sun). Employee pages only (this file); admin pages keep theirs. */
+@media (max-width: 700px) {
+  html:root body.employee-mobile-header .app-shell .topbar #profileDropdown .profile-theme-heading:not(#_) {
+    background: radial-gradient(circle at 100% 0%, #ffffff2e 0 90px, transparent 91px), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    background-origin: border-box; box-shadow: 0 18px 32px -24px #0f766e;
+  }
+  html[data-theme=dark]:root body.employee-mobile-header .app-shell .topbar #profileDropdown .profile-theme-heading:not(#_) {
+    background: radial-gradient(circle at 100% 0%, #ffffff2e 0 90px, transparent 91px), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+    background-origin: border-box; box-shadow: none;
+  }
+  :is(html:root body.employee-mobile-header .app-shell .topbar #profileDropdown, html[data-theme=dark]:root body.employee-mobile-header .app-shell .topbar #profileDropdown) .profile-theme-heading:not(#_) .notification-dropdown-title { color: #fff; }
+  :is(html:root body.employee-mobile-header .app-shell .topbar #profileDropdown, html[data-theme=dark]:root body.employee-mobile-header .app-shell .topbar #profileDropdown) .profile-theme-heading:not(#_) .profile-sheet-subtitle { color: #ffffffc7; }
+  :is(html:root body.employee-mobile-header .app-shell .topbar #profileDropdown, html[data-theme=dark]:root body.employee-mobile-header .app-shell .topbar #profileDropdown) .profile-theme-heading:not(#_) .profile-sheet-hired:not([hidden]) { background: #ffffff26; color: #fff; }
+  /* (the photo: a glassy ring and a white rim; initials keep their colourful circle, with a white ring) */
+  :is(html:root body.employee-mobile-header .app-shell .topbar #profileDropdown, html[data-theme=dark]:root body.employee-mobile-header .app-shell .topbar #profileDropdown) .profile-theme-heading:not(#_) .profile-sheet-avatar:has(img) { background: #ffffff59; box-shadow: 0 10px 20px -10px #12306a99; }
+  :is(html:root body.employee-mobile-header .app-shell .topbar #profileDropdown, html[data-theme=dark]:root body.employee-mobile-header .app-shell .topbar #profileDropdown) .profile-theme-heading:not(#_) .profile-sheet-avatar img { border-color: #fff; }
+  :is(html:root body.employee-mobile-header .app-shell .topbar #profileDropdown, html[data-theme=dark]:root body.employee-mobile-header .app-shell .topbar #profileDropdown) .profile-theme-heading:not(#_) .profile-sheet-avatar:not(:has(img)) { box-shadow: 0 0 0 2px #ffffffb3, 0 10px 20px -10px #12306a99; }
+  html:not([data-theme=dark]):root body.employee-mobile-header .app-shell .topbar #profileDropdown .profile-theme-heading:not(#_) #themeToggle { background: #ffffff29; border-color: #ffffff47; color: #fff; box-shadow: none; }
+}
+
+/* ===== Phones: every employee page's title card with the 3D blocks, and no round light (2026-12-10) =====
+   Owner, after the Overview's welcome card got its 3D blocks and lost its round light: "can you do that in all module of the
+   employees account?"; chose "Title-card size". The title cards of Attendance, Filings (Leave, Overtime, Incident reports),
+   Announcements, Payroll and Profile: the round light in the top-right corner goes (the soft glow at the bottom left stays);
+   the 3D blocks on the right, as on the admin pages' phone title cards and the Overview's Events tab - 110px wide (94 on a
+   320px phone), at the middle, running 14px off the card's edge, cut a little at the top and the bottom; their two teal boxes
+   float, each on a layer of its own (::before, ::after). The title stops before them. The cards keep their size. The
+   pictures are account-sheets-phone.css's (--as-blocks, --as-teal-a, --as-teal-b), which every employee page loads.
+   Then, the same day ("can you move it a little bit because pushed too far against the border"; chose "12px inside the
+   edge"): the blocks 12px inside the card's right edge, whole, as on the Overview's welcome card (they ran 14px past it). ===== */
+@media (max-width: 700px) {
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_) {
+    --eph-bw: clamp(88px, 29.4vw, 110px);
+    background: var(--as-blocks) right 12px center / var(--eph-bw) auto no-repeat, radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    background-origin: border-box;
+  }
+  html[data-theme=dark]:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_) {
+    background: var(--as-blocks) right 12px center / var(--eph-bw) auto no-repeat, radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+    background-origin: border-box;
+  }
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_)::before,
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_)::after {
+    content: ''; display: block; position: absolute; inset: -1px; z-index: -1; width: auto; height: auto; margin: 0; border: 0;
+    border-radius: inherit; opacity: 1; transform: none; pointer-events: none;
+    background: var(--as-teal-a) right 12px center / var(--eph-bw) auto no-repeat; background-origin: border-box;
+  }
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_)::after { background-image: var(--as-teal-b); }
+  /* (the title stops 10px before the blocks) */
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_) :is(h1, h2) { position: relative; z-index: 1; padding-right: calc(var(--eph-bw) + 4px); }
+  /* (the three long titles get smaller on narrower phones, just enough to stay on one line, so every card keeps its height:
+     "Your profile picture" under about 412px wide (22px at 375), "Announcements" under about 384px (25px at 375), "My
+     attendance" under about 360px; "Filings" and "Payroll" always fit) */
+  html:root body.employee-profile-page .profile-heading:not(#_):not(#_):not(#_) :is(h1, h2) { font-size: clamp(17px, 11.4vw - 21px, 26px); }
+  html:root body.employee-announcements-page .announcement-page-heading:not(#_):not(#_):not(#_) :is(h1, h2) { font-size: clamp(17px, 12.8vw - 23px, 26px); }
+  html:root body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading):not(#_):not(#_):not(#_) :is(h1, h2) { font-size: clamp(17px, 14.3vw - 25.6px, 26px); }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_)::before { animation: eph-blocks-float 1.8s ease-in-out .5s infinite alternate both; }
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero .ep-hero-text,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_)::after { animation: eph-blocks-float 2.1s ease-in-out 1.1s infinite alternate both; }
+}
+@keyframes eph-blocks-float { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+
+/* ===== Computers: every employee page's title card with the 3D blocks, and no round light (2026-12-10) =====
+   Owner, after the phones' title cards got them and were moved in from the edge: "can you do on the web version as
+   well?"; chose "Whole, inside the edge". On computers (701px and wider) the title cards of Attendance, Filings (Leave,
+   Overtime, Incident reports), Announcements, Payroll and Profile: the round light in the top-right corner goes (the soft
+   glow at the bottom left stays); the 3D blocks sit whole on the right, 106px wide (90px tall), 30px inside the card's
+   edge (where its words start on the left), at the middle; their two teal boxes float, each on a layer of its own
+   (::before, ::after), not with "reduce motion". The words stop 10px before them. The cards keep their size. The
+   pictures are a copy of blocks-picture.css's (as account-sheets-phone.css has one for phones): employees' pages do not
+   load that file, which would put the blocks on their windows too. The Overview's welcome card: a later part. ===== */
+@media (min-width: 701px) {
+  html:root { --eph-blocks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-98.8 -68.4 197.6 168.8'%3E%3Cpolygon points='-16.8,-28.0 0.0,-19.6 0.0,18.4 -16.8,10.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='16.8,-28.0 0.0,-19.6 0.0,18.4 16.8,10.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-16.8,-9.0L0.0,-0.6L16.8,-9.0' fill='none' stroke='rgba(6,16,38,.55)' stroke-width='1.6'/%3E%3Cpolygon points='0.0,-36.4 16.8,-28.0 0.0,-19.6 -16.8,-28.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-8.4,-32.2L8.4,-23.8L8.4,-18.1' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-36.8,-18.0 -20.0,-9.6 -20.0,28.4 -36.8,20.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-3.2,-18.0 -20.0,-9.6 -20.0,28.4 -3.2,20.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-36.8,1.0L-20.0,9.4L-3.2,1.0' fill='none' stroke='rgba(6,16,38,.55)' stroke-width='1.6'/%3E%3Cpolygon points='-20.0,-26.4 -3.2,-18.0 -20.0,-9.6 -36.8,-18.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-28.4,-22.2L-11.6,-13.8L-11.6,-8.1' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='3.2,-18.0 20.0,-9.6 20.0,28.4 3.2,20.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='36.8,-18.0 20.0,-9.6 20.0,28.4 36.8,20.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M3.2,1.0L20.0,9.4L36.8,1.0' fill='none' stroke='rgba(6,16,38,.55)' stroke-width='1.6'/%3E%3Cpolygon points='20.0,-26.4 36.8,-18.0 20.0,-9.6 3.2,-18.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M11.6,-22.2L28.4,-13.8L28.4,-8.1' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-56.8,11.0 -40.0,19.4 -40.0,38.4 -56.8,30.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-23.2,11.0 -40.0,19.4 -40.0,38.4 -23.2,30.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-40.0,2.6 -23.2,11.0 -40.0,19.4 -56.8,11.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-48.4,6.8L-31.6,15.2L-31.6,20.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-16.8,11.0 0.0,19.4 0.0,38.4 -16.8,30.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='16.8,11.0 0.0,19.4 0.0,38.4 16.8,30.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='0.0,2.6 16.8,11.0 0.0,19.4 -16.8,11.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='0.0,4.6 12.8,11.0 0.0,17.4 -12.8,11.0' fill='rgba(4,12,30,.55)' stroke='none' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='23.2,11.0 40.0,19.4 40.0,38.4 23.2,30.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='56.8,11.0 40.0,19.4 40.0,38.4 56.8,30.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='40.0,2.6 56.8,11.0 40.0,19.4 23.2,11.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M31.6,6.8L48.4,15.2L48.4,20.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-76.8,21.0 -60.0,29.4 -60.0,48.4 -76.8,40.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-43.2,21.0 -60.0,29.4 -60.0,48.4 -43.2,40.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-60.0,12.6 -43.2,21.0 -60.0,29.4 -76.8,21.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-68.4,16.8L-51.6,25.2L-51.6,30.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-36.8,21.0 -20.0,29.4 -20.0,48.4 -36.8,40.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-3.2,21.0 -20.0,29.4 -20.0,48.4 -3.2,40.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-20.0,12.6 -3.2,21.0 -20.0,29.4 -36.8,21.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-28.4,16.8L-11.6,25.2L-11.6,30.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='3.2,21.0 20.0,29.4 20.0,48.4 3.2,40.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='36.8,21.0 20.0,29.4 20.0,48.4 36.8,40.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='20.0,12.6 36.8,21.0 20.0,29.4 3.2,21.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M11.6,16.8L28.4,25.2L28.4,30.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='43.2,21.0 60.0,29.4 60.0,48.4 43.2,40.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='76.8,21.0 60.0,29.4 60.0,48.4 76.8,40.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='60.0,12.6 76.8,21.0 60.0,29.4 43.2,21.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M51.6,16.8L68.4,25.2L68.4,30.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-16.8,31.0 0.0,39.4 0.0,58.4 -16.8,50.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='16.8,31.0 0.0,39.4 0.0,58.4 16.8,50.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='0.0,22.6 16.8,31.0 0.0,39.4 -16.8,31.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-8.4,26.8L8.4,35.2L8.4,40.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-36.8,41.0 -20.0,49.4 -20.0,68.4 -36.8,60.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-3.2,41.0 -20.0,49.4 -20.0,68.4 -3.2,60.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-20.0,32.6 -3.2,41.0 -20.0,49.4 -36.8,41.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-20.0,34.6 -7.2,41.0 -20.0,47.4 -32.8,41.0' fill='rgba(4,12,30,.55)' stroke='none' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='3.2,41.0 20.0,49.4 20.0,68.4 3.2,60.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='36.8,41.0 20.0,49.4 20.0,68.4 36.8,60.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='20.0,32.6 36.8,41.0 20.0,49.4 3.2,41.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M11.6,36.8L28.4,45.2L28.4,50.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-16.8,51.0 0.0,59.4 0.0,78.4 -16.8,70.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='16.8,51.0 0.0,59.4 0.0,78.4 16.8,70.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='0.0,42.6 16.8,51.0 0.0,59.4 -16.8,51.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-8.4,46.8L8.4,55.2L8.4,60.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  html:root { --eph-teal-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-98.8 -68.4 197.6 168.8'%3E%3Cdefs%3E%3Cfilter id='g' x='-60%' y='-60%' width='220%' height='220%'%3E%3CfeGaussianBlur in='SourceGraphic' stdDeviation='6' result='b'/%3E%3CfeColorMatrix in='b' type='matrix' values='0 0 0 0 0.18  0 0 0 0 0.83  0 0 0 0 0.75  0 0 0 0.8 0' result='c'/%3E%3CfeMerge%3E%3CfeMergeNode in='c'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23g)'%3E%3Cpolygon points='-16.8,-8.0 0.0,0.4 0.0,19.4 -16.8,11.0' fill='%232dd4bf' stroke='rgba(255,255,255,.55)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='16.8,-8.0 0.0,0.4 0.0,19.4 16.8,11.0' fill='%2312a596' stroke='rgba(255,255,255,.55)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='0.0,-16.4 16.8,-8.0 0.0,0.4 -16.8,-8.0' fill='%235eead4' stroke='rgba(255,255,255,.55)' stroke-width='1' stroke-linejoin='round'/%3E%3C/g%3E%3Cpath d='M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18ZM12 7v5.5l3.5 2' fill='none' stroke='%23073b3c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' transform='matrix(0.644 0.000 0.000 0.322 -7.728 -11.864)'/%3E%3C/svg%3E"); }
+  html:root { --eph-teal-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-98.8 -68.4 197.6 168.8'%3E%3Cdefs%3E%3Cfilter id='g' x='-60%' y='-60%' width='220%' height='220%'%3E%3CfeGaussianBlur in='SourceGraphic' stdDeviation='6' result='b'/%3E%3CfeColorMatrix in='b' type='matrix' values='0 0 0 0 0.18  0 0 0 0 0.83  0 0 0 0 0.75  0 0 0 0.8 0' result='c'/%3E%3CfeMerge%3E%3CfeMergeNode in='c'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23g)'%3E%3Cpolygon points='-36.8,22.0 -20.0,30.4 -20.0,49.4 -36.8,41.0' fill='%232dd4bf' stroke='rgba(255,255,255,.55)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-3.2,22.0 -20.0,30.4 -20.0,49.4 -3.2,41.0' fill='%2312a596' stroke='rgba(255,255,255,.55)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-20.0,13.6 -3.2,22.0 -20.0,30.4 -36.8,22.0' fill='%235eead4' stroke='rgba(255,255,255,.55)' stroke-width='1' stroke-linejoin='round'/%3E%3C/g%3E%3Cpath d='M6.5 5h11A2.5 2.5 0 0 1 20 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5ZM4 10h16M8.5 3v4M15.5 3v4' fill='none' stroke='%23073b3c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' transform='matrix(0.644 0.000 0.000 0.322 -27.728 18.136)'/%3E%3C/svg%3E"); }
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_) {
+    --eph-bw: 106px;
+    isolation: isolate;
+    background: var(--eph-blocks) right 30px center / var(--eph-bw) auto no-repeat, radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+  }
+  html[data-theme=dark]:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_) {
+    background: var(--eph-blocks) right 30px center / var(--eph-bw) auto no-repeat, radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+  }
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_)::before,
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_)::after {
+    content: ''; display: block; position: absolute; inset: 0; z-index: -1; width: auto; height: auto; margin: 0; border: 0;
+    border-radius: inherit; opacity: 1; transform: none; pointer-events: none;
+    background: var(--eph-teal-a) right 30px center / var(--eph-bw) auto no-repeat;
+  }
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_)::after { background-image: var(--eph-teal-b); }
+  /* (the words stop 10px before the blocks) */
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_) :is(h1, h2, p) { padding-right: calc(var(--eph-bw) + 10px); }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_)::before { animation: eph-blocks-float 1.8s ease-in-out .5s infinite alternate both; }
+  html:root :is(body:is(.employee-attendance-page, .attendance-capture-page) .dashboard > :is(.attendance-page-heading, .capture-heading),
+    body .filings-head .filings-title,
+    body.employee-announcements-page .announcement-page-heading,
+    body.employee-payroll-page .ep-hero,
+    body.employee-profile-page .profile-heading):not(#_):not(#_):not(#_)::after { animation: eph-blocks-float 2.1s ease-in-out 1.1s infinite alternate both; }
+}

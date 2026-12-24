@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="/auth-guard.js?v=same-person-1"></script>
+    <link rel="stylesheet" href="/page-switch.css?v=2" /><script src="/page-switch.js?v=2"></script><link rel="stylesheet" href="/admin-page-switch.css?v=ui-1103" /><script src="/admin-page-switch.js?v=ui-1103"></script>
+    <title>HRIS</title><link rel="icon" type="image/png" href="/favicon.png?v=teal-1" /><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=teal-1" />
+    <link rel="stylesheet" href="/page-hero.css?v=blocks-2" /><link rel="stylesheet" href="/blocks-picture.css?v=no-satpay-1" />
+    <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme.js?v=instant-switch-1"></script><link rel="stylesheet" href="/theme.css?v=look-3" />
+  <link rel="stylesheet" href="/close-buttons.css" />
+<link rel="stylesheet" href="/announcement-composer.css?v=look-1" /><link rel="stylesheet" href="/employee-mobile-header.css?v=look-3" /><link rel="stylesheet" href="/topbar.css?v=no-box-1" /><link rel="stylesheet" href="/admin-announcements-mobile.css?v=look-5" /><link rel="stylesheet" href="/admin-announcement-sheet.css?v=look-1" /><link rel="stylesheet" href="/admin-announcement-calendar-web.css?v=navy-2" /><link rel="stylesheet" href="/admin-announcement-compose-web.css?v=look-1" /><link rel="stylesheet" href="/notification-people.css?v=look-1" /><link rel="stylesheet" href="/notification-panel-web.css?v=no-satpay-1" /><link rel="stylesheet" href="/profile-menu-web.css?v=look-4" /><link rel="stylesheet" href="/announcement-acknowledge.css?v=look-1" /><link rel="stylesheet" href="/announcement-pro.css?v=look-1" /><link rel="stylesheet" href="/admin-announcement-cover-phone.css?v=look-1" />
+<link rel="stylesheet" href="/account-sheets-phone.css?v=menu-straight-1" /><!-- (phones: the account sheets in navy + white cards, owner 2026-12-09) -->
+<link rel="stylesheet" href="/admin-screens-phone.css?v=head-pill-1" /><!-- (phones: admin screens in navy + white cards, owner 2026-12-09) -->
+</head>
+  <body class="admin-announcements-page app-mobile-header">
+    <div class="app-shell">
+      <aside class="sidebar admin-sidebar workspace-sidebar">
+        <div class="brand">
+          <a href="/admin-dashboard.html" class="brand-link" aria-label="Go to dashboard">
+            <img src="/logo.png?v=teal-1" alt="HRIS logo" class="sidebar-logo" />
+          </a>
+        </div>
+        <nav aria-label="Admin navigation"><div class="sidebar-section-label">WORKSPACE</div>
+          <a href="/admin-dashboard.html">Overview</a>
+          
+          <a href="/admin-employees.html">Employees</a>
+          <a href="/admin-payroll.html">Payroll</a>
+          <a href="/admin-leaves.html">Leave</a>
+          <a href="/admin-overtime.html">Overtime</a>
+          <a href="/admin-incidents.html">Incident Reports</a>
+          <a href="/admin-announcements.html" class="active">Announcements</a>
+        </nav>
+      </aside>
+      <main class="main-content">
+        <div class="dashboard page-shell">
+          <div class="topbar">
+            <div class="topbar-header-row">
+              <div class="topbar-left-actions">
+                <button id="sidebarToggle" class="icon-button icon-button-compact" type="button" aria-label="Toggle sidebar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 17h16" />
+                  </svg>
+                </button>
+            </div>
+            <div class="topbar-center-actions">
+              <div class="topbar-search">
+                <button type="button" class="topbar-search-toggle" id="topbarSearchToggle" aria-label="Search employees">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+              </button>
+              <svg class="topbar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                <input type="search" id="topbarSearch" autocomplete="off" placeholder="Search employees by name or email..." aria-label="Search employees by name or email" />
+                <div class="topbar-search-results" id="topbarSearchResults" hidden></div>
+              </div>
+            </div>
+            <div class="topbar-user topbar-user-compact">
+                <div class="topbar-meta">
+                  <div class="topbar-pill topbar-pill-outline">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4" />
+                        <path d="M8 2v4" />
+                        <path d="M3 10h18" />
+                      </svg>
+                      Today
+                    </span>
+                    <strong id="currentDate">Loading...</strong>
+                  </div>
+                  <div class="topbar-pill-divider" aria-hidden="true"></div>
+                  <div class="topbar-pill topbar-pill-outline topbar-pill-clock">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                      Time
+                    </span>
+                    <strong id="liveClock">00:00:00</strong>
+                  </div>
+                </div>
+                <div class="notification-menu-wrapper">
+                  <button id="notificationToggle" class="icon-button" type="button" aria-label="Open notifications" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span class="notification-dot is-hidden"></span>
+                  </button>
+                  <div id="notificationDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Notifications</div>
+                  </div>
+                </div>
+                <div class="profile-menu-wrapper">
+                  <button id="profileMenuToggle" class="avatar avatar-user" type="button" aria-label="Open profile menu" aria-haspopup="true" aria-expanded="false"></button>
+                  <div id="profileDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Profile Menu</div>
+                    <a href="/employee-profile.html">Change profile picture</a>
+                    <a href="/login.html">Logout</a>
+                  </div>
+                </div>
+              </div>
+          </div>
+          </div>
+          <div class="section-header announcement-page-heading page-hero"><span class="page-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h3l6 4V5L6 9H3z" /><path d="M14 9a3 3 0 0 1 0 6" /><path d="M17 6a7 7 0 0 1 0 12" /></svg></span>
+            <div>
+              <p class="eyebrow">TEAM COMMUNICATIONS</p>
+              <h2>Announcements</h2>
+              <p>Share company updates with every employee and administrator.</p>
+            </div>
+          </div>
+
+          <section class="announcement-calendar"><div class="announcement-calendar-head"><div><h3>Announcement calendar</h3><p>Select a day to plan an update.</p></div><div><button type="button" id="announcementPrev" aria-label="Previous month">‹</button><strong id="announcementMonth"></strong><button type="button" id="announcementNext" aria-label="Next month">›</button></div></div><div class="announcement-calendar-grid" id="announcementCalendar"></div></section><section class="announcement-composer" hidden><div class="announcement-composer-heading"><span class="announcement-compose-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5H5v14h14v-7M14 4l6 6M10 14l2-5 6-6 3 3-6 6-5 2Z"/></svg></span><div><h3>Compose an update</h3><p>What does your team need to know?</p></div></div><div class="announcement-audience"><span>SHARE WITH</span><strong>All employees &amp; administrators</strong><small>Visible in Announcements and in-app notifications.</small></div>
+            <form id="announcementForm"><label class="form-field"><span>Announcement date</span><input type="date" id="announcementDate" class="announcement-date-display" readonly required /><small>Published immediately for everyone. This date marks the event. Pick a different day from the calendar above to change it.</small></label>
+              <label class="announcement-poll-toggle announcement-days-toggle">
+                <input type="checkbox" id="announcementMultiDay" />
+                <span>Runs several days <small>For a holiday break or an event: one announcement that shows on each day, from the date above to the last day.</small></span>
+              </label>
+              <div class="announcement-days-fields" id="announcementDaysFields" hidden>
+                <label class="form-field">
+                  <span>Last day</span>
+                  <input type="date" id="announcementEndDate" />
+                  <small>Up to 31 days in all, counting the first.</small>
+                </label>
+              </div>
+              <label class="form-field">
+                <span>Announcement title</span>
+                <input type="text" id="announcementTitle" placeholder="e.g. Office schedule for next week" maxlength="200" required />
+              </label>
+              <label class="form-field">
+                <span>Message</span>
+                <textarea id="announcementContent" placeholder="Share the details your team needs to know…" maxlength="10000" rows="8" required></textarea>
+              </label>
+<label class="form-field"><span>Attachment (optional)</span><input id="announcementAttachment" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt,.zip"><small>Picture, PDF, Word, Excel, PowerPoint, text or ZIP · Up to 5 MB</small></label><div id="announcementAttachmentPreview" class="compose-attachment-preview" hidden></div>
+              <label class="announcement-poll-toggle">
+                <input type="checkbox" id="announcementPollEnable" />
+                <span>Add a poll <small>Let employees choose an option. Add more options below.</small></span>
+              </label>
+              <div class="announcement-poll-fields" id="announcementPollFields" hidden>
+                <label class="form-field">
+                  <span>Choice 1</span>
+                  <input type="text" id="announcementPollOptionA" placeholder="Enter a poll option" maxlength="60" />
+                </label>
+                <label class="form-field">
+                  <span>Choice 2</span>
+                  <input type="text" id="announcementPollOptionB" placeholder="Enter a poll option" maxlength="60" />
+                </label>
+              </div>
+              <div class="announcement-publish-footer"><span>Your announcement will be shared with everyone.</span><button type="submit" class="btn btn-primary">Publish announcement</button></div>
+            </form>
+            <p class="message" id="announcementMessage" role="status"></p></section>
+        </div>
+      </main>
+    </div>
+
+    <script src="/app.js?v=slide-down-1"></script><script src="/announcement-calendar.js?v=navy-4"></script><script src="/admin-announcement-sheet.js?v=2"></script>
+  </body>
+</html>

@@ -1,0 +1,630 @@
+/* ===== Phones: Attendance > Time In / Out as "Mode cards + camera" (2026-10-26) =====
+   Owner sent a picture of the phone's Time In | Time Out switch, the "Attendance Capture" card and its Capture photo
+   button with "redesign this on the mobile version make it simple and easy to understand by the user but make it
+   attractive", and chose "Mode cards + camera":
+   - Time In and Time Out as two cards ("Start your day" green, "End your day" violet); the chosen one has a ring in its
+     colour, a filled icon tile and a check;
+   - the card's "Attendance Capture" title and its line go; the camera fills the card, with the time on it and, while
+     the page's own camera is on, a face guide (removed the same day: "can you removed the circle"); on the office
+     Wi-Fi (the phone's camera app) the box keeps its hint;
+   - one big button in the chosen colour, named for it ("Take Time In photo", attendance-time-web.js);
+   - under it "Today": the day's Time In and Time Out (removed 2026-10-27: "removed this").
+   Computers unchanged (attendance-time-web.css). */
+@media (max-width: 700px) {
+  html:root body.attendance-capture-page { --tp-in: #0b7a5e; --tp-in2: #08654d; --tp-in-ink: #0b7a5e; --tp-in-tint: #e8f7f1; --tp-out: #0f766e; --tp-out2: #0f766e; --tp-out-ink: #0f766e; --tp-out-tint: #d5f3ee;
+    --tp-card: #fff; --tp-line: #dde5f0; --tp-ink: #0f1e3d; --tp-muted: #5b6b84; }
+  html[data-theme=dark]:root body.attendance-capture-page { --tp-in: #0b7a5e; --tp-in2: #08654d; --tp-in-ink: #5fd3ad; --tp-in-tint: #16302d; --tp-out: #0f766e; --tp-out2: #0f766e; --tp-out-ink: #2dd4bf; --tp-out-tint: #10264d;
+    --tp-card: #0f1d3a; --tp-line: #1c2e52; --tp-ink: #eef3ff; --tp-muted: #8fa3c0; }
+
+  /* the switch: two cards */
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) {
+    position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; height: auto; margin: 0 0 12px; padding: 0;
+    border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible;
+  }
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) .time-mode-pill { display: none; }
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button,
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button:is(:hover, :focus, :active),
+  html[data-theme=dark]:root body.attendance-capture-page #timeModeSwitch:not(#_) button,
+  html[data-theme=dark]:root body.attendance-capture-page #timeModeSwitch:not(#_) button:is(:hover, :focus, :active) {
+    --c: var(--tp-in); --c-ink: var(--tp-in-ink); --c-tint: var(--tp-in-tint);
+    position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 1px; align-items: center;
+    width: 100%; min-height: 70px; height: auto; margin: 0; padding: 12px 12px; border: 0; border-radius: 18px; text-align: left; cursor: pointer;
+    background: var(--tp-card); box-shadow: inset 0 0 0 1px var(--tp-line); color: var(--tp-ink); transform: none; -webkit-tap-highlight-color: transparent;
+    transition: box-shadow .18s ease, background-color .18s ease;
+  }
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button[data-mode="out"],
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button[data-mode="out"]:is(:hover, :focus, :active),
+  html[data-theme=dark]:root body.attendance-capture-page #timeModeSwitch:not(#_) button[data-mode="out"],
+  html[data-theme=dark]:root body.attendance-capture-page #timeModeSwitch:not(#_) button[data-mode="out"]:is(:hover, :focus, :active) { --c: var(--tp-out); --c-ink: var(--tp-out-ink); --c-tint: var(--tp-out-tint); }
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button .time-mode-icon,
+  html[data-theme=dark]:root body.attendance-capture-page #timeModeSwitch:not(#_) button .time-mode-icon {
+    grid-column: 1; grid-row: 1 / 3; display: grid; place-items: center; width: 36px; height: 36px; margin: 0; border-radius: 12px;
+    background: color-mix(in srgb, var(--c) 12%, var(--tp-card)); color: var(--c-ink); font-size: 17px; font-weight: 800; line-height: 1;
+  }
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button .tm-word,
+  html[data-theme=dark]:root body.attendance-capture-page #timeModeSwitch:not(#_) button .tm-word { grid-column: 2; grid-row: 1; align-self: end; font-size: 15px; font-weight: 800; line-height: 1.2; color: var(--tp-ink); white-space: nowrap; }
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button .tm-line,
+  html[data-theme=dark]:root body.attendance-capture-page #timeModeSwitch:not(#_) button .tm-line { grid-column: 2; grid-row: 2; align-self: start; display: block; font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--tp-muted); white-space: nowrap; }
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button[aria-pressed="true"],
+  html[data-theme=dark]:root body.attendance-capture-page #timeModeSwitch:not(#_) button[aria-pressed="true"] { background: var(--c-tint); box-shadow: inset 0 0 0 2px var(--c); }
+  html[data-theme=dark]:root body.attendance-capture-page #timeModeSwitch:not(#_) button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--c-ink); }
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button[aria-pressed="true"] .time-mode-icon,
+  html[data-theme=dark]:root body.attendance-capture-page #timeModeSwitch:not(#_) button[aria-pressed="true"] .time-mode-icon { background: linear-gradient(140deg, var(--c), color-mix(in srgb, var(--c) 70%, #000)); color: #fff; }
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button[aria-pressed="true"] .tm-word,
+  html[data-theme=dark]:root body.attendance-capture-page #timeModeSwitch:not(#_) button[aria-pressed="true"] .tm-word { color: var(--c-ink); }
+  /* the check on the chosen card */
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button[aria-pressed="true"]::after {
+    content: ''; position: absolute; top: 9px; right: 9px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.2 4.2L19 7'/%3E%3C/svg%3E") center / 11px no-repeat;
+  }
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button:active { transform: scale(.98); }
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button:focus:not(:focus-visible) { outline: none; }
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button:focus-visible { outline: 2px solid var(--c); outline-offset: 3px; }
+
+  /* the card: no title, the camera fills it */
+  html:root body.attendance-capture-page .capture-layout:not(#_) .left-column > .page-card { padding: 12px; border-radius: 22px; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .left-column > .page-card > :is(.page-card-header, .capture-guide, .at-head) { display: none; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .camera-shell { margin: 0; padding: 0; border: 0; border-radius: 18px; background: none; box-shadow: none; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .camera-shell-preview { position: relative; overflow: hidden; min-height: 300px; margin: 0; border: 0; border-radius: 18px; background: #061226; }
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_) .camera-shell-preview > video { display: block; width: 100%; height: 100%; min-height: 300px; object-fit: cover; border-radius: 0; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .capture-frame-label { display: none; }
+  /* the time on the camera */
+  html:root body.attendance-capture-page .capture-layout:not(#_) .at-cam-time {
+    position: absolute; top: 12px; left: 12px; z-index: 3; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 999px;
+    background: #0a1834cc; box-shadow: inset 0 0 0 1px #ffffff26; color: #fff; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; white-space: nowrap;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .at-cam-time::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #ef4d6a; box-shadow: 0 0 0 3px #ef4d6a40; }
+  /* the office Wi-Fi: the phone's camera app - the box keeps its hint (or the photo), in the chosen colour */
+  html:root body.attendance-capture-page.phone-camera-mode .capture-layout:not(#_) .camera-shell-preview { min-height: 260px; background: color-mix(in srgb, var(--tp-in) 7%, var(--tp-card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tp-in) 22%, var(--tp-line)); }
+  html:root body.attendance-capture-page.phone-camera-mode #timeModeSwitch[data-mode="out"] + .capture-layout:not(#_) .camera-shell-preview { background: color-mix(in srgb, var(--tp-out) 7%, var(--tp-card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tp-out) 22%, var(--tp-line)); }
+  html:root body.attendance-capture-page.phone-camera-mode .capture-layout:not(#_) .phone-camera-hint { border: 0; background: none; padding: 56px 22px 22px; }
+  html:root body.attendance-capture-page.phone-camera-mode .capture-layout:not(#_) .phone-camera-hint > span { background: linear-gradient(140deg, var(--tp-in), var(--tp-in2)); color: #fff; }
+  html:root body.attendance-capture-page.phone-camera-mode #timeModeSwitch[data-mode="out"] + .capture-layout:not(#_) .phone-camera-hint > span { background: linear-gradient(140deg, var(--tp-out), var(--tp-out2)); }
+  html:root body.attendance-capture-page.phone-camera-mode .capture-layout:not(#_) .phone-camera-hint strong { color: var(--tp-ink); }
+  html:root body.attendance-capture-page.phone-camera-mode .capture-layout:not(#_) .phone-camera-hint p { color: var(--tp-muted); }
+
+  /* the button, in the chosen colour */
+  html:root body.attendance-capture-page .capture-layout:not(#_) .hero-actions { margin: 12px 0 0; padding: 0; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) #capturePhotoBtn,
+  html:root body.attendance-capture-page .capture-layout:not(#_) #capturePhotoBtn:is(:hover, :focus, :active) {
+    display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 54px; margin: 0; padding: 0 18px; border: 0; border-radius: 16px;
+    background: linear-gradient(120deg, var(--tp-in), var(--tp-in2)); box-shadow: 0 12px 22px -14px var(--tp-in); color: #fff; font-size: 16px; font-weight: 800; transform: none;
+  }
+  html:root body.attendance-capture-page #timeModeSwitch[data-mode="out"] + .capture-layout:not(#_) #capturePhotoBtn,
+  html:root body.attendance-capture-page #timeModeSwitch[data-mode="out"] + .capture-layout:not(#_) #capturePhotoBtn:is(:hover, :focus, :active) { background: linear-gradient(120deg, var(--tp-out), var(--tp-out2)); box-shadow: 0 12px 22px -14px var(--tp-out); }
+  html[data-theme=dark]:root body.attendance-capture-page .capture-layout:not(#_) #capturePhotoBtn,
+  html[data-theme=dark]:root body.attendance-capture-page #timeModeSwitch[data-mode="out"] + .capture-layout:not(#_) #capturePhotoBtn { box-shadow: none; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) #capturePhotoBtn:active { transform: scale(.98); }
+  html:root body.attendance-capture-page .capture-layout:not(#_) #capturePhotoBtn:disabled { opacity: .7; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) #capturePhotoBtn > span { font-size: 18px; line-height: 1; }
+
+  html:root body.attendance-capture-page .capture-layout:not(#_) #attendanceMessage:not(:empty) { margin: 10px 2px 0; }
+}
+.at-cam-time { display: none; }
+@media (max-width: 700px) {
+  html:root body.attendance-capture-page .capture-layout:not(#_) .at-cam-time { display: inline-flex; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button,
+  html:root body.attendance-capture-page #timeModeSwitch:not(#_) button:active,
+  html:root body.attendance-capture-page .capture-layout:not(#_) #capturePhotoBtn:active { transition: none; transform: none; }
+}
+
+/* ===== Phones: the loading ring on "Confirm & Submit" (2026-10-27) =====
+   Owner asked: "when clicking the take time in photo add a animation like a circle on the button and after that it will
+   save the picture" ("Ring fills around the icon"); the same day the confirmation came back ("where the confirming and
+   the retake bring it back") and the ring moved to the button that saves: "revise can you do the loading animation in
+   the confirm & submit". app.js marks #confirmPhotoSubmitBtn: data-shot="saving" - a white ring fills round beside
+   "Saving Time In…" (most of the way in 1.2 s, then it waits for the save); data-shot="saved" - the ring closes, a check
+   draws itself, "Time In saved", the button green, for a moment before the window closes. The line above the buttons
+   that said "Saving your time in…" is not shown on phones (the button says it); its other notes stay. */
+@media (max-width: 700px) {
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn[data-shot],
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn[data-shot]:is(:hover, :focus, :active, :disabled) { display: flex; align-items: center; justify-content: center; gap: 10px; opacity: 1; transform: none; cursor: default; }
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn[data-shot="saved"],
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn[data-shot="saved"]:is(:hover, :focus, :active, :disabled) { background: linear-gradient(120deg, #0b7a5e, #08654d); }
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn > .at-shot { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; font-size: 0; }
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn > .at-shot svg { width: 24px; height: 24px; overflow: visible; }
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn .at-shot-track { fill: none; stroke: rgba(255, 255, 255, .32); stroke-width: 2.4; }
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn .at-shot-fill {
+    fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100;
+    transform: rotate(-90deg); transform-origin: 12px 12px; animation: atShotFill 1.2s cubic-bezier(.33, .8, .4, 1) forwards;
+  }
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn[data-shot="saved"] .at-shot-fill { animation: atShotClose .25s ease-out forwards; }
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn .at-shot-check { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn[data-shot="saved"] .at-shot-check { animation: atShotCheck .3s .15s ease-out forwards; }
+  html:root body.attendance-capture-page #photoConfirmationStatus[data-tone="saving"]:not(#_) { display: none; }
+}
+@keyframes atShotFill { to { stroke-dashoffset: 12; } }
+@keyframes atShotClose { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
+@keyframes atShotCheck { to { stroke-dashoffset: 0; } }
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn .at-shot-fill { animation: none; stroke-dashoffset: 0; }
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn[data-shot="saved"] .at-shot-fill { animation: none; }
+  html:root body.attendance-capture-page #imagePreviewModal:not(#_) #confirmPhotoSubmitBtn[data-shot="saved"] .at-shot-check { animation: none; stroke-dashoffset: 0; }
+}
+
+/* ===== Phones: the window slides away, "Time In saved" pops in (2026-10-27) =====
+   Owner asked: "add a animation when closing and showing the time in saved", and chose "Slide down + saved pill":
+   - the confirmation sheet slides down off the screen while the dark background fades - app.js keeps it shown for the
+     .3 s it takes (class is-closing), for every close: Cancel, ×, Retake, after a save;
+   - after a save the line under the button is a green pill - a check drawing itself, "Time In saved · 8:31 AM", an
+     overtime note under it when there is one - that pops in as the sheet goes (app.js: #attendanceMessage[data-saved]).
+   (The Today chip of the time just saved flashed once too, until the Today line went the same day.) */
+@media (max-width: 700px) {
+  html:root body.attendance-capture-page #imagePreviewModal.is-closing:not(#_) { opacity: 1; visibility: visible; pointer-events: none; animation: atSheetFade .3s ease forwards; }
+  html:root body.attendance-capture-page #imagePreviewModal.is-closing:not(#_) .photo-confirmation-modal { animation: atSheetDown .3s cubic-bezier(.4, 0, 1, 1) forwards; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) #attendanceMessage[data-saved] {
+    display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 10px 14px; border-radius: 14px;
+    background: #e7f6f0; box-shadow: inset 0 0 0 1px #bfe6d6; color: #0b5e49; font-size: 14px; font-weight: 600; line-height: 1.35;
+    animation: atSavedPop .5s .2s cubic-bezier(.2, .9, .3, 1.25) both;
+  }
+  html[data-theme=dark]:root body.attendance-capture-page .capture-layout:not(#_) #attendanceMessage[data-saved] { background: #16362f; box-shadow: inset 0 0 0 1px #255a4c; color: #9fe3cd; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) #attendanceMessage .at-saved-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #0b7a5e; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) #attendanceMessage .at-saved-icon svg {
+    width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 100; stroke-dashoffset: 100; animation: atShotCheck .35s .55s ease-out forwards;
+  }
+  html:root body.attendance-capture-page .capture-layout:not(#_) #attendanceMessage .at-saved-text { min-width: 0; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) #attendanceMessage .at-saved-text b { font-weight: 800; color: inherit; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) #attendanceMessage .at-saved-text small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; opacity: .85; }
+}
+@keyframes atSheetFade { to { background-color: transparent; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); } }
+@keyframes atSheetDown { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes atSavedPop { from { opacity: 0; transform: translateY(8px) scale(.92); } 60% { opacity: 1; transform: translateY(0) scale(1.03); } to { opacity: 1; transform: none; } }
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.attendance-capture-page .capture-layout:not(#_) #attendanceMessage[data-saved] { animation: none; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) #attendanceMessage .at-saved-icon svg { animation: none; stroke-dashoffset: 0; }
+}
+
+/* ===== Phones: the photo confirmation as a "Photo hero" (2026-10-27) =====
+   Owner sent a picture of the phone's Photo confirmation sheet with "redesign this part to look more modern and
+   professional and easy to understand but have a impact on the design", and chose "Photo hero":
+   - the photo fills the top of the sheet, edge to edge (half the screen, at most 430px); the handle sits on it (the × on
+     it went on 2026-10-27, "removed this": Cancel closes the window, the × stays for screen readers);
+     a dark fade at its foot holds a TIME IN (green) / TIME OUT (violet) badge, the time big in white and the day
+     (attendance-time-web.js: .pc-chip, .pc-time, .pc-date);
+   - under it the name with its initials in a circle and one line, "Make sure your face is clear." (.pc-initials,
+     .pc-hint); the three boxes (Employee / Date / Time) go;
+   - Confirm & Submit in the mode's colour with a check, Retake (with its arrow) and Cancel side by side, pinned at the
+     foot as before; the notes (no time in yet, why a save failed) above them.
+   The title and the × stay for screen readers only. Computers keep
+   "Photo beside details". */
+.pc-time, .pc-initials, .pc-hint { display: none; }
+@media (max-width: 700px) {
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) { --ph-c: #0b7a5e; --ph-c2: #08654d; --ph-ink: #0f1e3d; --ph-muted: #64748b; position: relative; border-width: 0; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_)[data-mode="out"] { --ph-c: #0f766e; --ph-c2: #0f766e; }
+  html[data-theme=dark]:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) { --ph-ink: #eef3ff; --ph-muted: #8fa3c0; }
+  /* the head: only the handle stays, on the photo; the × for screen readers only (owner 2026-10-27: "removed this") */
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .modal-header { position: absolute; inset: 0 0 auto; z-index: 3; height: 0; margin: 0; padding: 0; border: 0; background: none; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .modal-header::before { background: #fff; opacity: .85; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .modal-header > div { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .modal-close { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; opacity: 0; }
+  /* the body: the photo with its fade and words, then the name, the notes, the buttons */
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .modal-body {
+    --ph-h: min(50dvh, 430px);
+    display: grid; grid-template-columns: 20px 46px minmax(0, 1fr) 20px; grid-template-rows: calc(var(--ph-h) - 112px) 30px 46px 36px auto auto auto auto;
+    gap: 0; padding: 0; overflow-x: hidden; overflow-y: auto;
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .modal-body::before {
+    content: ''; grid-column: 1 / -1; grid-row: 1 / 5; z-index: 1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(6, 18, 38, .42) 0, rgba(6, 18, 38, 0) 22%, rgba(6, 18, 38, 0) 45%, rgba(6, 18, 38, .84) 100%);
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) #imagePreviewModalImage {
+    grid-column: 1 / -1; grid-row: 1 / 5; z-index: 0; width: 100%; height: var(--ph-h); max-height: none; min-height: 0; margin: 0;
+    object-fit: cover; border: 0; border-radius: 0; background: #0a1834; box-shadow: none;
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .pc-chip {
+    display: inline-flex; grid-column: 2 / 4; grid-row: 2; z-index: 2; justify-self: start; align-self: end; align-items: center; gap: 7px;
+    height: 26px; margin: 0; padding: 0 11px; border-radius: 999px; background: var(--ph-c); color: #fff;
+    font-size: 11.5px; font-weight: 800; letter-spacing: .09em; line-height: 1; text-transform: uppercase; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .7);
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .pc-chip::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .pc-time {
+    display: block; grid-column: 2 / 4; grid-row: 3; z-index: 2; align-self: end; margin: 0; color: #fff;
+    font-size: 38px; font-weight: 800; letter-spacing: -.02em; line-height: 44px; font-variant-numeric: tabular-nums; text-shadow: 0 2px 14px rgba(0, 0, 0, .4);
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .pc-date { display: block; grid-column: 2 / 4; grid-row: 4; z-index: 2; align-self: start; margin: 0; color: rgba(255, 255, 255, .9); font-size: 14.5px; font-weight: 600; line-height: 20px; }
+  /* the name */
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) :is(.photo-confirmation-meta, .photo-confirmation-meta-item) { display: contents; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) :is(.photo-confirmation-meta-item > span, #photoConfirmationDate, #photoConfirmationTime) { display: none; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .pc-initials {
+    display: grid; place-items: center; grid-column: 2; grid-row: 5 / 7; align-self: center; width: 46px; height: 46px; margin: 16px 0 0;
+    border-radius: 50%; background: linear-gradient(135deg, var(--ph-c), var(--ph-c2)); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .02em;
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) #photoConfirmationEmployeeName { grid-column: 3; grid-row: 5; align-self: end; margin: 16px 0 0 12px; color: var(--ph-ink); font-size: 16px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .pc-hint { display: block; grid-column: 3; grid-row: 6; margin: 2px 0 0 12px; color: var(--ph-muted); font-size: 13px; font-weight: 600; line-height: 1.4; }
+  /* the notes, the buttons */
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .photo-confirmation-status:not([hidden]) { grid-column: 2 / 4; grid-row: 7; margin: 14px 0 0; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .photo-confirmation-actions {
+    grid-column: 1 / -1; grid-row: 8; position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin: 0; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); border: 0; background: linear-gradient(to top, var(--capture-foot, #fff) 84%, transparent);
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) .photo-confirmation-actions .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 14px; font-size: 14.5px; font-weight: 700; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) #confirmPhotoSubmitBtn { grid-column: 1 / -1; order: -1; gap: 10px; min-height: 54px; border: 0; border-radius: 16px; font-size: 16px; font-weight: 800; color: #fff; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) #confirmPhotoSubmitBtn:not([data-shot="saved"]) { background: linear-gradient(120deg, var(--ph-c), var(--ph-c2)); box-shadow: 0 12px 24px -14px var(--ph-c); }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) #confirmPhotoSubmitBtn:not([data-shot])::before { content: ''; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) #confirmPhotoSubmitBtn:disabled:not([data-shot]) { opacity: .55; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_) #retakePhotoBtn::before { content: ''; flex: none; width: 17px; height: 17px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E") center / contain no-repeat; }
+}
+
+/* ===== Phones: "This week" under the Take Time In photo button; no "Today's attendance" (2026-10-27) =====
+   Owner sent a picture of the computer's "This week" tiles with "can you add like this one on the bloew of the take time
+   in photo in the mobile version of it and removed the today's attendance in the mobile version of it", and chose "Five
+   small tiles": the computer's week (attendance-time-web.js #atWeek, the calendar's own days; moved under the button's
+   message on phones) as five tiles in one row - the day, the In and Out times without AM / PM, the status word in the
+   calendar's colours, today ringed, days still ahead dashed, a missing Time Out flagged. The "Today's attendance" card
+   (today's photos and the photo tip) is not shown on phones; it stays in the page (the page reads it). */
+@media (max-width: 700px) {
+  html:root body.attendance-capture-page .time-history-card:not(#_) { display: none; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .at-week { --wk-soft: #f5f7fc; display: grid; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--tp-line); }
+  html[data-theme=dark]:root body.attendance-capture-page .capture-layout:not(#_) .at-week { --wk-soft: #13244a; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .at-week:empty { display: none; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-head strong { font-size: 15px; font-weight: 800; color: var(--tp-ink); }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-head span { font-size: 12.5px; font-weight: 700; color: var(--tp-muted); }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-day {
+    --t: #94a3b8; --w: var(--tp-muted);
+    position: relative; display: grid; justify-items: center; align-content: start; gap: 1px; min-width: 0; padding: 7px 2px 7px; border-radius: 12px; text-align: center;
+    background: color-mix(in srgb, var(--t) 10%, var(--tp-card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 30%, var(--tp-line));
+  }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-tone="good"] { --t: #13a27d; --w: #0f8a6a; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-tone="late"] { --t: #d98a16; --w: #a86400; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-tone="absent"] { --t: #e04468; --w: #c42a4f; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-tone="leave"] { --t: #7c5ce6; --w: #6a4fd6; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-tone="half"] { --t: #6366f1; --w: #4f46e5; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-tone="under"] { --t: #ea7a1a; --w: #c2410c; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-tone="holiday"] { --t: #0d9488; --w: #0f766e; }
+  html[data-theme=dark]:root body.attendance-capture-page .capture-layout:not(#_) .wk-day { --w: color-mix(in srgb, var(--t) 55%, #ffffff); }
+  html[data-theme=dark]:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-tone="none"] { --w: var(--tp-muted); }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-tone="none"] { background: var(--wk-soft); box-shadow: inset 0 0 0 1px var(--tp-line); }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-future] { background: none; box-shadow: none; outline: 1.5px dashed var(--tp-line); outline-offset: -1.5px; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-today] { box-shadow: inset 0 0 0 2px #0f766e, 0 8px 18px -12px #0f766e; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-missing]::after {
+    content: '!'; position: absolute; top: -5px; right: -5px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%;
+    background: #e04468; box-shadow: 0 0 0 2px var(--tp-card); color: #fff; font-size: 10.5px; font-weight: 900; line-height: 1;
+  }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-date { display: grid; justify-items: center; gap: 0; margin-bottom: 3px; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-name { font-size: 10px; font-weight: 800; letter-spacing: .08em; line-height: 1.3; text-transform: uppercase; color: var(--tp-muted); }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-num { font-size: 17px; font-weight: 800; line-height: 1.15; color: var(--tp-ink); }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-today] .wk-num { color: #0f766e; }
+  html[data-theme=dark]:root body.attendance-capture-page .capture-layout:not(#_) .wk-day[data-today] .wk-num { color: #2dd4bf; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-time { min-height: 16px; white-space: nowrap; font-size: 12px; font-weight: 700; line-height: 16px; font-variant-numeric: tabular-nums; color: var(--tp-ink); }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-time :is(i, small) { display: none; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-time[data-missing] { font-size: 10.5px; font-weight: 800; color: #d6335a; }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-word { max-width: 100%; min-height: 13px; margin-top: 3px; font-size: 10px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; color: var(--w); }
+  html:root body.attendance-capture-page .capture-layout:not(#_) .wk-note { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.45; color: #c42a4f; }
+  html[data-theme=dark]:root body.attendance-capture-page .capture-layout:not(#_) .wk-note { color: #f39bb0; }
+}
+
+/* ===== Phones, part 5 of 6: the Time In / Out tab as "A · Navy + glass" (2026-12-10) =====
+   Owner, with pictures of the phone Attendance page: "can you overhaul the design of this on the mobile version make it
+   modern and professional look and every time the employee used it, it has a impact to it"; chose "A · Navy + glass",
+   "Lively + success moment" and 6 parts. Part 5, this tab:
+   - the computers' navy header (attendance-time-web.js) comes to phones as one navy card over the camera: the date in
+     teal, the live clock big, beside it the status as a glass pill and today in words ("Since 1:41 PM", "Late · 1h 45m so
+     far"), under them today's shift as a bar filled from the Time In to the Time Out or to now (the In / Out times under
+     the bar stay on computers: the words beside the clock say them);
+   - the Time In / Time Out choice is the card's glass foot: a white pill slides to the one chosen (attendance-navigation.js),
+     its icon in its colour; the old cards and their check go;
+   - the camera framed as a viewfinder: corner marks, the time on it as glass with a beating red dot, and while the camera
+     is off a panel in its place saying so (as on computers; its note then leaves the line under the button);
+   - the button brighter in the chosen colour (Time In green, Time Out teal) with a soft glow, on the camera's foot as a
+     camera app's shutter (so the taller navy card does not push it off the screen; with the phone's camera app, on the
+     office Wi-Fi, it stays under the box);
+   - This week's days as the Calendar's: white tiles with a colour edge on top, today in teal.
+   The motion is in attendance-time-phone.js; the saved moment is part 6. Computers unchanged. */
+@media (max-width: 700px) {
+  /* the navy card: the header, then the switch as its foot - one piece, with the same left-to-right navy on both */
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) {
+    display: block; container: ath-phone / inline-size; position: relative; isolation: isolate; overflow: hidden;
+    margin: 0 0 -1px; padding: 14px 18px 12px; border-radius: 24px 24px 0 0; color: #fff;
+    background: radial-gradient(60% 90% at 100% 0%, #2dd4bf29, transparent 60%), linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+  }
+  html[data-theme=dark]:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) { background: radial-gradient(60% 90% at 100% 0%, #2dd4bf1c, transparent 60%), linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-in {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "eye eye badge" "clock title title" "clock note note" "shift shift shift";
+    align-items: center; justify-items: end; gap: 0 14px;
+  }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) :is(.ath-now, .ath-status) { display: contents; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-eyebrow { grid-area: eye; justify-self: start; max-width: 100%; margin-bottom: 6px; overflow: hidden; color: #5eead4; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; line-height: 1.5; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-clock { grid-area: clock; justify-self: start; display: flex; align-items: baseline; gap: 1px; margin: 0; color: #fff; font-size: 36px; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-sec { color: #8fa9cf; font-size: 19px; letter-spacing: -.02em; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-ap { margin-left: 6px; color: #c7d7f0; font-size: 13px; font-weight: 800; letter-spacing: .02em; }
+  /* the status pill and today in words, beside the clock */
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-badge {
+    --t: #c7d7f0; grid-area: badge; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin-bottom: 6px; padding: 3px 9px 3px 7px; border-radius: 999px;
+    background: color-mix(in srgb, var(--t) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 38%, transparent);
+    color: var(--t); font-size: 10.5px; font-weight: 800; letter-spacing: .04em; line-height: 1.5; text-transform: uppercase; white-space: nowrap;
+  }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-badge[hidden] { display: none; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-badge > i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, var(--t) 25%, transparent); }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-badge > span { overflow: hidden; text-overflow: ellipsis; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-badge[data-tone="working"] { --t: #5eead4; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-badge[data-tone="done"] { --t: #5fd3ad; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-badge[data-tone="late"] { --t: #f0c16c; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-badge[data-tone="absent"] { --t: #f08aa4; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-badge[data-tone="rest"] { --t: #a5b4cf; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-title { grid-area: title; max-width: 100%; color: #fff; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; text-align: right; overflow-wrap: anywhere; text-wrap: balance; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-note { grid-area: note; max-width: 100%; margin-top: 1px; color: #c7d7f0; font-size: 12.5px; font-weight: 600; line-height: 1.4; text-align: right; text-wrap: balance; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-note:empty { display: none; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-note[data-word="late"] { color: #f0c16c; }
+  /* today's shift: its hours, then the bar */
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-shift {
+    grid-area: shift; justify-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label range" "track track";
+    gap: 6px 10px; min-width: 0; margin-top: 12px; padding: 10px 0 0; border: 0; border-top: 1px solid #ffffff1f; border-radius: 0; background: none; box-shadow: none;
+  }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-shift[hidden] { display: none; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-shift-head { display: contents; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-shift-head > span { grid-area: label; color: #9fb2cf; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase; white-space: nowrap; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-range { grid-area: range; color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1.5; white-space: nowrap; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-track { --from: 0%; --to: 0%; --now: 0%; --in: 0%; --out: 0%; grid-area: track; position: relative; height: 8px; margin: 3px 7px; border-radius: 999px; background: #ffffff21; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-fill { position: absolute; top: 0; bottom: 0; left: var(--from); width: calc(var(--to) - var(--from)); min-width: 0; border-radius: 999px; background: linear-gradient(90deg, #14b8a6, #5eead4); box-shadow: 0 0 12px -2px #2dd4bf99; transform-origin: 0 50%; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-track[data-late="true"] .ath-fill { background: linear-gradient(90deg, #f59e0b, #f0c16c); box-shadow: 0 0 12px -2px #fbbf2499; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-mark { position: absolute; top: 50%; width: 14px; height: 14px; border: 3px solid #14b8a6; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #12306a; transform: translate(-50%, -50%); }
+  html[data-theme=dark]:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-mark { box-shadow: 0 0 0 3px #10264d; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-mark[data-kind="in"] { left: var(--in); }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-mark[data-kind="out"] { left: var(--out); border-color: #5eead4; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-track[data-late="true"] .ath-mark[data-kind="in"] { border-color: #f59e0b; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-track[data-in="false"] :is(.ath-fill, .ath-mark[data-kind="in"]),
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-track[data-out="false"] .ath-mark[data-kind="out"],
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-track[data-now="false"] .ath-dot { display: none; }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-dot { position: absolute; top: 50%; left: var(--now); width: 4px; height: 20px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 3px #ffffff33; transform: translate(-50%, -50%); }
+  html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-ends { display: none; }
+  /* a narrow phone: the words under the clock */
+  @container ath-phone (max-width: 290px) {
+    html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-in { grid-template-columns: minmax(0, 1fr); grid-template-areas: "eye" "clock" "badge" "title" "note" "shift"; justify-items: start; }
+    html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-eyebrow { margin-bottom: 4px; }
+    html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) .ath-badge { margin: 10px 0 6px; }
+    html:root body.attendance-capture-page .dashboard > .at-hero:not(#_):not(#_) :is(.ath-title, .ath-note) { text-align: left; }
+  }
+
+  /* the switch: the navy card's glass foot, the chosen one on a white pill that slides (attendance-navigation.js) */
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) {
+    --mode-gap: 8px; position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mode-gap);
+    height: auto; margin: 0 0 14px; padding: 4px 22px 18px; border: 0; border-radius: 0 0 24px 24px; overflow: visible;
+    background: linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); box-shadow: 0 24px 40px -30px #0f1e3dcc;
+  }
+  html[data-theme=dark]:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) { background: linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); box-shadow: none; }
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_)::before { content: ''; position: absolute; z-index: -2; inset: 0 18px 14px; border-radius: 18px; background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1f; pointer-events: none; }
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) > .time-mode-pill {
+    display: block; top: 4px; bottom: 18px; left: 22px; width: calc((100% - 44px - var(--mode-gap)) / 2); border-radius: 14px;
+    background: #fff; box-shadow: 0 10px 22px -12px #000000b3;
+  }
+  html[data-theme=dark]:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) > .time-mode-pill { background: #e3eaf5; }
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) button,
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) button:is(:hover, :focus, :active, [aria-pressed="true"]) {
+    --c: #13a27d; --c2: #0b7a5e;
+    grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; min-height: 50px; padding: 7px 8px; border-radius: 14px;
+    background: transparent; box-shadow: none; color: #fff;
+  }
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) button[data-mode="out"],
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) button[data-mode="out"]:is(:hover, :focus, :active, [aria-pressed="true"]) { --c: #14b8a6; --c2: #0f766e; }
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) button .time-mode-icon { width: 30px; height: 30px; border-radius: 10px; background: #ffffff17; box-shadow: inset 0 0 0 1px #ffffff24; color: #5eead4; font-size: 15px; transition: background-color .25s ease, color .25s ease; }
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) button .tm-word { color: #fff; font-size: 14.5px; transition: color .25s ease; }
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) button .tm-line { min-width: 0; color: #c7d7f0; font-size: 11px; line-height: 1.25; white-space: normal; transition: color .25s ease; } /* ("Retake until 7:57 AM" may take two lines) */
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) button[aria-pressed="true"] .time-mode-icon { background: linear-gradient(140deg, var(--c), var(--c2)); box-shadow: 0 6px 14px -8px var(--c2); color: #fff; }
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) button[aria-pressed="true"] .tm-word { color: #0f1e3d; }
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) button[aria-pressed="true"] .tm-line { color: #5b6b84; }
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) button[aria-pressed="true"]::after { display: none; }
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) button:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* the camera card, the camera as a viewfinder */
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .left-column > .page-card { padding: 12px; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 1px 2px #0f1e3d0f, 0 18px 36px -28px #0f1e3d59; }
+  html[data-theme=dark]:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .left-column > .page-card { background: #0f1d3a; box-shadow: inset 0 0 0 1px #ffffff12; }
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) .camera-shell-preview { min-height: 270px; border-radius: 18px; background: radial-gradient(90% 70% at 50% 35%, #12306a, #061226); box-shadow: inset 0 0 0 1px #ffffff14; }
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) .camera-shell-preview > video { min-height: 270px; }
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) .camera-shell-preview::after {
+    --k: #ffffffd9; --l: 24px; --w: 3px;
+    content: ''; position: absolute; inset: 14px 14px 82px; z-index: 2; pointer-events: none;
+    background:
+      linear-gradient(var(--k), var(--k)) left top / var(--l) var(--w) no-repeat, linear-gradient(var(--k), var(--k)) left top / var(--w) var(--l) no-repeat,
+      linear-gradient(var(--k), var(--k)) right top / var(--l) var(--w) no-repeat, linear-gradient(var(--k), var(--k)) right top / var(--w) var(--l) no-repeat,
+      linear-gradient(var(--k), var(--k)) left bottom / var(--l) var(--w) no-repeat, linear-gradient(var(--k), var(--k)) left bottom / var(--w) var(--l) no-repeat,
+      linear-gradient(var(--k), var(--k)) right bottom / var(--l) var(--w) no-repeat, linear-gradient(var(--k), var(--k)) right bottom / var(--w) var(--l) no-repeat;
+  }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .at-cam-time { top: 26px; left: 26px; height: 28px; padding: 0 11px; background: #0a1834b3; box-shadow: inset 0 0 0 1px #ffffff2e; font-size: 12px; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .at-cam-time::before { animation: tpLive 1.6s ease-in-out infinite; }
+  /* while the camera is off: a panel in its place saying so (attendance-time-web.js fills it) */
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) .camera-shell-preview .at-finder { display: block; position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; pointer-events: none; color: #fff; }
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) .camera-shell-preview[data-cam="off"] .at-cam-time,
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) .camera-shell-preview .at-finder > :not(.atf-off),
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) .camera-shell-preview[data-cam="live"] .at-finder { display: none; }
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) .camera-shell-preview .atf-off { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 40px 28px 84px; text-align: center; }
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) .camera-shell-preview .atf-off-icon { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 6px; border-radius: 50%; background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff24, 0 0 0 8px #ffffff08; color: #5eead4; }
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) .camera-shell-preview .atf-off-icon svg { width: 24px; height: 24px; }
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) .camera-shell-preview .atf-off-title { color: #fff; font-size: 16px; font-weight: 800; line-height: 1.3; }
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) .camera-shell-preview .atf-off-note { max-width: 300px; color: #c7d7f0; font-size: 13px; font-weight: 600; line-height: 1.5; }
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout .page-card:has(.camera-shell-preview[data-cam="off"]) #attendanceMessage[data-camera]:not(#_):not(#_) {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+
+  /* the button: brighter, in the chosen colour, with a soft glow (and a shine for the motion) */
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_):not(#_) #capturePhotoBtn,
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_):not(#_) #capturePhotoBtn:is(:hover, :focus, :active) {
+    --b: #13a27d; --b2: #0b7a5e;
+    position: relative; isolation: isolate; overflow: hidden; height: 56px; border-radius: 16px;
+    background: linear-gradient(120deg, var(--b), var(--b2)); box-shadow: inset 0 1px 0 #ffffff33, 0 14px 26px -14px var(--b2);
+  }
+  html:root body.attendance-capture-page:has(#timeModeSwitch[data-mode="out"]) .capture-layout:not(#_):not(#_):not(#_) #capturePhotoBtn,
+  html:root body.attendance-capture-page:has(#timeModeSwitch[data-mode="out"]) .capture-layout:not(#_):not(#_):not(#_) #capturePhotoBtn:is(:hover, :focus, :active) { --b: #14b8a6; --b2: #0f766e; }
+  html[data-theme=dark]:root body.attendance-capture-page .capture-layout:not(#_):not(#_):not(#_) #capturePhotoBtn { box-shadow: inset 0 1px 0 #ffffff26; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_):not(#_) #capturePhotoBtn:active { transform: scale(.98); }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_):not(#_) #capturePhotoBtn::after { content: ''; position: absolute; z-index: -1; inset: 0; translate: -110% 0; background: linear-gradient(100deg, transparent 25%, #ffffff47 50%, transparent 75%); pointer-events: none; }
+  /* (on the camera's foot, as a camera app's shutter: the live camera only) */
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) #attendanceTimeForm { position: relative; }
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_) #attendanceTimeForm > .hero-actions { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 12px; margin: 0; padding: 0; background: none; box-shadow: none; }
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_):not(#_) #capturePhotoBtn,
+  html:root body.attendance-capture-page:not(.phone-camera-mode) .capture-layout:not(#_):not(#_):not(#_) #capturePhotoBtn:is(:hover, :focus, :active) { box-shadow: inset 0 1px 0 #ffffff33, 0 12px 26px -12px #000000b3; }
+  /* (the office Wi-Fi, the phone's camera app: its box in the chosen colour, whichever comes first now) */
+  html:root body.attendance-capture-page.phone-camera-mode:has(#timeModeSwitch[data-mode="out"]) .capture-layout:not(#_):not(#_) .camera-shell-preview { background: color-mix(in srgb, var(--tp-out) 7%, var(--tp-card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tp-out) 22%, var(--tp-line)); }
+  html:root body.attendance-capture-page.phone-camera-mode:has(#timeModeSwitch[data-mode="out"]) .capture-layout:not(#_):not(#_) .phone-camera-hint > span { background: linear-gradient(140deg, var(--tp-out), var(--tp-out2)); }
+
+  /* This week: white tiles with a colour edge on top, as the Calendar's days; today in teal */
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .at-week { margin-top: 14px; padding-top: 14px; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-head strong { display: inline-flex; align-items: center; gap: 8px; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-head strong::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 0 3px #14b8a62e; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day {
+    --t: #94a3b8; --w: color-mix(in srgb, var(--t) 82%, #0f1e3d);
+    padding: 10px 2px 8px; border-radius: 12px; background: color-mix(in srgb, var(--t) 7%, var(--tp-card));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 22%, var(--tp-line)), 0 6px 14px -12px #0f1e3d4d;
+  }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day::before { content: ''; position: absolute; top: 0; left: 9px; right: 9px; height: 3px; border-radius: 0 0 3px 3px; background: var(--t); }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day[data-tone="good"] { --t: #1f9d7c; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day[data-tone="late"] { --t: #d08a10; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day[data-tone="absent"] { --t: #d45c78; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day[data-tone="leave"] { --t: #1f93c4; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day[data-tone="half"] { --t: #e0743a; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day[data-tone="under"] { --t: #7a63e8; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day[data-tone="holiday"] { --t: #e11d48; }
+  html[data-theme=dark]:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day { --w: color-mix(in srgb, var(--t) 55%, #ffffff); background: color-mix(in srgb, var(--t) 12%, var(--tp-card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 28%, var(--tp-line)); }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day:is([data-tone="none"], [data-future])::before { display: none; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day[data-tone="none"] { --w: var(--tp-muted); background: var(--wk-soft); box-shadow: inset 0 0 0 1px var(--tp-line); }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day[data-future] { background: none; box-shadow: none; }
+  /* today: teal, white words */
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day[data-today] { background: linear-gradient(160deg, #14b8a6, #0f766e); box-shadow: 0 10px 20px -12px #0f766e; outline: 0; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day[data-today]::before { left: 12px; right: 12px; background: #ffffffb3; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day[data-today] :is(.wk-name, .wk-word) { color: #d5f5ef; }
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day[data-today] :is(.wk-num, .wk-time) { color: #fff; }
+}
+@keyframes tpLive { 50% { box-shadow: 0 0 0 6px #ef4d6a00; } }
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .at-cam-time::before { animation: none; }
+  html:root body.attendance-capture-page .dashboard > .at-hero + #timeModeSwitch:not(#_):not(#_) button :is(.time-mode-icon, .tm-word, .tm-line) { transition: none; }
+}
+
+/* ===== Phones, part 6 of 6: the photo sheet as "A · Navy + glass", and the saved moment (2026-12-10) =====
+   Owner, with pictures of the phone Attendance page: "can you overhaul the design of this on the mobile version make it
+   modern and professional look and every time the employee used it, it has a impact to it"; chose "A · Navy + glass",
+   "Lively + success moment" and 6 parts. Part 6, the sheet the photo opens in and the moment it is saved:
+   - the sheet navy like the Time In / Out card: the photo across its top, framed like the camera (corner marks), fading
+     into the navy; on it the Time In / Time Out pill as glass with a dot in its colour, the time big, the day;
+   - under it today's shift as a glass card with what this photo reads as (On time, Late, Early out... - the computers'
+     card, attendance-time-web.js; the server still decides), then the name with its initials;
+   - Confirm & Submit in the chosen colour (Time In green, Time Out teal) with a soft glow, Retake and Cancel as glass;
+     the notes (no Time In yet, why a save failed) in glass tints;
+   - once saved: a big check in the chosen colour with a ring bursting out of it, "Time In saved" and the time, then
+     today's tile in This week takes the time (attendance-time-phone.js; a short buzz where the phone allows it).
+   Computers unchanged. */
+@media (max-width: 700px) {
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) {
+    --ph-c: #13a27d; --ph-c2: #0b7a5e; --ph-dot: #34d399; --ph-ink: #fff; --ph-muted: #9fb3d4;
+    --ph-navy: linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    color: #fff; background: var(--ph-navy); box-shadow: 0 -18px 50px -20px #08152dcc;
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_)[data-mode="out"] { --ph-c: #14b8a6; --ph-c2: #0f766e; --ph-dot: #5eead4; }
+  html[data-theme=dark]:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) { --ph-navy: linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .modal-body {
+    grid-template-rows: calc(var(--ph-h) - 112px) 30px 46px 36px auto auto auto auto auto;
+  }
+  /* the photo: framed like the camera, fading into the navy at its foot */
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) #imagePreviewModalImage {
+    background: #0a1834; -webkit-mask-image: linear-gradient(180deg, #000 0, #000 58%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 58%, transparent 100%);
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .modal-body::before {
+    background: linear-gradient(180deg, #06122673 0, #06122600 24%, #06122600 46%, #06122642 74%, #06122600 100%);
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-frame {
+    display: block; grid-column: 1 / -1; grid-row: 1; z-index: 1; position: relative; pointer-events: none; background: none;
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-frame::after {
+    --c: #ffffffd9;
+    content: ''; position: absolute; inset: 34px 20px 6px; opacity: 1; border-radius: 4px;
+    background:
+      linear-gradient(var(--c), var(--c)) left top / 24px 3px, linear-gradient(var(--c), var(--c)) left top / 3px 24px,
+      linear-gradient(var(--c), var(--c)) right top / 24px 3px, linear-gradient(var(--c), var(--c)) right top / 3px 24px,
+      linear-gradient(var(--c), var(--c)) left bottom / 24px 3px, linear-gradient(var(--c), var(--c)) left bottom / 3px 24px,
+      linear-gradient(var(--c), var(--c)) right bottom / 24px 3px, linear-gradient(var(--c), var(--c)) right bottom / 3px 24px;
+    background-repeat: no-repeat;
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-tag { display: none; }
+  /* on the photo: the pill as glass with a dot in its colour, the time, the day */
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-chip {
+    gap: 7px; height: 26px; padding: 0 11px 0 9px; border: 1px solid #ffffff2e; background: #0f1e3d6b; color: #fff;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 11px; letter-spacing: .1em; box-shadow: 0 6px 16px -8px #000000b3;
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-chip::before { width: 8px; height: 8px; background: var(--ph-dot); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ph-dot) 30%, transparent); }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-time { font-size: 40px; letter-spacing: -.03em; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-date { color: #c7d7f0; font-size: 14px; }
+  /* today's shift, and what this photo reads as */
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-shift {
+    display: grid; grid-column: 2 / 4; grid-row: 5; z-index: 2; gap: 8px; min-width: 0; margin: 12px 0 0; padding: 11px 14px;
+    border: 1px solid #ffffff1f; border-radius: 16px; background: #ffffff0f;
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-shift-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-shift-head > span { color: #9fb3d4; font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-shift-head > b { color: #fff; font-size: 13px; font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-shift-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-shift-row > em {
+    --t: #6ee7b7;
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    background: color-mix(in srgb, var(--t) 18%, transparent); color: var(--t); font-size: 12px; font-style: normal; font-weight: 800; white-space: nowrap;
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-shift-row > em::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-shift-row > em[data-tone="late"] { --t: #fcd34d; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-shift-row > em[data-tone="working"] { --t: #5eead4; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-shift-row > em[data-tone="rest"] { --t: #a5b4cf; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-shift-row > em:empty,
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-shift:has(.pc-shift-head > b:empty) { display: none; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-shift-row > span { min-width: 0; color: #c7d4ea; font-size: 12.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  /* the name with its initials */
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-initials {
+    grid-row: 6 / 8; width: 42px; height: 42px; margin: 14px 0 0; font-size: 15px;
+    background: linear-gradient(140deg, var(--ph-c), var(--ph-c2)); box-shadow: 0 0 0 3px #ffffff1f;
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) #photoConfirmationEmployeeName { grid-row: 6; margin: 14px 0 0 12px; color: #fff; font-size: 15.5px; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .pc-hint { grid-row: 7; color: #9fb3d4; font-size: 12.5px; }
+  /* the notes in glass tints */
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .photo-confirmation-status:not([hidden]) {
+    grid-row: 8; margin: 12px 0 0; background: #ffffff12; color: #dbe6f7; box-shadow: inset 0 0 0 1px #ffffff1f;
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .photo-confirmation-status[data-tone="warn"] { background: #f59e0b1f; color: #fcd58a; box-shadow: inset 0 0 0 1px #f59e0b52; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .photo-confirmation-status[data-tone="warn"]::before { background: #f0b429; color: #0f1e3d; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .photo-confirmation-status[data-tone="error"] { background: #f43f5e1f; color: #fecdd6; box-shadow: inset 0 0 0 1px #f43f5e55; }
+  /* the buttons: Confirm & Submit in the chosen colour, Retake and Cancel as glass; the foot navy as the sheet */
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .photo-confirmation-actions { grid-row: 9; isolation: isolate; padding-top: 18px; background: none; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .photo-confirmation-actions::before {
+    content: ''; position: absolute; inset: -18px 0 0; z-index: -1; pointer-events: none; background: var(--ph-navy);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px); mask-image: linear-gradient(180deg, transparent 0, #000 26px);
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) #confirmPhotoSubmitBtn { position: relative; isolation: isolate; overflow: hidden; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) #confirmPhotoSubmitBtn:not([data-shot="saved"]),
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) #confirmPhotoSubmitBtn:not([data-shot="saved"]):is(:hover, :focus, :active) {
+    background: linear-gradient(120deg, var(--ph-c), var(--ph-c2)); box-shadow: inset 0 1px 0 #ffffff33, 0 14px 28px -14px var(--ph-c);
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) #confirmPhotoSubmitBtn::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: translateX(-110%);
+    background: linear-gradient(100deg, transparent 30%, #ffffff40 50%, transparent 70%);
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .photo-confirmation-actions .btn-secondary,
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .photo-confirmation-actions .btn-secondary:is(:hover, :focus, :active) {
+    border: 1px solid #ffffff29; background: #ffffff14; color: #e3ecfa; box-shadow: none;
+  }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .photo-confirmation-actions .btn-secondary:active { background: #ffffff24; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .photo-confirmation-actions .btn-secondary:disabled { opacity: .5; }
+  html:root body.attendance-capture-page #imagePreviewModal .photo-confirmation-modal:not(#_):not(#_) .photo-confirmation-actions .btn:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* the saved moment: a big check in the chosen colour, a ring bursting out of it, the words and the time
+     (attendance-time-phone.js shows it for a moment as the sheet goes; with reduce motion the green line says it) */
+  html:root body.attendance-capture-page .atp-done.is-on { position: fixed; inset: 0; z-index: 1250; display: grid; place-items: center; padding: 24px; pointer-events: none; background: radial-gradient(60% 45% at 50% 50%, #0612266b, #06122629 80%); }
+  html:root body.attendance-capture-page .atp-done-card {
+    display: grid; justify-items: center; gap: 2px; min-width: 216px; padding: 26px 30px 22px; border-radius: 26px; color: #fff; text-align: center;
+    background: radial-gradient(80% 60% at 100% 0%, #2dd4bf2e, transparent 65%), linear-gradient(160deg, #12306af2 0%, #0f1e3df5 60%, #0f4f63f2 100%);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 30px 70px -24px #08152dd9, inset 0 0 0 1px #ffffff1f;
+  }
+  html:root body.attendance-capture-page .atp-done-mark {
+    --g: #13a27d; --g2: #0b7a5e;
+    position: relative; display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 12px; border-radius: 50%;
+    background: linear-gradient(140deg, var(--g), var(--g2)); box-shadow: 0 0 0 8px color-mix(in srgb, var(--g) 24%, transparent), 0 16px 32px -12px var(--g);
+  }
+  html:root body.attendance-capture-page .atp-done[data-kind="out"] .atp-done-mark { --g: #14b8a6; --g2: #0f766e; }
+  html:root body.attendance-capture-page .atp-done-ring { position: absolute; inset: 0; border: 3px solid var(--g); border-radius: 50%; opacity: 0; }
+  html:root body.attendance-capture-page .atp-done-mark svg { width: 38px; height: 38px; fill: none; stroke: #fff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 0; }
+  html:root body.attendance-capture-page .atp-done-card > b { font-size: 19px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
+  html:root body.attendance-capture-page .atp-done-time { color: #c7d7f0; font-size: 14px; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  /* (today's tile stops clear of the screen's foot when the page brings it into view) */
+  html:root body.attendance-capture-page .capture-layout:not(#_):not(#_) .wk-day { scroll-margin: 90px 0 24px; }
+}
+.atp-done { display: none; }

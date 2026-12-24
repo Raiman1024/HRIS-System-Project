@@ -1,0 +1,73 @@
+/* ===== Phones, Filings: Leave history and My reports cards in the My overtime cards' design (2026-10-27) =====
+   Owner sent a picture of My overtime's cards ("1 hr approved", the date tile, "In 8:07 AM · Out 11:49 AM", the REASON
+   quote) with "can you do like this design on the leave history and the my reports", and chose "Each page's own" colours.
+   app.js gives each card its phone parts (.fc-*): a date tile with the month in the status colour, the title (the
+   leave's type / the report's category - green once approved / resolved), one line (leave: the days, when it
+   was filed, its files; report: when it happened, who was involved), the reason / what happened and the admin's note as
+   quotes with a bar in the status colour, a report's files under them. The cards' own parts are not shown on phones, and
+   computers keep their tables. Colours: amber waiting (Pending / Submitted), green approved / resolved, rose rejected /
+   dismissed - as the pages' windows and tabs. A leave card still opens its details. */
+/* (since 2026-10-27 the tile shows the day of the week - MON, TUE - under the number, and there is no date line under the
+   title: owner, "removed the first picture, in the 2nd picture it is possible to add like monday, tuesday etc") */
+:is(.leave-history-card, .ir-report) > :is(.fc-date, .fc-title, .fc-line, .fc-quote, .fc-files) { display: none; }
+@media (max-width: 700px) {
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_),
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):is(:hover, :focus, .is-selected):not(#_) {
+    --st: #95600b; --fc-ink: #0f1e3d; --fc-muted: #5b6b84; --fc-tile: #fff; --fc-line: #dde5f0;
+    position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 12px; row-gap: 3px; align-items: start;
+    width: 100%; box-sizing: border-box; margin: 0; padding: 14px; border: 0; border-radius: 18px;
+    background: #f4f7fb; box-shadow: inset 0 0 0 1px var(--fc-line); color: var(--fc-ink); font: inherit; text-align: left; transform: none; overflow: visible;
+  }
+  html[data-theme=dark]:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_),
+  html[data-theme=dark]:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):is(:hover, :focus, .is-selected):not(#_) {
+    --fc-ink: #eef3ff; --fc-muted: #8fa3c0; --fc-tile: #0f1d3a; --fc-line: #1c2e52; background: #13244a;
+  }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report)[data-tone="approved"]:not(#_) { --st: #17856d; }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report)[data-tone="rejected"]:not(#_) { --st: #b8465f; }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_)::before,
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_)::after { content: none; display: none; }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > :is(.lh-icon, .lh-body, .ir-report-icon, .ir-report-body) { display: none; }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > * { grid-column: 2; min-width: 0; margin: 0; }
+  /* the date tile */
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > .fc-date {
+    grid-column: 1; grid-row: 1 / span 3; display: grid; grid-template-rows: 18px 1fr auto; width: 48px; height: 64px; overflow: hidden; padding: 0;
+    border-radius: 13px; background: var(--fc-tile); box-shadow: inset 0 0 0 1px var(--fc-line); text-align: center;
+  }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > .fc-date small {
+    display: grid; place-items: center; margin: 0; background: var(--st); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > .fc-date b {
+    display: grid; place-items: center; margin: 0; color: var(--fc-ink); font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > .fc-date i {
+    display: block; margin: 0; padding: 0 0 7px; color: var(--fc-muted); font-size: 9.5px; font-style: normal; font-weight: 800; letter-spacing: .08em; line-height: 1; text-transform: uppercase;
+  }
+  /* the title, the line */
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > .fc-title {
+    display: block; color: var(--fc-ink); font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; overflow-wrap: anywhere;
+  }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report)[data-tone="approved"]:not(#_) > .fc-title { color: #0b7a5e; }
+  html[data-theme=dark]:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report)[data-tone="approved"]:not(#_) > .fc-title { color: #6cd6b6; }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > .fc-line { display: block; color: var(--fc-muted); font-size: 13px; overflow-wrap: anywhere; }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > .fc-line b { color: var(--fc-ink); font-weight: 800; }
+  /* the quotes: a bar in the status colour, a small caption over the words */
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > .fc-quote {
+    display: block; position: relative; margin-top: 8px; padding: 1px 0 1px 13px; color: var(--fc-ink); font-size: 13.5px; font-weight: 400; line-height: 1.45;
+    overflow-wrap: anywhere; white-space: pre-line;
+  }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > .fc-quote::before {
+    content: ''; position: absolute; left: 0; top: 2px; bottom: 2px; width: 3px; border-radius: 3px; background: var(--st);
+  }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > .fc-quote + .fc-quote { margin-top: 10px; }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > .fc-quote b {
+    display: block; margin: 0 0 2px; color: var(--fc-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; line-height: 1.4; text-transform: uppercase; white-space: normal;
+  }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_) > .fc-files { display: block; margin-top: 10px; font-size: 13px; }
+  /* a leave card opens its details */
+  html:root body #leaveHistoryList > .leave-history-card.is-selected:not(#_) { box-shadow: inset 0 0 0 1.5px var(--st); }
+  html:root body #leaveHistoryList > .leave-history-card:active:not(#_) { transform: scale(.99); }
+  html:root body #leaveHistoryList > .leave-history-card:focus-visible:not(#_) { outline: 2px solid #14b8a6; outline-offset: 2px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body #leaveHistoryList > .leave-history-card:active:not(#_) { transform: none; }
+}

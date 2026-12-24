@@ -1,0 +1,154 @@
+/* ===== Leave & Filings: a cancelled leave (owner, 2026-11-09) =====
+   A test leave was approved and nothing could undo it. The admin can now cancel an approved leave, with a reason
+   (admin-leaves.js, server.js POST /api/leave/:id/cancel). Its own place: a fourth status, "Cancelled", in slate grey
+   (not a decision's green or rose: it was approved, then taken back). Everything for it is here, loaded last, so the
+   page's other style files stay as they were:
+   · the Cancelled tile beside Pending / Approved / Rejected (computers: one row of four; phones: a fourth part of the
+     status switch), its cards and their status pill
+   · the request window: the status, Filed -> Seen -> Approved -> Cancelled, the reason for cancelling; on an approved
+     leave the Cancel leave button and, once pressed, the reason box with Keep leave | Cancel leave */
+
+/* the status pill and the list's accent, every width */
+.pa-status-pill.pa-status-cancelled { background: #eef1f5; color: #4f5d70; }
+html[data-theme=dark] .pa-status-pill.pa-status-cancelled { background: #2b3546; color: #c3cfdf; }
+#leaveRequestList .leave-request-row[data-status=cancelled] { --request-accent: #9aa6b6; }
+.leave-summary-grid article.is-cancelled { --kpi-accent: #9aa6b6; --kpi-tint: #f1f4f8; --kpi-ink: #5d6a7d; border-top-color: var(--kpi-accent); }
+html[data-theme=dark] .leave-summary-grid .is-cancelled { --kpi-tint: #2c3544; --kpi-ink: #b9c5d6; }
+html:root body.admin-leaves-page #leaveSummaryGrid > article.is-cancelled { --tone: #74839a; }
+
+/* ----- Computers ----- */
+@media (min-width: 701px) {
+  /* four status tiles in a row (Leave credits is the heading's button on computers: leave-credits-table.css) */
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html body.admin-leaves-page .leave-summary-grid > article.is-cancelled { --k: #6b7a90; }
+  html[data-theme=dark] body.admin-leaves-page .leave-summary-grid > article.is-cancelled { --k: #a9b6c8; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-card[data-status="cancelled"] { --t: #7b8798; }
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-card[data-status="cancelled"] { --t: #a9b6c8; }
+
+  /* the window: the status, the steps (four for a cancelled leave), the reason for cancelling */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) { --ldx-cancelled: #6b7a90; }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) { --ldx-cancelled: #a9b6c8; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-head .ldx-status[data-state="cancelled"] { --c: var(--ldx-cancelled); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps[data-result="cancelled"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps[data-result="cancelled"] li:last-child::before { background: var(--ldx-cancelled); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps[data-result="cancelled"] li:last-child b { color: color-mix(in srgb, var(--ldx-cancelled) 85%, var(--al-ink)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps[data-result="cancelled"] li:last-child b::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M17 7 7 17M7 7l10 10'/%3E%3C/svg%3E") center / 10px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M17 7 7 17M7 7l10 10'/%3E%3C/svg%3E") center / 10px no-repeat; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason.is-reply.is-cancel-note { --c: var(--ldx-cancelled); }
+
+  /* an approved leave: the foot shows (it only did while a request waited), with a green tick tile and Cancel leave */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_):has([data-leave-cancel]) .leave-dialog-footer { display: flex; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_):has([data-leave-cancel]) .leave-dialog-footer > span::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.5 4.5 8.5-9.5'/%3E%3C/svg%3E") center / 18px no-repeat, color-mix(in srgb, var(--ldx-approved) 15%, var(--ldx-surface)); }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_):has([data-leave-cancel]) .leave-dialog-footer > span::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.5 4.5 8.5-9.5'/%3E%3C/svg%3E") center / 18px no-repeat, color-mix(in srgb, var(--ldx-approved) 15%, var(--ldx-surface)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-leave-cancel] {
+    display: inline-flex; flex: none; align-items: center; justify-content: center; width: auto; height: 42px; min-height: 42px; margin: 0; padding: 0 18px;
+    border: 1px solid color-mix(in srgb, #d45c78 35%, transparent); border-radius: 12px; background: color-mix(in srgb, #d45c78 9%, var(--ldx-surface)); color: #c14d6c;
+    font-size: 14px; font-weight: 750; white-space: nowrap; box-shadow: none; cursor: pointer; transition: background-color .15s ease, transform .15s ease;
+  }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-leave-cancel] { color: #f08aa4; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-leave-cancel]:hover:not(:disabled) { background: color-mix(in srgb, #d45c78 16%, var(--ldx-surface)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="keep"],
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="keep"] { border-color: var(--ldx-line); background: var(--ldx-surface); color: var(--al-ink); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="keep"]:hover:not(:disabled) { background: var(--ldx-soft); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="confirm"],
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="confirm"] { border: 0; background: linear-gradient(115deg, #d45c78, #b8465f); color: #fff; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="confirm"]:hover:not(:disabled) { background: linear-gradient(115deg, #c94f6c, #a83d55); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-leave-cancel]:disabled { opacity: .6; cursor: default; }
+}
+/* narrower computer windows: two by two */
+@media (min-width: 701px) and (max-width: 999px) {
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ----- Phones ----- */
+@media (max-width: 700px) {
+  html body.admin-leaves-page #leaveRequestList .leave-review-card[data-status="cancelled"] { --tone: #7b8798; }
+  /* the status switch: Pending | Approved | Rejected | Cancelled (four parts: 6px | 1fr | ... | 1fr | 6px), the words a
+     little smaller to fit */
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_) { grid-template-columns: 6px minmax(0, 1fr) 6px minmax(0, 1fr) 6px minmax(0, 1fr) 6px minmax(0, 1fr) 6px; }
+  /* (row 2, with the others: row 3 while the Saturday pay switch stood above them, until 2026-12-09) */
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_) > .is-cancelled { grid-row: 2; grid-column: 8; }
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_):has(> .is-cancelled[aria-pressed="true"])::before { transform: translateX(calc(300% + 18px)); }
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_):has(> .is-credits[aria-pressed="true"]) > .is-cancelled { display: none; }
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_) > [data-leave-kpi] { gap: 4px; padding-left: 2px; padding-right: 2px; }
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_) > [data-leave-kpi] > span { font-size: 12.5px; }
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_) > .is-pending > span { font-size: 0; }
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_) > .is-pending > span::before { font-size: 12.5px; }
+  /* a cancelled card: its date tile and lines in slate, not the amber of a waiting one */
+  html:root body.admin-leaves-page #leaveRequestList > .leave-review-card:not(#_):not(#_)[data-status="cancelled"] { --st: #5d6a7d; }
+
+  /* the window (the Story card): its colour, the verdict's cross, the buttons at its foot */
+  html:root body.admin-leaves-page dialog.leave-request-dialog.lrs-story:not(#_):not(#_)[data-status="cancelled"] { --lrs: #5d6a7d; }
+  html[data-theme=dark]:root body.admin-leaves-page dialog.leave-request-dialog.lrs-story:not(#_):not(#_)[data-status="cancelled"] { --lrs: #b9c5d6; }
+  html:root body.admin-leaves-page dialog.leave-request-dialog.lrs-story:not(#_):not(#_)[data-status="cancelled"] .lrs-verdict::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E"); }
+  html:root body.admin-leaves-page dialog.leave-request-dialog.lrs-story:not(#_):not(#_):not(#_) .leave-dialog-footer .pa-leave-actions:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+  html:root body.admin-leaves-page dialog.leave-request-dialog.lrs-story:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel] { background: transparent; color: #c8385d; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #c8385d 40%, transparent); }
+  html[data-theme=dark]:root body.admin-leaves-page dialog.leave-request-dialog.lrs-story:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel] { color: #f094a9; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #f094a9 40%, transparent); }
+  html:root body.admin-leaves-page dialog.leave-request-dialog.lrs-story:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="keep"] { color: var(--lv-ink); box-shadow: inset 0 0 0 1.5px var(--lv-line); }
+  html[data-theme=dark]:root body.admin-leaves-page dialog.leave-request-dialog.lrs-story:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="keep"] { color: var(--lv-ink); box-shadow: inset 0 0 0 1.5px var(--lv-line); }
+  html:root body.admin-leaves-page dialog.leave-request-dialog.lrs-story:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="confirm"],
+  html[data-theme=dark]:root body.admin-leaves-page dialog.leave-request-dialog.lrs-story:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="confirm"] { background: linear-gradient(120deg, #c8385d, #a52f4e); color: #fff; box-shadow: none; }
+  html:root body.admin-leaves-page dialog.leave-request-dialog.lrs-story:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel]:active { transform: scale(.97); }
+  html:root body.admin-leaves-page dialog.leave-request-dialog.lrs-story:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel]:disabled { opacity: .6; transform: none; }
+}
+/* small phones (360px): the four words and Pending's badge a size smaller, so "Pending" is not cut */
+@media (max-width: 380px) {
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_) > [data-leave-kpi] { gap: 3px; }
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_) > [data-leave-kpi] > span { font-size: 11.5px; }
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_) > .is-pending > span { font-size: 0; }
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_) > .is-pending > span::before { font-size: 11.5px; }
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_):not(#_) > .is-pending[data-hot] > strong { min-width: 17px; height: 17px; padding: 0 4px; font-size: 10px; }
+}
+
+/* ===== The employee's side (Leave history, the dashboard; 2026-11-09) =====
+   A cancelled leave in slate grey, as on the admin's side: its status chip, its card, the "Why it was cancelled" note,
+   Submitted -> Under review -> Approved -> Cancelled, and a fourth tab (Cancelled) - shown only when there is one
+   (app.js). The bell keeps its own colours: a cancelled leave there is rose ("not going ahead"), worded "Cancelled". */
+.status-cancelled { background: rgba(100, 116, 139, .15); color: #475569; }
+html[data-theme=dark] .status-cancelled { background: #2b3546; color: #c3cfdf; }
+.lh-status-cancelled, .ld-status-cancelled { background: #eef1f5; color: #4f5d70; }
+html[data-theme=dark] :is(.lh-status-cancelled, .ld-status-cancelled) { background: #2b3546; color: #c3cfdf; }
+.lh-tab-cancelled .lh-tab-dot { background: #7b8798; }
+.lh-tab-cancelled[aria-selected="true"] { color: #5d6a7d; }
+.lh-tab-cancelled[aria-selected="true"] .lh-tab-count { background: #eef1f5; color: #5d6a7d; }
+html[data-theme=dark] .lh-tab-cancelled[aria-selected="true"] { color: #b9c5d6; }
+html[data-theme=dark] .lh-tab-cancelled[aria-selected="true"] .lh-tab-count { background: #2b3546; color: #b9c5d6; }
+/* four tabs when Cancelled is there (the rows are three columns wide on some screens) */
+.leave-workspace .lh-tabs:has(> [data-lh-filter="cancelled"]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ld-step.done.cancelled .ld-step-dot { background: #5d6a7d; border-color: #5d6a7d; }
+html[data-theme=dark] .ld-step.done.cancelled .ld-step-dot { background: #a9b6c8; border-color: #a9b6c8; }
+.ld-verdict.is-cancelled { --v-tone: #5d6a7d; --v-tint: #f3f5f8; --v-edge: #d9dfe7; }
+html[data-theme=dark] .ld-verdict.is-cancelled { --v-tone: #b9c5d6; --v-tint: #273141; --v-edge: #3b475a; }
+html body dialog.dashboard-leave-sheet .dsv-verdict.is-cancelled { --v-tone: #5d6a7d; --v-tint: #f3f5f8; --v-edge: #d9dfe7; }
+html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-verdict.is-cancelled { --v-tone: #b9c5d6; --v-tint: #273141; --v-edge: #3b475a; }
+html body dialog.dashboard-leave-sheet .dsv-status-cancelled { background: #eef1f5; color: #4f5d70; }
+html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-status-cancelled { background: #2b3546; color: #c3cfdf; }
+html body dialog.dashboard-leave-sheet .dsv-step.done.cancelled .dsv-step-dot { background: #5d6a7d; border-color: #5d6a7d; }
+html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-step.done.cancelled .dsv-step-dot { background: #a9b6c8; border-color: #a9b6c8; }
+
+@media (min-width: 701px) {
+  /* the detail window: four steps on one line */
+  .ld-card[data-tone="cancelled"] .ld-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* Leave history as a table (leave-history-web.css): the grey chip and line, as a rejected one */
+  html:root body.leave-workspace #leaveHistoryList > .leave-history-card[data-tone=cancelled]:has(> .lt-who):not(#_) { --s: #9aa7ba; }
+  html:root body.leave-workspace .leave-history-card .lt-chip.is-cancelled:not(#_) { background: var(--lt-grey-bg); color: var(--lt-grey); box-shadow: none; }
+  /* the dashboard's list (computers) */
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card:has(.status-cancelled) { --t: #7b8798; }
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card:has(.status-cancelled) { --t: #a9b6c8; }
+}
+
+@media (max-width: 700px) {
+  /* Leave history cards (filings-cards-phone.css) */
+  html:root body #leaveHistoryList > .leave-history-card[data-tone="cancelled"]:not(#_):not(#_) { --st: #5d6a7d; }
+  /* the dashboard's cards and its status switch: Pending | Approved | Rejected | Cancelled */
+  html body.employee-dashboard-page .dlc[data-tone=cancelled] { --tone: #5d6a7d; --tone-tint: #eef1f5; }
+  html[data-theme=dark] body.employee-dashboard-page .dlc[data-tone=cancelled] { --tone: #b9c5d6; --tone-tint: #2b3546; }
+  html body.employee-dashboard-page a.dashboard-leave-card:has(> .dlc[data-tone=cancelled]) { --card-tone: #7b8798; }
+  html[data-theme=dark] body.employee-dashboard-page a.dashboard-leave-card:has(> .dlc[data-tone=cancelled]) { --card-tone: #a9b6c8; }
+  html body.employee-dashboard-page #dashboardLeaveList[data-show="cancelled"] a.dashboard-leave-card:not([data-status="cancelled"]) { display: none; }
+  html body.employee-dashboard-page #dashboardLeaveList:not([data-show="cancelled"]) a.dashboard-leave-card[data-status="cancelled"] { display: none; }
+  html body.employee-dashboard-page #dashboardLeaveList[data-show="cancelled"] :is(.dlc-none, .dlc-all)[data-status="cancelled"] { display: flex; }
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-tabs:has(> [data-status="cancelled"]) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-tabs:has(> [data-status="cancelled"]) button { gap: 4px; padding: 0 3px; font-size: 12px; }
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button[data-status="cancelled"] { --tone: #5d6a7d; }
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button[data-status="cancelled"] { --tone: #b9c5d6; }
+}

@@ -1,0 +1,306 @@
+/* Attendance → a day's window on phones: "Status hero + timeline" (owner 2026-10-28, with a picture of the phone's day
+   sheet: "redesign this mobile version to look more modern and professional and easy to understand on it and make a
+   impact"; chose "Status hero + timeline"). attendance-day-phone.js draws it from what employee-attendance-module.js
+   wrote: in the header the weekday over the date and the status as a solid badge; the shift as a bar with the Time In
+   and Time Out marks and the time at work filled in; the two times as tiles with a plain word under each; the photos as
+   thumbnails with their time on them (a tap shows one full size). The old boxes are hidden on phones; computers keep
+   their window (attendance-day-web.css). */
+#attendanceDetailModal :is(.adp, .adp-eyebrow, .adp-badge) { display: none; }
+
+#attendanceDetailModal {
+  --adp-surface: #fff; --adp-soft: #f5f7fc; --adp-line: #dde5f0; --adp-ink: #0f1e3d; --adp-muted: #64748b;
+  --adp-in: #1f9d7a; --adp-out: #0d9488; --adp-accent: #5f6f86; --adp-tint: #eef2f8;
+}
+html[data-theme=dark] #attendanceDetailModal {
+  --adp-surface: #1c2e52; --adp-soft: #13244a; --adp-line: #1c2e52; --adp-ink: #eef3ff; --adp-muted: #8fa3c0;
+  --adp-in: #5fd3ad; --adp-out: #14b8a6; --adp-accent: #bdcce0; --adp-tint: #22385f;
+}
+#attendanceDetailModal[data-adp-tone=good] { --adp-accent: #178568; --adp-tint: #e5f6ef; }
+#attendanceDetailModal[data-adp-tone=late] { --adp-accent: #b7720a; --adp-tint: #fff3d9; }
+#attendanceDetailModal[data-adp-tone=absent] { --adp-accent: #c2416a; --adp-tint: #ffebf1; }
+#attendanceDetailModal[data-adp-tone=leave] { --adp-accent: #7a55b4; --adp-tint: #f0e9fb; }
+#attendanceDetailModal[data-adp-tone=under] { --adp-accent: #8154bd; --adp-tint: #f1eaff; }
+html[data-theme=dark] #attendanceDetailModal[data-adp-tone=good] { --adp-accent: #6fdcb3; --adp-tint: #1f3c37; }
+html[data-theme=dark] #attendanceDetailModal[data-adp-tone=late] { --adp-accent: #f3c76c; --adp-tint: #41371f; }
+html[data-theme=dark] #attendanceDetailModal[data-adp-tone=absent] { --adp-accent: #f49ab4; --adp-tint: #432b3a; }
+html[data-theme=dark] #attendanceDetailModal[data-adp-tone=leave] { --adp-accent: #b79aea; --adp-tint: #332a4a; }
+html[data-theme=dark] #attendanceDetailModal[data-adp-tone=under] { --adp-accent: #caacf2; --adp-tint: #3b3050; }
+
+@media (max-width: 700px) {
+  /* ----- the header: weekday over the date, the status as a solid badge ----- */
+  html:root body #attendanceDetailModal:has(.adp):not(#_) .attendance-detail-eyebrow { display: none; }
+  html:root body #attendanceDetailModal:has(.adp):not(#_) .modal-header { align-items: center; gap: 14px; padding-bottom: 18px; }
+  html:root body #attendanceDetailModal:has(.adp):not(#_) .modal-header > div { min-width: 0; }
+  html:root body #attendanceDetailModal:not(#_) .adp-eyebrow {
+    display: block; margin: 0 0 4px; color: var(--adp-muted); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+  }
+  html:root body #attendanceDetailModal:has(.adp):not(#_) .modal-header h3 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+  html:root body #attendanceDetailModal:not(#_) .adp-badge {
+    display: inline-flex; flex: none; align-items: center; gap: 7px; margin-left: auto; padding: 8px 13px; border-radius: 999px;
+    background: var(--adp-accent); color: #fff; font-size: 13px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap;
+    box-shadow: 0 8px 18px -10px var(--adp-accent);
+  }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_) .adp-badge { color: #0a1834; box-shadow: none; }
+  html:root body #attendanceDetailModal:not(#_) .adp-badge i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .85; }
+
+  /* ... in the "My attendance" banner's look (owner 2026-10-28, with pictures of both: "change the background to look like
+     this one"; employee-page-head.css): the blue-violet gradient, deeper in dark mode, with the soft light in the top-right
+     corner (in the background: the header's ::before is the grab handle), white words */
+  html:root body #attendanceDetailModal:has(.adp):not(#_) .modal-header { color: #fff; background: radial-gradient(circle at 100% 0%, #ffffff2e 0 90px, transparent 91px), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html[data-theme=dark]:root body #attendanceDetailModal:has(.adp):not(#_) .modal-header { background: radial-gradient(circle at 100% 0%, #ffffff2e 0 90px, transparent 91px), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  :is(html:root body #attendanceDetailModal:has(.adp):not(#_) .modal-header, html[data-theme=dark]:root body #attendanceDetailModal:has(.adp):not(#_) .modal-header) h3 { color: #fff; }
+  :is(html:root body #attendanceDetailModal:has(.adp):not(#_) .modal-header, html[data-theme=dark]:root body #attendanceDetailModal:has(.adp):not(#_) .modal-header) .adp-eyebrow { color: #ffffffc7; }
+  :is(html:root body #attendanceDetailModal:has(.adp):not(#_) .modal-header, html[data-theme=dark]:root body #attendanceDetailModal:has(.adp):not(#_) .modal-header)::before { background: #fff; opacity: .55; }
+
+  /* the old boxes give way */
+  html:root body #attendanceDetailModal:has(.adp):not(#_) :is(.attendance-detail-facts, .attendance-photo-grid) { display: none !important; }
+
+  html:root body #attendanceDetailModal:not(#_) .adp { display: grid; gap: 12px; color: var(--adp-ink); }
+
+  /* ----- the shift bar ----- */
+  html:root body #attendanceDetailModal:not(#_) .adp-shift {
+    padding: 14px 16px 12px; border: 1px solid var(--adp-line); border-radius: 20px; background: var(--adp-soft);
+  }
+  html:root body #attendanceDetailModal:not(#_) .adp-shift-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  html:root body #attendanceDetailModal:not(#_) .adp-shift-label { color: var(--adp-muted); font-size: 12px; font-weight: 650; }
+  html:root body #attendanceDetailModal:not(#_) .adp-shift-label b { color: var(--adp-ink); font-weight: 800; }
+  html:root body #attendanceDetailModal:not(#_) .adp-shift-worked {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+    background: var(--adp-surface); box-shadow: inset 0 0 0 1px var(--adp-line); color: var(--adp-muted); font-size: 12px; font-weight: 650;
+  }
+  html:root body #attendanceDetailModal:not(#_) .adp-shift-worked b { color: var(--adp-ink); font-weight: 800; }
+  html:root body #attendanceDetailModal:not(#_) .adp-shift-worked svg { width: 14px; height: 14px; color: var(--adp-in); }
+  html:root body #attendanceDetailModal:not(#_) .adp-shift-worked.is-live { color: var(--adp-in); font-weight: 800; }
+  html:root body #attendanceDetailModal:not(#_) .adp-shift-worked.is-live i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: adp-live 1.6s ease-in-out infinite; }
+  @keyframes adp-live { 50% { opacity: .3; } }
+
+  html:root body #attendanceDetailModal:not(#_) .adp-bar {
+    position: relative; height: 10px; margin: 36px 6px 0; border-radius: 999px; background: color-mix(in srgb, var(--adp-muted) 20%, transparent);
+  }
+  html:root body #attendanceDetailModal:not(#_) .adp-bar.is-empty { margin-top: 14px; height: 34px; border-radius: 12px; background: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--adp-muted) 12%, transparent) 7px 14px); box-shadow: inset 0 0 0 1px var(--adp-line); }
+  html:root body #attendanceDetailModal:not(#_) .adp-bar-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--adp-muted); font-size: 12px; font-weight: 700; }
+  html:root body #attendanceDetailModal:not(#_) .adp-bar.is-empty .adp-tick { display: none; }
+  html:root body #attendanceDetailModal:not(#_) .adp-tick { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 2px; background: color-mix(in srgb, var(--adp-muted) 45%, transparent); }
+  html:root body #attendanceDetailModal:not(#_) .adp-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--adp-in), var(--adp-out)); }
+  html:root body #attendanceDetailModal:not(#_) .adp-fill.is-live { background: linear-gradient(90deg, var(--adp-in), color-mix(in srgb, var(--adp-in) 25%, transparent)); }
+  html:root body #attendanceDetailModal:not(#_) .adp-mark {
+    --k: var(--adp-in);
+    position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--k);
+    box-shadow: 0 0 0 3px var(--adp-soft), 0 4px 10px -3px var(--k);
+  }
+  html:root body #attendanceDetailModal:not(#_) .adp-mark[data-kind=out] { --k: var(--adp-out); }
+  html:root body #attendanceDetailModal:not(#_) .adp-mark b {
+    position: absolute; bottom: calc(100% + 8px); left: 50%; padding: 4px 9px; border-radius: 999px; background: var(--k); color: #fff;
+    font-size: 11.5px; font-weight: 800; white-space: nowrap; transform: translateX(-14px);
+  }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_) .adp-mark b { color: #0a1834; }
+  html:root body #attendanceDetailModal:not(#_) .adp-mark[data-side=end] b { transform: translateX(calc(-100% + 14px)); }
+  html:root body #attendanceDetailModal:not(#_) .adp-bar.is-close .adp-mark[data-kind=out] b { bottom: auto; top: calc(100% + 8px); }
+  html:root body #attendanceDetailModal:not(#_) .adp-shift:has(.adp-bar.is-close) .adp-shift-ends { margin-top: 34px; }
+  html:root body #attendanceDetailModal:not(#_) .adp-shift-ends { position: relative; height: 15px; margin: 10px 6px 0; color: var(--adp-muted); font-size: 11px; font-weight: 650; }
+  html:root body #attendanceDetailModal:not(#_) .adp-shift-ends span { position: absolute; top: 0; white-space: nowrap; }
+  html:root body #attendanceDetailModal:not(#_) .adp-shift:has(.adp-bar.is-empty) .adp-shift-ends { display: none; }
+
+  /* ----- the two times ----- */
+  html:root body #attendanceDetailModal:not(#_) .adp-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  html:root body #attendanceDetailModal:not(#_) .adp-time {
+    --k: var(--adp-in);
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 10px; min-width: 0; padding: 14px;
+    border: 1px solid var(--adp-line); border-radius: 18px; background: var(--adp-surface);
+  }
+  html:root body #attendanceDetailModal:not(#_) .adp-time[data-kind=out] { --k: var(--adp-out); }
+  html:root body #attendanceDetailModal:not(#_) .adp-time-icon {
+    display: grid; place-items: center; width: 32px; height: 32px; border-radius: 11px; background: color-mix(in srgb, var(--k) 16%, transparent); color: var(--k);
+  }
+  html:root body #attendanceDetailModal:not(#_) .adp-time-icon svg { width: 17px; height: 17px; }
+  html:root body #attendanceDetailModal:not(#_) .adp-time-label { color: var(--k); font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  html:root body #attendanceDetailModal:not(#_) .adp-time strong {
+    grid-column: 1 / -1; margin: 2px 0 0; color: var(--adp-ink); font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  html:root body #attendanceDetailModal:not(#_) .adp-time-word {
+    grid-column: 1 / -1; justify-self: start; max-width: 100%; padding: 4px 9px; border-radius: 999px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background: color-mix(in srgb, var(--adp-muted) 14%, transparent); color: var(--adp-muted); font-size: 11.5px; font-weight: 750;
+  }
+  html:root body #attendanceDetailModal:not(#_) .adp-time-word[data-tone=good] { background: color-mix(in srgb, #1f9d7a 15%, transparent); color: #157a5f; }
+  html:root body #attendanceDetailModal:not(#_) .adp-time-word[data-tone=late] { background: color-mix(in srgb, #d38b10 17%, transparent); color: #9a5f06; }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_) .adp-time-word[data-tone=good] { color: #6fdcb3; }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_) .adp-time-word[data-tone=late] { color: #f3c76c; }
+
+  /* ----- the admin's changes ----- */
+  html:root body #attendanceDetailModal:not(#_) .adp-note {
+    display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 14px;
+    background: color-mix(in srgb, var(--adp-out) 11%, transparent); color: var(--adp-ink); font-size: 12.5px; line-height: 1.45;
+  }
+  html:root body #attendanceDetailModal:not(#_) .adp-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--adp-out); }
+
+  /* ----- the photos ----- */
+  html:root body #attendanceDetailModal:not(#_) .adp-photos-head { margin: 6px 2px -2px; color: var(--adp-muted); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  html:root body #attendanceDetailModal:not(#_) .adp-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  html:root body #attendanceDetailModal:not(#_) .adp-photo {
+    --k: var(--adp-in);
+    position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 18px;
+    background: var(--adp-soft); box-shadow: inset 0 0 0 1px var(--adp-line); cursor: zoom-in; -webkit-tap-highlight-color: transparent; transition: transform .15s ease;
+  }
+  html:root body #attendanceDetailModal:not(#_) .adp-photo[data-kind=out] { --k: var(--adp-out); }
+  html:root body #attendanceDetailModal:not(#_) .adp-photo:active { transform: scale(.98); }
+  html:root body #attendanceDetailModal:not(#_) .adp-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  html:root body #attendanceDetailModal:not(#_) .adp-photo.is-empty {
+    display: grid; place-content: center; justify-items: center; gap: 8px; padding: 12px; cursor: default; text-align: center;
+    background: transparent; box-shadow: none; border: 1.5px dashed var(--adp-line); color: var(--adp-muted);
+  }
+  html:root body #attendanceDetailModal:not(#_) .adp-photo.is-empty svg { width: 28px; height: 28px; opacity: .8; }
+  html:root body #attendanceDetailModal:not(#_) .adp-photo.is-empty small { font-size: 12px; font-weight: 650; line-height: 1.35; }
+}
+
+/* a photo full size */
+.adp-viewer {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 56px 16px 24px;
+  border: 0; background: transparent; color: #fff; overflow: hidden;
+}
+.adp-viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; gap: 14px; }
+.adp-viewer::backdrop { background: #040812eb; }
+.adp-viewer img { max-width: 100%; max-height: 100%; border-radius: 18px; object-fit: contain; }
+.adp-viewer p { margin: 0; font-size: 15px; font-weight: 800; }
+html body .adp-viewer button.modal-close { position: absolute; top: 14px; right: 14px; }
+/* (the motion, attendance-day-phone.js, owner 2026-11-11: the tile stays empty while its photo is open full size - the
+   photo was lifted out of it - and the screen darkens / clears with the photo) */
+html:root body #attendanceDetailModal:not(#_) .adp-photo.is-out img { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .adp-viewer[open]::backdrop { animation: adpViewerIn .26s ease both; }
+  .adp-viewer.is-closing::backdrop { animation: adpViewerOut .28s ease both; }
+}
+@keyframes adpViewerIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes adpViewerOut { from { opacity: 1; } to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html:root body #attendanceDetailModal:not(#_) .adp-shift-worked.is-live i { animation: none; }
+  html:root body #attendanceDetailModal:not(#_) .adp-photo { transition: none; }
+}
+
+/* The overtime: its own row under the two times (it was the Time Out tile's cut-off word) - a violet clock, OVERTIME over
+   the hours, and the admin's decision as a pill: Approved green, Waiting for the admin violet, Not approved grey
+   (owner 2026-11-10, "the overtime make it more see move it somewhere else") */
+@media (max-width: 700px) {
+  html:root body #attendanceDetailModal:not(#_) .adp-ot {
+    --k: #7c3aed;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px;
+    border: 1px solid color-mix(in srgb, var(--k) 30%, var(--adp-line)); border-radius: 18px;
+    background: linear-gradient(115deg, color-mix(in srgb, var(--k) 13%, var(--adp-surface)) 0%, var(--adp-surface) 100%);
+  }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_) .adp-ot { --k: #b49af0; }
+  html:root body #attendanceDetailModal:not(#_) .adp-ot-icon {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--k); color: #fff; box-shadow: 0 8px 16px -8px var(--k);
+  }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_) .adp-ot-icon { color: #1b1530; }
+  html:root body #attendanceDetailModal:not(#_) .adp-ot-icon svg { width: 21px; height: 21px; }
+  html:root body #attendanceDetailModal:not(#_) .adp-ot-text { display: grid; gap: 3px; min-width: 0; }
+  html:root body #attendanceDetailModal:not(#_) .adp-ot-label { color: var(--k); font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  html:root body #attendanceDetailModal:not(#_) .adp-ot-text strong { color: var(--adp-ink); font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  html:root body #attendanceDetailModal:not(#_) .adp-ot-state {
+    justify-self: end; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; line-height: 1.2; text-align: center;
+    background: #ede9fe; color: #5b21b6;
+  }
+  html:root body #attendanceDetailModal:not(#_) .adp-ot[data-state=approved] .adp-ot-state { background: #dcfce7; color: #15803d; }
+  html:root body #attendanceDetailModal:not(#_) .adp-ot[data-state=declined] .adp-ot-state { background: #f1f5f9; color: #64748b; }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_) .adp-ot-state { background: #33295a; color: #cbbcff; }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_) .adp-ot[data-state=approved] .adp-ot-state { background: #1f4035; color: #8fe0bd; }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_) .adp-ot[data-state=declined] .adp-ot-state { background: #26344a; color: #9fb0c8; }
+}
+
+/* ===== Phones, part 4 of 6 of the phone Attendance overhaul: a day's sheet as "A · Navy + glass" (owner, 2026-12-10, chose
+   "A · Navy + glass", "Lively + success moment" and 6 parts; then "Yes, do part 4") =====
+   - the navy top as the other parts': the weekday in teal over the date, the status a glass pill in its colour;
+   - the shift carries on the navy under it as one piece (both in the same left-to-right navy, so no line between them):
+     the shift and the time at work as glass, the bar in light colours, the Time In and Time Out marks with their times;
+   - Time In and Time Out as white cards lying over the navy's lower edge, each with its colour edge; the overtime, the
+     admin's notes and the photos white under them; a leave day, a holiday or a Saturday keeps its one status card (a
+     holiday red with its flag, as on the Calendar);
+   - a day with nothing recorded (an absent day): the navy fills the sheet, its one line in the striped bar.
+   The motion (attendance-day-phone.js): the sheet springs up, the status pill pops, the bar fills from Time In to Time
+   Out as the marks pop and the time at work counts up, the cards rise one by one. Not with "reduce motion". ===== */
+@media (max-width: 700px) {
+  html:root body #attendanceDetailModal:not(#_):not(#_) { --adp-sp: #c7d7f0; }
+  html:root body #attendanceDetailModal[data-adp-tone=good]:not(#_):not(#_) { --adp-sp: #5fd3ad; }
+  html:root body #attendanceDetailModal[data-adp-tone=late]:not(#_):not(#_) { --adp-sp: #f0c16c; }
+  html:root body #attendanceDetailModal[data-adp-tone=absent]:not(#_):not(#_) { --adp-sp: #f08aa4; }
+  html:root body #attendanceDetailModal[data-adp-tone=leave]:not(#_):not(#_) { --adp-sp: #7cc8ef; }
+  html:root body #attendanceDetailModal[data-adp-tone=under]:not(#_):not(#_) { --adp-sp: #b3a2f5; }
+
+  /* ----- the navy top ----- */
+  html:root body #attendanceDetailModal:has(.adp):not(#_):not(#_) .modal-header {
+    padding-bottom: 16px;
+    background: radial-gradient(55% 85% at 100% 0%, #2dd4bf2b, transparent 62%), linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+  }
+  html[data-theme=dark]:root body #attendanceDetailModal:has(.adp):not(#_):not(#_) .modal-header {
+    background: radial-gradient(55% 85% at 100% 0%, #2dd4bf1c, transparent 62%), linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+  }
+  /* (the navy top lies 1px over the shift under it: their edge can fall between two pixels, and the white sheet showed
+     through there as a thin line) */
+  html:root body #attendanceDetailModal:has(.adp > .adp-shift):not(#_):not(#_) .modal-header { margin-bottom: -1px; }
+  html:root body #attendanceDetailModal:has(.adp):not(#_):not(#_) .modal-header .adp-eyebrow { color: #5eead4; }
+  html:root body #attendanceDetailModal:has(.adp):not(#_):not(#_) .modal-header::before { background: #fff; opacity: .5; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-badge,
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_):not(#_) .adp-badge {
+    padding: 7px 13px; background: color-mix(in srgb, var(--adp-sp) 20%, transparent); color: var(--adp-sp);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--adp-sp) 45%, transparent);
+  }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-badge i { opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--adp-sp) 25%, transparent); }
+
+  /* ----- the shift: the navy carried on ----- */
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-shift {
+    margin: -16px -16px 0; padding: 4px 22px 22px; border: 0; border-radius: 0; color: #fff;
+    background: radial-gradient(90% 120% at 0% 100%, #ffffff0d, transparent 60%), linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+  }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_):not(#_) .adp-shift {
+    background: radial-gradient(90% 120% at 0% 100%, #ffffff0a, transparent 60%), linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+    box-shadow: inset 0 -1px 0 #ffffff1f; /* (in dark mode its lower edge is drawn, so the navy reads as one piece over the dark sheet) */
+  }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_):not(#_) .adp-shift:last-child { box-shadow: none; }
+  /* (the times lie over its lower edge) */
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-shift:has(+ .adp-times) { padding-bottom: 46px; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-shift + .adp-times { position: relative; z-index: 1; margin-top: -40px; }
+  /* (a day with nothing recorded: the navy fills the sheet) */
+  html:root body #attendanceDetailModal:not(#_):not(#_) .modal-body:has(> .adp > .adp-shift:last-child) {
+    background: linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+  }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_):not(#_) .modal-body:has(> .adp > .adp-shift:last-child) {
+    background: linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+  }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-shift:last-child { padding-bottom: 8px; background: none; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-shift-label { color: #c7d7f0; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-shift-label b { color: #fff; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-shift-worked { background: #ffffff17; box-shadow: inset 0 0 0 1px #ffffff26; color: #c7d7f0; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-shift-worked b { color: #fff; font-variant-numeric: tabular-nums; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-shift-worked svg { color: #5eead4; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-shift-worked.is-live { color: #5eead4; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-bar { background: #ffffff21; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-tick { background: #ffffff59; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-fill { background: linear-gradient(90deg, #5fd3ad, #2dd4bf); box-shadow: 0 0 14px -2px #2dd4bf8c; transform-origin: 0 50%; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-fill.is-live { background: linear-gradient(90deg, #5fd3ad, #5fd3ad2e); box-shadow: none; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-mark { --k: #5fd3ad; box-shadow: 0 0 0 3px #12306a, 0 0 14px -2px var(--k); }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-mark[data-kind=out] { --k: #5eead4; }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_):not(#_) .adp-mark { box-shadow: 0 0 0 3px #10264d, 0 0 14px -2px var(--k); }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-mark b { color: #0a1834; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-shift-ends { color: #9fb2cf; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-bar.is-empty {
+    background: repeating-linear-gradient(135deg, transparent 0 7px, #ffffff0f 7px 14px); box-shadow: inset 0 0 0 1px #ffffff26;
+  }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-bar-empty { color: #dbe6f6; }
+
+  /* ----- the two times: white cards with their colour edge ----- */
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-time {
+    position: relative; overflow: hidden; border: 0; background: var(--adp-surface);
+    box-shadow: 0 14px 28px -18px #0f1e3d8c, inset 0 0 0 1px var(--adp-line);
+  }
+  html[data-theme=dark]:root body #attendanceDetailModal:not(#_):not(#_) .adp-time { box-shadow: 0 14px 28px -18px #000, inset 0 0 0 1px #ffffff17; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-time::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--k); }
+
+  /* ----- the overtime and the photos, white ----- */
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-ot { background: var(--adp-surface); box-shadow: 0 1px 2px #0f1e3d0f; }
+  html:root body #attendanceDetailModal:not(#_):not(#_) .adp-photo:not(.is-empty) { box-shadow: 0 12px 24px -18px #0f1e3d99, inset 0 0 0 1px var(--adp-line); }
+
+  /* ----- a leave day, a holiday or a Saturday: its status card; a holiday red with its flag, as on the Calendar ----- */
+  html:root body #attendanceDetailModal .adp .day-card:not(#_):not(#_) { box-shadow: 0 12px 26px -20px #0f1e3d8c, inset 0 0 0 1px var(--adp-line); }
+  html:root body #attendanceDetailModal .adp .day-card[data-tone="holiday"]:not(#_):not(#_) { --dc: #e11d48; }
+  html[data-theme=dark]:root body #attendanceDetailModal .adp .day-card[data-tone="holiday"]:not(#_):not(#_) { --dc: #fb7185; }
+}

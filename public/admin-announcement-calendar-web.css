@@ -1,0 +1,269 @@
+/* ===== Web (wider than 700px): the admin Announcement calendar, in the same design as the employee one =====
+   Same card, title row (gradient calendar tile, title and line), segmented ‹ Month › control, Sun–Sat headers, soft
+   day tiles (tinted when they hold posts, a gradient number and ring for today, quieter past days and Sundays), violet
+   announcement / blue company-event chips and a legend. The admin keeps its own behaviour: a day is clicked to compose
+   (a "+" shows on hover), every post stays visible, and "+ Create another" sits under them as a dashed chip.
+   Only the week with the busiest day grows taller. Phones keep admin-announcements-mobile.css. ===== */
+@media (min-width: 701px) {
+  html body.admin-announcements-page .announcement-calendar {
+    --ac-ink: #0f1e3d; --ac-text: #3d4b63; --ac-muted: #5b6b84; --ac-line: #dde5f0; --ac-surface: #fff; --ac-soft: #f4f7fb;
+    --ac-violet: #0d9488; --ac-blue: #2563eb; /* (--ac-violet: the posts' colour, teal since the navy and teal look, 2026-12-03) */
+    --ac-grad: linear-gradient(135deg, #1e40af 0%, #0d9488 60%, #2dd4bf 100%);
+    --ac-shadow: 0 1px 2px #0f1e3d0a, 0 16px 34px -26px #0f1e3d66;
+  }
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar {
+    --ac-ink: #eef3ff; --ac-text: #c9d6ea; --ac-muted: #8fa3c0; --ac-line: #1c2e52; --ac-surface: #0f1d3a; --ac-soft: #13244a;
+    --ac-violet: #2dd4bf; --ac-blue: #60a5fa;
+    --ac-grad: linear-gradient(135deg, #1d4ed8 0%, #0f766e 60%, #14b8a6 100%);
+    --ac-shadow: none;
+  }
+
+  /* ----- The card ----- */
+  html body.admin-announcements-page .announcement-calendar,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar {
+    padding: 22px 24px 20px; border: 0; border-radius: 24px; background: var(--ac-surface); box-shadow: inset 0 0 0 1px var(--ac-line), var(--ac-shadow);
+  }
+
+  /* ----- Title row ----- */
+  html body.admin-announcements-page .announcement-calendar-head,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 0 0 16px; padding: 0 0 16px; border: 0; border-bottom: 1px solid var(--ac-line);
+  }
+  html body.admin-announcements-page .announcement-calendar-head > div:first-child {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "icon title" "icon text"; align-items: center; column-gap: 14px; row-gap: 2px; min-width: 0;
+  }
+  html body.admin-announcements-page .announcement-calendar-head > div:first-child::before {
+    content: ""; grid-area: icon; width: 44px; height: 44px; border-radius: 14px; box-shadow: 0 10px 20px -12px #0d9488;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3Cpath d='M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01'/%3E%3C/svg%3E") center / 21px no-repeat, var(--ac-grad);
+  }
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-head > div:first-child::before { box-shadow: none; }
+  html body.admin-announcements-page .announcement-calendar-head h3,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-head h3 { grid-area: title; margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: var(--ac-ink); }
+  html body.admin-announcements-page .announcement-calendar-head > div:first-child p,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-head > div:first-child p { grid-area: text; margin: 0; font-size: 12.5px; font-weight: 500; color: var(--ac-muted); }
+
+  /* ‹ September 2026 › */
+  html body.admin-announcements-page .announcement-calendar-head > div:last-child,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-head > div:last-child {
+    display: flex; align-items: center; gap: 4px; padding: 4px; border: 0; border-radius: 14px; background: var(--ac-soft); box-shadow: inset 0 0 0 1px var(--ac-line);
+  }
+  html body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext),
+  html body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext):is(:hover, :focus, :active),
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext),
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext):is(:hover, :focus, :active) {
+    display: grid; place-items: center; width: 34px; height: 34px; min-width: 0; min-height: 0; margin: 0; padding: 0 0 2px; border: 0; border-radius: 10px;
+    background: transparent; color: var(--ac-text); box-shadow: none; font: inherit; font-size: 20px; font-weight: 700; line-height: 1; transform: none; outline: none; cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+  }
+  html body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext):hover,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext):hover { background: var(--ac-surface); color: var(--ac-ink); }
+  html body.admin-announcements-page .announcement-calendar-head button:focus-visible { outline: 2px solid var(--ac-violet); outline-offset: 2px; }
+  html body.admin-announcements-page .announcement-calendar-head #announcementMonth,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-head #announcementMonth {
+    min-width: 148px; padding: 0 6px; text-align: center; font-size: 14px; font-weight: 800; letter-spacing: -.01em; color: var(--ac-ink); font-variant-numeric: tabular-nums;
+  }
+  html body.admin-announcements-page .announcement-calendar-head #announcementMonth .aa-year { color: var(--ac-muted); font-weight: 700; }
+
+  /* ----- Grid: rows fit their posts (only the busiest week grows) ----- */
+  html body.admin-announcements-page .announcement-calendar-grid { gap: 8px; grid-auto-rows: minmax(128px, auto); }
+  html body.admin-announcements-page .announcement-calendar-grid > span,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid > span {
+    padding: 6px 0 4px; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-align: center; color: var(--ac-muted);
+  }
+
+  /* day tiles — clicked to compose, so they show a "+" on hover */
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell {
+    position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 5px; min-width: 0; min-height: 128px; padding: 8px; border: 0; border-radius: 14px;
+    background: var(--ac-soft); box-shadow: inset 0 0 0 1px transparent; text-decoration: none; cursor: pointer; transition: background-color .15s ease, box-shadow .15s ease;
+  }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell::after {
+    content: "+"; position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; pointer-events: none;
+    background: color-mix(in srgb, var(--ac-violet) 14%, var(--ac-surface)); color: color-mix(in srgb, var(--ac-violet) 85%, var(--ac-ink));
+    font-size: 16px; font-weight: 700; line-height: 1; opacity: 0; transform: scale(.8); transition: opacity .15s ease, transform .15s ease;
+  }
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell::after { color: var(--ac-violet); }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell:hover::after { opacity: 1; transform: none; }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell:hover,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell:hover {
+    background: color-mix(in srgb, var(--ac-violet) 6%, var(--ac-soft)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac-violet) 28%, var(--ac-line));
+  }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.is-sunday:not(.has-announcements):not(:hover),
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.is-sunday:not(.has-announcements):not(:hover) { background: color-mix(in srgb, var(--ac-soft) 55%, transparent); }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.has-announcements,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.has-announcements {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--ac-violet) 12%, var(--ac-surface)), color-mix(in srgb, var(--ac-violet) 4%, var(--ac-surface)));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac-violet) 24%, var(--ac-line));
+  }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.calendar-today,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.calendar-today { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ac-blue) 55%, transparent); }
+
+  /* the day number (a button: it composes too) */
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-date-action,
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-date-action:is(:hover, :focus, :active),
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-date-action,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-date-action:is(:hover, :focus, :active) {
+    display: inline-grid; place-items: center; align-self: flex-start; width: auto; min-width: 28px; height: 26px; min-height: 0; margin: 0; padding: 0 7px; box-sizing: border-box;
+    border: 0; border-radius: 9px; background: transparent; color: var(--ac-ink); box-shadow: none; transform: none;
+    font: inherit; font-size: 13px; font-weight: 750; text-decoration: none; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .15s ease;
+  }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-date-action:hover,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-date-action:hover { background: color-mix(in srgb, var(--ac-violet) 14%, transparent); }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-date-action:focus-visible { outline: 2px solid var(--ac-violet); outline-offset: 1px; }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.is-past:not(.has-announcements) .calendar-date-action { color: var(--ac-muted); font-weight: 650; }
+  /* past days don't start a new announcement (announcement-calendar.js): no "+", no hover, its posts still open */
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.is-closed,
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.is-closed .calendar-date-action { cursor: default; }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.is-closed::after { content: none; }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.is-closed:not(.has-announcements):not(.is-sunday):hover,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.is-closed:not(.has-announcements):not(.is-sunday):hover { background: var(--ac-soft); box-shadow: inset 0 0 0 1px transparent; }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.is-closed.is-sunday:not(.has-announcements):hover,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.is-closed.is-sunday:not(.has-announcements):hover { background: color-mix(in srgb, var(--ac-soft) 55%, transparent); box-shadow: inset 0 0 0 1px transparent; }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.is-closed .calendar-date-action:hover,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.is-closed .calendar-date-action:hover { background: transparent; }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.calendar-today .calendar-date-action,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell.calendar-today .calendar-date-action {
+    background: var(--ac-grad); color: #fff; box-shadow: 0 6px 14px -8px #0f766e;
+  }
+
+  /* post chips */
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action {
+    --pc: var(--ac-violet);
+    display: block; flex: none; width: 100%; min-height: 0; height: auto; margin: 0; padding: 5px 8px; box-sizing: border-box; border: 0; border-radius: 8px; text-align: left;
+    background: color-mix(in srgb, var(--pc) 15%, var(--ac-surface)); color: color-mix(in srgb, var(--pc) 82%, var(--ac-ink)); box-shadow: inset 3px 0 0 var(--pc);
+    font: inherit; font-size: 11px; font-weight: 750; line-height: 1.35; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+    transform: none; transition: background-color .15s ease;
+  }
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action { background: color-mix(in srgb, var(--pc) 18%, var(--ac-surface)); color: color-mix(in srgb, var(--pc) 70%, #fff); }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action.is-event { --pc: var(--ac-blue); }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action:hover { background: color-mix(in srgb, var(--pc) 26%, var(--ac-surface)); }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action:focus-visible { outline: 2px solid var(--pc); outline-offset: 1px; }
+  /* solid colour pills, as on the employee calendar (owner, 2026-11-12: "admin and employee color bug make it the same"; the
+     employee one became solid pills on 2026-10-22): violet announcement, blue company event, white words and its icon */
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action {
+    --pill: linear-gradient(120deg, #0f766e, #14b8a6);
+    padding: 4px 10px 4px 8px; border-radius: 999px; background: var(--pill); color: #fff; box-shadow: 0 4px 10px -6px var(--pc);
+    font-size: 12px; font-weight: 650;
+  }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action.is-event { --pill: linear-gradient(120deg, #2a73cc, #4b98ec); }
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action { --pill: linear-gradient(120deg, #0f766e, #0d9488); }
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action.is-event { --pill: linear-gradient(120deg, #2563b4, #3b82d0); }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action:hover,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action:hover { background: var(--pill); filter: brightness(1.08); }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action::before {
+    content: ""; display: inline-block; width: 12px; height: 12px; margin: 0 5px -2px 0; background: #fff;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action.is-event::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E"); }
+
+  /* "+ Create another": a dashed chip under the posts */
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-add-action,
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-add-action:is(:hover, :focus, :active),
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-add-action,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-add-action:is(:hover, :focus, :active) {
+    display: block; flex: none; width: 100%; min-height: 0; height: auto; margin: 0; padding: 3px 8px; box-sizing: border-box; border-radius: 8px; text-align: left;
+    border: 1px dashed color-mix(in srgb, var(--ac-violet) 42%, transparent); background: transparent; box-shadow: none; outline: none;
+    color: color-mix(in srgb, var(--ac-violet) 85%, var(--ac-ink)); font: inherit; font-size: 11px; font-weight: 750; line-height: 1.35;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: none; cursor: pointer; transition: background-color .15s ease;
+  }
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-add-action,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-add-action:is(:hover, :focus, :active) { color: var(--ac-violet); }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-add-action:hover,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-add-action:hover { background: color-mix(in srgb, var(--ac-violet) 10%, transparent); }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-add-action:focus-visible { outline: 2px solid var(--ac-violet); outline-offset: 1px; }
+
+  /* ----- Legend ----- */
+  html body.admin-announcements-page .announcement-calendar .announcement-calendar-legend,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar .announcement-calendar-legend {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 16px 0 0; padding: 14px 2px 0; border-top: 1px solid var(--ac-line);
+    font-size: 12px; font-weight: 600; color: var(--ac-muted);
+  }
+  html body.admin-announcements-page .announcement-calendar .announcement-calendar-legend span { display: inline-flex; align-items: center; gap: 7px; }
+  html body.admin-announcements-page .announcement-calendar .announcement-calendar-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; }
+  html body.admin-announcements-page .announcement-calendar .announcement-calendar-legend .is-post i { background: color-mix(in srgb, var(--ac-violet) 30%, var(--ac-surface)); box-shadow: inset 3px 0 0 var(--ac-violet); }
+  html body.admin-announcements-page .announcement-calendar .announcement-calendar-legend .is-event i { background: color-mix(in srgb, var(--ac-blue) 30%, var(--ac-surface)); box-shadow: inset 3px 0 0 var(--ac-blue); }
+  html body.admin-announcements-page .announcement-calendar .announcement-calendar-legend .is-today i { background: var(--ac-grad); }
+  html body.admin-announcements-page .announcement-calendar .announcement-calendar-legend .is-post i { width: 18px; border-radius: 999px; background: linear-gradient(120deg, #0f766e, #14b8a6); box-shadow: none; }
+  html body.admin-announcements-page .announcement-calendar .announcement-calendar-legend .is-event i { width: 18px; border-radius: 999px; background: linear-gradient(120deg, #2a73cc, #4b98ec); box-shadow: none; }
+  html body.admin-announcements-page .announcement-calendar .announcement-calendar-legend .is-hint { margin-left: auto; }
+  html body.admin-announcements-page .announcement-calendar .announcement-calendar-legend .is-hint::before {
+    content: "+"; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 6px; font-size: 13px; font-weight: 700; line-height: 1;
+    background: color-mix(in srgb, var(--ac-violet) 14%, var(--ac-surface)); color: var(--ac-violet);
+  }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  html body.admin-announcements-page .announcement-calendar-grid { gap: 6px; grid-auto-rows: minmax(118px, auto); }
+  html body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell,
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-grid .announcement-day-cell { min-height: 118px; padding: 6px; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.admin-announcements-page .announcement-calendar-grid :is(.announcement-day-cell, .announcement-day-cell::after, .calendar-post-action, .calendar-add-action, .calendar-date-action) { transition: none; }
+}
+/* ===== Navy bars + teal (owner, 2026-12-07, a picture of the calendar: "redesign this as well"; chose "Navy bars + teal") =====
+   Computers only, as Pay setup, Leave and Payroll: the title row is a navy bar across the top of the card, with a teal
+   calendar tile, white words, the month control as glass, and no 3D blocks (owner took them off, 2026-12-07: the page's banner just
+   above has them); the day names sit on the same navy (the bar reaches under them and the grid is pulled up by the
+   names' row, so it is one gradient with no seam). Day boxes white with thin lines and a teal hover; today teal (its
+   number and ring) instead of blue. The posts' pills and the holidays' red tags stay. Phones keep their look. ===== */
+@media (min-width: 701px) {
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) {
+    --ac-pad-x: 24px; --ac-names: 38px;
+    --ac-thin: color-mix(in srgb, var(--ac-muted) 22%, var(--ac-line));
+    --ac-teal: linear-gradient(135deg, #0f766e, #0d9488);
+    --ac-navy: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    padding: 0 var(--ac-pad-x) 20px;
+  }
+  html:root[data-theme=dark] body.admin-announcements-page .announcement-calendar:not(#_):not(#_) { --ac-navy: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+
+  /* the navy bar: title row, then the day names' band (a little lighter) */
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) > .announcement-calendar-head {
+    margin: 0 calc(-1 * var(--ac-pad-x)); padding: 18px var(--ac-pad-x) calc(18px + var(--ac-names));
+    border: 0; border-radius: 24px 24px 0 0;
+    background: var(--ac-navy); box-shadow: inset 0 calc(-1 * var(--ac-names)) 0 #ffffff0d;
+  }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) > .announcement-calendar-head > div:first-child::before {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3Cpath d='M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01'/%3E%3C/svg%3E") center / 21px no-repeat, linear-gradient(135deg, #0f766e, #14b8a6);
+    box-shadow: inset 0 0 0 1px #ffffff26;
+  }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) > .announcement-calendar-head h3 { color: #fff; }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) > .announcement-calendar-head > div:first-child p { color: #c9d6ea; }
+
+  /* ‹ December 2026 ›: glass on the navy */
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) > .announcement-calendar-head > div:last-child { background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff29; }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) > .announcement-calendar-head :is(#announcementPrev, #announcementNext),
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) > .announcement-calendar-head :is(#announcementPrev, #announcementNext):is(:focus, :active) { background: transparent; color: #dbe7f7; }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) > .announcement-calendar-head :is(#announcementPrev, #announcementNext):hover { background: #ffffff24; color: #fff; }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) > .announcement-calendar-head button:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) > .announcement-calendar-head #announcementMonth { color: #fff; }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) > .announcement-calendar-head #announcementMonth .aa-year { color: #c9d6ea; }
+
+  /* the day names, on the bar's band */
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) > .announcement-calendar-grid { position: relative; z-index: 1; grid-template-rows: auto; margin-top: calc(-1 * var(--ac-names)); }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) > .announcement-calendar-grid > span:nth-child(-n+7) {
+    display: grid; place-items: center; box-sizing: border-box; height: var(--ac-names); margin: 0 0 8px; padding: 0; color: #c9d6ea; font-size: 11px; letter-spacing: .12em;
+  }
+
+  /* day boxes: white, thin lines, teal hover */
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) .announcement-day-cell { background: var(--ac-surface); box-shadow: inset 0 0 0 1px var(--ac-thin); }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) .announcement-day-cell.is-sunday:not(.has-announcements) { background: color-mix(in srgb, var(--ac-soft) 70%, var(--ac-surface)); }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) .announcement-day-cell.has-announcements {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--ac-violet) 9%, var(--ac-surface)), var(--ac-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac-violet) 30%, var(--ac-line));
+  }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) .announcement-day-cell:not(.is-closed):hover {
+    background: color-mix(in srgb, var(--ac-violet) 6%, var(--ac-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac-violet) 45%, var(--ac-line));
+  }
+  /* today: teal ring and number */
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) .announcement-day-cell.calendar-today,
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) .announcement-day-cell.calendar-today:hover {
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ac-violet) 70%, transparent), 0 14px 30px -22px #0d9488;
+  }
+  html:root[data-theme=dark] body.admin-announcements-page .announcement-calendar:not(#_):not(#_) .announcement-day-cell.calendar-today,
+  html:root[data-theme=dark] body.admin-announcements-page .announcement-calendar:not(#_):not(#_) .announcement-day-cell.calendar-today:hover { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ac-violet) 70%, transparent); }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) .announcement-day-cell.calendar-today .calendar-date-action,
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) .announcement-day-cell.calendar-today .calendar-date-action:is(:hover, :focus, :active) { background: var(--ac-teal); color: #fff; box-shadow: 0 6px 14px -8px #0f766e; }
+  html:root[data-theme=dark] body.admin-announcements-page .announcement-calendar:not(#_):not(#_) .announcement-day-cell.calendar-today .calendar-date-action { box-shadow: none; }
+  html:root body.admin-announcements-page .announcement-calendar:not(#_):not(#_) .announcement-calendar-legend .is-today i { background: var(--ac-teal); }
+}

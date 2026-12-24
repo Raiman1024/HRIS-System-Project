@@ -1,0 +1,314 @@
+/* ===== Leave & Filings: a leave request's window, redesigned for computers (2026-10-19) =====
+   Owner asked, with a picture of an approved Emergency Leave: "redesign this to look more modern and professional and
+   easy to understand it". In order: the coloured header with the kind of leave and its status; who filed it (picture,
+   name, position, when); where it stands - Filed -> Seen by HR -> Approved / Rejected (or "Your decision" while it
+   waits), each with its time; the dates as three tiles (the weekday under each); the reason, any files, HR's note; and,
+   only while it waits, the note to the employee and Reject / Approve at the foot. A decided request has no foot (it
+   only said "Decision recorded"). The new parts are marked data-web in admin-leaves.js: phones keep their window. */
+@media (max-width: 700px) {
+  html body.admin-leaves-page .leave-detail-redesign [data-web] { display: none !important; }
+}
+@media (min-width: 701px) {
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) {
+    --ldx-pending: #d97706; --ldx-approved: #059669; --ldx-rejected: #e11d48; --ldx-brand: #0d9488;
+    --ldx-line: var(--al-border, #dde5f0); --ldx-soft: var(--al-soft, #f4f7fb); --ldx-surface: var(--al-surface, #fff);
+    width: min(620px, calc(100vw - 48px));
+  }
+  /* the header, who and where it stands stay; the middle scrolls; a waiting request's buttons stay in sight */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_)[open] { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); overflow: hidden; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) > :is(.leave-dialog-head, .leave-dialog-person, .ldx-steps, .leave-dialog-footer) { flex: none; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) > .leave-dialog-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) { --ldx-pending: #fbbf24; --ldx-approved: #34d399; --ldx-rejected: #fb7185; --ldx-brand: #5eead4; }
+
+  /* the status, under the title: a white pill with a dot in its colour */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-head .ldx-status {
+    --c: var(--ldx-pending); display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; padding: 5px 12px; border-radius: 999px;
+    background: #fff; color: color-mix(in srgb, var(--c) 82%, #0f1e3d); font-size: 12.5px; font-weight: 800; line-height: 1.2;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-head .ldx-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-head .ldx-status[data-state="approved"] { --c: var(--ldx-approved); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-head .ldx-status[data-state="rejected"] { --c: var(--ldx-rejected); }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-head .ldx-status { background: #ffffff24; color: #fff; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-head h3 { margin: 6px 0 0; font-size: 26px; }
+
+  /* who filed it */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-person,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-person {
+    display: flex; align-items: center; justify-content: flex-start; gap: 14px; margin: 0; padding: 18px 28px; border: 0; border-bottom: 1px solid var(--ldx-line);
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-person > :is(.leave-dialog-employee, .pa-status-pill) { display: none; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-avatar {
+    position: relative; display: grid; place-items: center; flex: none; width: 46px; height: 46px; overflow: hidden; border-radius: 50%;
+    background: color-mix(in srgb, var(--ldx-brand) 14%, var(--ldx-surface)); color: var(--ldx-brand); font-size: 15px; font-weight: 800;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-who { display: grid; gap: 3px; min-width: 0; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-who b { overflow: hidden; color: var(--al-ink); font-size: 16px; font-weight: 800; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-who small { color: var(--al-muted); font-size: 12.5px; font-weight: 600; }
+
+  /* where it stands: three steps on a line - each dot centred over its words, the line running from dot to dot
+     (owner asked 2026-10-19, with a picture of the steps leaning left: "can you align this?") */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 18px 28px 16px; border-bottom: 1px solid var(--ldx-line); list-style: none; counter-reset: none;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps li { position: relative; display: grid; justify-items: center; gap: 2px; padding: 26px 6px 0; text-align: center; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps li::before {
+    content: ''; position: absolute; z-index: 1; top: 0; left: 50%; width: 18px; height: 18px; margin-left: -9px; box-sizing: border-box; border-radius: 50%;
+    background: var(--ldx-surface); box-shadow: inset 0 0 0 2px var(--ldx-line);
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps li::after { content: ''; position: absolute; top: 8px; left: calc(50% + 15px); width: calc(100% - 30px); height: 2px; border-radius: 2px; background: var(--ldx-line); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps li:last-child::after { content: none; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps li[data-state="done"]::before { background: var(--ldx-brand); box-shadow: none; -webkit-mask: none; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps li[data-state="done"]::after { background: color-mix(in srgb, var(--ldx-brand) 45%, var(--ldx-line)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps li[data-state="now"]::before { background: var(--ldx-surface); box-shadow: inset 0 0 0 5px var(--ldx-pending); animation: ldxNow 1.8s ease-in-out infinite; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps[data-result="approved"] li:last-child::before { background: var(--ldx-approved); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps[data-result="rejected"] li:last-child::before { background: var(--ldx-rejected); }
+  /* (a tick in a done step, a cross in a rejected one) */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps li[data-state="done"] b::before {
+    content: ''; position: absolute; z-index: 2; top: 0; left: 50%; width: 18px; height: 18px; margin-left: -9px; background: #fff; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 11px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 11px no-repeat;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps[data-result="rejected"] li:last-child b::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M17 7 7 17M7 7l10 10'/%3E%3C/svg%3E") center / 10px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M17 7 7 17M7 7l10 10'/%3E%3C/svg%3E") center / 10px no-repeat; }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps li[data-state="done"] b::before { background: #0f1e3d; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps b { color: var(--al-ink); font-size: 13px; font-weight: 800; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps small { color: var(--al-muted); font-size: 12px; font-weight: 600; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps li[data-state="todo"] b { color: var(--al-muted); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps[data-result="approved"] li:last-child b { color: color-mix(in srgb, var(--ldx-approved) 85%, var(--al-ink)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps[data-result="rejected"] li:last-child b { color: color-mix(in srgb, var(--ldx-rejected) 85%, var(--al-ink)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps li[data-state="now"] b { color: color-mix(in srgb, var(--ldx-pending) 80%, var(--al-ink)); }
+
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-content { padding: 18px 28px 24px; }
+  /* the dates: three tiles */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-fields,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-fields {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-fields > div,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-fields > div {
+    position: relative; display: grid; align-content: start; gap: 4px; grid-column: auto; margin: 0; padding: 14px 14px 13px; border: 1px solid var(--ldx-line); border-radius: 14px; background: var(--ldx-surface);
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-fields dt { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--al-muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-fields dt::before { content: ''; flex: none; width: 15px; height: 15px; background: var(--ldx-brand); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-fields > div:last-child dt::before,
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-fields[data-kind="half"] > div:nth-child(2) dt::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-fields dd { display: grid; gap: 2px; margin: 0; color: var(--al-ink); font-size: 15px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-fields dd small { color: var(--al-muted); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+  /* the reason, the files, HR's note */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason {
+    margin: 12px 0 0; padding: 14px 16px; border: 1px solid var(--ldx-line); border-radius: 14px; background: var(--ldx-soft);
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason h4,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason h4 { margin: 0 0 6px; color: var(--al-muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason p { margin: 0; color: var(--al-ink); font-size: 14.5px; line-height: 1.55; }
+  /* the note to the employee, while it waits */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply { display: grid; gap: 6px; margin: 14px 0 0; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply > span { color: var(--al-ink); font-size: 13px; font-weight: 800; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply textarea { min-height: 70px; border-radius: 12px; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-review-muted { margin: 6px 0 0; font-size: 12px; }
+  /* the foot, only while it waits (owner asked 2026-10-19, with a picture of it: "redesign this part to make it align
+     on the design of the leave request"): one line with the window's side margins - on the left an amber clock tile (like
+     the "Your decision" step), "Your decision" and what is being decided; on the right Reject / Approve with a cross and
+     a tick, the same colours as in the list's lines */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(:has([data-dialog-decision])) .leave-dialog-footer,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(:has([data-dialog-decision])) .leave-dialog-footer { display: none; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer {
+    display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 28px 16px;
+    border-top: 1px solid var(--ldx-line); background: var(--ldx-surface);
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer > span { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; align-items: center; min-width: 0; margin: 0; color: var(--al-ink); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer > span::before { content: ''; grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b45309' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") center / 18px no-repeat, color-mix(in srgb, var(--ldx-pending) 15%, var(--ldx-surface)); }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer > span::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbbf24' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") center / 18px no-repeat, color-mix(in srgb, var(--ldx-pending) 16%, var(--ldx-surface)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer .ldx-foot-plain { display: none; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer .ldx-foot-what { grid-column: 2; color: var(--al-ink); font-size: 14px; font-weight: 800; line-height: 1.3; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer > span small { grid-column: 2; overflow: hidden; color: var(--al-muted); font-size: 12.5px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer .ldx-word { display: none; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer .pa-leave-actions { display: flex; flex: none; flex-wrap: nowrap; gap: 10px; width: auto; margin: 0; padding: 0; border: 0; }
+  /* Reject / Approve: a cross and a tick, the same colours as in the list's lines */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer [data-dialog-decision],
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer [data-dialog-decision] {
+    display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; width: auto; height: 42px; min-height: 42px; margin: 0; padding: 0 18px 0 15px;
+    border-radius: 12px; font-size: 14px; font-weight: 750; white-space: nowrap; box-shadow: none; cursor: pointer; transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer [data-dialog-decision]::before { content: ''; flex: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 7 7 17M7 7l10 10'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 7 7 17M7 7l10 10'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer [data-dialog-decision][data-dialog-decision="Approved"]::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.5 4.5 8.5-9.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.5 4.5 8.5-9.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer [data-dialog-decision][data-dialog-decision="Rejected"],
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer [data-dialog-decision][data-dialog-decision="Rejected"] { border: 1px solid color-mix(in srgb, #e11d48 35%, transparent); background: color-mix(in srgb, #e11d48 9%, var(--ldx-surface)); color: #c14d6c; }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer [data-dialog-decision][data-dialog-decision="Rejected"] { color: #fb7185; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer [data-dialog-decision][data-dialog-decision="Rejected"]:hover:not(:disabled) { background: color-mix(in srgb, #e11d48 16%, var(--ldx-surface)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer [data-dialog-decision][data-dialog-decision="Approved"],
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer [data-dialog-decision][data-dialog-decision="Approved"] { border: 0; background: linear-gradient(115deg, #1fa77f, #13866a); color: #fff; box-shadow: 0 8px 18px -10px rgb(19 134 106 / .75); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer [data-dialog-decision][data-dialog-decision="Approved"]:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 22px -10px rgb(19 134 106 / .8); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-footer [data-dialog-decision]:disabled { opacity: .55; cursor: progress; transform: none; }
+}
+@keyframes ldxNow { 50% { box-shadow: inset 0 0 0 5px var(--ldx-pending), 0 0 0 5px color-mix(in srgb, var(--ldx-pending) 22%, transparent); } }
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .ldx-steps li[data-state="now"]::before { animation: none; }
+}
+
+/* ---- the reason, HR's reply and the files: clear cards (owner asked 2026-10-19, with a picture of the "Reason for
+   leave" box: "can you redesign this the reason for the leave?") - an icon tile on the left (a speech bubble for the
+   employee's reason, a reply arrow in the decision's colour for HR's reply, a paperclip for files), the label over the
+   words; the reason in quotation marks, a faint large quote mark in its corner ---- */
+@media (min-width: 701px) {
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason:is(.is-reason, .is-reply, .is-files),
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason:is(.is-reason, .is-reply, .is-files) {
+    --tile: color-mix(in srgb, var(--ldx-brand) 13%, var(--ldx-surface)); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d9488' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a8.4 8.4 0 0 1-9 8.3 9 9 0 0 1-3.9-.9L3 20l1.2-4.3A8 8 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3.2a8.4 8.4 0 0 1 9 8.3z'/%3E%3Cpath d='M8 10h8M8 13.5h5'/%3E%3C/svg%3E") center / 18px no-repeat;
+    position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; align-items: start;
+    margin: 12px 0 0; padding: 16px 18px; border: 1px solid var(--ldx-line); border-radius: 16px; background: var(--ldx-surface);
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason:is(.is-reason, .is-reply, .is-files)::before {
+    content: ''; grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px; background: var(--icon), var(--tile);
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason:is(.is-reason, .is-reply, .is-files) > h4,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason:is(.is-reason, .is-reply, .is-files) > h4 { grid-column: 2; margin: 2px 0 4px; color: var(--al-muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason:is(.is-reason, .is-reply, .is-files) > :not(h4) { grid-column: 2; min-width: 0; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason:is(.is-reason, .is-reply, .is-files) > p { margin: 0; color: var(--al-ink); font-size: 15px; font-weight: 500; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* the employee's words, in quotation marks */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason.is-reason { background: linear-gradient(135deg, color-mix(in srgb, var(--ldx-brand) 6%, var(--ldx-surface)) 0%, var(--ldx-surface) 70%); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason.is-reason > p::before { content: '\201C'; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason.is-reason > p::after { content: '\201D'; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason.is-reason::after {
+    content: '\201C'; position: absolute; z-index: -1; top: -18px; right: 14px; color: color-mix(in srgb, var(--ldx-brand) 12%, transparent);
+    font: 800 96px/1 Georgia, 'Times New Roman', serif; pointer-events: none;
+  }
+  /* HR's reply: the decision's colour */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason.is-reply { --tile: color-mix(in srgb, var(--c, var(--ldx-brand)) 14%, var(--ldx-surface)); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d9488' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11'/%3E%3C/svg%3E") center / 18px no-repeat; box-shadow: inset 3px 0 0 var(--c, var(--ldx-brand)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):has(.ldx-steps[data-result="approved"]) .leave-dialog-reason.is-reply { --c: var(--ldx-approved); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11'/%3E%3C/svg%3E") center / 18px no-repeat; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):has(.ldx-steps[data-result="rejected"]) .leave-dialog-reason.is-reply { --c: var(--ldx-rejected); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e11d48' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11'/%3E%3C/svg%3E") center / 18px no-repeat; }
+  /* the files */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason.is-files { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d9488' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.4 11.1-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8'/%3E%3C/svg%3E") center / 18px no-repeat; }
+  /* dark: the icons in the dark theme's colours */
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason:is(.is-reason, .is-reply, .is-files) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235eead4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a8.4 8.4 0 0 1-9 8.3 9 9 0 0 1-3.9-.9L3 20l1.2-4.3A8 8 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3.2a8.4 8.4 0 0 1 9 8.3z'/%3E%3Cpath d='M8 10h8M8 13.5h5'/%3E%3C/svg%3E") center / 18px no-repeat; }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason.is-reason { background: linear-gradient(135deg, color-mix(in srgb, var(--ldx-brand) 9%, var(--ldx-surface)) 0%, var(--ldx-surface) 70%); }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason.is-reply { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235eead4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11'/%3E%3C/svg%3E") center / 18px no-repeat; }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):has(.ldx-steps[data-result="approved"]) .leave-dialog-reason.is-reply { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11'/%3E%3C/svg%3E") center / 18px no-repeat; }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):has(.ldx-steps[data-result="rejected"]) .leave-dialog-reason.is-reply { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fb7185' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11'/%3E%3C/svg%3E") center / 18px no-repeat; }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-reason.is-files { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235eead4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.4 11.1-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8'/%3E%3C/svg%3E") center / 18px no-repeat; }
+}
+
+/* ---- the note to the employee, while a request waits: a message composer (owner asked 2026-10-19, after a card
+   version: "make other design of it make it modern and professional") - above it the employee's initials, "Note to
+   <name>" and "Required to reject"; one panel holding the writing area and, along its foot, quick replies (a click fills
+   one in, still editable) and how much is written; the panel glows while writing (no heavy outline) and turns rose when
+   Reject is pressed without a note; under it, who sees it. The panel is drawn behind the parts (::before), so the
+   markup stays the one phones use. ---- */
+@media (min-width: 701px) {
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply {
+    --ring: var(--ldx-brand);
+    position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head head" "text text" "quick count";
+    column-gap: 0; row-gap: 0; align-items: center; margin: 18px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: text;
+  }
+  /* the panel */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply::before {
+    content: ''; grid-area: 2 / 1 / 4 / 3; z-index: -1; align-self: stretch; border: 1px solid var(--ldx-line); border-radius: 16px; background: var(--ldx-surface);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05); transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply:focus-within::before { border-color: color-mix(in srgb, var(--ring) 55%, var(--ldx-line)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring) 14%, transparent); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply.needs-note { --ring: var(--ldx-rejected); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply.needs-note::before { border-color: color-mix(in srgb, var(--ldx-rejected) 60%, var(--ldx-line)); }
+  /* above the panel: who it goes to */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply > span:first-child { grid-area: head; display: flex; align-items: center; gap: 10px; margin: 0 0 10px; color: var(--al-ink); font-size: 13.5px; font-weight: 800; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-note-face {
+    position: relative; display: grid; place-items: center; flex: none; width: 28px; height: 28px; overflow: hidden; border-radius: 50%;
+    background: color-mix(in srgb, var(--ldx-brand) 14%, var(--ldx-surface)); color: var(--ldx-brand); font-size: 11px; font-style: normal; font-weight: 800;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-note-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply > span:first-child small {
+    margin: 0 0 0 auto; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ldx-pending) 15%, transparent);
+    color: color-mix(in srgb, var(--ldx-pending) 80%, var(--al-ink)); font-size: 11px; font-weight: 800; letter-spacing: .02em;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply.needs-note > span:first-child small { background: color-mix(in srgb, var(--ldx-rejected) 16%, transparent); color: color-mix(in srgb, var(--ldx-rejected) 85%, var(--al-ink)); }
+  /* the writing area: the top of the panel */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply textarea,
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply textarea:is(:hover, :focus, :focus-visible),
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply textarea,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply textarea:is(:hover, :focus, :focus-visible) {
+    grid-area: text; width: 100%; min-height: 92px; box-sizing: border-box; margin: 0; padding: 14px 16px 8px; border: 0; border-radius: 16px 16px 0 0; outline: none;
+    background: transparent; color: var(--al-ink); box-shadow: none; font: inherit; font-size: 14.5px; line-height: 1.55; resize: none;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply textarea::placeholder { color: var(--al-muted); opacity: .85; }
+  /* the foot of the panel: quick replies on the left, the count on the right */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-quick { grid-area: quick; align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; padding: 8px 0 12px 12px; border-top: 1px dashed var(--ldx-line); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-quick::before { content: ''; flex: none; width: 15px; height: 15px; margin: 0 2px 0 4px; background: var(--al-muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-quick button,
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-quick button:is(:hover, :focus, :focus-visible, :active),
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-quick button,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-quick button:is(:hover, :focus, :focus-visible, :active) {
+    display: inline-flex; align-items: center; width: auto; height: 28px; min-height: 0; margin: 0; padding: 0 11px; border: 1px solid var(--ldx-line); border-radius: 999px; outline: none;
+    background: var(--ldx-soft); color: var(--al-text); box-shadow: none; font: inherit; font-size: 12px; font-weight: 650; white-space: nowrap; cursor: pointer; transform: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-quick button:hover,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-quick button:hover { border-color: color-mix(in srgb, var(--ldx-brand) 45%, var(--ldx-line)); background: color-mix(in srgb, var(--ldx-brand) 9%, var(--ldx-surface)); color: var(--ldx-brand); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-quick button:active { transform: scale(.96); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-quick button:focus-visible { outline: 2px solid var(--ldx-brand); outline-offset: 1px; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-count { grid-area: count; align-self: stretch; display: flex; align-items: center; margin: 0; padding: 8px 16px 12px 12px; border-top: 1px dashed var(--ldx-line); color: var(--al-muted); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* who sees it */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) #leaveReplyHint { display: flex; align-items: center; gap: 7px; margin: 8px 4px 0; color: var(--al-muted); font-size: 12px; font-weight: 600; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) #leaveReplyHint::before { content: ''; flex: none; width: 15px; height: 15px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-dialog-feedback:not(:empty) { margin: 8px 4px 0; color: var(--al-muted); font-size: 12.5px; font-weight: 700; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):has(.leave-admin-reply.needs-note) .leave-dialog-feedback:not(:empty) { color: var(--ldx-rejected); }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply::before, html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_) .leave-admin-reply .ldx-quick button { transition: none; }
+}
+
+/* ===== A leave request's window in the dashboard-picture style (owner 2026-12-04, with a picture of it: "redesign this
+   as well"; chose "Navy bars + teal", part 2 of 4) =====
+   The navy header stays (the x too: the one close button of every window, owner 2026-10-16); the lines under who and
+   the steps, the date tiles, the reason, the note's panel and the foot with thin lines; the quick replies white with a
+   thin line (a teal edge under the pointer); Reject white with a thin line and rose words, Approve solid teal (as in
+   the list), an approved leave's Cancel leave like Reject. The steps, the amber "Your decision" and the reply's colours
+   stay. Computers only; phones keep theirs. */
+@media (min-width: 701px) {
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) { --thin: color-mix(in srgb, var(--al-muted) 22%, var(--al-border)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) > .leave-dialog-content { scrollbar-width: thin; }
+
+  /* thin lines: who, the steps, the date tiles, the reason (and the reply, the files) */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-person,
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-person,
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .ldx-steps { border-bottom-color: var(--thin); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-fields > div,
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-fields > div,
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-reason,
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-reason { border-color: var(--thin); }
+
+  /* the note to the employee: the panel with a thin line (teal while writing, rose when a note is needed) */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-admin-reply::before { border-color: var(--thin); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-admin-reply:focus-within::before { border-color: color-mix(in srgb, var(--ring) 55%, var(--ldx-line)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-admin-reply.needs-note::before { border-color: color-mix(in srgb, var(--ldx-rejected) 60%, var(--ldx-line)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-admin-reply :is(.ldx-quick, .ldx-count) { border-top-color: var(--thin); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-admin-reply .ldx-quick button,
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-admin-reply .ldx-quick button:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-admin-reply .ldx-quick button,
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-admin-reply .ldx-quick button:is(:hover, :focus, :focus-visible, :active) { border-color: var(--thin); background: var(--ldx-surface); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-admin-reply .ldx-quick button:hover,
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-admin-reply .ldx-quick button:hover { border-color: color-mix(in srgb, #0d9488 45%, var(--ldx-line)); background: color-mix(in srgb, #0d9488 6%, var(--ldx-surface)); color: var(--ldx-brand); }
+
+  /* the foot: a thin line; Reject white with a thin line, Approve solid teal */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer,
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer { border-top-color: var(--thin); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-dialog-decision="Rejected"],
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-dialog-decision="Rejected"] { border: 1px solid var(--thin); background: var(--ldx-surface); color: #c14d6c; }
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-dialog-decision="Rejected"] { color: #fb7185; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-dialog-decision="Rejected"]:hover:not(:disabled) { border-color: color-mix(in srgb, #e11d48 45%, var(--ldx-line)); background: color-mix(in srgb, #e11d48 6%, var(--ldx-surface)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-dialog-decision="Approved"],
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-dialog-decision="Approved"] { border: 0; background: linear-gradient(135deg, #0f766e, #0d9488); box-shadow: 0 10px 22px -12px #0d9488; color: #fff; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-dialog-decision="Approved"]:hover:not(:disabled) { box-shadow: 0 12px 24px -12px #0d9488; filter: brightness(1.06); }
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-dialog-decision="Approved"],
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-dialog-decision="Approved"]:hover:not(:disabled) { box-shadow: none; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-dialog-decision]:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_) .leave-dialog-footer [data-dialog-decision]:focus-visible { outline-color: #5eead4; }
+  /* an approved leave's Cancel leave: white with a thin line and rose words, like Reject; Keep it white with a thin line
+     (one more :not(#_) - leave-cancelled.css loads later); Yes, cancel it stays solid rose */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="start"],
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="start"] { border-color: var(--thin); background: var(--ldx-surface); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="start"]:hover:not(:disabled) { border-color: color-mix(in srgb, #e11d48 45%, var(--ldx-line)); background: color-mix(in srgb, #e11d48 6%, var(--ldx-surface)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="keep"],
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="keep"] { border-color: var(--thin); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel="keep"]:hover:not(:disabled) { border-color: color-mix(in srgb, #0d9488 45%, var(--ldx-line)); background: color-mix(in srgb, #0d9488 6%, var(--ldx-surface)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel]:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign:not(#_):not(#_):not(#_) .leave-dialog-footer [data-leave-cancel]:focus-visible { outline-color: #5eead4; }
+}

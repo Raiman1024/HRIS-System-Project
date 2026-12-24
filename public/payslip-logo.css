@@ -1,0 +1,14 @@
+/* ===== The logo on the payslip (2026-10-20) =====
+   Owner asked, with a picture of the payslip's top line (the company name, then "Payslip"), for the logo in its place -
+   chose the whole logo on a small white badge in place of the document icon and the company name (2026-12-03: the
+   logo says HRIS), "Payslip" beside it, on every payslip. Here: the payslip on the screens
+   (payslips.js) - the admin's windows, the employee's Payroll page, the payslip photos (payslip-photo.html). The printed
+   payslip has its own styles (payslip-print.js).
+   Later the same day (owner: "the same on the print payslips"): no badge - the white-lettering logo (logo-dark.svg)
+   straight on the purple header with a soft white glow, as on paper; a little larger. */
+html:root body .ep-doc-brand:not(#_) > .ep-doc-logo { display: block; flex: none; }
+html:root body .ep-doc-brand:not(#_) > .ep-doc-logo img { display: block; width: auto; max-width: none; height: 30px; margin: 0; border-radius: 0; filter: drop-shadow(0 0 4px #ffffffcc); }
+html:root body .ep-doc-brand:not(#_) > span > b { margin-left: 0; }
+@media (max-width: 700px) {
+  html:root body .ep-doc-brand:not(#_) > .ep-doc-logo img { height: 26px; filter: drop-shadow(0 0 3.5px #ffffffcc); }
+}

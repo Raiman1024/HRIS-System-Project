@@ -1,0 +1,276 @@
+/* ===== Employee Announcements → the month calendar on computers as one clean sheet (2026-10-22) =====
+   Owner asked: "redesign it to make it modern and professional"; chose "Clean month grid": one white sheet with thin
+   grid lines instead of separate pastel boxes (the lines are 1px gaps over the line colour), Sun–Sat in a header band,
+   weekends softly tinted, small day numbers (past days quieter), today's number in a purple circle, the days outside
+   the month blank; posts as slim chips with an icon - a megaphone for an announcement, a calendar for a company event,
+   a green check once you replied. The month switch is one joined bar like Attendance's - ‹ Month › - with Today beside
+   it. Laid over announcement-calendar-web.css; announcement-calendar-clean-web.js completes the last week. Phones keep
+   their agenda. */
+@media (min-width: 701px) {
+  /* ----- ‹ October 2026 ›  Today ----- */
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child:not(#_) {
+    gap: 0; padding: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > :is(#announcementPrev, #announcementMonth, #announcementNext):not(#_):not(#_) {
+    display: grid; place-items: center; height: 40px; min-height: 0; margin: 0; box-sizing: border-box; border: 1px solid var(--ac-line);
+    background: var(--ac-surface); box-shadow: 0 1px 2px #0f1e3d0a;
+  }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > :is(#announcementPrev, #announcementNext):not(#_):not(#_) {
+    width: 40px; padding: 0; color: var(--ac-muted); font-size: 0; cursor: pointer; transition: background-color .15s ease, color .15s ease;
+  }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > #announcementPrev:not(#_):not(#_) { border-radius: 12px 0 0 12px; }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > #announcementNext:not(#_):not(#_) { border-left: 0; border-radius: 0 12px 12px 0; }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > #announcementMonth:not(#_):not(#_) {
+    display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 168px; padding: 0 16px; border-left: 0; border-radius: 0;
+    font-size: 14px; font-weight: 800; white-space: nowrap;
+  }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > :is(#announcementPrev, #announcementNext)::before {
+    content: ""; width: 18px; height: 18px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6 6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6 6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > #announcementNext::before { transform: scaleX(-1); }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > :is(#announcementPrev, #announcementNext):hover:not(#_):not(#_) {
+    background: color-mix(in srgb, var(--ac-violet) 9%, var(--ac-surface)); color: var(--ac-violet);
+  }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > .announcement-today-button:not(#_):not(#_) {
+    height: 40px; margin: 0 0 0 10px; padding: 0 16px; border: 1px solid var(--ac-line); border-radius: 12px; background: var(--ac-surface);
+    box-shadow: 0 1px 2px #0f1e3d0a; font-size: 13px; font-weight: 750;
+  }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > .announcement-today-button:not(:disabled):hover:not(#_):not(#_) {
+    background: color-mix(in srgb, var(--ac-violet) 9%, var(--ac-surface));
+  }
+
+  /* ----- The sheet: the lines are 1px gaps over the line colour ----- */
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_) {
+    gap: 1px; padding: 1px; border-radius: 16px; background: var(--ac-line); grid-template-rows: auto; grid-auto-rows: minmax(118px, 1fr);
+  }
+  /* Sun–Sat in a header band */
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_) > span:nth-child(-n+7) {
+    padding: 11px 0 10px; background: var(--ac-soft); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-align: center; color: var(--ac-muted);
+  }
+  /* the days, and the blank boxes outside the month */
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_) > .announcement-day-cell,
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_) > .announcement-day-cell:hover {
+    min-height: 0; border-radius: 0; background: var(--ac-surface); box-shadow: none;
+  }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_) > .ac-fill {
+    display: block; background: color-mix(in srgb, var(--ac-line) 38%, var(--ac-surface));
+  }
+  /* weekends softly tinted */
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_) > .announcement-day-cell:is(:nth-child(7n+1), :nth-child(7n)) {
+    background: color-mix(in srgb, var(--ac-line) 22%, var(--ac-surface));
+  }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_) > .announcement-day-cell:hover {
+    background: color-mix(in srgb, var(--ac-violet) 5%, var(--ac-surface));
+  }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_) > .announcement-day-cell.calendar-today {
+    background: color-mix(in srgb, var(--ac-violet) 6%, var(--ac-surface));
+  }
+  /* the sheet's four corners */
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_) > :first-child { border-top-left-radius: 15px; }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_) > :nth-child(7) { border-top-right-radius: 15px; }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_) > :nth-last-child(7) { border-bottom-left-radius: 15px; }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_) > :last-child { border-bottom-right-radius: 15px; }
+
+  /* the day number: small; past days quieter; today in a purple circle */
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .ac-day-inner:not(#_) { gap: 4px; padding: 8px; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-date-action:not(#_) {
+    min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: transparent; box-shadow: none; font-size: 12.5px; font-weight: 700; color: var(--ac-ink);
+  }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell.is-past .calendar-date-action:not(#_) { color: var(--ac-muted); font-weight: 600; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell.calendar-today .calendar-date-action:not(#_) {
+    width: 26px; padding: 0; background: var(--ac-grad); color: #fff; font-weight: 800; box-shadow: 0 6px 12px -7px #0f766e;
+  }
+
+  /* ----- Posts: slim chips with an icon ----- */
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action:not(#_) {
+    padding: 4px 8px 4px 7px; border-radius: 7px; background: color-mix(in srgb, var(--pc) 11%, var(--ac-surface)); color: color-mix(in srgb, var(--pc) 78%, var(--ac-ink));
+    box-shadow: inset 2.5px 0 0 var(--pc); font-size: 11.5px; font-weight: 650; letter-spacing: 0;
+  }
+  html[data-theme=dark] body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action:not(#_) {
+    background: color-mix(in srgb, var(--pc) 17%, var(--ac-surface)); color: color-mix(in srgb, var(--pc) 72%, #fff);
+  }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action:hover:not(#_) { background: color-mix(in srgb, var(--pc) 20%, var(--ac-surface)); }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action .cp-title::before {
+    content: ""; display: inline-block; width: 12px; height: 12px; margin: 0 5px -2px 0; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action.is-event .cp-title::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E");
+  }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action.is-replied .cp-title::before {
+    width: 12px; height: 12px; margin: 0 5px -2px 0; background: var(--ac-green);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
+  }
+
+  /* ----- Posts as solid colour pills (owner asked 2026-10-22: "make another design of it that highlight it", after the
+     clean lines; chose "Solid colour pills"): each post filled in its kind's colour - purple announcement, blue company
+     event - with white words and icon; one you replied to keeps its colour and icon and gets a white check badge at its
+     end; "+N more" a small grey pill. On a roomy day the message's first lines sit under the title inside the pill. ----- */
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .ac-day-inner:not(#_):not(#_) { gap: 3px; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-date-action:not(#_):not(#_) { margin-bottom: 3px; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action:not(#_):not(#_) {
+    --pill: linear-gradient(120deg, #0f766e, #14b8a6);
+    position: relative; padding: 4px 10px 4px 8px; border-radius: 999px; background: var(--pill); color: #fff;
+    box-shadow: 0 4px 10px -6px var(--pc); font-size: 12px; font-weight: 650; line-height: 1.35;
+    transition: filter .15s ease, transform .15s ease, box-shadow .15s ease;
+  }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action.is-event:not(#_):not(#_) { --pill: linear-gradient(120deg, #2a73cc, #4b98ec); }
+  html[data-theme=dark] body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action:not(#_):not(#_) { --pill: linear-gradient(120deg, #0f766e, #0f766e); background: var(--pill); color: #fff; box-shadow: none; }
+  html[data-theme=dark] body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action.is-event:not(#_):not(#_) { --pill: linear-gradient(120deg, #2563b4, #3b82d0); }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action:hover:not(#_):not(#_),
+  html[data-theme=dark] body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action:hover:not(#_):not(#_) { background: var(--pill) !important; filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 8px 14px -8px var(--pc); }
+  /* (announcement-composer.css paints a hovered or focused post light blue with !important: the pill keeps its colour) */
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action:focus-visible:not(#_):not(#_),
+  html[data-theme=dark] body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action:focus-visible:not(#_):not(#_) { background: var(--pill) !important; outline: 2px solid var(--pc); outline-offset: 2px; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action .cp-title::before,
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action.is-replied .cp-title::before { background: #fff; }
+  /* you replied: the kind's own icon stays; a white badge with a green check at the end */
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action.is-replied .cp-title::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E"); }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action.is-event.is-replied .cp-title::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E"); }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action.is-replied:not(#_):not(#_) { padding-right: 28px; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action.is-replied::after {
+    content: ""; position: absolute; top: 50%; right: 5px; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2313a27d' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 11px no-repeat; box-shadow: 0 1px 3px #0000002e;
+  }
+  /* a roomy day: the message's first lines under the title, inside the pill */
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell.is-rich .calendar-post-action:not(#_):not(#_) { gap: 1px; padding: 6px 10px 7px 8px; border-radius: 10px; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell.is-rich .calendar-post-action.is-replied:not(#_):not(#_) { padding-right: 28px; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell.is-rich .calendar-post-action.is-replied::after { top: 7px; margin-top: 0; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell.is-rich .cp-sub:not(#_):not(#_) { padding-left: 17px; font-size: 11px; font-weight: 500; color: #ffffffd9; opacity: 1; }
+  /* (a long title or message line ends in "…" inside the pill, clear of the check - owner 2026-11-12: it ran under the check) */
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-post-action :is(.cp-title, .cp-sub):not(#_):not(#_) { min-width: 0; max-width: 100%; }
+  /* "+N more": a small grey pill */
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-more:not(#_):not(#_) {
+    margin-top: 1px; padding: 2px 9px; border-radius: 999px; background: var(--ac-soft); box-shadow: inset 0 0 0 1px var(--ac-line); color: var(--ac-muted); font-size: 11px; font-weight: 750;
+  }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .calendar-more:hover:not(#_):not(#_) { background: color-mix(in srgb, var(--ac-violet) 10%, var(--ac-surface)); color: var(--ac-violet); }
+
+  /* the legend's swatches as the pills */
+  html body.employee-announcements-page .announcement-calendar .ac-legend .is-post i:not(#_) { width: 18px; border-radius: 999px; background: linear-gradient(120deg, #0f766e, #14b8a6); box-shadow: none; }
+  html body.employee-announcements-page .announcement-calendar .ac-legend .is-event i:not(#_) { width: 18px; border-radius: 999px; background: linear-gradient(120deg, #2a73cc, #4b98ec); box-shadow: none; }
+
+  /* ----- The legend: today a circle, like the day number ----- */
+  html body.employee-announcements-page .announcement-calendar .ac-legend .is-today i:not(#_) { border-radius: 50%; }
+}
+
+/* ===== The navy header and the day cards (owner, 2026-12-21: "redesign this make it look modern and professional look and
+   have a impact when the employee use this one"; then "proceed on the design"): the header a navy to teal band like the Pay
+   statement's - the month in large type, what comes next with the days to go, what still needs an acknowledgement, and the
+   month's counts (announcement-calendar-clean-web.js draws them); under it each day a rounded card - a holiday's whole day
+   rose, a day with posts teal, today solid teal, past days quieter. Laid over the sheet above; phones keep their agenda. ===== */
+@media (min-width: 701px) {
+  html body.employee-announcements-page .announcement-calendar {
+    --ac-navy: radial-gradient(70% 120% at 0% 100%, #14b8a638 0%, transparent 62%), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    --ac-rose: #be123c; --ac-rose-ink: #9f1239; --ac-amber: #b45309;
+  }
+  html[data-theme=dark] body.employee-announcements-page .announcement-calendar {
+    --ac-navy: radial-gradient(70% 120% at 0% 100%, #2dd4bf1f 0%, transparent 62%), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+    --ac-rose: #fb7185; --ac-rose-ink: #fecdd3; --ac-amber: #f5c56b;
+  }
+  html body.employee-announcements-page .announcement-calendar:not(#_) { padding: 0 0 20px; }
+  html body.employee-announcements-page .announcement-calendar-head:not(#_) {
+    gap: 18px 16px; margin: 0 0 18px; padding: 24px; border: 0; border-radius: 24px 24px 0 0; background: var(--ac-navy); color: #fff;
+  }
+  html body.employee-announcements-page .announcement-calendar-head > div:first-child:not(#_) { display: block; order: 1; }
+  html body.employee-announcements-page .announcement-calendar-head > div:first-child:not(#_)::before { display: none; }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child:not(#_) { order: 2; }
+  html body.employee-announcements-page .announcement-calendar-head h3:not(#_) { font-size: 13px; font-weight: 700; letter-spacing: 0; color: #99f6e4; }
+  html body.employee-announcements-page .announcement-calendar-head .ac-subtitle:not(#_) { display: none; }
+  html body.employee-announcements-page .announcement-calendar-head .ac-month { display: block; margin-top: 2px; font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; color: #fff; }
+  html body.employee-announcements-page .announcement-calendar-head .ac-month span { font-weight: 500; color: #cbd5e1; }
+
+  /* ‹ Today › : glass buttons; the month is the large title */
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > #announcementMonth:not(#_):not(#_):not(#_) { display: none; }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child:not(#_):not(#_) { gap: 8px; }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > :is(#announcementPrev, #announcementNext, .announcement-today-button):not(#_):not(#_):not(#_) {
+    position: relative; height: 40px; margin: 0; border: 1px solid #ffffff38; border-radius: 12px; background: #ffffff1a; box-shadow: none; color: #fff;
+  }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > :is(#announcementPrev, #announcementNext)::before { position: absolute; inset: 0; margin: auto; }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > :is(#announcementPrev, #announcementNext, .announcement-today-button):not(:disabled):hover:not(#_):not(#_):not(#_) { background: #ffffff33; }
+  html body.employee-announcements-page .announcement-calendar-head > div:last-child > .announcement-today-button:disabled:not(#_):not(#_) { opacity: .6; }
+  html body.employee-announcements-page .announcement-calendar-head button:focus-visible:not(#_):not(#_):not(#_) { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* what comes next · to acknowledge · the month's counts */
+  html body.employee-announcements-page .ac-board { order: 3; flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 12px; min-width: 0; }
+  html body.employee-announcements-page :is(.ac-next, .ac-ack) {
+    display: flex; align-items: center; gap: 16px; min-width: 0; box-sizing: border-box; padding: 16px 20px; border: 1px solid #ffffff2e; border-radius: 18px; background: #ffffff17;
+  }
+  html body.employee-announcements-page .ac-next { flex: 3 1 380px; }
+  html body.employee-announcements-page .ac-ack { flex: 2 1 300px; }
+  html body.employee-announcements-page .ac-ack[hidden] { display: none; }
+  html body.employee-announcements-page .ac-next-icon { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #0d9488; color: #fff; }
+  html body.employee-announcements-page .ac-next.is-holiday .ac-next-icon { background: #be123c; }
+  html body.employee-announcements-page .ac-next.is-event .ac-next-icon { background: #2563b4; }
+  html body.employee-announcements-page :is(.ac-next.is-moved, .ac-ack) .ac-next-icon { background: #b45309; }
+  html body.employee-announcements-page .ac-next-icon svg { width: 22px; height: 22px; }
+  html body.employee-announcements-page .ac-next-text { flex: 1; display: grid; justify-items: start; gap: 2px; min-width: 0; }
+  html body.employee-announcements-page .ac-next-text small { font-size: 12px; font-weight: 700; color: #99f6e4; }
+  html body.employee-announcements-page .ac-ack .ac-next-text small { color: #fcd34d; }
+  html body.employee-announcements-page .ac-next-text strong { max-width: 100%; overflow: hidden; font-size: 19px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; color: #fff; text-overflow: ellipsis; white-space: nowrap; }
+  html body.employee-announcements-page .ac-ack .ac-next-text strong { font-size: 15px; }
+  html body.employee-announcements-page .ac-next-text span { font-size: 12.5px; font-weight: 500; color: #cbd5e1; }
+  html body.employee-announcements-page .ac-board .ac-link:not(#_) {
+    width: auto; min-height: 0; margin: 4px 0 0; padding: 0; border: 0; border-radius: 4px; background: none; box-shadow: none; color: #99f6e4; font: inherit; font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  }
+  html body.employee-announcements-page .ac-board .ac-ack-open:not(#_) {
+    flex: none; width: auto; min-height: 38px; margin: 0; padding: 0 16px; border: 0; border-radius: 12px; background: #fff; box-shadow: none; color: #0f1e3d; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer;
+  }
+  html body.employee-announcements-page .ac-board .ac-ack-open:hover:not(#_) { background: #ccfbf1; }
+  html body.employee-announcements-page .ac-count { flex: none; display: grid; justify-items: center; padding-left: 20px; border-left: 1px solid #ffffff2e; }
+  html body.employee-announcements-page .ac-count b { font-size: 42px; font-weight: 800; letter-spacing: -.04em; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+  html body.employee-announcements-page .ac-count.is-today b { font-size: 24px; letter-spacing: -.02em; color: #5eead4; }
+  html body.employee-announcements-page .ac-count span { margin-top: 4px; font-size: 12px; font-weight: 700; color: #99f6e4; white-space: nowrap; }
+  html body.employee-announcements-page .announcement-calendar-head .ac-counts:not(#_) { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; font-size: 12.5px; font-weight: 600; color: #e2e8f0; }
+  html body.employee-announcements-page .ac-counts span { display: inline-flex; align-items: center; gap: 7px; }
+  html body.employee-announcements-page .ac-counts span[class]:not([class=""])::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2dd4bf; }
+  html body.employee-announcements-page .ac-counts .is-holiday::before { background: #fb7185 !important; }
+  html body.employee-announcements-page .ac-counts .is-event::before { background: #60a5fa !important; }
+
+  /* ----- The days: rounded cards ----- */
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_) { gap: 8px; padding: 0 24px; border-radius: 0; background: none; grid-auto-rows: minmax(108px, 1fr); }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_):not(#_) > span:nth-child(-n+7) { padding: 4px 0; border-radius: 0; background: none; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_):not(#_) > .ac-fill { visibility: hidden; }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_):not(#_) > .announcement-day-cell {
+    --day: var(--ac-surface); --edge: var(--ac-line);
+    border-radius: 14px; background: var(--day); box-shadow: inset 0 0 0 1px var(--edge); transition: transform .18s ease, box-shadow .18s ease;
+  }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_):not(#_) > .announcement-day-cell.is-past { --day: var(--ac-soft); }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_):not(#_) > .announcement-day-cell.has-announcements { --day: color-mix(in srgb, var(--ac-violet) 8%, var(--ac-surface)); --edge: color-mix(in srgb, var(--ac-violet) 30%, var(--ac-line)); }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_):not(#_) > .announcement-day-cell.has-holiday { --day: color-mix(in srgb, var(--ac-rose) 8%, var(--ac-surface)); --edge: color-mix(in srgb, var(--ac-rose) 30%, var(--ac-line)); }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_):not(#_) > .announcement-day-cell.has-holiday:not(:has(.ac-holiday-tag:not(.is-moved))) { --day: color-mix(in srgb, var(--ac-amber) 8%, var(--ac-surface)); --edge: color-mix(in srgb, var(--ac-amber) 30%, var(--ac-line)); }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_):not(#_) > .announcement-day-cell.calendar-today { --day: #0f766e; --edge: #0f766e; }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_):not(#_) > .announcement-day-cell:is(.has-holiday, .has-announcements):not(.is-expanded):hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(--edge), 0 14px 24px -16px #0f1e3d80; }
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_):not(#_) > .announcement-day-cell.is-picked { box-shadow: inset 0 0 0 2px var(--ac-rose); }
+
+  /* a holiday: its name on the day's own colour (the whole day is marked, so no pill) */
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .ac-holiday-tag:not(#_) {
+    align-items: flex-start; flex: none; padding: 2px 4px 2px 6px; border-radius: 6px; background: none; box-shadow: none; color: var(--ac-rose-ink); font-size: 13px; font-weight: 750; line-height: 1.3; white-space: normal; cursor: pointer;
+  }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .ac-holiday-tag:not(#_)::before { margin-top: 2px; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .ac-holiday-tag.is-moved:not(#_) { color: var(--ac-amber); }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .ac-holiday-tag .ac-ht-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell .ac-holiday-tag:focus-visible { outline: 2px solid var(--ac-rose); outline-offset: 1px; }
+
+  /* (a full day never squeezes its number or "+N more": fitCell shows one post less instead) */
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell :is(.calendar-date-action, .calendar-more):not(#_) { flex: none; }
+  /* today: a solid teal day that says so; its posts are white pills */
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell.calendar-today:not(.is-expanded) .calendar-date-action:not(#_):not(#_) { width: auto; padding: 0 6px; background: none; box-shadow: none; color: #fff; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell.calendar-today:not(.is-expanded) .calendar-date-action:not(#_):not(#_) { display: inline-flex; align-items: center; gap: 6px; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell.calendar-today:not(.is-expanded) .calendar-date-action::after { content: "Today"; font-size: 12px; font-weight: 700; color: #ccfbf1; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell.calendar-today:not(.is-expanded) .ac-holiday-tag:not(#_):not(#_) { color: #fff; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell.calendar-today:not(.is-expanded) .calendar-post-action:not(#_):not(#_):not(#_) { --pill: #fff; background: #fff; color: #0f5f58; box-shadow: none; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell.calendar-today:not(.is-expanded) .calendar-post-action .cp-title:not(#_):not(#_)::before { background: currentColor; }
+  html body.employee-announcements-page .announcement-calendar-grid .announcement-day-cell.calendar-today:not(.is-expanded).is-rich .cp-sub:not(#_):not(#_):not(#_) { color: #334155; }
+
+  html body.employee-announcements-page .announcement-calendar .ac-legend:not(#_) { margin: 18px 24px 0; }
+  html body.employee-announcements-page .announcement-calendar .ac-legend .is-holiday i:not(#_) { width: 18px; border-radius: 999px; background: var(--ac-rose); }
+  html body.employee-announcements-page .announcement-calendar .ac-legend .is-today i:not(#_) { background: #0f766e; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.employee-announcements-page .announcement-calendar-grid:not(.announcement-mobile-agenda):not(#_):not(#_):not(#_) > .announcement-day-cell:not(#_) { transition: none; transform: none; }
+}

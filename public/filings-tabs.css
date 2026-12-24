@@ -1,0 +1,164 @@
+/* ===== Filings, one module for the employee (2026-10-20) =====
+   Owner asked: "merge the overtime and the incident reports into the filings in 1 module", and chose "One module, three
+   tabs". The Leave, Overtime and Incident report pages open with one shared head in place of the page's own heading:
+   the "Filings" card (a soft gradient card like the employee pages' headings), and under it - "move it below the header",
+   the same day - the tabs Leave · Overtime · Incident reports on a bar of their own, each with how many of its filings
+   still wait (filings-tabs.js), the current one filled. Computers and phones (on a phone "Incidents" for short and no
+   icons, so the three names fit whole). ===== */
+body .filings-head {
+  --fh-ink: #0f1e3d; --fh-text: #3d4b63; --fh-surface: #fff; --fh-ring: #e3e8f2; --fh-hover: #e7f6f3;
+  --fh-grad: linear-gradient(115deg, #2563eb, #0d9488); --fh-badge: #e04468;
+  display: grid; gap: 14px;
+}
+html[data-theme=dark] body .filings-head {
+  --fh-ink: #eef3ff; --fh-text: #c9d6ea; --fh-surface: #0f1d3a; --fh-ring: #1c2e52; --fh-hover: #ffffff10;
+  --fh-grad: linear-gradient(115deg, #1d4ed8, #0f766e); --fh-badge: #f58ea6;
+}
+body .filings-title {
+  padding: 24px 26px; border-radius: 24px;
+  background: linear-gradient(120deg, #e4edff, #d5f3ee 60%, #fdebf3); box-shadow: inset 0 0 0 1px color-mix(in srgb, #0d9488 16%, transparent);
+}
+html[data-theme=dark] body .filings-title { background: linear-gradient(120deg, #22385f, #22385f 60%, #22385f); box-shadow: inset 0 0 0 1px #ffffff14; }
+body .filings-head h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); font-weight: 800; letter-spacing: -.035em; line-height: 1.15; color: var(--fh-ink); }
+body .filings-tabs {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; border-radius: 16px;
+  background: var(--fh-surface); box-shadow: inset 0 0 0 1px var(--fh-ring), 0 1px 2px #0f1e3d0a;
+}
+html[data-theme=dark] body .filings-tabs { box-shadow: inset 0 0 0 1px var(--fh-ring); }
+html body .filings-tabs a,
+html body .filings-tabs a:is(:hover, :focus, :active) {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 44px; padding: 0 10px; border-radius: 12px;
+  color: var(--fh-text); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  transition: background-color .18s ease, color .18s ease;
+}
+html body .filings-tabs a:hover:not([aria-current]) { background: var(--fh-hover); color: var(--fh-ink); }
+html body .filings-tabs a[aria-current="page"] { background: var(--fh-grad); color: #fff; box-shadow: 0 10px 22px -14px #0d9488; }
+html[data-theme=dark] body .filings-tabs a[aria-current="page"] { box-shadow: none; }
+html body .filings-tabs a:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+body .filings-tabs svg { flex: none; width: 17px; height: 17px; }
+body .filings-tabs span { overflow: hidden; text-overflow: ellipsis; }
+body .filings-tabs .filings-short { display: none; }
+body .filings-tabs b {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; box-sizing: border-box;
+  background: var(--fh-badge); color: #fff; font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+html[data-theme=dark] body .filings-tabs b { color: #2a1520; }
+body .filings-tabs a[aria-current="page"] b { background: #fff; color: #0f766e; }
+body .filings-tabs b[hidden] { display: none; }
+/* the section's own heading gives way to the shared head */
+body:has(.filings-head) :is(.ot-hero, .ir-hero, .section-header:has(.leave-workspace-eyebrow)) { display: none !important; }
+@media (max-width: 700px) {
+  body .filings-head { gap: 12px; }
+  body .filings-title { padding: 18px; border-radius: 20px; }
+  body .filings-head h1 { font-size: 24px; }
+  html body .filings-tabs a,
+  html body .filings-tabs a:is(:hover, :focus, :active) { gap: 6px; height: 42px; padding: 0 6px; font-size: 13px; }
+  body .filings-tabs svg { display: none; }
+  body .filings-tabs .filings-long { display: none; }
+  body .filings-tabs .filings-short { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .filings-tabs a { transition: none; }
+}
+
+/* ===== Moving between Leave, Overtime and Incident reports (2026-10-20; lighter 2026-10-21; redone 2026-10-26) =====
+   Owner asked for a smooth change, then twice said it "is lagging". The browser's page-to-page view transition is no
+   longer used: it showed a still picture of the old page until the new one was ready (90-450ms on this computer) and
+   then slid the two sections blended over each other. Now the filled tab is one pill (.filings-pill, filings-tabs.js)
+   that glides at once to the tab chosen while the section under the tabs slips out; the next page opens with the pill
+   already in place and its section slips in (filings-tabs.js, filings-motion.js). The menu, the top bar, the "Filings"
+   card and the tab bar stay still. Without the script the filled tab is drawn as before. */
+/* (the scrollbar's room kept even before a new page has grown long enough to need it, so nothing shifts sideways) */
+html:has(.filings-head) { scrollbar-gutter: stable; }
+body .filings-tabs { position: relative; isolation: isolate; }
+body .filings-tabs .filings-pill { display: none; }
+body .filings-tabs.has-pill .filings-pill {
+  display: block; position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 22px) / 3); border-radius: 12px;
+  background: var(--fh-grad); box-shadow: 0 10px 22px -14px #0d9488; pointer-events: none;
+  transform: translateX(calc(var(--on, 0) * (100% + 6px))); transition: transform .22s cubic-bezier(.22, .61, .36, 1);
+}
+html[data-theme=dark] body .filings-tabs.has-pill .filings-pill { box-shadow: none; }
+body .filings-tabs.has-pill a { position: relative; z-index: 1; }
+html body .filings-tabs.has-pill a[aria-current="page"] { background: none; box-shadow: none; color: var(--fh-text); }
+html body .filings-tabs.has-pill a.is-on,
+html body .filings-tabs.has-pill a.is-on:is(:hover, :focus, :active) { background: none; color: #fff; }
+body .filings-tabs.has-pill a[aria-current="page"]:not(.is-on) b { background: var(--fh-badge); color: #fff; }
+html[data-theme=dark] body .filings-tabs.has-pill a[aria-current="page"]:not(.is-on) b { color: #2a1520; }
+body .filings-tabs.has-pill a.is-on b { background: #fff; color: #0f766e; }
+/* (arriving from another of the three, the page does not also rise in - filings-motion.js marks it) */
+html.filings-moving .page-shell { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  body .filings-tabs.has-pill .filings-pill { transition: none; }
+}
+
+/* ===== The cards without the small line under their number (2026-10-21) =====
+   Owner asked, with pictures of those lines on the three sections' cards: "removed this". Computers: the line (and the
+   hairline above it on Overtime and Incident reports) goes and the card closes up under its number - Leave's balance
+   cards, Overtime's Approved / Waiting / Not approved, Incident reports' Submitted / Resolved / Dismissed. Phones keep
+   their cards as they are. */
+@media (min-width: 701px) {
+  html:root body.leave-workspace .leave-kpis .leave-kpi:not(#_) > small,
+  html:root body.employee-overtime-page .ot-tiles .ot-tile:not(#_) > small,
+  html:root body.incident-page .ir-kpis .ir-kpi:not(#_) > small { display: none; }
+  /* (their grids drop the caption's row, so no empty gap is left at the bottom) */
+  html:root body.leave-workspace .leave-kpis .leave-kpi:not(#_) { grid-template-rows: auto auto; }
+  html:root body.leave-workspace .leave-kpis .leave-kpi:not(#_)::after { grid-row: 1 / 3; }
+  html:root body.employee-overtime-page .ot-tiles .ot-tile:not(#_),
+  html:root body.incident-page .ir-kpis .ir-kpi:not(#_) { grid-template-areas: "label icon" "value value"; }
+}
+
+/* phones: one side margin on the three Filings pages (owner 2026-10-27, with a picture of the banner: "the sized of this is
+   reducing when changing on the leave, overtime, incidents" - Leave kept 14px from the edges, Overtime 15px, Incidents
+   16px, so the banner and the tabs narrowed at each tab): 14px on all three, like Leave and the other employee pages */
+@media (max-width: 700px) {
+  html body.incident-page .dashboard.page-shell:not(#_) { padding-left: 14px; padding-right: 14px; }
+  html body.employee-overtime-page .ot-page:not(#_) { margin-left: -23px; margin-right: -23px; }
+}
+
+/* phones: "New request | Leave history" and "File overtime | My overtime" move like Incidents' "New report | My reports"
+   (owner 2026-10-27, with pictures of both: "change the animation what i want is the same on the my reports"): the
+   highlight is a glider that slides to the chosen side (leave-mobile-navigation.js,
+   employee-overtime.js), the words change colour, a pressed side gives a little; the part below slides in from that side.
+   The look is Incidents' (incident-report.css .ir-switch-glider); the speed the Leave | Overtime | Incidents tabs' (owner,
+   2026-10-27: "can you do like the speed of the animation like on the leave, overtime, incidents"): .22s, the part 280ms. */
+@media (max-width: 700px) {
+  html:root body :is(.leave-mobile-switch, .ot-mobile-switch):not(#_):not(#_) { position: relative; isolation: isolate; }
+  html:root body :is(.leave-mobile-switch, .ot-mobile-switch):not(#_):not(#_) > .mobile-switch-glider {
+    position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 10px; opacity: 0; pointer-events: none;
+    background: linear-gradient(110deg, #2563eb, #0d9488);
+    transition: transform .22s cubic-bezier(.22, .61, .36, 1), width .22s cubic-bezier(.22, .61, .36, 1);
+  }
+  html:root body :is(.leave-mobile-switch, .ot-mobile-switch):not(#_):not(#_) > .mobile-switch-glider.is-placed { opacity: 1; }
+  html:root body :is(.leave-mobile-switch, .ot-mobile-switch):not(#_):not(#_):has(> .mobile-switch-glider.is-placed) button[aria-pressed] { background: transparent; }
+  html:root body :is(.leave-mobile-switch, .ot-mobile-switch):not(#_):not(#_) button { transition: color .18s ease, transform .15s ease; }
+  html:root body :is(.leave-mobile-switch, .ot-mobile-switch):not(#_):not(#_) button:active { transform: scale(.96); }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body :is(.leave-mobile-switch, .ot-mobile-switch):not(#_):not(#_) :is(.mobile-switch-glider, button) { transition: none; }
+  html:root body :is(.leave-mobile-switch, .ot-mobile-switch):not(#_):not(#_) button:active { transform: none; }
+}
+
+/* phones: the switches' "Leave history", "My overtime" and "My reports" show how many still wait, in the purple badge of
+   the computer's buttons (owner 2026-10-27, with a picture of that badge: "can you moved that on the history in the
+   filings same on others"; leave-mobile-navigation.js, employee-overtime.js and incident-report-web.js fill it); on the
+   chosen side it is white with purple words, as on the Leave | Overtime | Incidents tabs */
+.filings-switch-count { display: none; }
+@media (max-width: 700px) {
+  html:root body :is(.leave-mobile-switch, .ot-mobile-switch, .ir-switch):not(#_):not(#_) button:has(> .filings-switch-count) { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  html:root body :is(.leave-mobile-switch, .ot-mobile-switch, .ir-switch):not(#_):not(#_) .filings-switch-count {
+    display: inline-grid; place-items: center; flex: none; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px;
+    background: linear-gradient(115deg, #2563eb, #0d9488); color: #fff; font-size: 11.5px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  html[data-theme=dark]:root body :is(.leave-mobile-switch, .ot-mobile-switch, .ir-switch):not(#_):not(#_) .filings-switch-count { background: linear-gradient(115deg, #1d4ed8, #0f766e); }
+  html:root body :is(.leave-mobile-switch, .ot-mobile-switch, .ir-switch):not(#_):not(#_) button[aria-pressed="true"] > .filings-switch-count,
+  html[data-theme=dark]:root body :is(.leave-mobile-switch, .ot-mobile-switch, .ir-switch):not(#_):not(#_) button[aria-pressed="true"] > .filings-switch-count { background: #fff; color: #0f766e; }
+  html:root body :is(.leave-mobile-switch, .ot-mobile-switch, .ir-switch):not(#_):not(#_) .filings-switch-count[hidden] { display: none; }
+}
+
+/* phones: no "Total allocated days" under the leave balance cards' numbers, and no numbers on the Leave | Overtime |
+   Incidents tabs (owner 2026-10-27, with a picture of each: "removed this and also the 2nd pic in the leave, overtime,
+   incidents below the filings") - the waiting numbers show on the switches' history side (above) */
+@media (max-width: 700px) {
+  html:root body.leave-workspace .leave-kpis .leave-kpi:not(#_) > small { display: none; }
+  html:root body .filings-tabs:not(#_) a > b { display: none; }
+}

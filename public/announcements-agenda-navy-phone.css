@@ -1,0 +1,105 @@
+/* ===== Employee Announcements on phones: the calendar in the navy look (owner, 2026-12-21, a picture of the phone
+   calendar: "redesign this the mobile version make it look modern and professional look and have a impact when the employee
+   use this one"; then "Build it"). The month on a navy card like the computer's: the month and the whole year, large
+   arrows, what comes next with the days to go, what still needs an acknowledgement, and the month's counts
+   (announcement-calendar-clean-web.js draws them). Under it a plain date beside full-width cards: a holiday rose with a
+   flag, a company event blue, an announcement teal, an acknowledged one with a green tick; titles go on to a second line
+   instead of being cut; today in solid teal, listed even with nothing posted. Laid over announcements-agenda.css, for
+   phones only; without this file's <link> the earlier look is back. ===== */
+@media (max-width: 700px) {
+  html:root body.employee-announcements-page:not(#_):not(#_) {
+    --an-navy: radial-gradient(90% 80% at 0% 100%, #14b8a638 0%, transparent 62%), linear-gradient(125deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    --an-rose: #be123c; --an-rose-ink: #9f1239; --an-rose-bg: #fff1f3; --an-rose-line: #fbc9d2; --an-amber: #b45309; --an-amber-bg: #fff8eb; --an-amber-line: #f1d29d; --an-done: #0f7a5a;
+  }
+  html[data-theme=dark]:root body.employee-announcements-page:not(#_):not(#_) {
+    --an-navy: radial-gradient(90% 80% at 0% 100%, #2dd4bf1f 0%, transparent 62%), linear-gradient(125deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+    --an-rose: #be123c; --an-rose-ink: #fecdd3; --an-rose-bg: #2c1c36; --an-rose-line: #5c2b45; --an-amber: #b45309; --an-amber-bg: #33260f; --an-amber-line: #6b4a1a; --an-done: #6cd6b6;
+  }
+  /* (no card around it all: the navy card and the days sit on the page) */
+  html:root body.employee-announcements-page:not(#_):not(#_) .announcement-calendar { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+
+  /* ----- the navy card ----- */
+  html:root body.employee-announcements-page:not(#_):not(#_) .announcement-calendar-head { display: flex; flex-direction: column; align-items: stretch; gap: 14px; margin: 0 0 16px; padding: 18px 16px; border-radius: 22px; background: var(--an-navy); box-shadow: 0 18px 30px -24px #0f1e3d; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .announcement-calendar-head > div:last-child { order: 1; display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; gap: 8px; }
+  html:root body.employee-announcements-page:not(#_):not(#_) #announcementMonth { display: grid; gap: 0; overflow: visible; }
+  html:root body.employee-announcements-page:not(#_):not(#_) #announcementMonth .aa-month-name { font-size: 28px; line-height: 1.15; color: #fff; }
+  html:root body.employee-announcements-page:not(#_):not(#_) #announcementMonth .aa-year { font-size: 14px; font-weight: 600; letter-spacing: 0; color: #cbd5e1; }
+  html:root body.employee-announcements-page:not(#_):not(#_) :is(#announcementPrev, #announcementNext) { position: relative; width: 44px; height: 44px; padding: 0; border: 1px solid #ffffff38; border-radius: 14px; background: #ffffff1f; box-shadow: none; color: #fff; font-size: 0; }
+  html:root body.employee-announcements-page:not(#_):not(#_) :is(#announcementPrev, #announcementNext)::before {
+    content: ""; position: absolute; inset: 0; width: 20px; height: 20px; margin: auto; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6 6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6 6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body.employee-announcements-page:not(#_):not(#_) #announcementNext::before { transform: scaleX(-1); }
+  html:root body.employee-announcements-page:not(#_):not(#_) .announcement-calendar-head button:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-month { display: none; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-board { order: 2; display: grid; gap: 10px; min-width: 0; }
+  html:root body.employee-announcements-page:not(#_):not(#_) :is(.ac-next, .ac-ack) { display: flex; align-items: center; gap: 12px; min-width: 0; box-sizing: border-box; padding: 13px 14px; border: 1px solid #ffffff2e; border-radius: 16px; background: #ffffff17; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-ack[hidden] { display: none; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-next-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: #0d9488; color: #fff; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-next.is-holiday .ac-next-icon { background: #be123c; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-next.is-event .ac-next-icon { background: #2563b4; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-ack .ac-next-icon { background: #b45309; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-next-icon svg { width: 20px; height: 20px; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-next-text { flex: 1; display: grid; justify-items: start; gap: 2px; min-width: 0; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-next-text small { font-size: 12px; font-weight: 700; color: #99f6e4; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-ack .ac-next-text small { color: #fcd34d; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-next-text strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 100%; overflow: hidden; font-size: 16.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; color: #fff; overflow-wrap: anywhere; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-ack .ac-next-text strong { font-size: 14.5px; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-next-text span { font-size: 12.5px; font-weight: 500; line-height: 1.4; color: #cbd5e1; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-board .ac-link { width: auto; min-height: 32px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #99f6e4; font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-board .ac-ack-open { flex: none; width: auto; min-height: 44px; margin: 0; padding: 0 15px; border: 0; border-radius: 13px; background: #fff; box-shadow: none; color: #0f1e3d; font: inherit; font-size: 13.5px; font-weight: 750; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-count { flex: none; display: grid; justify-items: center; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-count b { font-size: 34px; font-weight: 800; letter-spacing: -.04em; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-count.is-today b { font-size: 19px; letter-spacing: -.02em; color: #5eead4; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-count span { margin-top: 3px; font-size: 11.5px; font-weight: 700; color: #99f6e4; white-space: nowrap; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-board .ac-counts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 2px 0 0; font-size: 12.5px; font-weight: 600; line-height: 1.4; color: #e2e8f0; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-counts span { display: inline-flex; align-items: center; gap: 6px; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-counts :is(.is-holiday, .is-event, .is-post)::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2dd4bf; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-counts .is-holiday::before { background: #fb7185; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-counts .is-event::before { background: #60a5fa; }
+
+  /* ----- the days: a plain date, and its cards ----- */
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-list { gap: 12px; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-row, html:root body.employee-announcements-page:not(#_):not(#_) .aa-row.has-posts { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-row .aa-when { align-self: start; align-content: start; min-height: 0; padding: 9px 0; border-radius: 15px; background: none; box-shadow: none; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-row .aa-when span { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--aa-muted); }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-row .aa-when strong { font-size: 24px; font-weight: 800; color: var(--aa-ink); }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-row.is-past .aa-when strong { color: var(--aa-muted); }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-row .aa-when em { padding: 0; background: none; color: var(--aa-muted); font-size: 11px; font-weight: 600; letter-spacing: 0; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-row.is-today .aa-when { background: #0f766e; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-row.is-today .aa-when strong { color: #fff; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-row.is-today .aa-when :is(span, em) { background: none; color: #ccfbf1; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-events { align-content: start; }
+
+  html:root body.employee-announcements-page:not(#_):not(#_) .announcement-calendar-grid.announcement-mobile-agenda .aa-event, html:root body.employee-announcements-page:not(#_):not(#_) .announcement-calendar-grid.announcement-mobile-agenda .aa-event:is(:hover, :focus), html:root body.employee-announcements-page:not(#_):not(#_) .aa-holiday {
+    --bar: var(--aa-post);
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 66px; box-sizing: border-box; padding: 12px 14px 12px 12px; border-radius: 17px;
+    background: var(--aa-surface); box-shadow: inset 0 0 0 1px var(--aa-border), 0 10px 20px -18px #0f1e3d99;
+  }
+  html:root body.employee-announcements-page:not(#_):not(#_) .announcement-calendar-grid.announcement-mobile-agenda .aa-event.is-event { --bar: #2563b4; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-event::before { content: none; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-holiday { grid-template-columns: 40px minmax(0, 1fr); background: var(--an-rose-bg); box-shadow: inset 0 0 0 1px var(--an-rose-line); }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-holiday.is-moved { background: var(--an-amber-bg); box-shadow: inset 0 0 0 1px var(--an-amber-line); }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-events .aa-icon { width: 40px; height: 40px; border-radius: 13px; background: var(--bar); box-shadow: none; color: #fff; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-holiday .aa-icon { background: var(--an-rose); }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-holiday.is-moved .aa-icon { background: var(--an-amber); }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-events .aa-icon svg { width: 20px; height: 20px; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-events .aa-text strong { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 15.5px; font-weight: 750; line-height: 1.3; color: var(--aa-ink); white-space: normal; overflow-wrap: anywhere; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-holiday .aa-text strong { color: var(--an-rose-ink); }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-holiday .aa-sub { color: var(--an-rose-ink); white-space: normal; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-holiday.is-moved :is(.aa-text strong, .aa-sub) { color: var(--aa-ink); }
+  /* acknowledged: the tick on a line of its own, whole; the message under it */
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-event.is-replied .aa-icon { background: #0f7a5a; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-event .aa-replied { display: block; margin: 0 0 1px; padding: 0; background: none; color: var(--an-done); font-size: 12.5px; font-weight: 700; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-event .aa-replied::before { margin-right: 5px; font-size: 12px; }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-event.is-replied .aa-sub { color: var(--aa-muted); }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-event .aa-chevron { color: var(--aa-muted); }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-event:active { transform: scale(.98); }
+  html:root body.employee-announcements-page:not(#_):not(#_) .aa-row .aa-note { min-height: 66px; border: 1px solid var(--aa-border); border-radius: 17px; background: var(--aa-surface); font-size: 13.5px; }
+}
+/* very narrow phones: the words before the pictures */
+@media (max-width: 360px) {
+  html:root body.employee-announcements-page:not(#_):not(#_) .ac-board .ac-next-icon { display: none; }
+}

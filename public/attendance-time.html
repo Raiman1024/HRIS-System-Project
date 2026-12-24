@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>HRIS</title><link rel="icon" type="image/png" href="/favicon.png?v=teal-1" /><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=teal-1" />
+    <!-- Overview, Calendar and Time In / Out are one page now (employee-attendance.html). The server answers this
+         address with that page directly; this file only redirects if an older server that lacks that route serves it. -->
+    <script>
+      var query = new URLSearchParams(location.search); query.set('tab', 'time');
+      location.replace('/employee-attendance.html?' + query.toString() + location.hash);
+    </script>
+  </head>
+  <body></body>
+</html>

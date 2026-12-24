@@ -1,0 +1,515 @@
+/* ===== Phones: the Attendance page's tab switch and Overview as "A · Navy + glass" (2026-12-10) =====
+   Owner sent pictures of the phone Attendance page (Overview, the status lists, Calendar, a day, Time In / Out, the photo
+   sheet): "can you overhaul the design of this on the mobile version make it modern and professional look and every time
+   the employee used it, it has a impact to it"; chose "A · Navy + glass", "Lively + success moment" and 6 parts, each
+   with its look and its motion: 1 the tab switch and the Overview tab (this file), 2 the status sheets, 3 the Calendar
+   tab, 4 a day's sheet, 5 the Time In / Out tab, 6 the photo sheet and the success moment.
+   - the tab switch: a navy bar, the chosen tab a teal pill (as the admin's phone Overview), the others light grey;
+   - the month as a navy card, as the computers' header: "MONTH SUMMARY", the month, how many days are recorded, a ring
+     split by how the days went with the on-time share in its middle (attendance-kpi-web.js draws it), the bar under them,
+     and On time, Late and Absent as glass tiles with their colour edge;
+   - Undertime, Half Day and On Leave as three white tiles under the card: the colour icon, the number, the name;
+   - a total of 0 looks quieter; every tile still opens its list of days, and presses in when tapped.
+   The motion (attendance-kpi-web.js): when the Overview comes on screen the numbers count up, the ring fills, the bar
+   grows and the tiles rise one by one; not with "reduce motion". Computers unchanged. ===== */
+.employee-attendance-page .attendance-kpis > .ak-glass { display: contents; }
+@media (max-width: 700px) {
+  /* ----- the switch: navy, the chosen tab teal ----- */
+  html:root body .dashboard > .attendance-module-nav:not(#_):not(#_) {
+    border: 0; background: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); box-shadow: 0 14px 26px -20px #0f1e3d;
+  }
+  html[data-theme=dark]:root body .dashboard > .attendance-module-nav:not(#_):not(#_) {
+    background: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); box-shadow: inset 0 0 0 1px #22385f;
+  }
+  html:root body .dashboard > .attendance-module-nav:not(#_):not(#_) > .attendance-nav-pill {
+    background: linear-gradient(135deg, #0f766e, #14b8a6); box-shadow: 0 6px 16px -8px #14b8a6, inset 0 1px 0 #ffffff2e;
+  }
+  html[data-theme=dark]:root body .dashboard > .attendance-module-nav:not(#_):not(#_) > .attendance-nav-pill { box-shadow: inset 0 1px 0 #ffffff24; }
+  html:root body .dashboard > .attendance-module-nav:not(#_):not(#_) a,
+  html:root body .dashboard > .attendance-module-nav.has-sliding-pill:not(#_):not(#_):has(a.is-heading-here) a[aria-current=page] {
+    color: #b9c7dd; background: transparent; transition: color .25s, scale .15s ease; -webkit-tap-highlight-color: transparent;
+  }
+  html:root body .dashboard > .attendance-module-nav:not(#_):not(#_) a:is([aria-current=page], .is-heading-here),
+  html:root body .dashboard > .attendance-module-nav.has-sliding-pill:not(#_):not(#_):has(a.is-heading-here) a.is-heading-here { color: #fff; }
+  html:root body .dashboard > .attendance-module-nav:not(#_):not(#_) a:active { scale: .94; }
+  html:root body .dashboard > .attendance-module-nav:not(#_):not(#_) a:focus-visible { outline-color: #5eead4; }
+
+  /* ----- the Overview: a navy card (the head, the bar, the glass tiles), the white tiles under it ----- */
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_)::before {
+    grid-row: 1 / 4; border-radius: 24px;
+    background: radial-gradient(70% 120% at 100% 0%, #2dd4bf2e, transparent 62%), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    box-shadow: 0 18px 34px -24px #0f1e3dcc;
+  }
+  html[data-theme=dark]:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_)::before {
+    background: radial-gradient(70% 120% at 100% 0%, #2dd4bf1c, transparent 62%), radial-gradient(120% 140% at 0% 100%, #ffffff0f, transparent 55%), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+    box-shadow: inset 0 0 0 1px #ffffff14;
+  }
+
+  /* the head: the month on the left, the ring on the right */
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-head {
+    grid-row: 1; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "eyebrow ring" "month ring" "total ring";
+    align-items: center; column-gap: 14px; row-gap: 0; padding: 18px 18px 0;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-head::before { display: none; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-eyebrow {
+    display: block; grid-area: eyebrow; align-self: end; color: #5eead4; font-size: 11px; font-weight: 800; letter-spacing: .12em; line-height: 1.5; text-transform: uppercase;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-month {
+    grid-area: month; margin: 2px 0 0; overflow: hidden; color: #fff; font-size: 23px; letter-spacing: -.03em; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-total { grid-area: total; align-self: start; margin: 4px 0 0; color: #c7d7f0; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-rate { display: block; grid-area: ring; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-rate-text { display: none; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-ring {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 80px; height: 80px;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-ring circle { fill: none; stroke-width: 12; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-ring .ak-track { stroke: #ffffff1f; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-ring .ak-seg { stroke: var(--k); }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-ring b {
+    position: relative; color: #fff; font-size: 19px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-ring::after {
+    content: 'on time'; position: relative; margin-top: 3px; color: #c7d7f0; font-size: 10px; font-weight: 700; line-height: 1;
+  }
+
+  /* the bar, in the navy's colours */
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-bar {
+    grid-row: 2; height: 8px; margin: 14px 18px 0; background: #ffffff1a; transform-origin: left center;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-bar:not(:empty) { background: none; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-bar > span { background: var(--k); }
+
+  /* the six kinds of day on the navy (the ring, the bar, the glass tiles): lighter than on white */
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) :is(.ak-seg[data-k="present"], .ak-bar > [data-k="present"], .ak-glass > .attendance-kpi-present) { --k: #5fd3ad; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) :is(.ak-seg[data-k="late"], .ak-bar > [data-k="late"], .ak-glass > .attendance-kpi-late) { --k: #f0c16c; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) :is(.ak-seg[data-k="absent"], .ak-bar > [data-k="absent"], .ak-glass > .attendance-kpi-absent) { --k: #f08aa4; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) :is(.ak-seg[data-k="undertime"], .ak-bar > [data-k="undertime"]) { --k: #b3a2f5; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) :is(.ak-seg[data-k="halfday"], .ak-bar > [data-k="halfday"]) { --k: #f5a46f; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) :is(.ak-seg[data-k="leave"], .ak-bar > [data-k="leave"]) { --k: #7cc8ef; }
+
+  /* ----- On time, Late, Absent: glass tiles in the card ----- */
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass {
+    display: grid; grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 14px 14px 14px;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi,
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi:is(:hover, :focus, :active),
+  html[data-theme=dark]:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi,
+  html[data-theme=dark]:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi:is(:hover, :focus, :active) {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: "num" "name";
+    margin: 0; padding: 12px 10px 11px 15px; border-radius: 16px; background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1f; color: #fff; transform: none;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi::before {
+    content: ''; display: block; position: absolute; inset: 12px auto 12px 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--k);
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi .attendance-kpi-icon { display: none; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi strong {
+    justify-self: start; align-self: start; color: #fff; font-size: 27px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi h3 {
+    width: 100%; margin: 4px 0 0; overflow: hidden; color: #c7d7f0; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; line-height: 1.4; text-overflow: ellipsis; text-transform: uppercase;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi[data-empty="true"] { background: #ffffff0a; box-shadow: inset 0 0 0 1px #ffffff14; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi[data-empty="true"]::before { opacity: .35; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi[data-empty="true"] :is(strong, h3) { color: #ffffff80; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi:focus-visible { outline-color: #5eead4; }
+
+  /* ----- Undertime, Half Day, On Leave: white tiles under the card ----- */
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .attendance-kpi,
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .attendance-kpi:is(:hover, :focus, :active),
+  html[data-theme=dark]:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .attendance-kpi,
+  html[data-theme=dark]:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .attendance-kpi:is(:hover, :focus, :active) {
+    grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: "icon num" "name name"; align-items: center;
+    margin: 0; padding: 12px 12px 11px; border-radius: 18px; transform: none;
+    background: color-mix(in srgb, var(--k) 7%, var(--ak-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 22%, var(--ak-line)), 0 10px 22px -20px #0f1e3d66;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .attendance-kpi .attendance-kpi-icon { width: 30px; height: 30px; margin: 0; border-radius: 10px; background-size: 16px, auto; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .attendance-kpi strong {
+    justify-self: end; align-self: center; font-size: 23px; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .attendance-kpi h3 {
+    width: 100%; margin: 10px 0 0; overflow: hidden; font-size: 12.5px; font-weight: 750; line-height: 1.3; text-overflow: ellipsis;
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .attendance-kpi[data-empty="true"],
+  html[data-theme=dark]:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .attendance-kpi[data-empty="true"] {
+    background: var(--ak-surface); box-shadow: inset 0 0 0 1px var(--ak-line);
+  }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .attendance-kpi { -webkit-tap-highlight-color: transparent; }
+}
+/* short phones: a little tighter, so the Overview still fits on one screen */
+@media (max-width: 700px) and (max-height: 760px) {
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-head { padding: 14px 16px 0; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-month { font-size: 21px; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-ring { width: 70px; height: 70px; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-ring b { font-size: 17px; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) .ak-bar { margin: 12px 16px 0; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass { padding: 12px; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi { padding-top: 10px; padding-bottom: 9px; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi strong { font-size: 24px; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .attendance-kpi { padding: 10px 11px 9px; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .attendance-kpi h3 { margin-top: 8px; }
+}
+/* the smallest phones: the white tiles' names a little smaller, so "Undertime" keeps one line */
+@media (max-width: 340px) {
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .attendance-kpi h3 { font-size: 11.5px; }
+  html:root body.employee-attendance-page .dashboard > .attendance-kpis:not(#_):not(#_):not(#_) > .ak-glass > .attendance-kpi h3 { font-size: 9.5px; letter-spacing: .05em; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body .dashboard > .attendance-module-nav:not(#_):not(#_) a { transition: none; }
+  html:root body .dashboard > .attendance-module-nav:not(#_):not(#_) a:active { scale: none; }
+}
+
+/* ===== Phones: the status sheets as "A · Navy + glass" (2026-12-10, part 2 of 6) =====
+   The list of days a tile opens (On time, Late, Absent, Undertime, Half Day, On Leave): the sheet's top is navy, in the
+   kind of day's colour - its name, the month and "3 of 9 days · 33%" with a bar, and the number big in a glass tile -
+   in place of the summary card that was under it; each day is a white row with a date tile (weekday and day, in the
+   kind's colour), the weekday, its In and Out times, the status pill and a chevron; no days: a quiet card. The motion
+   (attendance-kpi-web.js): the sheet springs up, the number counts up and its tile pops, the bar fills, the days rise
+   one by one; a day presses in when tapped. Not with "reduce motion". Computers do not open these lists. ===== */
+#attendanceDetailModal .asp-sum, #attendanceDetailModal .asp-day, #attendanceDetailModal .asp-times { display: none; }
+@media (max-width: 700px) {
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) { --sp: #5fd3ad; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status=late]:not(#_):not(#_) { --sp: #f0c16c; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status=absent]:not(#_):not(#_) { --sp: #f08aa4; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status=undertime]:not(#_):not(#_) { --sp: #b3a2f5; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status=halfday]:not(#_):not(#_) { --sp: #f5a46f; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status=leave]:not(#_):not(#_) { --sp: #7cc8ef; }
+
+  /* ----- the navy top ----- */
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .modal-header {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "text count" "info count" "bar bar"; align-items: center; gap: 0 16px;
+    padding: 28px 20px 20px; border: 0; color: #fff;
+    background: radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--sp) 24%, transparent), transparent 62%), radial-gradient(120% 140% at 0% 100%, #ffffff12, transparent 55%), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+  }
+  html[data-theme=dark]:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .modal-header {
+    background: radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--sp) 16%, transparent), transparent 62%), radial-gradient(120% 140% at 0% 100%, #ffffff0d, transparent 55%), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .modal-header::before { background: #fff; opacity: .45; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .modal-header > div { grid-area: text; min-width: 0; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .attendance-detail-eyebrow {
+    display: block; margin: 0 0 4px; color: var(--sp); font-size: 10.5px; font-weight: 800; letter-spacing: .14em;
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .modal-header h3 {
+    margin: 0; color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2;
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-sum { display: contents; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-info { grid-area: info; display: grid; gap: 1px; margin-top: 8px; min-width: 0; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-info b { color: #fff; font-size: 15px; font-weight: 750; line-height: 1.35; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-info span { color: #c7d7f0; font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-count {
+    grid-area: count; display: grid; place-content: center; justify-items: center; width: 78px; height: 78px; border-radius: 22px;
+    background: color-mix(in srgb, var(--sp) 18%, #ffffff0a); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sp) 45%, transparent), 0 12px 24px -16px var(--sp);
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-count b {
+    color: #fff; font-size: 32px; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-count small { margin-top: 3px; color: #c7d7f0; font-size: 10.5px; font-weight: 700; line-height: 1; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-bar {
+    grid-area: bar; display: block; height: 6px; margin-top: 16px; overflow: hidden; border-radius: 999px; background: #ffffff1a;
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-bar i {
+    display: block; width: var(--share, 0%); min-width: 6px; height: 100%; border-radius: inherit; background: var(--sp); transform-origin: left center;
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-bar[data-empty] i { min-width: 0; }
+
+  /* ----- the list ----- */
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .modal-body { padding: 14px 16px calc(22px + env(safe-area-inset-bottom)); }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .attendance-status-summary { display: none; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .status-list-caption { margin: 2px 4px 12px; color: var(--att-muted); font-size: 12px; font-weight: 600; line-height: 1.5; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .status-list-caption + .status-list-caption { margin-top: -6px; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .attendance-status-list { display: grid; gap: 10px; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .attendance-status-entry {
+    display: grid; grid-template-columns: 46px minmax(0, 1fr) auto 16px; grid-template-areas: "day name pill arrow" "day times times arrow"; align-items: center; gap: 3px 12px;
+    width: 100%; min-height: 68px; margin: 0; padding: 10px 12px 10px 10px; border: 0; border-radius: 18px; text-align: left; cursor: pointer;
+    background: var(--att-surface); box-shadow: inset 0 0 0 1px var(--att-border), 0 10px 20px -18px #0f1e3d66; transform: none; -webkit-tap-highlight-color: transparent;
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .attendance-status-entry:is(:hover, :active) { background: var(--att-surface); transform: none; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-day {
+    grid-area: day; display: grid; place-content: center; justify-items: center; width: 46px; height: 50px; margin: 0; padding: 0; border-radius: 14px; background: var(--status-tint);
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-day small { color: var(--status-accent); font-size: 9.5px; font-weight: 800; letter-spacing: .1em; line-height: 1.2; text-transform: uppercase; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-day b { color: var(--att-ink); font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .attendance-status-entry strong {
+    grid-area: name; min-width: 0; overflow: hidden; color: var(--att-ink); font-size: 15px; font-weight: 750; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap;
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .attendance-status-entry > span:not(.status-entry-arrow, .asp-day, .asp-times) {
+    grid-area: pill; justify-self: end; margin: 0; padding: 3px 9px; border-radius: 999px; background: var(--status-tint); color: var(--status-accent);
+    font-size: 10.5px; font-weight: 800; line-height: 1.5; white-space: nowrap;
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-times {
+    display: block; grid-area: times; min-width: 0; margin: 0; padding: 0; overflow: hidden; border-radius: 0; background: none; color: var(--att-muted); font-size: 12.5px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .attendance-status-entry .status-entry-arrow {
+    grid-area: arrow; display: block; width: 16px; height: 16px; margin: 0; padding: 0; border-radius: 0; font-size: 0; opacity: 1; background: var(--status-accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .attendance-status-entry:focus-visible { outline: 2px solid var(--status-accent); outline-offset: 2px; }
+
+  /* no days of this kind */
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .attendance-preview-card {
+    display: grid; justify-items: center; padding: 30px 20px 28px; border: 1px dashed var(--att-border); border-radius: 20px; background: var(--att-soft); text-align: center;
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .status-empty-icon {
+    display: grid; place-items: center; width: 50px; height: 50px; margin: 0 0 14px; border-radius: 16px; font-size: 0; background: var(--status-tint);
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .status-empty-icon::before {
+    content: ''; width: 24px; height: 24px; background: var(--status-accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 9.5h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 9.5h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .attendance-preview-title { margin: 0 0 6px; color: var(--att-ink); font-size: 16px; font-weight: 800; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .attendance-preview-meta { color: var(--att-muted); font-size: 13px; line-height: 1.5; }
+}
+/* the smallest phones: the number tile and the date tile a little smaller */
+@media (max-width: 340px) {
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .modal-header { padding-inline: 16px; column-gap: 12px; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .modal-header h3 { font-size: 20px; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-count { width: 68px; height: 68px; border-radius: 20px; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-count b { font-size: 28px; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .attendance-status-entry { grid-template-columns: 42px minmax(0, 1fr) auto 14px; gap: 3px 10px; }
+  html:root body.employee-attendance-page #attendanceDetailModal[data-summary-status]:not(#_):not(#_) .asp-day { width: 42px; }
+}
+
+/* ===== Phones, part 3 of 6: the Calendar tab as "A · Navy + glass" (owner, 2026-12-10, "Yes, do part 3") =====
+   - the month as a navy card: glass round arrows, the month white and the year teal (it still opens the month list);
+     under it a strip of the month's days, a bar a day in the colour of how it went (rest days short, days still to
+     come only outlined, today ringed with a white dot under it), the colours named under the strip, and "Today", which
+     brings today's day into view (attendance-calendar-phone.js draws them; computers never show them);
+   - the days on the page itself, no white panel round them: the date tile tinted in the day's colour, each entry a
+     white card with a colour edge and a tinted icon; today teal; holidays red with a flag, as on computers; rest days
+     and days with nothing slimmer and quieter.
+   The motion (attendance-calendar-phone.js): when the Calendar comes on screen the strip's bars rise in a wave, the
+   days rise one by one and today glows; another month, the bars rise again as the page slides the days in; a day's
+   card presses in under the finger. Not with "reduce motion". Computers unchanged. ===== */
+.calendar-header > :is(.cal-strip, .cal-key) { display: none; }
+@media (max-width: 700px) {
+  /* ----- no white panel round the calendar ----- */
+  html:root body.employee-attendance-page .attendance-panel-grid > .panel-card:has(.attendance-agenda):not(#_):not(#_) {
+    padding: 0; border: 0; background: transparent; box-shadow: none;
+  }
+
+  /* ----- the month: a navy card ----- */
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) {
+    padding: 12px 12px 14px; border: 0; border-radius: 24px;
+    background: radial-gradient(70% 120% at 100% 0%, #2dd4bf2e, transparent 62%), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    box-shadow: 0 18px 34px -24px #0f1e3dcc;
+  }
+  html[data-theme=dark]:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) {
+    background: radial-gradient(70% 120% at 100% 0%, #2dd4bf1c, transparent 62%), radial-gradient(120% 140% at 0% 100%, #ffffff0f, transparent 55%), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+    box-shadow: inset 0 0 0 1px #ffffff14;
+  }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) .month-nav {
+    grid-template-columns: 40px minmax(0, 1fr) 40px; padding: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) .month-nav-button,
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) .month-nav-button:is(:hover, :focus, :active, :disabled) {
+    width: 40px; height: 40px; min-width: 40px; border: 0; border-radius: 50%; background: #ffffff1a; color: #fff;
+    box-shadow: inset 0 0 0 1px #ffffff2b; transition: transform .15s ease, background .2s ease;
+  }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) .month-nav-button:not(:disabled):active { transform: scale(.9); background: #ffffff33; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) .month-nav-button:disabled { opacity: .35; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) .month-nav-button:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) .month-picker-trigger,
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) .month-picker-trigger:is(:hover, :focus, :active) { background: none; color: #5eead4; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) .month-picker-trigger .month-picker-month { color: #fff; -webkit-text-fill-color: #fff; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) .month-picker-trigger .month-picker-year { color: #5eead4; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) .month-picker-trigger:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* the strip: a bar a day */
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-strip {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 3px; height: 30px; margin: 14px 4px 0; padding: 0 0 9px;
+  }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-strip > i {
+    position: relative; display: block; height: 100%; border-radius: 3px; background: var(--k, #ffffff26); transform-origin: 50% 100%;
+  }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > :is(.cal-strip, .cal-key) > [data-k=present] { --k: #5fd3ad; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > :is(.cal-strip, .cal-key) > [data-k=late] { --k: #f0c16c; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > :is(.cal-strip, .cal-key) > [data-k=absent] { --k: #f08aa4; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > :is(.cal-strip, .cal-key) > [data-k=undertime] { --k: #b3a2f5; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > :is(.cal-strip, .cal-key) > [data-k=halfday] { --k: #f5a46f; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > :is(.cal-strip, .cal-key) > [data-k=leave] { --k: #7cc8ef; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > :is(.cal-strip, .cal-key) > [data-k=holiday] { --k: #fb7185; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-strip > [data-k=rest] { height: 34%; --k: #ffffff2e; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-strip > [data-k=future] { --k: transparent; box-shadow: inset 0 0 0 1px #ffffff38; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-strip > i.is-today { box-shadow: 0 0 0 1.5px #fff, 0 0 12px #ffffff80; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-strip > i.is-today::after {
+    content: ''; position: absolute; left: 50%; bottom: -9px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #fff;
+  }
+  /* the colours named, and "Today" */
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-key {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 4px 0; color: #c7d7f0; font-size: 11.5px; font-weight: 700; line-height: 1.3;
+  }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-key > span { display: inline-flex; align-items: center; gap: 6px; color: inherit; font-size: inherit; white-space: nowrap; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-key > span[data-k]::before { content: ''; width: 8px; height: 8px; border-radius: 3px; background: var(--k); }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-key > .cal-none { color: #9fb2cf; font-weight: 600; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-key > .cal-today {
+    display: inline-flex; flex: none; align-items: center; gap: 7px; width: auto; height: 32px; margin: 0 0 0 auto; padding: 0 13px 0 11px; border: 0; border-radius: 999px;
+    background: #ffffff1f; box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: scale .15s ease, background .2s ease;
+  }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-key > .cal-today::before {
+    content: ''; width: 8px; height: 8px; border-radius: 50%; background: #5eead4; box-shadow: 0 0 0 3px #5eead433;
+  }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-key > .cal-today:active { scale: .94; background: #ffffff33; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-key > .cal-today:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* ----- the days ----- */
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) {
+    --ag-present: #1f9d7c; --ag-late: #d08a10; --ag-absent: #d45c78; --ag-undertime: #7a63e8; --ag-halfday: #e0743a; --ag-leave: #1f93c4;
+    --ag-holiday: #e11d48; --ag-no-work: #64748b; --ag-rest: #94a3b8;
+  }
+  html[data-theme=dark]:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) {
+    --ag-present: #5fd3ad; --ag-late: #f0c16c; --ag-absent: #f08aa4; --ag-undertime: #b3a2f5; --ag-halfday: #f5a46f; --ag-leave: #7cc8ef;
+    --ag-holiday: #fb7185; --ag-no-work: #8e9db4; --ag-rest: #8e9db4;
+  }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-row.tone-halfday { --tone: var(--ag-halfday); }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-halfday { --bar: var(--ag-halfday); }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-list { gap: 10px; margin-top: 14px; }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-row { grid-template-columns: 50px minmax(0, 1fr); gap: 10px; }
+  /* the date tile, tinted in the day's colour */
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-when {
+    min-height: 58px; border-radius: 16px; background: color-mix(in srgb, var(--tone) 12%, var(--att-surface)); box-shadow: none;
+  }
+  html[data-theme=dark]:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-when { background: color-mix(in srgb, var(--tone) 18%, var(--att-surface)); }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-when span { font-size: 10px; letter-spacing: .1em; color: var(--tone); }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-when strong { font-size: 21px; color: var(--att-ink); }
+  /* each entry a white card with its colour edge and a tinted icon */
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-event {
+    min-height: 58px; padding: 10px 12px 10px 14px; border-radius: 16px; background: var(--att-surface);
+    box-shadow: 0 1px 2px #0f1e3d0f, inset 0 0 0 1px #e3e9f2;
+  }
+  html[data-theme=dark]:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-event { box-shadow: inset 0 0 0 1px #ffffff17; }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-event::before { top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--bar); }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-icon { background: color-mix(in srgb, var(--bar) 14%, transparent); color: var(--bar); box-shadow: none; }
+  html[data-theme=dark]:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-icon { background: color-mix(in srgb, var(--bar) 20%, transparent); color: var(--bar); }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) button.agenda-event:active { transform: none; }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-chevron { color: var(--att-muted); }
+  /* holidays: red, a white flag on a red tile (as the computers' red pill with a flag) */
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-holiday:not(.is-holiday-present) {
+    background: color-mix(in srgb, var(--ag-holiday) 6%, var(--att-surface)); box-shadow: 0 1px 2px #0f1e3d0f, inset 0 0 0 1px color-mix(in srgb, var(--ag-holiday) 22%, transparent);
+  }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-holiday .agenda-icon { background: linear-gradient(135deg, #be123c, #e11d48); color: #fff; box-shadow: 0 6px 14px -8px #e11d48; }
+  html[data-theme=dark]:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-holiday .agenda-icon { background: linear-gradient(135deg, #9f1239, #be123c); color: #fff; box-shadow: none; }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-holiday .agenda-icon svg { display: none; }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-holiday .agenda-icon::before {
+    content: ''; width: 17px; height: 17px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h12l-2.5 4.5L17 13H5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h12l-2.5 4.5L17 13H5'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  /* rest days: slimmer and quiet, "No work · Rest day" on one line */
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-row.tone-no-work .agenda-when { min-height: 48px; background: var(--att-soft); }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-row.tone-no-work .agenda-when :is(span, strong) { color: var(--att-muted); }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-row.tone-no-work .agenda-when strong { font-size: 18px; }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-no-work {
+    grid-template-columns: 28px minmax(0, 1fr); gap: 8px; min-height: 48px; padding: 6px 12px; background: var(--att-soft); box-shadow: none;
+  }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-no-work::before { display: none; }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-no-work .agenda-icon { width: 28px; height: 28px; background: none; color: var(--att-muted); }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-no-work .agenda-icon svg { width: 16px; height: 16px; }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-no-work .agenda-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-no-work strong { font-size: 14px; font-weight: 700; color: var(--att-muted); }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-no-work .agenda-sub { padding: 0; border-radius: 0; background: none; color: var(--att-muted); font-size: 12px; font-weight: 600; opacity: .85; }
+  /* days with nothing: a slim, quiet line */
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-row.is-empty .agenda-when { min-height: 46px; background: transparent; box-shadow: inset 0 0 0 1px var(--att-border); }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-row.is-empty .agenda-when span { font-size: 9.5px; color: var(--att-muted); }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-row.is-empty .agenda-when strong { font-size: 17px; color: var(--att-muted); }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-note {
+    min-height: 46px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--att-soft); color: var(--att-muted); font-size: 13px; font-weight: 600;
+  }
+  /* today: a teal tile, its card ringed in teal */
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-row.is-today .agenda-when { background: linear-gradient(150deg, #0f766e, #14b8a6); box-shadow: 0 10px 20px -10px #0d9488; }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-row.is-today .agenda-when :is(span, strong) { color: #fff; }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-row.is-today :is(.agenda-event, .agenda-note) { box-shadow: inset 0 0 0 1.5px #14b8a6, 0 12px 24px -16px #0d9488; }
+  html:root body.employee-attendance-page .attendance-agenda:not(#_):not(#_) .agenda-row.is-today .agenda-note { color: var(--att-ink); }
+}
+@media (max-width: 340px) {
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-strip { gap: 2px; margin-inline: 2px; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-key { gap: 6px 10px; font-size: 11px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) :is(.month-nav-button, .cal-today) { transition: none; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) .month-nav-button:not(:disabled):active { transform: none; }
+  html:root body.employee-attendance-page .calendar-grid > .calendar-header:not(#_):not(#_):not(#_) > .cal-key > .cal-today:active { scale: 1; }
+}
+
+/* ===== Phones: "Recent days" under the Overview's tiles (2026-12-10) =====
+   Owner, with a picture of the phone Overview: "can you maximized the space of the overview in the mobile version is
+   still has a empty space below"; chose "Recent days list": a white card under the tiles - "Recent days" with the dates
+   it covers, the last 5 workdays as rows (the date as a tile in the day's colour, "Today" / "Yesterday" / the weekday, the
+   Time In and Time Out, the status pill, a chevron; today in teal; a missing Time Out in red), and "See calendar" at its
+   foot. attendance-kpi-web.js draws it from the calendar's own records and moves it. Computers do not show it. ===== */
+.ak-recent { display: none; }
+@media (max-width: 700px) {
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) {
+    --r-surface: #fff; --r-line: #e5eaf1; --r-ink: #0f1e3d; --r-muted: #64748b; --r-soft: #f5f7fc;
+    display: grid; gap: 8px; margin: 12px 0 0; padding: 14px 12px 6px; border-radius: 22px;
+    background: var(--r-surface); box-shadow: inset 0 0 0 1px var(--r-line), 0 14px 28px -24px #0f1e3d80;
+  }
+  html[data-theme=dark]:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) { --r-surface: #0f1d3a; --r-line: #22385f; --r-ink: #e7effc; --r-muted: #9fb3d4; --r-soft: #13244a; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px 2px; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-head h3 { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--r-ink); font-size: 15px; font-weight: 800; line-height: 1.3; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-head h3::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 0 3px #14b8a62e; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-range { color: var(--r-muted); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-days { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day {
+    --t: #94a3b8; --w: color-mix(in srgb, var(--t) 82%, #0f1e3d);
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 14px; grid-template-areas: "date name pill arrow" "date times times arrow"; align-items: center; gap: 2px 11px;
+    width: 100%; min-height: 62px; margin: 0; padding: 8px 10px 8px 8px; border: 0; border-radius: 16px; text-align: left; cursor: pointer; font: inherit;
+    background: var(--r-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--r-line) 70%, transparent); color: var(--r-ink); -webkit-tap-highlight-color: transparent;
+  }
+  html[data-theme=dark]:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day { --w: color-mix(in srgb, var(--t) 60%, #ffffff); }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-tone="good"] { --t: #1f9d7c; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-tone="late"] { --t: #d08a10; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-tone="absent"] { --t: #d45c78; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-tone="leave"] { --t: #1f93c4; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-tone="half"] { --t: #e0743a; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-tone="under"] { --t: #7a63e8; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-tone="holiday"] { --t: #e11d48; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-date {
+    grid-area: date; position: relative; display: grid; place-content: center; justify-items: center; width: 44px; height: 46px; overflow: hidden; border-radius: 13px;
+    background: color-mix(in srgb, var(--t) 13%, var(--r-surface));
+  }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-date::before { content: ''; position: absolute; top: 0; left: 8px; right: 8px; height: 3px; border-radius: 0 0 3px 3px; background: var(--t); }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-tone="none"] .akr-date::before { display: none; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-date small { color: var(--w); font-size: 9.5px; font-weight: 800; letter-spacing: .1em; line-height: 1.2; text-transform: uppercase; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-date b { color: var(--r-ink); font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-name { grid-area: name; min-width: 0; overflow: hidden; color: var(--r-ink); font-size: 14.5px; font-weight: 750; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-pill {
+    grid-area: pill; justify-self: end; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--t) 14%, transparent); color: var(--w);
+    font-size: 10.5px; font-weight: 800; line-height: 1.5; white-space: nowrap;
+  }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-times { grid-area: times; min-width: 0; overflow: hidden; color: var(--r-muted); font-size: 12.5px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-missing] .akr-times { color: #d6335a; }
+  html[data-theme=dark]:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-missing] .akr-times { color: #f39bb0; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-arrow {
+    grid-area: arrow; width: 14px; height: 14px; background: var(--r-muted); opacity: .7;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  /* today: the date tile teal with white words, the row ringed in teal */
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-today] { box-shadow: inset 0 0 0 1.5px #14b8a6; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-today] .akr-date { background: linear-gradient(160deg, #14b8a6, #0f766e); }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-today] .akr-date::before { left: 11px; right: 11px; background: #ffffffb3; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-today] .akr-date small { color: #d5f5ef; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-day[data-today] .akr-date b { color: #fff; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-empty { padding: 14px 6px; color: var(--r-muted); font-size: 13px; font-weight: 600; text-align: center; }
+  /* See calendar */
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-more {
+    display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; margin: 0 -2px; border-radius: 12px;
+    color: #0f766e; font-size: 13.5px; font-weight: 800; text-decoration: none; -webkit-tap-highlight-color: transparent;
+  }
+  html[data-theme=dark]:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-more { color: #5eead4; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-more::after {
+    content: ''; width: 14px; height: 14px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-more:active { background: #14b8a614; }
+  html:root body.employee-attendance-page .dashboard > .ak-recent:not(#_):not(#_) .akr-more:focus-visible { outline: 2px solid #14b8a6; outline-offset: 0; }
+}

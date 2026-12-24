@@ -1,0 +1,39 @@
+/* ===== Admin notifications: the employee's profile picture on each notice about them (2026-10-21) =====
+   Owner asked: "in the notification in the admin side can you do on the profile icon of the employee will be see based
+   on that notification", and chose "Photo with a type badge". In the bell's list (computers and phones) a notice about
+   one employee shows their round photo - their initials when they have none - where the icon tile was, with the
+   notice's own icon in a small circle at its corner, in the notice's colour. Notices about no one employee (an
+   announcement, the automatic payroll) keep their icon tile. (app.js notificationPanelHtml draws it; notifications.js
+   sends each notice's person.) ===== */
+body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item .npanel-icon.npanel-person:not(#_) {
+  position: relative; overflow: visible; border-radius: 50%; color: #fff; filter: none;
+  background: linear-gradient(135deg, #2563eb, #0d9488); box-shadow: inset 0 0 0 1px #ffffff26;
+}
+body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item .npanel-person:not(#_) > b {
+  font-size: 14px; font-weight: 800; letter-spacing: .02em; line-height: 1;
+}
+body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item .npanel-person:not(#_) > img {
+  position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #fff;
+}
+body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item .npanel-person:not(#_) .npanel-badge {
+  position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: linear-gradient(140deg, var(--g1, var(--tone)), var(--g2, var(--tone))); color: #fff; font-style: normal;
+  box-shadow: 0 0 0 2px var(--nw-surface, #fff);
+}
+html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item .npanel-person:not(#_) .npanel-badge {
+  background: color-mix(in srgb, var(--g2, var(--tone)) 80%, #000); box-shadow: 0 0 0 2px var(--nw-surface, #172131);
+}
+body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item .npanel-person:not(#_) .npanel-badge svg {
+  width: 11px; height: 11px; stroke-width: 2.4;
+}
+/* computers: the round photo is a little smaller (40px), so a smaller badge that keeps clear of the initials */
+@media (min-width: 701px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item .npanel-person:not(#_) .npanel-badge { right: -3px; bottom: -3px; width: 16px; height: 16px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item .npanel-person:not(#_) .npanel-badge svg { width: 9px; height: 9px; }
+}
+
+/* the employee's name in the notice's text: bold, in the app's purple (owner asked the same day: "highlight the name
+   also of the employee in the notification") */
+body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-text .npanel-name:not(#_) {
+  font-weight: 750; color: var(--nw-brand, var(--np-brand, #0f766e));
+}

@@ -1,0 +1,381 @@
+/* ===== The notifications panel on computers, quiet, with tabs (2026-10-21) =====
+   Owner asked, with a picture of the admin's panel: "redesign the notification on the web", and chose "Quiet list with
+   tabs", for the admin and the employee pages alike. On computers:
+   - the head: "Notifications", a small green dot while the list updates by itself, the "N new" pill and a quiet "Clear
+     all"; no line under the title and no attendance note (the "Live" words stay for screen readers);
+   - tabs All · Unread · each category, the highlight sliding to the chosen one (app.js adds the Unread tab);
+   - rows: the photo or icon, the title with the time on its line, the text under it; a dot marks a notice not seen
+     before this opening; no category label on the row (the tabs say it);
+   - a slim foot with "Mark all read" while anything is unread.
+   Phones keep their panel. ===== */
+#notificationDropdown .npanel-live,
+#notificationDropdown .npanel-foot { display: none; }
+
+@media (min-width: 701px) {
+  /* ----- head ----- */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head:not(#_) {
+    align-items: center; padding: 16px 14px 12px 20px; border: 0; background: var(--nw-surface);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head:not(#_) small,
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-note.is-info:not(#_) { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-live:not(#_) {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; box-shadow: none;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-title:not(#_) { gap: 9px; font-size: 18px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-live:not(#_) {
+    display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #13a27d; box-shadow: 0 0 0 3px #13a27d29;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-live:not(#_) { background: #5fd1a5; box-shadow: 0 0 0 3px #5fd1a524; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-title em:not(#_) {
+    padding: 3px 9px; background: color-mix(in srgb, var(--nw-brand) 12%, transparent); box-shadow: none; color: var(--nw-brand); font-size: 11.5px;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head .notification-clear:not(#_) {
+    height: 30px; padding: 0 10px; border-radius: 10px; background: transparent; box-shadow: none; color: var(--nw-muted);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head .notification-clear:not(#_):hover {
+    background: color-mix(in srgb, var(--nc-rose) 10%, transparent); color: var(--nc-rose);
+  }
+
+  /* ----- tabs: All · Unread · each category ----- */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips:not(#_) {
+    display: flex; flex-wrap: wrap; gap: 4px; padding: 0 16px 12px; border: 0; border-bottom: 1px solid var(--nw-line); background: var(--nw-surface);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-glider:not(#_) {
+    top: 0; height: 30px; border-radius: 10px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nw-brand) 24%, transparent);
+    background: color-mix(in srgb, var(--nw-brand) 11%, var(--nw-surface));
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip:not(#_),
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip:not(#_):is(:hover, :focus, :active) {
+    gap: 6px; height: 30px; padding: 0 11px; border-radius: 10px; background: transparent; box-shadow: none; color: var(--nw-muted); font-size: 12.5px; font-weight: 700;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip:not(#_):hover:not([aria-pressed="true"]) { background: var(--nw-soft); color: var(--nw-ink); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"]:not(#_) {
+    background: color-mix(in srgb, var(--nw-brand) 11%, var(--nw-surface)); color: var(--nw-brand);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips:has(.npanel-glider.is-placed) .npanel-chip[aria-pressed="true"]:not(#_) { background: transparent; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip:not(#_) span {
+    min-width: 0; padding: 0; border-radius: 0; background: none; color: inherit; font-size: 11.5px; font-weight: 750; opacity: .72;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"]:not(#_) span { background: none; color: inherit; opacity: 1; }
+
+  /* ----- rows ----- */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-list:not(#_) { padding: 2px 8px 8px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-group:not(#_) { margin: 12px 12px 4px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:not(#_) {
+    grid-template-columns: 40px minmax(0, 1fr) auto; align-items: start; column-gap: 12px; padding: 12px; border-radius: 14px; background: transparent; box-shadow: none;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:not(#_):hover { background: var(--nw-soft); box-shadow: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:not(#_) .npanel-copy { gap: 2px; padding-top: 1px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:not(#_) .npanel-meta {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 9px; align-self: start; min-width: 0; padding-top: 4px;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:not(#_) .npanel-cat { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:not(#_) .npanel-dot {
+    width: 8px; height: 8px; margin: 0; background: var(--nw-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nw-brand) 16%, transparent);
+  }
+
+  /* ----- foot: "Mark all read" ----- */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-foot:not(#_) {
+    display: flex; flex: none; justify-content: flex-end; padding: 8px 12px; border-top: 1px solid var(--nw-line); background: var(--nw-surface);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-mark-read:not(#_),
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-mark-read:not(#_):is(:hover, :focus, :active) {
+    display: inline-flex; align-items: center; gap: 6px; width: auto; height: 30px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px;
+    background: transparent; box-shadow: none; color: var(--nw-brand); font: inherit; font-size: 12.5px; font-weight: 750; line-height: 1;
+    cursor: pointer; transform: none; outline: none; transition: background-color .15s ease;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-mark-read:not(#_):hover { background: color-mix(in srgb, var(--nw-brand) 10%, transparent); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-mark-read:not(#_):focus-visible { outline: 2px solid var(--nw-brand); outline-offset: 2px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-mark-read:not(#_) svg { flex: none; width: 15px; height: 15px; }
+}
+
+/* ===== The notice window on computers: a gradient header (2026-10-26) =====
+   Owner asked first for "a card with an action button", then: "redesign it make it modern and professional look of
+   it", and chose "Gradient header": a band in the notice category's colour (Attendance and Payroll blue, Leave green,
+   Incidents orange, Late amber, Absent rose, the rest purple) holding a white icon tile, the category and the time as
+   chips, and the title in white; the message on a clean body under it; at the foot, over a thin line, Close and the
+   button to where the notice is acted on, in the band's colours (app.js openNotificationPopup, noticeAction). White
+   words keep at least 4.5:1 on the lighter end of every band. An announcement keeps its poll, and its "Reply to Admin"
+   sits in the foot. Phones keep their window. */
+dialog.notice-window :is(.nw-icon, .nw-chips, .nw-actions) { display: none; }
+@media (min-width: 701px) {
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) {
+    --nw: #0d9488; --nw-a: #12306a; --nw-b: #0f766e;
+    --nw-ink: #0f1e3d; --nw-text: #3d4b63; --nw-muted: #5b6b84; --nw-line: #dde5f0; --nw-surface: #fff; --nw-soft: #f4f7fb;
+    width: min(560px, calc(100vw - 48px)); padding: 0; border: 0; border-radius: 24px; background: var(--nw-surface); color: var(--nw-text);
+    box-shadow: 0 0 0 1px var(--nw-line), 0 40px 90px -30px #061226b3;
+  }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_):is([data-category="Attendance"], [data-category="Payroll"]) { --nw: #2f7fd6; --nw-a: #1b56ad; --nw-b: #2a74cc; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_)[data-category="Leave"] { --nw: #13a27d; --nw-a: #08654d; --nw-b: #0d8063; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_)[data-category="Incidents"] { --nw: #e0632a; --nw-a: #a33d12; --nw-b: #c2511d; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_)[data-category="Late"] { --nw: #d98a16; --nw-a: #8a5200; --nw-b: #a8680a; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_)[data-category="Absent"] { --nw: #e04468; --nw-a: #b3264a; --nw-b: #c93a5e; }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) {
+    --nw-ink: #eef3ff; --nw-text: #c9d6ea; --nw-muted: #8fa3c0; --nw-line: #1c2e52; --nw-surface: #0f1d3a; --nw-soft: #13244a;
+    box-shadow: 0 0 0 1px var(--nw-line), 0 40px 90px -30px #000000cc;
+  }
+
+  /* the band: the icon tile, the chips and the title in white (the × keeps its usual corner, close-buttons.css, with 76px
+     kept free beside it) */
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-head {
+    position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: start; column-gap: 16px;
+    margin: 0; padding: 24px 76px 26px 26px; border: 0; background: linear-gradient(125deg, var(--nw-a), var(--nw-b)); color: #fff;
+  }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-head::before {
+    content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(80% 140% at 100% 0, #ffffff24, transparent 60%); pointer-events: none;
+  }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-head::after {
+    content: ""; position: absolute; z-index: -1; top: -120px; right: -70px; width: 270px; height: 270px; box-sizing: border-box;
+    border: 42px solid #ffffff12; border-radius: 50%; pointer-events: none;
+  }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-icon {
+    display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: #ffffff26;
+    box-shadow: inset 0 0 0 1px #ffffff3d, 0 10px 22px -12px #0a183480; color: #fff;
+  }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-icon svg { width: 26px; height: 26px; stroke-width: 1.8; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-head > div { display: grid; gap: 10px; min-width: 0; padding-top: 1px; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-head small { display: none; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) :is(.nw-cat, .nw-when) {
+    display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; white-space: nowrap;
+    background: #0a18342e; box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff;
+  }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-cat { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-when { font-size: 12px; font-weight: 650; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-head h3 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.28; letter-spacing: -.02em; color: #fff; overflow-wrap: anywhere; text-wrap: balance; }
+
+  /* the message, on a clean body */
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-content { display: grid; gap: 18px; padding: 24px 28px 24px; background: none; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-fields { display: none; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-reason { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-reason h4 { display: none; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-reason p { margin: 0; font-size: 15.5px; font-weight: 500; line-height: 1.7; color: var(--nw-text); }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) :is(.announcement-detail-actions, #notificationPopupReplyContainer, #notificationPopupReplyMessage):empty { display: none; }
+
+  /* the foot: Close, and the button to where the notice is acted on (or Reply to Admin), in the band's colours */
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; margin: 0; padding-top: 18px; border-top: 1px solid var(--nw-line); }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-actions :is(.nw-close, .nw-go, #notificationPopupReplyBtn) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: 44px; margin: 0; padding: 0 18px; border: 0; border-radius: 12px;
+    font-size: 14px; font-weight: 750; line-height: 1; text-decoration: none; cursor: pointer; transform: none;
+    transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease, filter .15s ease;
+  }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-actions .nw-close { background: var(--nw-soft); box-shadow: inset 0 0 0 1px var(--nw-line); color: var(--nw-ink); }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-actions .nw-close:hover { background: color-mix(in srgb, var(--nw) 9%, var(--nw-soft)); }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-actions :is(.nw-go, #notificationPopupReplyBtn) { background: linear-gradient(125deg, var(--nw-a), var(--nw-b)); box-shadow: 0 12px 22px -14px var(--nw-a); color: #fff; }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-actions :is(.nw-go, #notificationPopupReplyBtn) { box-shadow: none; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-actions :is(.nw-go, #notificationPopupReplyBtn):hover { transform: translateY(-1px); filter: brightness(1.06); }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-actions :is(.nw-close, .nw-go, #notificationPopupReplyBtn):active { transform: scale(.98); }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-actions :is(.nw-close, .nw-go, #notificationPopupReplyBtn):focus-visible { outline: 2px solid var(--nw); outline-offset: 2px; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-go svg { flex: none; width: 16px; height: 16px; transition: transform .15s ease; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-go:hover svg { transform: translateX(2px); }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-actions :is(.nw-close, .nw-go, #notificationPopupReplyBtn)[hidden] { display: none; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-actions :is(.nw-close, .nw-go, #notificationPopupReplyBtn), html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-go svg { transition: none; }
+}
+
+/* ===== A leave notice's details: a date tile + summary (2026-10-26) =====
+   Owner asked, with a picture of "Vacation Leave · 2026-10-23 to 2026-10-23 · Pending": "can you redesign this part",
+   and chose "Date tile + summary": a calendar-page date tile (the month on a band of the notice's colours, the day big),
+   the type as its coloured badge with its icon (the Leave history's colours), the status as a pill (Pending amber,
+   Approved green, Rejected red), the dates in words with the days, and the admin's reply as a quote (app.js
+   noticeLeave; the server sends the parts). The line of text stays for phones. */
+dialog.notice-window .nw-leave { display: none; }
+@media (min-width: 701px) {
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-content:has(.nw-leave) .leave-dialog-reason { display: none; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-leave { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 16px; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-tile {
+    display: grid; grid-template-rows: 22px 1fr; width: 64px; height: 70px; overflow: hidden; border-radius: 14px; text-align: center;
+    background: var(--nw-surface); box-shadow: 0 0 0 1px var(--nw-line), 0 8px 18px -12px #0a183459;
+  }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-tile { background: var(--nw-soft); box-shadow: 0 0 0 1px var(--nw-line); }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-tile b { display: grid; place-items: center; background: linear-gradient(125deg, var(--nw-a), var(--nw-b)); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-tile strong { display: grid; place-items: center; font-size: 26px; font-weight: 800; line-height: 1; color: var(--nw-ink); font-variant-numeric: tabular-nums; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-leave-main { display: grid; gap: 8px; min-width: 0; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-leave-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type {
+    --ltb: #475569; --ltb-bg: #f1f5f9;
+    display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; height: 30px; padding: 0 13px 0 10px; border-radius: 999px;
+    background: var(--ltb-bg); color: var(--ltb); font-size: 14px; font-weight: 750;
+  }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type svg { flex: none; width: 16px; height: 16px; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type[data-leave-type=sick] { --ltb: #be123c; --ltb-bg: #ffe4e6; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type[data-leave-type=vacation] { --ltb: #1d4ed8; --ltb-bg: #dbeafe; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type[data-leave-type=emergency] { --ltb: #c2410c; --ltb-bg: #ffedd5; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type[data-leave-type=family] { --ltb: #0f766e; --ltb-bg: #ccfbf1; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type[data-leave-type=halfday] { --ltb: #4338ca; --ltb-bg: #e0e7ff; }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type { --ltb: #cbd5e1; --ltb-bg: #26344a; }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type[data-leave-type=sick] { --ltb: #fda4af; --ltb-bg: #4c1d2a; }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type[data-leave-type=vacation] { --ltb: #93c5fd; --ltb-bg: #1e3355; }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type[data-leave-type=emergency] { --ltb: #fdba74; --ltb-bg: #4a2a14; }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type[data-leave-type=family] { --ltb: #5eead4; --ltb-bg: #123b38; }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-type[data-leave-type=halfday] { --ltb: #a5b4fc; --ltb-bg: #272b5a; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-status {
+    --st: #9a5d00; --st-bg: #fff3dc;
+    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border-radius: 999px; white-space: nowrap;
+    background: var(--st-bg); color: var(--st); font-size: 12.5px; font-weight: 800;
+  }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-leave[data-status="approved"] .nw-status { --st: #0b7a5e; --st-bg: #dcf5ec; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-leave[data-status="rejected"] .nw-status { --st: #c42a4f; --st-bg: #ffe4ea; }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-status { --st: #f0c16c; --st-bg: #443b28; }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-leave[data-status="approved"] .nw-status { --st: #5fd1a5; --st-bg: #1d3d33; }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-leave[data-status="rejected"] .nw-status { --st: #f58ea6; --st-bg: #4a2532; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-leave-when { font-size: 15px; font-weight: 650; line-height: 1.4; color: var(--nw-ink); }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-reply {
+    grid-column: 1 / -1; display: grid; gap: 4px; padding: 12px 16px; border-radius: 14px;
+    background: var(--nw-soft); box-shadow: inset 3px 0 0 var(--nw), inset 0 0 0 1px var(--nw-line);
+  }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-reply span { font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--nw-muted); }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-reply p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--nw-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+/* ===== The notice window's header without the category and the time (2026-10-26) =====
+   Owner asked, with a picture of "LEAVE · Thu, Oct 22, 2:38 PM" over the title: "removed the leave and the thu, oct
+   22, 2:38 pm when clicking the notification row". The chips go (every kind of notice); the icon tile and the title
+   stay, the title level with the icon. */
+@media (min-width: 701px) {
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .nw-chips { display: none; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-head { align-items: center; }
+  html:root body dialog.leave-request-dialog.notice-window:not(#_):not(#_) .leave-dialog-head > div { gap: 0; padding-top: 0; }
+}
+
+/* ===== Computers: the filters = the same ICON TILES as phones (owner 2026-11-10: "what i mean on the web version of it, both
+   employee and admin panel"). The tabs All · Unread · each group gave way: every group is a tile - its side-menu icon, a big
+   count, its name - in its own colour; nothing chosen = everything, a click on the chosen tile shows everything again. A fixed
+   set per person (app.js BASE_GROUPS), so after "Clear all" the tiles stay, at 0. The dots still mark what is new and "Mark all
+   read" stays at the foot. 4 tiles = one row (employee), 6 = two rows of 3 (admin). ===== */
+@media (min-width: 701px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 2px 16px 14px; overflow: visible;
+    border: 0; border-bottom: 1px solid var(--nw-line); border-radius: 0; background: var(--nw-surface); box-shadow: none;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-glider { display: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip:is(:hover, :focus, :active) {
+    --g1: #0d9488; --g2: #0f766e;
+    position: relative; flex: 1 1 0; min-width: calc((100% - 16px) / 3); height: auto; box-sizing: border-box;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ico count" "name name"; align-items: center; gap: 8px 6px;
+    margin: 0; padding: 10px 11px; border: 0; border-radius: 14px; text-align: left; white-space: normal;
+    background: var(--nw-soft); box-shadow: inset 0 0 0 1px var(--nw-line); color: var(--nw-ink); font: inherit; cursor: pointer;
+    transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s ease;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles[data-tiles="4"] .npanel-chip { min-width: calc((100% - 24px) / 4); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="attendance"] { --g1: #4c98fa; --g2: #2f6fe0; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="leave"] { --g1: #2cc08a; --g2: #139870; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="late"] { --g1: #f8bd4f; --g2: #e08a1e; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="absent"] { --g1: #f5728c; --g2: #d9466a; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="incidents"] { --g1: #f78a5f; --g2: #e0553a; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="security"] { --g1: #f87171; --g2: #d63a3a; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="announcements"] { --g1: #14b8a6; --g2: #0d9488; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="messages"] { --g1: #b085f5; --g2: #7c5ce6; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip:hover:not([aria-pressed="true"]) { transform: translateY(-1px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g2) 40%, var(--nw-line)), 0 8px 16px -12px var(--g2); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip-ico {
+    grid-area: ico; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px;
+    background: color-mix(in srgb, var(--g2) 14%, transparent); color: var(--g2);
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip-ico { background: color-mix(in srgb, var(--g1) 20%, transparent); color: var(--g1); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip-ico svg { width: 17px; height: 17px; stroke-width: 2; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip > span {
+    grid-area: count; justify-self: end; display: block; min-width: 0; height: auto; margin: 0; padding: 0; border-radius: 0; background: none; opacity: 1;
+    color: var(--nw-ink); font-size: 20px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip.is-zero:not([aria-pressed="true"]) > span { color: var(--nw-muted); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip-name {
+    grid-area: name; min-width: 0; overflow: hidden; white-space: normal; overflow-wrap: normal; hyphens: manual;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    color: var(--nw-muted); font-size: 12px; font-weight: 700; letter-spacing: -.005em; line-height: 1.2;
+  }
+  /* the chosen tile: filled with its colour, lifted */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] { background: linear-gradient(140deg, var(--g1), var(--g2)); box-shadow: 0 12px 22px -14px var(--g2); color: #fff; transform: translateY(-2px); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] .npanel-chip-ico { background: #ffffff2e; color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] :is(.npanel-chip-name, span) { color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip:active { transform: scale(.97); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip:focus-visible { outline: 2px solid var(--nw-brand); outline-offset: 2px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip.is-picked { animation: npanel-tile-pop-web .34s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes npanel-tile-pop-web { 0% { transform: scale(.93); } 55% { transform: translateY(-3px) scale(1.035); } 100% { transform: translateY(-2px); } }
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip { transition: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip.is-picked { animation: none; }
+}
+/* ===== Computers: navy head + number cards (owner 2026-12-07, a picture of the admin's panel: "this one as well"; chose
+   "Navy head + number cards", for the admin and the employee panel alike) =====
+   - the head is a navy bar like the windows: "Notifications", the green dot, "N new" and Clear all in white;
+   - the group tiles are the Overview's number cards: a white card on a soft band, its name on top, its colour's icon tile
+     on the right, a big number at the foot (faint at 0); the chosen card a ring in its colour, not filled. Cards in a row
+     are one height, so their numbers line up when "Announcements" takes two lines; an employee's 4 cards sit 2 by 2 (one
+     row of 4 left no room for the names beside the icon);
+   - the list and the empty message as they were; "Mark all read" teal. Phones keep their panel. ===== */
+@media (min-width: 701px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) {
+    --nb-thin: color-mix(in srgb, var(--nw-muted) 22%, var(--nw-line));
+    --nb-navy: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    --nb-faint: #a0abbd;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) {
+    --nb-navy: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+    --nb-faint: #52668a;
+  }
+
+  /* ----- the navy head ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head {
+    padding: 16px 14px 16px 20px; border: 0; background: var(--nb-navy); box-shadow: none;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-title { color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-live { background: #34d399; box-shadow: 0 0 0 3px #34d39933; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-title em { background: #ffffff1f; box-shadow: inset 0 0 0 1px #ffffff29; color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear:is(:focus, :active) { background: transparent; box-shadow: none; color: #c9d6ea; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear:hover { background: #ffffff1f; color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* ----- the number cards, on a soft band ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles {
+    gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--nb-thin); background: var(--nw-soft);
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip:is(:hover, :focus, :active, [aria-pressed="true"]) {
+    min-width: calc((100% - 20px) / 3);
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; grid-template-areas: "name ico" "count count"; align-items: start; gap: 10px 8px;
+    padding: 12px 12px 12px 14px; border-radius: 16px; background: var(--nw-surface); color: var(--nw-ink);
+    box-shadow: inset 0 0 0 1px var(--nb-thin), 0 1px 2px #0f1e3d0a; transform: none;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles[data-tiles="4"] .npanel-chip { min-width: calc((100% - 10px) / 2); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip:hover:not([aria-pressed="true"]) {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g2) 45%, var(--nw-line)), 0 1px 2px #0f1e3d0a; transform: none;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--g2) 55%, transparent), 0 14px 30px -22px var(--g2);
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip:is(:hover, :focus, :active) { box-shadow: inset 0 0 0 1px var(--nb-thin); }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip:hover:not([aria-pressed="true"]) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g1) 45%, var(--nw-line)); }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--g1) 60%, transparent); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip .npanel-chip-ico,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] .npanel-chip-ico {
+    width: 32px; height: 32px; margin: -2px -2px 0 0; border-radius: 10px; background: color-mix(in srgb, var(--g2) 14%, transparent); color: var(--g2);
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip .npanel-chip-ico,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] .npanel-chip-ico { background: color-mix(in srgb, var(--g1) 20%, transparent); color: var(--g1); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip .npanel-chip-name,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] .npanel-chip-name {
+    align-self: center; color: var(--nw-muted); font-size: 12px; font-weight: 700;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip > span,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] > span {
+    justify-self: start; align-self: end; color: var(--nw-ink); font-size: 26px; font-weight: 800; letter-spacing: -.03em;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip.is-zero:not([aria-pressed="true"]) > span { color: var(--nb-faint); }
+
+  /* ----- "Mark all read" teal ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-mark-read,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-mark-read:is(:hover, :focus, :active) {
+    height: 34px; padding: 0 14px; border-radius: 11px; background: linear-gradient(135deg, #0f766e, #0d9488); box-shadow: 0 10px 22px -12px #0d9488; color: #fff;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-mark-read,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-mark-read:is(:hover, :focus, :active) { box-shadow: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-mark-read:hover { filter: brightness(1.06); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-mark-read:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+}

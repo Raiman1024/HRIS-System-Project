@@ -1,0 +1,240 @@
+/* Phones: the announcement details sheet, redesigned —
+   a gradient header (badge, title, audience + date chips), the message as plain readable text,
+   a poll card whose options fill up like result bars after voting, replies as chat bubbles,
+   and the reply button pinned at the bottom. Desktop keeps its layout. */
+.employee-message-date { display: none; }
+
+@media (max-width: 600px) {
+  html body.employee-announcements-page .announcement-detail-content {
+    --as-ink: #0f1e3d; --as-text: #3d4b63; --as-muted: #64748b; --as-border: #e5eaf1; --as-surface: #fff; --as-soft: #f4f7fb;
+    --as-brand: #0f766e; --as-grad: linear-gradient(115deg, #2563eb, #0d9488);
+    gap: 16px; background: var(--as-surface);
+  }
+  html[data-theme=dark] body.employee-announcements-page .announcement-detail-content {
+    --as-ink: #eef3ff; --as-text: #d3deee; --as-muted: #8fa3c0; --as-border: #1c2e52; --as-surface: #0f1d3a; --as-soft: #1c2e52;
+    --as-brand: #2dd4bf; --as-grad: linear-gradient(115deg, #1d4ed8, #0f766e);
+  }
+
+  /* ----- Header ----- */
+  html body.employee-announcements-page .announcement-detail-content .employee-message-heading {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+    padding: 30px 56px 20px 18px; border: 0; border-bottom: 1px solid var(--as-border);
+    background: radial-gradient(at 100% 0, #d5f3ee 0, transparent 55%), linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #eef5ff 100%);
+  }
+  html[data-theme=dark] body.employee-announcements-page .announcement-detail-content .employee-message-heading {
+    background: radial-gradient(at 100% 0, #0f3346 0, transparent 55%), linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%);
+  }
+  html body.employee-announcements-page .employee-message-heading .employee-message-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 0; border-radius: 999px;
+    background: var(--as-grad); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .12em;
+    box-shadow: 0 6px 14px -8px #0f766e;
+  }
+  html body.employee-announcements-page .employee-message-heading h3 {
+    margin: 12px 0 12px; font-size: 25px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; color: var(--as-ink); overflow-wrap: anywhere;
+  }
+  html body.employee-announcements-page .employee-message-heading :is(.employee-message-audience, .employee-message-date) {
+    display: inline-flex; align-items: center; gap: 6px; margin: 0 6px 6px 0; padding: 5px 10px; border-radius: 999px;
+    background: #ffffffa6; box-shadow: inset 0 0 0 1px #0d94881f; color: var(--as-text); font-size: 12px; font-weight: 600;
+  }
+  html[data-theme=dark] body.employee-announcements-page .employee-message-heading :is(.employee-message-audience, .employee-message-date) {
+    background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff14;
+  }
+  html body.employee-announcements-page .employee-message-heading .employee-message-audience::before {
+    content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--as-grad);
+  }
+  html body.employee-announcements-page .employee-message-heading .employee-message-date svg { width: 13px; height: 13px; color: var(--as-brand); }
+  /* The chips sit side by side */
+  html body.employee-announcements-page .employee-message-heading { flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
+  html body.employee-announcements-page .employee-message-heading > :is(.employee-message-badge, h3) { flex-basis: 100%; }
+  html body.employee-announcements-page .employee-message-heading > .employee-message-badge { flex-basis: auto; margin-right: 100%; }
+  /* The date lives in the header now */
+  html body.employee-announcements-page .announcement-detail-content .announcement-detail-meta:has(+ *),
+  html body.employee-announcements-page .announcement-detail-content .announcement-detail-meta { display: none; }
+
+  /* ----- Message: plain, readable text ----- */
+  html body.employee-announcements-page .announcement-detail-content .employee-message-body {
+    margin: 4px 2px 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  html body.employee-announcements-page .employee-message-body h4 { display: none; }
+  html body.employee-announcements-page .employee-message-body p { margin: 0; font-size: 16px; line-height: 1.7; color: var(--as-text); white-space: pre-line; overflow-wrap: anywhere; }
+
+  /* ----- Poll ----- */
+  html body.employee-announcements-page .announcement-detail-content .announcement-poll-vote {
+    display: grid; gap: 10px; padding: 16px; border: 1px solid var(--as-border); border-radius: 20px;
+    background: linear-gradient(160deg, color-mix(in srgb, #0d9488 7%, var(--as-surface)), var(--as-surface) 70%); box-shadow: none;
+  }
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-prompt {
+    display: flex; align-items: center; gap: 10px; margin: 0; font-size: 16px; font-weight: 750; letter-spacing: -.01em; color: var(--as-ink);
+  }
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-prompt::before {
+    content: ''; flex: none; width: 30px; height: 30px; border-radius: 10px; background: var(--as-grad);
+    -webkit-mask: none; box-shadow: 0 6px 14px -8px #0f766e;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 20V11M12 20V5M18 20v-6'/%3E%3C/svg%3E"), var(--as-grad);
+    background-size: 16px 16px, auto; background-position: center; background-repeat: no-repeat;
+  }
+  html body.employee-announcements-page .announcement-poll-vote .employee-poll-hint { margin: -4px 0 4px 40px; font-size: 12.5px; line-height: 1.4; color: var(--as-muted); }
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-choices { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-choice {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; min-height: 50px; margin: 0; padding: 0 14px; box-sizing: border-box;
+    border: 1px solid var(--as-border); border-radius: 14px; background: var(--as-surface); box-shadow: none;
+    font: inherit; font-size: 14.5px; font-weight: 650; color: var(--as-ink); text-align: left; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: border-color .2s ease, transform .15s ease;
+  }
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-choice::before {
+    content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--pct, 0%);
+    background: color-mix(in srgb, #0d9488 12%, transparent); transition: width .6s cubic-bezier(.2, .8, .2, 1);
+  }
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-choice.is-selected {
+    border-color: color-mix(in srgb, #0d9488 60%, transparent); box-shadow: 0 8px 20px -14px #0f766e;
+  }
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-choice.is-selected::before { background: color-mix(in srgb, #0d9488 24%, transparent); }
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-choice.is-selected::after {
+    content: '✓'; order: -1; display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin-right: -2px; border-radius: 50%;
+    background: var(--as-grad); color: #fff; font-size: 11px; font-weight: 900;
+  }
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-choice:active { transform: scale(.985); }
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-choice:focus:not(:focus-visible) { outline: none; }
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-choice-tally {
+    margin-left: auto; font-size: 12.5px; font-weight: 750; color: var(--as-brand); font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-status { margin: 2px 0 0; font-size: 12.5px; color: var(--as-muted); }
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-status:empty { display: none; }
+
+  /* ----- Replies: a label with a count, then chat bubbles ----- */
+  html body.employee-announcements-page .announcement-detail-content .employee-replies-heading {
+    display: flex; align-items: center; gap: 8px; margin: 4px 0 -4px; padding-top: 16px; border-top: 1px solid var(--as-border);
+    font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--as-muted);
+  }
+  html body.employee-announcements-page .employee-replies-heading[data-count]:not([data-count="0"])::after {
+    content: attr(data-count); padding: 1px 8px; border-radius: 999px; background: var(--as-grad); color: #fff; font-size: 11px; letter-spacing: 0;
+  }
+  html body.employee-announcements-page .announcement-detail-content .admin-announcement-reply {
+    display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: 10px;
+    margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
+  }
+  html body.employee-announcements-page .announcement-detail-content .admin-announcement-reply-avatar {
+    width: 36px; height: 36px; min-width: 36px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--as-surface), 0 0 0 3.5px #14b8a666;
+  }
+  html body.employee-announcements-page .announcement-detail-content .admin-announcement-reply-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  html body.employee-announcements-page .announcement-detail-content .admin-announcement-reply-body {
+    padding: 10px 14px 12px; border-radius: 4px 18px 18px 18px; background: var(--as-soft); box-shadow: inset 0 0 0 1px var(--as-border);
+  }
+  html body.employee-announcements-page .announcement-detail-content .admin-announcement-reply-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  html body.employee-announcements-page .announcement-detail-content .admin-announcement-reply-head strong { font-size: 13.5px; font-weight: 750; color: var(--as-ink); }
+  html body.employee-announcements-page .announcement-detail-content .admin-announcement-reply-time { font-size: 11px; font-weight: 500; color: var(--as-muted); white-space: nowrap; }
+  html body.employee-announcements-page .announcement-detail-content .admin-announcement-reply-body p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--as-text); }
+
+  /* ----- Pinned reply button with a pencil ----- */
+  html body.employee-announcements-page .announcement-detail-content .announcement-detail-actions {
+    background: linear-gradient(to top, var(--as-surface) 78%, transparent);
+  }
+  html body.employee-announcements-page .announcement-detail-actions .primary-button {
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border: 0; border-radius: 16px;
+    background: var(--as-grad); color: #fff; font-size: 15px; font-weight: 750; box-shadow: 0 10px 22px -12px #0f766e;
+  }
+  html body.employee-announcements-page .announcement-detail-actions .primary-button::before {
+    content: ''; width: 17px; height: 17px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.employee-announcements-page .announcement-detail-actions .primary-button:active { transform: scale(.98); }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+  html body.employee-announcements-page .announcement-poll-vote .announcement-poll-choice::before { transition: none; }
+}
+
+/* ===== Phones: the reply sheet — gradient header with an "Re:" chip, quick replies, a composer card
+   (privacy note + character count) and a send button with an icon. Desktop keeps its dialog. ===== */
+.announcement-response-dialog :is(.response-quick, .response-meta) { display: none; }
+@media (max-width: 600px) {
+  html body .announcement-response-dialog {
+    --rs-ink: #0f1e3d; --rs-text: #3d4b63; --rs-muted: #64748b; --rs-border: #dde5f0; --rs-surface: #fff; --rs-soft: #f4f7fb;
+    --rs-brand: #0f766e; --rs-grad: linear-gradient(115deg, #2563eb, #0d9488);
+    background: var(--rs-surface); border: 0; box-shadow: 0 -20px 50px -18px #06122680;
+  }
+  html[data-theme=dark] body .announcement-response-dialog {
+    --rs-ink: #eef3ff; --rs-text: #d3deee; --rs-muted: #8fa3c0; --rs-border: #1c2e52; --rs-surface: #0f1d3a; --rs-soft: #1c2e52;
+    --rs-brand: #2dd4bf; --rs-grad: linear-gradient(115deg, #1d4ed8, #0f766e);
+  }
+  html body .announcement-response-dialog::backdrop { background: #06122680; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+
+  /* Header */
+  html body .announcement-response-dialog header {
+    padding: 30px 18px 18px; border-bottom: 1px solid var(--rs-border);
+    background: radial-gradient(at 100% 0, #d5f3ee 0, transparent 55%), linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #eef5ff 100%);
+  }
+  html[data-theme=dark] body .announcement-response-dialog header {
+    background: radial-gradient(at 100% 0, #0f3346 0, transparent 55%), linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%);
+  }
+  html body .announcement-response-dialog .response-eyebrow {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px;
+    background: var(--rs-grad); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .12em; box-shadow: 0 6px 14px -8px #0f766e;
+  }
+  html body .announcement-response-dialog .response-eyebrow::before {
+    content: ''; width: 13px; height: 13px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body .announcement-response-dialog h3 { margin: 12px 0 10px; font-size: 24px; font-weight: 800; letter-spacing: -.03em; color: var(--rs-ink); }
+  html body .announcement-response-dialog .response-context {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%; box-sizing: border-box; padding: 5px 11px; border-radius: 999px;
+    background: #ffffffa6; box-shadow: inset 0 0 0 1px #0d94881f; color: var(--rs-text); font-size: 12.5px; font-weight: 650;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html[data-theme=dark] body .announcement-response-dialog .response-context { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff14; }
+  html body .announcement-response-dialog .response-context::before { content: 'Re:'; font-weight: 800; color: var(--rs-brand); }
+
+  /* Form */
+  html body .announcement-response-dialog form { display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 0; }
+  html body .announcement-response-dialog form > label { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--rs-muted); }
+  html body .announcement-response-dialog .response-quick { display: flex; gap: 8px; margin: 0 -18px; padding: 0 18px 2px; overflow-x: auto; scrollbar-width: none; }
+  html body .announcement-response-dialog .response-quick::-webkit-scrollbar { display: none; }
+  html body .announcement-response-dialog .response-quick button {
+    flex: none; width: auto; min-height: 34px; margin: 0; padding: 0 13px; border: 1px solid color-mix(in srgb, #0d9488 28%, var(--rs-border));
+    border-radius: 999px; background: color-mix(in srgb, #0d9488 8%, var(--rs-surface)); box-shadow: none;
+    font: inherit; font-size: 13px; font-weight: 650; color: var(--rs-brand); white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: transform .15s ease, background-color .15s ease;
+  }
+  html body .announcement-response-dialog .response-quick button:active { transform: scale(.95); background: color-mix(in srgb, #0d9488 16%, var(--rs-surface)); }
+  html body .announcement-response-dialog .response-quick button:focus:not(:focus-visible) { outline: none; }
+
+  /* Composer card: the field, then a privacy note and a live character count */
+  html body .announcement-response-dialog .response-composer {
+    display: grid; border: 1.5px solid var(--rs-border); border-radius: 20px; background: var(--rs-soft); overflow: hidden;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  html body .announcement-response-dialog .response-composer:focus-within {
+    border-color: color-mix(in srgb, #0d9488 65%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, #0d9488 14%, transparent);
+  }
+  html body .announcement-response-dialog .response-composer textarea {
+    min-height: 140px; max-height: 36dvh; margin: 0; padding: 14px 16px 8px; border: 0; border-radius: 0; outline: none; box-shadow: none;
+    background: transparent; color: var(--rs-ink); font-size: 16px; line-height: 1.55; resize: none;
+  }
+  html body .announcement-response-dialog .response-composer textarea:focus { outline: none; box-shadow: none; }
+  html body .announcement-response-dialog .response-composer textarea::placeholder { color: var(--rs-muted); opacity: .8; }
+  html body .announcement-response-dialog .response-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px 10px;
+    border-top: 1px dashed var(--rs-border); font-size: 11.5px; font-weight: 600; color: var(--rs-muted);
+  }
+  html body .announcement-response-dialog .response-private { display: inline-flex; align-items: center; gap: 6px; }
+  html body .announcement-response-dialog .response-private svg { width: 13px; height: 13px; color: var(--rs-brand); }
+  html body .announcement-response-dialog .response-count { font-variant-numeric: tabular-nums; }
+  html body .announcement-response-dialog .response-status:empty { display: none; }
+  html body .announcement-response-dialog .response-status { margin: 0; font-size: 12.5px; color: #c4546e; }
+
+  /* Footer: the note moved into the composer; the send button gets an icon */
+  html body .announcement-response-dialog footer { margin-top: 4px; background: linear-gradient(to top, var(--rs-surface) 80%, transparent); }
+  html body .announcement-response-dialog footer > span { display: none; }
+  html body .announcement-response-dialog [type=submit] {
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border: 0; border-radius: 16px;
+    background: var(--rs-grad); color: #fff; font-size: 15px; font-weight: 750; box-shadow: 0 10px 22px -12px #0f766e;
+  }
+  html body .announcement-response-dialog [type=submit]::before {
+    content: ''; width: 17px; height: 17px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 2 11 13'/%3E%3Cpath d='M22 2 15 22l-4-9-9-4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body .announcement-response-dialog [type=submit]:active { transform: scale(.98); }
+  html body .announcement-response-dialog [type=submit]:disabled { opacity: .7; }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+  html body .announcement-response-dialog :is(.response-quick button, .response-composer) { transition: none; }
+}

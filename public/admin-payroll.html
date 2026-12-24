@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="/auth-guard.js?v=same-person-1"></script>
+    <link rel="stylesheet" href="/page-switch.css?v=2" /><script src="/page-switch.js?v=2"></script><link rel="stylesheet" href="/admin-page-switch.css?v=ui-1103" /><script src="/admin-page-switch.js?v=ui-1103"></script>
+    <title>HRIS</title><link rel="icon" type="image/png" href="/favicon.png?v=teal-1" /><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=teal-1" />
+    <link rel="stylesheet" href="/page-hero.css?v=blocks-2" /><link rel="stylesheet" href="/blocks-picture.css?v=no-satpay-1" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js?v=instant-switch-1"></script>
+    <link rel="stylesheet" href="/theme.css?v=look-3" />
+    <link rel="stylesheet" href="/close-buttons.css" />
+
+    <style>
+      .payroll-page-heading { align-items: flex-start; flex-wrap: wrap; gap: 1.5rem; }
+      .payroll-employee-list { display: flex; flex-direction: column; gap: 0.75rem; margin: 0 1.5rem 2rem; }
+      .payroll-employee-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        padding: 1rem 1.25rem; background: #fff; border: 1px solid #e5e9f2; border-radius: 12px;
+      }
+      .payroll-employee-identity { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
+      .payroll-employee-avatar {
+        width: 42px; height: 42px; border-radius: 50%; background: #dbeafe; color: #1d4ed8;
+        display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 800; flex-shrink: 0;
+      }
+      .payroll-employee-name { font-size: 0.92rem; font-weight: 700; color: #17253b; }
+      .payroll-employee-meta { font-size: 0.8rem; color: #8492a6; margin-top: 0.15rem; }
+      .payroll-manage-btn {
+        flex-shrink: 0; padding: 0.55rem 1rem; font-size: 0.82rem; font-weight: 700;
+        background: #eff6ff; color: #2563eb; border: 1px solid #dbeafe; border-radius: 8px; box-shadow: none;
+      }
+      .payroll-manage-btn:hover { background: #dbeafe; }
+      .payroll-empty { margin: 0 1.5rem; padding: 2rem; text-align: center; color: #94a3b8; border: 1px dashed #e2e8f0; border-radius: 12px; }
+      #payrollManageDialog .payroll-schedule-heading { margin-top: 0; padding: 24px 26px 0; }
+      #payrollManageDialog .payroll-periods { padding: 0 26px 26px; }
+      #payrollManageDialog .payroll-calendar-note { margin: 0 26px 26px; }
+    </style>
+
+    <link rel="stylesheet" href="/payroll-directory.css" />
+    <link rel="stylesheet" href="/employee-mobile-header.css?v=look-3" />
+    <link rel="stylesheet" href="/topbar.css?v=no-box-1" />
+    <link rel="stylesheet" href="/payslip-editor.css?v=5" />
+    <link rel="stylesheet" href="/admin-payroll.css?v=look-1" /><link rel="stylesheet" href="/payslip-view-edit.css?v=look-1" /><link rel="stylesheet" href="/payslip-save-motion.css?v=1" /><link rel="stylesheet" href="/meal-per-day.css?v=1" />
+    <link rel="stylesheet" href="/payslip-logo.css?v=hris-1" />
+    <link rel="stylesheet" href="/payslip-print.css?v=navy-1" />
+    <link rel="stylesheet" href="/payslip-records.css?v=navy-1" />
+    <link rel="stylesheet" href="/thirteenth-month.css?v=navy-3" />
+    <script src="/work-schedule.js?v=no-satpay-3"></script><script src="/work-schedule-changes.js"></script>
+    <link rel="stylesheet" href="/kpi-cards.css?v=no-satpay-1" />
+    <link rel="stylesheet" href="/payroll-table.css?v=hired-1" />
+    <link rel="stylesheet" href="/pay-schedule.css?v=navy-1" /><link rel="stylesheet" href="/pay-schedule-phone.css?v=look-1" /><link rel="stylesheet" href="/edit-cutoff-phone.css?v=look-1" />
+    <link rel="stylesheet" href="/pay-setup-list.css?v=no-satpay-1" /><link rel="stylesheet" href="/pay-setup-holidays.css?v=hol-range-1" />
+    <link rel="stylesheet" href="/pay-setup-form.css?v=navy-3" /><link rel="stylesheet" href="/pay-setup-late.css?v=late-custom-1" />
+    <link rel="stylesheet" href="/payslip-editor-form.css?v=no-satpay-2" /><link rel="stylesheet" href="/payslip-editor-phone.css?v=look-1" />
+    <link rel="stylesheet" href="/payroll-history.css?v=look-1" /><link rel="stylesheet" href="/payroll-history-phone.css?v=look-1" />
+  <link rel="stylesheet" href="/notification-people.css?v=look-1" /><link rel="stylesheet" href="/notification-panel-web.css?v=no-satpay-1" /><link rel="stylesheet" href="/profile-menu-web.css?v=look-4" /><link rel="stylesheet" href="/payroll-phone.css?v=blocks-3" /><link rel="stylesheet" href="/pay-setup-schedule.css?v=ws-1" />
+  <link rel="stylesheet" href="/account-sheets-phone.css?v=menu-straight-1" /><!-- (phones: the account sheets in navy + white cards, owner 2026-12-09) -->
+</head>
+
+  <body class="app-mobile-header admin-payroll-page">
+    <div class="app-shell">
+      <aside class="sidebar admin-sidebar workspace-sidebar">
+        <div class="brand">
+          <a href="/admin-dashboard.html" class="brand-link" aria-label="Go to dashboard">
+            <img src="/logo.png?v=teal-1" alt="HRIS logo" class="sidebar-logo" />
+          </a>
+        </div>
+        <nav aria-label="Admin navigation">
+          <div class="sidebar-section-label">WORKSPACE</div>
+          <a href="/admin-dashboard.html">Overview</a>
+          <a href="/admin-employees.html">Employees</a>
+          <a href="/admin-payroll.html" class="active">Payroll</a>
+          <a href="/admin-leaves.html">Leave</a>
+          <a href="/admin-overtime.html">Overtime</a>
+          <a href="/admin-incidents.html">Incident Reports</a>
+          <a href="/admin-announcements.html">Announcements</a>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <div class="dashboard page-shell">
+          <div class="topbar">
+            <div class="topbar-header-row">
+              <div class="topbar-left-actions">
+                <button id="sidebarToggle" class="icon-button icon-button-compact" type="button" aria-label="Toggle sidebar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 17h16" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="topbar-center-actions">
+                <div class="topbar-search">
+                  <button type="button" class="topbar-search-toggle" id="topbarSearchToggle" aria-label="Search employees">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                  </button>
+                  <svg class="topbar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                  <input type="search" id="topbarSearch" autocomplete="off" placeholder="Search employees by name or email..." aria-label="Search employees by name or email" />
+                  <div class="topbar-search-results" id="topbarSearchResults" hidden></div>
+                </div>
+              </div>
+
+              <div class="topbar-user topbar-user-compact">
+                <div class="topbar-meta">
+                  <div class="topbar-pill topbar-pill-outline">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4" />
+                        <path d="M8 2v4" />
+                        <path d="M3 10h18" />
+                      </svg>
+                      Today
+                    </span>
+                    <strong id="currentDate">Loading...</strong>
+                  </div>
+                  <div class="topbar-pill-divider" aria-hidden="true"></div>
+                  <div class="topbar-pill topbar-pill-outline topbar-pill-clock">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                      Time
+                    </span>
+                    <strong id="liveClock">00:00:00</strong>
+                  </div>
+                </div>
+
+                <div class="notification-menu-wrapper">
+                  <button id="notificationToggle" class="icon-button" type="button" aria-label="Open notifications" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span class="notification-dot is-hidden"></span>
+                  </button>
+                  <div id="notificationDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Notifications</div>
+                  </div>
+                </div>
+
+                <div class="profile-menu-wrapper">
+                  <button id="profileMenuToggle" class="avatar avatar-user" type="button" aria-label="Open profile menu" aria-haspopup="true" aria-expanded="false"></button>
+                  <div id="profileDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Profile Menu</div>
+                    <a href="/employee-profile.html">Change profile picture</a>
+                    <a href="/login.html">Logout</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-header payroll-page-heading page-hero">
+            <span class="page-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M2 10h20" /><path d="M6 14h4" /></svg></span>
+            <div class="payroll-heading-text">
+              <p class="eyebrow">PAY PERIODS &amp; PAYSLIPS</p>
+              <h2>Payroll</h2><!-- (was "Payroll management": "management" removed, owner 2026-11-13: "removed this"; chose "Just Payroll") -->
+            </div>
+            <div class="payroll-head-side">
+              <div class="payroll-head-actions">
+                <button type="button" class="payroll-head-btn is-create is-setup" title="Pay setup" data-pay-setup aria-haspopup="dialog" disabled><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></i><span><strong>Pay setup</strong></span></button>
+                <button type="button" class="payroll-head-btn is-print" title="Print payslips" data-panel="payslipPrintDialog" aria-haspopup="dialog" aria-expanded="false"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="9" rx="2.5"/><path d="M7 14h10v6.5H7z"/><path d="M17 11.5h.01"/></svg></i><span><strong>Print payslips</strong></span></button>
+                <button type="button" class="payroll-head-btn is-records" title="Payslip records" data-panel="payslipRecordsDialog" aria-haspopup="dialog" aria-expanded="false"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4.5" rx="1.5"/><path d="M5 8.5v10A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-10"/><path d="M10 12.5h4"/></svg></i><span><strong>Payslip records</strong></span></button>
+                <button type="button" class="payroll-head-btn is-13th" title="13th month pay" data-panel="thirteenthMonthDialog" aria-haspopup="dialog" aria-expanded="false"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4.5" rx="1.2"/><path d="M5 12.5V20h14v-7.5M12 8v12"/><path d="M12 8C10.6 5 8.7 4.3 7.8 5.2c-1 1 .2 2.8 4.2 2.8Zm0 0c1.4-3 3.3-3.7 4.2-2.8 1 1-.2 2.8-4.2 2.8Z"/></svg></i><span><strong>13th month pay</strong></span></button>
+              </div>
+              <div class="payroll-month-switch" role="group" aria-label="Viewing month">
+                <button type="button" class="payroll-month-step" data-step="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                <div class="payroll-month-current">
+                  <span>Viewing month</span>
+                  <strong id="payrollMonthText">—</strong>
+                  <input type="hidden" id="payrollMonth" value="" aria-label="Choose the month to view">
+                </div>
+                <button type="button" class="payroll-month-step" data-step="1" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+                <button type="button" id="payrollMonthTrigger" hidden aria-hidden="true" tabindex="-1"></button>
+                <div id="payrollMonthPopover" class="payroll-month-popover" hidden></div>
+              </div>
+            </div>
+          </div>
+
+          <section class="payroll-directory" aria-labelledby="payrollDirectoryTitle">
+            <div class="payroll-directory-heading">
+              <div class="payroll-directory-title"><h3 id="payrollDirectoryTitle">Employee salary table</h3><span id="payrollCount" class="payroll-count"></span></div>
+              <div class="payroll-table-tools">
+                <label class="payroll-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="payrollSearch" type="search" placeholder="Search employees…" aria-label="Search employees"></label>
+                <div class="payroll-role-filter" role="group" aria-label="Show accounts"><button type="button" data-role="all" aria-pressed="true">All</button><button type="button" data-role="employee" aria-pressed="false">Employees</button><button type="button" data-role="admin" aria-pressed="false">Admins</button></div>
+                <select id="payrollRole" aria-label="Filter by role" hidden><option value="all">All accounts</option><option value="employee">Employees</option><option value="admin">Administrators</option></select>
+              </div>
+            </div>
+            <div class="pt-tabs" id="payrollHalfTabs" role="tablist" aria-label="Which payroll the table shows" data-web></div>
+            <div id="payrollEmployeeList" class="payroll-employee-list" aria-live="polite">Loading employees…</div>
+          </section>
+
+          <dialog class="leave-request-dialog payroll-manage-dialog payroll-panel-dialog" id="payrollScheduleDialog" aria-labelledby="payrollCutoffsTitle">
+            <div class="payslip-editor-head payroll-manage-head"><button type="button" class="leave-dialog-close" aria-label="Close pay schedule">×</button><span class="payroll-panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18M8 14.5h2M14 14.5h2M8 17.5h2"/></svg></span><div class="payroll-manage-titles"><h3 id="payrollCutoffsTitle">Pay schedule</h3><p id="payrollCutoffsSub">All employees</p></div></div>
+            <div class="payroll-panel-body"><div id="payrollSchedule" class="payroll-cutoffs-periods" aria-live="polite">Loading pay dates…</div></div>
+          </dialog>
+
+          <dialog class="leave-request-dialog payroll-manage-dialog payroll-panel-dialog is-print" id="payslipPrintDialog" aria-labelledby="payslipPrintTitle">
+            <div class="payslip-editor-head payroll-manage-head"><button type="button" class="leave-dialog-close" aria-label="Close print payslips">×</button><span class="payroll-panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="9" rx="2.5"/><path d="M7 14h10v6.5H7z"/><path d="M17 11.5h.01"/></svg></span><div class="payroll-manage-titles"><h3 id="payslipPrintTitle">Print payslips</h3></div></div>
+            <div class="payroll-panel-body" data-ppr-body>
+              <p class="ppr-state">Loading payslips…</p>
+            </div>
+          </dialog>
+
+          <!-- Payslip records (owner, 2026-11-19): every payslip by its payday, any dates - payslip-records.js -->
+          <dialog class="leave-request-dialog payroll-manage-dialog payroll-panel-dialog is-records" id="payslipRecordsDialog" aria-labelledby="payslipRecordsTitle">
+            <div class="payslip-editor-head payroll-manage-head"><button type="button" class="leave-dialog-close" aria-label="Close payslip records">×</button><span class="payroll-panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4.5" rx="1.5"/><path d="M5 8.5v10A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-10"/><path d="M10 12.5h4"/></svg></span><div class="payroll-manage-titles"><h3 id="payslipRecordsTitle">Payslip records</h3></div></div>
+            <div class="payroll-panel-body" data-psr-body>
+              <p class="psr-state">Loading payslips…</p>
+            </div>
+          </dialog>
+
+          <!-- 13th month pay (owner, 2026-12-02): the basic pay earned in the year ÷ 12 - thirteenth-month.js -->
+          <dialog class="leave-request-dialog payroll-manage-dialog payroll-panel-dialog is-13th" id="thirteenthMonthDialog" aria-labelledby="thirteenthMonthTitle">
+            <div class="payslip-editor-head payroll-manage-head"><button type="button" class="leave-dialog-close" aria-label="Close 13th month pay">×</button><span class="payroll-panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4.5" rx="1.2"/><path d="M5 12.5V20h14v-7.5M12 8v12"/><path d="M12 8C10.6 5 8.7 4.3 7.8 5.2c-1 1 .2 2.8 4.2 2.8Zm0 0c1.4-3 3.3-3.7 4.2-2.8 1 1-.2 2.8-4.2 2.8Z"/></svg></span><div class="payroll-manage-titles"><h3 id="thirteenthMonthTitle">13th month pay</h3></div></div>
+            <div class="payroll-panel-body" data-tm-body>
+              <p class="tm-state">Working out the 13th month pay…</p>
+            </div>
+          </dialog>
+        </div>
+      </main>
+    </div>
+
+    <script src="/app.js?v=slide-down-1"></script>
+    <script src="/payroll-calendar.js?v=sat-work-1"></script>
+    <script src="/gov-numbers.js?v=1"></script>
+    <script src="/payslips.js?v=no-satpay-2"></script>
+    <script src="/follow-hr.js?v=1"></script>
+    <script src="/admin-payroll.js?v=hired-2"></script>
+    <script src="/pay-setup.js?v=ws-screen-1"></script>
+    <script src="/payslip-print.js?v=no-satpay-2"></script>
+    <script src="/payslip-records.js?v=no-pay-tile-1"></script>
+    <script src="/thirteenth-month.js?v=year-days-1"></script>
+    <script src="/admin-leaves-mobile.js?v=10"></script>
+  </body>
+</html>

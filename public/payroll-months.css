@@ -1,0 +1,521 @@
+/* ===== Pay statement on the employee's Payroll page (2026-10-21) =====
+   Owner asked for a calendar of months to see their payroll; after a few versions: "make another design of it to looks
+   more modern and professional and easy to understand it", and chose "Pay statement by month". Like a bank statement: the
+   year (‹ 2026 ›) and its totals - take-home pay (on the page's gradient), payslips, and how many to sign with "Sign now"
+   (or "All signed") - then a row per month, newest first: the month, its 15th and its 30th (amount and Signed / To sign /
+   Sign again / Not final yet, in green, amber, blue; "—" none yet) and the month total; a row opens to its payslip cards,
+   the cards of the list as they look there (on phones their compact row), with a dashed card for a payroll with no payslip.
+   The list of payslip cards under it is not shown. payroll-months.js. ===== */
+body.employee-payroll-page .ep-cal[hidden] { display: none; }
+body.employee-payroll-page .ep-cal {
+  display: grid; gap: 18px; min-width: 0; padding: 22px 24px 24px; border: 1px solid var(--ep-border); border-radius: 22px;
+  background: var(--ep-surface); box-shadow: var(--ep-shadow); animation: epRise .45s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+body.employee-payroll-page .ep-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+body.employee-payroll-page .ep-cal-head h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--ep-ink); }
+body.employee-payroll-page .ep-cal-year { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 14px; background: var(--ep-soft); box-shadow: inset 0 0 0 1px var(--ep-border); }
+body.employee-payroll-page .ep-cal-year strong { min-width: 56px; text-align: center; font-size: 15px; font-weight: 800; color: var(--ep-ink); font-variant-numeric: tabular-nums; }
+html body.employee-payroll-page .ep-cal-year button,
+html body.employee-payroll-page .ep-cal-year button:is(:hover, :focus, :focus-visible, :active) {
+  display: grid; place-items: center; width: 34px; height: 34px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 10px;
+  background: var(--ep-surface); color: var(--ep-brand); box-shadow: inset 0 0 0 1px var(--ep-border); transform: none; cursor: pointer;
+}
+html body.employee-payroll-page .ep-cal-year button:hover:not(:disabled) { background: color-mix(in srgb, var(--ep-brand) 10%, var(--ep-surface)); }
+html body.employee-payroll-page .ep-cal-year button:disabled { opacity: .4; cursor: default; }
+body.employee-payroll-page .ep-cal-year button:focus-visible { outline: 2px solid var(--ep-brand); outline-offset: 2px; }
+body.employee-payroll-page .ep-cal-year svg { width: 16px; height: 16px; }
+/* the year's totals */
+body.employee-payroll-page .ep-st-stats { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; }
+body.employee-payroll-page .ep-st-stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: end; gap: 4px 12px; min-width: 0; padding: 14px 18px; border-radius: 16px; background: var(--ep-soft); box-shadow: inset 0 0 0 1px var(--ep-border); }
+body.employee-payroll-page .ep-st-stat small { grid-column: 1 / -1; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ep-muted); }
+body.employee-payroll-page .ep-st-stat b { min-width: 0; overflow: hidden; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: var(--ep-ink); text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.employee-payroll-page .ep-st-stat.is-total { background: var(--ep-grad); box-shadow: 0 14px 28px -20px #0d9488; }
+html[data-theme=dark] body.employee-payroll-page .ep-st-stat.is-total { box-shadow: none; }
+body.employee-payroll-page .ep-st-stat.is-total small { color: #ffffffcc; }
+body.employee-payroll-page .ep-st-stat.is-total b { color: #fff; }
+body.employee-payroll-page .ep-st-stat.is-waiting b { color: #b7741a; }
+html[data-theme=dark] body.employee-payroll-page .ep-st-stat.is-waiting b { color: #f0b45a; }
+html body.employee-payroll-page .ep-st-sign,
+html body.employee-payroll-page .ep-st-sign:is(:hover, :focus, :focus-visible, :active) {
+  width: auto; height: auto; min-height: 0; margin: 0; padding: 7px 13px; border: 0; border-radius: 999px; background: #d98a1c; color: #fff;
+  box-shadow: 0 8px 16px -10px #b7741a; transform: none; font: inherit; font-size: 12.5px; font-weight: 750; white-space: nowrap; cursor: pointer;
+}
+html body.employee-payroll-page .ep-st-sign:hover { background: #c57a14; }
+html body.employee-payroll-page .ep-st-sign:active { transform: scale(.97); }
+body.employee-payroll-page .ep-st-sign:focus-visible { outline: 2px solid #d98a1c; outline-offset: 2px; }
+body.employee-payroll-page .ep-st-done { display: inline-flex; align-items: center; gap: 6px; padding-bottom: 4px; font-size: 12.5px; font-weight: 750; color: #1f9d6c; white-space: nowrap; }
+html[data-theme=dark] body.employee-payroll-page .ep-st-done { color: #5fd1a5; }
+body.employee-payroll-page .ep-st-done svg { width: 15px; height: 15px; }
+/* a row per month */
+body.employee-payroll-page .ep-st-months { display: grid; gap: 10px; }
+body.employee-payroll-page .ep-st-month { min-width: 0; overflow: hidden; border: 1px solid var(--ep-border); border-radius: 18px; background: var(--ep-surface); transition: border-color .18s ease, box-shadow .18s ease; }
+body.employee-payroll-page .ep-st-month.is-open { border-color: color-mix(in srgb, var(--ep-brand) 35%, var(--ep-border)); box-shadow: 0 16px 32px -26px color-mix(in srgb, var(--ep-brand) 70%, transparent); }
+html body.employee-payroll-page .ep-st-row,
+html body.employee-payroll-page .ep-st-row:is(:hover, :focus, :focus-visible, :active) {
+  display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) 18px; align-items: center; gap: 16px;
+  width: 100%; height: auto; min-height: 0; margin: 0; padding: 14px 20px; border: 0; border-radius: 0; background: transparent; color: var(--ep-ink);
+  box-shadow: none; transform: none; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+html body.employee-payroll-page .ep-st-row:hover { background: var(--ep-soft); }
+body.employee-payroll-page .ep-st-row:focus-visible { outline: 2px solid var(--ep-brand); outline-offset: -2px; }
+body.employee-payroll-page .ep-st-when { display: grid; gap: 1px; min-width: 0; }
+body.employee-payroll-page .ep-st-when b { font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: var(--ep-ink); }
+body.employee-payroll-page .ep-st-when small { font-size: 12px; font-weight: 650; color: var(--ep-muted); }
+body.employee-payroll-page .ep-st-month[data-now] .ep-st-when small { color: var(--ep-brand); }
+body.employee-payroll-page .ep-st-pay { --k: #1f9d6c; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 2px 10px; min-width: 0; }
+body.employee-payroll-page .ep-st-pay:is([data-state="unsigned"], [data-state="changed"]) { --k: #d98a1c; }
+body.employee-payroll-page .ep-st-pay[data-state="open"] { --k: #2f7fd6; }
+html[data-theme=dark] body.employee-payroll-page .ep-st-pay { --k: #5fd1a5; }
+html[data-theme=dark] body.employee-payroll-page .ep-st-pay:is([data-state="unsigned"], [data-state="changed"]) { --k: #f0b45a; }
+html[data-theme=dark] body.employee-payroll-page .ep-st-pay[data-state="open"] { --k: #8cc0f5; }
+body.employee-payroll-page .ep-st-pay.is-none { --k: color-mix(in srgb, var(--ep-muted) 70%, transparent); }
+body.employee-payroll-page .ep-st-pay small { grid-column: 1 / -1; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ep-muted); }
+body.employee-payroll-page .ep-st-pay b { font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; color: var(--ep-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.employee-payroll-page .ep-st-pay.is-none b { color: var(--ep-muted); }
+body.employee-payroll-page .ep-st-pay em { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; font-size: 12px; font-style: normal; font-weight: 750; color: color-mix(in srgb, var(--k) 85%, var(--ep-ink)); text-overflow: ellipsis; white-space: nowrap; }
+html[data-theme=dark] body.employee-payroll-page .ep-st-pay em { color: var(--k); }
+body.employee-payroll-page .ep-st-pay em::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k); }
+body.employee-payroll-page .ep-st-pay.is-none em::before { background: none; box-shadow: inset 0 0 0 1.5px var(--k); }
+body.employee-payroll-page .ep-st-total { display: grid; justify-items: end; gap: 1px; min-width: 0; }
+body.employee-payroll-page .ep-st-total small { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ep-muted); }
+body.employee-payroll-page .ep-st-total b { font-size: 16.5px; font-weight: 800; letter-spacing: -.01em; color: var(--ep-brand); font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.employee-payroll-page .ep-st-caret { justify-self: end; width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid var(--ep-muted); border-bottom: 2px solid var(--ep-muted); transform: rotate(45deg); transition: transform .2s ease; }
+body.employee-payroll-page .ep-st-month.is-open .ep-st-caret { margin-top: 4px; border-color: var(--ep-brand); transform: rotate(-135deg); }
+/* the month's payslip cards (the list's own), and a dashed card for one not made */
+body.employee-payroll-page .ep-st-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 4px 20px 20px; }
+body.employee-payroll-page .ep-st-cards[hidden] { display: none; }
+html body.employee-payroll-page .ep-st-cards .ep-slip-item { height: 100%; }
+html body.employee-payroll-page .ep-cal-none,
+html body.employee-payroll-page .ep-cal-none:hover { grid-template-areas: "icon main"; border-style: dashed; background: var(--ep-soft); box-shadow: none; transform: none; cursor: default; animation: none; }
+body.employee-payroll-page .ep-cal-none .ep-slip-item-icon { background: color-mix(in srgb, var(--ep-muted) 16%, transparent); color: var(--ep-muted); }
+body.employee-payroll-page .ep-cal-none .ep-slip-item-main strong { color: var(--ep-muted); }
+body.employee-payroll-page .ep-cal-none-tag { justify-self: start; margin-top: 4px; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--ep-muted) 14%, transparent); color: var(--ep-muted); font-size: 11.5px; font-weight: 700; }
+body.employee-payroll-page .ep-st-none { margin: 0; padding: 26px 16px; border: 1.5px dashed var(--ep-border); border-radius: 18px; background: var(--ep-soft); text-align: center; font-size: 13.5px; color: var(--ep-muted); }
+/* the list of payslip cards under it is not shown (the statement shows them) */
+html body.employee-payroll-page.has-pay-calendar :is(.ep-section[aria-labelledby="payslipsTitle"], .ep-section[aria-labelledby="payslipsTitle"] > *) { display: none !important; }
+/* narrower computer windows: the cards one under the other */
+@media (min-width: 701px) and (max-width: 1000px) {
+  body.employee-payroll-page .ep-st-cards { grid-template-columns: minmax(0, 1fr); }
+  html body.employee-payroll-page .ep-st-row { grid-template-columns: minmax(96px, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) 18px; gap: 12px; padding: 14px 16px; }
+}
+/* phones: after the header and the next payday; the total over the two counts; a month's row in two lines - the month
+   and its total, then its 15th and 30th; the cards one under the other in their compact rows */
+@media (max-width: 700px) {
+  html body.employee-payroll-page .ep-page .ep-cal { order: 2; grid-column: 1 / -1; gap: 14px; margin-top: var(--m-gap); padding: 16px 14px; border-radius: 20px; }
+  html body.employee-payroll-page .ep-page .ep-cal-head h2 { font-size: 18px; }
+  html body.employee-payroll-page .ep-page .ep-st-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html body.employee-payroll-page .ep-page .ep-st-stat { padding: 12px 14px; border-radius: 14px; }
+  html body.employee-payroll-page .ep-page .ep-st-stat.is-total { grid-column: 1 / -1; }
+  html body.employee-payroll-page .ep-page .ep-st-stat b { font-size: 20px; }
+  html body.employee-payroll-page .ep-page .ep-st-stat.is-sign { grid-template-columns: minmax(0, 1fr); }
+  html body.employee-payroll-page .ep-page .ep-st-sign { justify-self: start; padding: 6px 12px; }
+  html body.employee-payroll-page .ep-page .ep-st-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 14px; grid-template-areas: "when total caret" "p1 p2 caret"; gap: 10px 12px; padding: 13px 14px;
+  }
+  html body.employee-payroll-page .ep-page .ep-st-when { grid-area: when; }
+  html body.employee-payroll-page .ep-page .ep-st-pay:nth-of-type(2) { grid-area: p1; }
+  html body.employee-payroll-page .ep-page .ep-st-pay:nth-of-type(3) { grid-area: p2; }
+  html body.employee-payroll-page .ep-page .ep-st-total { grid-area: total; }
+  html body.employee-payroll-page .ep-page .ep-st-caret { grid-area: caret; }
+  html body.employee-payroll-page .ep-page .ep-st-pay { grid-template-columns: minmax(0, 1fr); }
+  html body.employee-payroll-page .ep-page .ep-st-pay b { font-size: 14px; }
+  html body.employee-payroll-page .ep-page .ep-st-pay em { font-size: 11px; }
+  html body.employee-payroll-page .ep-page .ep-st-cards { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 2px 10px 12px; }
+  /* (in the narrower statement the card's title row may wrap, so its words never run under the amount) */
+  html body.employee-payroll-page .ep-page .ep-st-cards .ep-slip-item-main { grid-template-columns: minmax(0, 1fr); }
+  html body.employee-payroll-page .ep-page .ep-st-cards .ep-slip-item-main strong { flex-wrap: wrap; row-gap: 2px; }
+  html body.employee-payroll-page .ep-page .ep-cal-none { grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: "icon main"; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.employee-payroll-page .ep-cal { animation: none; }
+  body.employee-payroll-page :is(.ep-st-month, .ep-st-caret) { transition: none; }
+}
+
+/* ===== Phones: "Payday hero + payslip rows" (2026-10-26) =====
+   Owner sent a picture of the phone's Next payday card and Pay statement with "redesign this on the mobile version make
+   it simple and easy to understand by the user but make it attractive", and chose "Payday hero + payslip rows":
+   - one card on top in a deep indigo gradient: the next payday ("Fri, October 30", "in 4 days") and, under a hairline,
+     the year's take-home with "All signed" or "N to sign · Sign now";
+   - the "Pay statement" title with its year switch;
+   - a card per month (its total on the right) whose 15th and 30th are rows: a date tile in the state's colour, the
+     payroll and its state, the take-home and a chevron - a row opens its payslip; no opening and closing of months.
+   The separate Next payday card, the three totals and the month rows are hidden on phones (payroll-months.js still
+   draws them for computers). Computers unchanged. */
+.ep-pm-hero, .ep-pm-months { display: none; }
+@media (max-width: 700px) {
+  html:root body.employee-payroll-page { --pm-card: #fff; --pm-soft: #f4f7fb; --pm-line: #dde5f0; --pm-ink: #0f1e3d; --pm-muted: #5b6b84; --pm-brand: #0f766e; }
+  html[data-theme=dark]:root body.employee-payroll-page { --pm-card: #0f1d3a; --pm-soft: #13244a; --pm-line: #1c2e52; --pm-ink: #eef3ff; --pm-muted: #8fa3c0; --pm-brand: #14b8a6; }
+  html:root body.employee-payroll-page #payrollNext:not(#_) { display: none; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) { display: flex; flex-direction: column; gap: 14px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) :is(.ep-st-stats, .ep-st-months) { display: none; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-cal-head { margin: 4px 2px -2px; padding: 0; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) :is(.ep-pm-hero, .ep-pm-months) { display: grid; }
+
+  /* the hero */
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-hero {
+    position: relative; isolation: isolate; overflow: hidden; gap: 0; padding: 18px; border-radius: 22px; color: #fff;
+    background: linear-gradient(135deg, #24308a 0%, #0f766e 58%, #0f766e 100%); box-shadow: 0 18px 32px -24px #0f766e;
+  }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-hero { background: linear-gradient(135deg, #1c2566 0%, #0f766e 58%, #0f766e 100%); box-shadow: none; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-next { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 4px; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-next small { font-size: 13px; font-weight: 700; color: #ffffffd9; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-next em { grid-column: 2; grid-row: 1; padding: 4px 10px; border-radius: 999px; background: #ffffff26; box-shadow: inset 0 0 0 1px #ffffff40; font-size: 12px; font-style: normal; font-weight: 800; color: #fff; white-space: nowrap; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-next strong { grid-column: 1 / -1; font-size: 23px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: #fff; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-take { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 2px; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-next + .ep-pm-take { margin-top: 16px; padding-top: 14px; border-top: 1px solid #ffffff33; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-take small { grid-column: 1; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #ffffffd9; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-take b { grid-column: 1; font-size: 27px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: #fff; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-take :is(.ep-pm-done, .ep-pm-sign) { grid-column: 2; grid-row: 1 / 3; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-done { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: #fff; color: #0b7a5e; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-done svg { width: 15px; height: 15px; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-sign,
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-sign:is(:hover, :focus, :active) {
+    display: inline-flex; align-items: center; height: 38px; margin: 0; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: #0f766e;
+    font: inherit; font-size: 13px; font-weight: 800; white-space: nowrap; cursor: pointer; box-shadow: 0 8px 16px -10px #0a183480;
+  }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-sign:active { transform: scale(.97); }
+
+  /* a month */
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-months { gap: 12px; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-month { display: grid; gap: 8px; padding: 14px 12px 12px; border-radius: 20px; background: var(--pm-card); box-shadow: inset 0 0 0 1px var(--pm-line), 0 10px 22px -20px #0f1e3d66; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-month { box-shadow: inset 0 0 0 1px var(--pm-line); }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-month > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 4px 4px; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-month > header > span { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-month > header b { font-size: 17px; font-weight: 800; color: var(--pm-ink); }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-month > header small { font-size: 12.5px; font-weight: 700; color: var(--pm-muted); }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-month[data-now] > header small { color: var(--pm-brand); }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-month > header strong { font-size: 16px; font-weight: 800; color: var(--pm-ink); white-space: nowrap; }
+
+  /* a payslip row */
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip,
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip:is(:hover, :focus, :active) {
+    --st: #0b7a5e; --st-tint: #e4f5ee;
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 14px; align-items: center; column-gap: 12px; width: 100%; margin: 0; padding: 10px 10px 10px 10px;
+    border: 0; border-radius: 16px; background: var(--pm-soft); box-shadow: inset 0 0 0 1px var(--pm-line); color: var(--pm-ink); text-align: left; font: inherit; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transform: none;
+  }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip.is-none { grid-template-columns: 44px minmax(0, 1fr) auto; cursor: default; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip:is([data-state="unsigned"], [data-state="changed"]) { --st: #8f5600; --st-tint: #fcefd9; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip[data-state="open"] { --st: #1f62b8; --st-tint: #e4eefb; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip[data-state="none"] { --st: #5b6b84; --st-tint: #eceff5; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip { --st: #5fd3ad; --st-tint: #173a33; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip:is([data-state="unsigned"], [data-state="changed"]) { --st: #f0c16c; --st-tint: #3b3021; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip[data-state="open"] { --st: #8cc0f5; --st-tint: #1a3358; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip[data-state="none"] { --st: #8fa3c0; --st-tint: #1c2e52; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip:not(.is-none):active { transform: scale(.985); }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip:focus:not(:focus-visible) { outline: none; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip:focus-visible { outline: 2px solid var(--pm-brand); outline-offset: 2px; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-tile { display: grid; grid-template-rows: 17px 1fr; overflow: hidden; width: 44px; height: 48px; border-radius: 12px; background: var(--pm-card); box-shadow: inset 0 0 0 1px var(--pm-line); text-align: center; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-tile small { display: grid; place-items: center; background: var(--st); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-tile small { color: #0a1834; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-tile b { display: grid; place-items: center; font-size: 18px; font-weight: 800; color: var(--pm-ink); }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-what { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-what b { font-size: 15px; font-weight: 800; color: var(--pm-ink); }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-state { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; background: var(--st-tint); color: var(--st); font-size: 11.5px; font-style: normal; font-weight: 800; white-space: nowrap; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-state::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip.is-none .ep-pm-state::before { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-pay { font-size: 15px; font-weight: 800; color: var(--pm-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-slip.is-none .ep-pm-pay { color: var(--pm-muted); }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-go { width: 14px; height: 14px; background: var(--pm-muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-none { margin: 0; padding: 22px 16px; border-radius: 18px; background: var(--pm-card); box-shadow: inset 0 0 0 1px var(--pm-line); color: var(--pm-muted); font-size: 14px; text-align: center; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.employee-payroll-page #payrollYear:not(#_) :is(.ep-pm-slip, .ep-pm-sign):active { transform: none; }
+}
+
+/* A payday the admin moved ("Change payday", 2026-11-10): computers - one line above the months; phones - under the date in
+   the Next payday card */
+body.employee-payroll-page .ep-st-moved { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 12px; padding: 11px 14px; border-radius: 14px; background: color-mix(in srgb, #0d9488 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, #0d9488 22%, transparent); color: #0f766e; font-size: 13px; font-weight: 600; }
+body.employee-payroll-page .ep-st-moved[hidden] { display: none; }
+body.employee-payroll-page .ep-st-moved b { font-weight: 800; color: #0f766e; }
+html[data-theme=dark] body.employee-payroll-page .ep-st-moved { background: #14b8a614; box-shadow: inset 0 0 0 1px #14b8a633; color: #d5dcf0; }
+html[data-theme=dark] body.employee-payroll-page .ep-st-moved b { color: #cfe7e3; }
+@media (max-width: 700px) {
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-st-moved { display: none; }
+  html:root body.employee-payroll-page #payrollYear:not(#_) .ep-pm-moved { grid-column: 1 / -1; font-size: 12.5px; font-weight: 700; color: #fff; opacity: .92; }
+}
+
+/* ===== Computers: the Pay statement's top as a navy card with the year's chart (2026-12-10) =====
+   Owner sent a picture of the Pay statement: "can you overhaul the design of this make it modern and professional look
+   and every time the employee used it, it has a impact to it"; chose "A · Navy header + chart", "Lively + signed moment"
+   and 3 parts: 1 this card, 2 the month rows and an open month's payslips, 3 the motion and the signed moment.
+   - one navy card (the Attendance header's colours): "Pay statement" and the year switch in glass;
+   - the year's take-home big, with about how much a month and in how many months;
+   - beside it Payslips and To sign as glass tiles with an icon: To sign in amber with "Sign now", or "All signed" in
+     green;
+   - under them, the whole width: the year's take-home as a bar a month (the tallest month fills the chart): the open month's bar in teal with its
+     amount over it, the amount over any bar under the pointer; a bar opens its month below (payroll-months.js).
+   On a narrower card the tiles go under the total, side by side. Phones unchanged (the card is not
+   a box of its own there). ===== */
+.ep-st-top { display: contents; }
+@media (min-width: 701px) {
+  html:root body.employee-payroll-page #payrollYear .ep-st-top {
+    container: ep-st-top / inline-size;
+    position: relative; isolation: isolate; display: grid; gap: 18px; min-width: 0; padding: 22px 26px 24px; overflow: hidden; border-radius: 20px; color: #fff;
+    background: radial-gradient(60% 130% at 100% 0%, #2dd4bf26, transparent 60%), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    box-shadow: 0 1px 2px #0f1e3d14, 0 22px 44px -30px #0f1e3dcc;
+  }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear .ep-st-top {
+    background: radial-gradient(60% 130% at 100% 0%, #2dd4bf1c, transparent 60%), radial-gradient(120% 140% at 0% 100%, #ffffff0f, transparent 55%), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+    box-shadow: inset 0 0 0 1px #ffffff14;
+  }
+
+  /* the title and the year switch */
+  html:root body.employee-payroll-page #payrollYear .ep-st-top .ep-cal-head h2 { color: #fff; font-size: 20px; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-top .ep-cal-year { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff26; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-top .ep-cal-year strong { color: #fff; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-top .ep-cal-year button,
+  html:root body.employee-payroll-page #payrollYear .ep-st-top .ep-cal-year button:is(:hover, :focus, :focus-visible, :active) { background: #ffffff14; color: #fff; box-shadow: inset 0 0 0 1px #ffffff1f; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-top .ep-cal-year button:hover:not(:disabled) { background: #ffffff2b; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-top .ep-cal-year button:disabled { opacity: .35; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-top .ep-cal-year button:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* the total, the two tiles, the chart */
+  html:root body.employee-payroll-page #payrollYear .ep-st-stats {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px) minmax(0, 280px); grid-template-areas: "total count sign" "chart chart chart";
+    gap: 16px 14px; align-items: center;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat { min-width: 0; margin: 0; border-radius: 16px; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat.is-total {
+    grid-area: total; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 4px; padding: 2px 0 6px; background: none; box-shadow: none;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat.is-total small { color: #5eead4; font-size: 11px; letter-spacing: .12em; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat.is-total b { color: #fff; font-size: 40px; letter-spacing: -.03em; line-height: 1.1; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-sub { min-width: 0; overflow: hidden; color: #c7d7f0; font-size: 14px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat:is(.is-count, .is-sign) {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "ico label act" "ico num act"; align-content: center; align-items: center; gap: 2px 12px;
+    padding: 14px 16px; background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1f;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat.is-count { grid-area: count; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat.is-sign { grid-area: sign; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-ico {
+    display: grid; grid-area: ico; place-items: center; width: 44px; height: 44px; border-radius: 13px; color: #fff;
+    background: linear-gradient(135deg, #2563eb, #0d9488); box-shadow: 0 10px 20px -12px #2563eb;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-ico svg { width: 21px; height: 21px; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat:is(.is-count, .is-sign) small { grid-area: label; align-self: end; color: #c7d7f0; font-size: 11px; letter-spacing: .1em; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat:is(.is-count, .is-sign) b { grid-area: num; align-self: start; color: #fff; font-size: 26px; line-height: 1.15; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat.is-sign:not(.is-waiting, .is-done) .ep-st-ico { background: #ffffff1a; box-shadow: none; color: #c7d7f0; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat.is-waiting { background: linear-gradient(120deg, #fbbf241f, #ffffff0d 70%); box-shadow: inset 0 0 0 1px #fbbf2447; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat.is-waiting .ep-st-ico { background: linear-gradient(140deg, #fbbf24, #f97316); box-shadow: 0 10px 22px -10px #f97316; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat.is-waiting b { color: #fcd34d; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat.is-done .ep-st-ico { background: linear-gradient(140deg, #34d399, #0d9488); box-shadow: 0 10px 22px -10px #10b981; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat .ep-st-sign,
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat .ep-st-sign:is(:hover, :focus, :focus-visible, :active) {
+    grid-area: act; padding: 9px 15px; background: linear-gradient(135deg, #fcd34d, #f59e0b); color: #1f1400; font-weight: 800;
+    box-shadow: 0 10px 22px -12px #f59e0b;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat .ep-st-sign:hover { filter: brightness(1.06); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat .ep-st-sign:active { transform: scale(.97); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat .ep-st-sign:focus-visible { outline: 2px solid #fcd34d; outline-offset: 2px; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat .ep-st-done { grid-area: act; padding: 6px 11px; border-radius: 999px; background: #34d39924; color: #6ee7b7; }
+
+  /* the chart: a bar a month */
+  html:root body.employee-payroll-page #payrollYear .ep-st-chart {
+    display: grid; grid-area: chart; min-width: 0; padding: 14px 16px 10px; border-radius: 16px; background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff1a;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; min-height: 150px; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar,
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar:is(:hover, :focus, :focus-visible, :active) {
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 7px; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 10px;
+    background: none; color: #a9bcdc; box-shadow: none; transform: none; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar.is-none { cursor: default; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar:focus:not(:focus-visible) { outline: none; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar:focus-visible { outline: 2px solid #5eead4; outline-offset: 3px; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-track { position: relative; display: block; min-height: 0; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-track i {
+    position: absolute; bottom: 0; left: 50%; width: min(100%, 36px); height: calc((100% - 28px) * var(--h, 0)); min-height: 4px; border-radius: 8px 8px 4px 4px;
+    background: linear-gradient(180deg, #ffffffd9, #ffffff4d); transform: translateX(-50%); transition: background .2s ease, box-shadow .2s ease;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar.is-none i { height: 4px; border-radius: 3px; background: #ffffff24; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar:not(.is-none):hover i { background: linear-gradient(180deg, #fff, #ffffff80); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar[data-on] i { background: linear-gradient(180deg, #5eead4, #14b8a6); box-shadow: 0 0 0 1px #5eead459, 0 10px 24px -6px #2dd4bf; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar.is-none[data-on] i { background: #5eead4; box-shadow: none; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-track em {
+    position: absolute; bottom: calc((100% - 28px) * var(--h, 0) + 6px); left: 50%; z-index: 1; padding: 3px 7px; border-radius: 999px; background: #fff; color: #0f1e3d;
+    font-size: 11px; font-style: normal; font-weight: 800; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none;
+    opacity: 0; transform: translate(-50%, 3px); transition: opacity .15s ease, transform .15s ease;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar:is(:hover, :focus-visible, [data-on]) em { opacity: 1; transform: translate(-50%, 0); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar[data-on] em { background: #5eead4; color: #042f2e; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar small { overflow: hidden; font-size: 11.5px; font-weight: 700; line-height: 1.3; text-align: center; text-overflow: clip; white-space: nowrap; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar[data-now] small { color: #fff; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-bar[data-on] small { color: #5eead4; font-weight: 800; }
+
+  /* a narrower card: the total, then the chart, then the two tiles */
+  @container ep-st-top (max-width: 760px) {
+    html:root body.employee-payroll-page #payrollYear .ep-st-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "total total" "count sign" "chart chart"; }
+    html:root body.employee-payroll-page #payrollYear .ep-st-bars { gap: 5px; min-height: 140px; }
+    html:root body.employee-payroll-page #payrollYear .ep-st-bar small { font-size: 10.5px; }
+  }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.employee-payroll-page #payrollYear :is(.ep-st-track i, .ep-st-track em) { transition: none; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-stat .ep-st-sign:active { transform: none; }
+}
+
+/* ===== Computers, part 2 of 3: the month rows and an open month's payslips (2026-12-10) =====
+   (owner's picture of the Pay statement: "can you overhaul the design of this make it modern and professional look and
+   every time the employee used it, it has a impact to it"; chose "A · Navy header + chart", then "Yes, do part 2")
+   - a month: a tile with its name in the colour of how its payslips stand - green with a tick when all are signed,
+     amber with a pen when one waits, blue while one is still being counted, grey with none; this month's tile navy;
+     the month and what is left ("2 to sign", "All signed"); the 15th and the 30th with their take-home pay and the
+     state as a tinted pill; the month total; a round arrow, teal while the month is open;
+   - an open month on a soft band: its two payslips as white cards with an edge in the state's colour - a date tile,
+     "15th payroll" and its payday, the state pill, the take-home pay and "View payslip"; a payroll with no payslip
+     as a dashed card.
+   A narrower list puts a month's 15th and 30th under its name and total, and the cards one under the other.
+   payroll-months.js draws them. Phones unchanged. ===== */
+@media (min-width: 701px) {
+  html:root body.employee-payroll-page #payrollYear .ep-st-months { container: ep-st-list / inline-size; gap: 10px; }
+
+  /* the colours: how a month stands (its tile), how a payslip stands (its pill, its card) */
+  html:root body.employee-payroll-page #payrollYear .ep-st-month { --tk: #5b6b84; --tt: #eef1f6; --ts: #8a98ad; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-month[data-tone="signed"] { --tk: #0b7a5e; --tt: #e4f5ee; --ts: #1f9d6c; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-month[data-tone="sign"] { --tk: #8f5600; --tt: #fcefd9; --ts: #e0960f; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-month[data-tone="open"] { --tk: #1f62b8; --tt: #e4eefb; --ts: #2f7fd6; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear .ep-st-month { --tk: #8fa3c0; --tt: #1c2e52; --ts: #5b6f8f; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear .ep-st-month[data-tone="signed"] { --tk: #5fd3ad; --tt: #173a33; --ts: #2fb88a; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear .ep-st-month[data-tone="sign"] { --tk: #f0c16c; --tt: #3b3021; --ts: #e0a33a; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear .ep-st-month[data-tone="open"] { --tk: #8cc0f5; --tt: #1a3358; --ts: #4f93df; }
+  html:root body.employee-payroll-page #payrollYear :is(.ep-st-pay, .ep-st-slip) { --pk: #8a98ad; --pt: transparent; --pe: #c3ccda; }
+  html:root body.employee-payroll-page #payrollYear :is(.ep-st-pay, .ep-st-slip)[data-state="signed"] { --pk: #0b7a5e; --pt: #e4f5ee; --pe: #1f9d6c; }
+  html:root body.employee-payroll-page #payrollYear :is(.ep-st-pay, .ep-st-slip)[data-state="unsigned"] { --pk: #8f5600; --pt: #fcefd9; --pe: #e0960f; }
+  html:root body.employee-payroll-page #payrollYear :is(.ep-st-pay, .ep-st-slip)[data-state="changed"] { --pk: #b02a50; --pt: #fbe3ea; --pe: #d2456b; }
+  html:root body.employee-payroll-page #payrollYear :is(.ep-st-pay, .ep-st-slip)[data-state="open"] { --pk: #1f62b8; --pt: #e4eefb; --pe: #2f7fd6; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear :is(.ep-st-pay, .ep-st-slip) { --pk: #8fa3c0; --pt: transparent; --pe: #3a4f73; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear :is(.ep-st-pay, .ep-st-slip)[data-state="signed"] { --pk: #5fd3ad; --pt: #173a33; --pe: #2fb88a; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear :is(.ep-st-pay, .ep-st-slip)[data-state="unsigned"] { --pk: #f0c16c; --pt: #3b3021; --pe: #e0a33a; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear :is(.ep-st-pay, .ep-st-slip)[data-state="changed"] { --pk: #f39ab3; --pt: #3d2130; --pe: #e0587f; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear :is(.ep-st-pay, .ep-st-slip)[data-state="open"] { --pk: #8cc0f5; --pt: #1a3358; --pe: #4f93df; }
+
+  /* a month */
+  html:root body.employee-payroll-page #payrollYear .ep-st-month {
+    overflow: hidden; border: 1px solid var(--ep-border); border-radius: 18px; background: var(--ep-surface); box-shadow: 0 1px 2px #0f1e3d08;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-month:not(.is-open):hover { border-color: color-mix(in srgb, var(--ep-brand) 30%, var(--ep-border)); box-shadow: 0 14px 28px -24px #0f1e3d80; transform: translateY(-1px); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-month.is-open { border-color: color-mix(in srgb, var(--ep-brand) 45%, var(--ep-border)); box-shadow: 0 18px 36px -28px color-mix(in srgb, var(--ep-brand) 80%, transparent); }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear .ep-st-month { box-shadow: none; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear .ep-st-month:not(.is-open):hover, html[data-theme=dark]:root body.employee-payroll-page #payrollYear .ep-st-month.is-open { box-shadow: none; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-row,
+  html:root body.employee-payroll-page #payrollYear .ep-st-row:is(:hover, :focus, :focus-visible, :active) {
+    grid-template-columns: 46px minmax(110px, 1fr) minmax(0, 1.35fr) minmax(0, 1.35fr) minmax(0, .9fr) 32px; gap: 16px; padding: 14px 18px; background: transparent;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-tile {
+    position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--tt); color: var(--tk);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tk) 18%, transparent);
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-tile b { font-size: 13.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-tile i { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ts); color: #fff; box-shadow: 0 0 0 2px var(--ep-surface); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-tile i svg { width: 11px; height: 11px; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-month[data-now] .ep-st-tile { background: linear-gradient(135deg, #12306a, #0f5f6b); color: #fff; box-shadow: 0 0 0 2px var(--ep-surface), 0 0 0 4px #5eead4a6, 0 10px 18px -10px #0f1e3d; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-when b { font-size: 16px; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-when small { font-size: 12.5px; font-weight: 700; color: var(--tk); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-month[data-now] .ep-st-when small { color: var(--ep-brand); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-month[data-tone="none"]:not([data-now]) .ep-st-when small { color: var(--ep-muted); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-pay { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-pay small { flex: 0 0 100%; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-pay em,
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-state {
+    display: inline-flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 9px 3px 8px; overflow: hidden; border-radius: 999px; background: var(--pt); color: var(--pk);
+    font-size: 11.5px; font-style: normal; font-weight: 800; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-pay em::before,
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-state::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: none; }
+  html:root body.employee-payroll-page #payrollYear :is(.ep-st-pay.is-none em, .ep-st-slip.is-none .ep-st-slip-state) { padding-left: 0; }
+  html:root body.employee-payroll-page #payrollYear :is(.ep-st-pay.is-none em, .ep-st-slip.is-none .ep-st-slip-state)::before { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-total b { font-size: 17px; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-month[data-tone="none"] .ep-st-total b { color: var(--ep-muted); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-caret,
+  html:root body.employee-payroll-page #payrollYear .ep-st-month.is-open .ep-st-caret {
+    position: relative; justify-self: end; width: 32px; height: 32px; margin: 0; border: 0; border-radius: 50%; background: var(--ep-soft);
+    box-shadow: inset 0 0 0 1px var(--ep-border); transform: none; transition: background .18s ease, box-shadow .18s ease;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-caret::after {
+    content: ''; position: absolute; inset: 0; width: 14px; height: 14px; margin: auto; background: var(--ep-muted); transition: transform .25s ease;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-month:not(.is-open) .ep-st-row:hover .ep-st-caret { background: color-mix(in srgb, var(--ep-brand) 12%, var(--ep-soft)); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-month.is-open .ep-st-caret { background: linear-gradient(135deg, #14b8a6, #0d9488); box-shadow: 0 8px 16px -10px #0d9488; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-month.is-open .ep-st-caret::after { background: #fff; transform: rotate(180deg); }
+
+  /* an open month's payslips */
+  html:root body.employee-payroll-page #payrollYear .ep-st-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px 18px 18px; border-top: 1px solid var(--ep-border); background: var(--ep-soft); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip,
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip:is(:hover, :focus, :focus-visible, :active) {
+    position: relative; display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; grid-template-areas: "tile main pay" "tile state go";
+    align-items: center; gap: 6px 14px; width: 100%; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 14px 16px 14px 18px; overflow: hidden;
+    border: 0; border-radius: 16px; background: var(--ep-surface); color: var(--ep-ink); box-shadow: inset 0 0 0 1px var(--ep-border), 0 1px 2px #0f1e3d08;
+    font: inherit; text-align: left; cursor: pointer; transform: none; transition: box-shadow .18s ease, transform .18s ease; -webkit-tap-highlight-color: transparent;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 4px; background: var(--pe); }
+  html:root body.employee-payroll-page #payrollYear button.ep-st-slip:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pe) 45%, var(--ep-border)), 0 14px 26px -20px #0f1e3d80; transform: translateY(-2px); }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear button.ep-st-slip:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pe) 55%, var(--ep-border)); }
+  html:root body.employee-payroll-page #payrollYear button.ep-st-slip:active { transform: translateY(0) scale(.99); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip:focus:not(:focus-visible) { outline: none; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip:focus-visible { outline: 2px solid var(--ep-brand); outline-offset: 2px; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-tile {
+    display: grid; grid-area: tile; grid-template-rows: 18px 1fr; width: 50px; height: 54px; overflow: hidden; border-radius: 13px;
+    background: var(--ep-surface); box-shadow: inset 0 0 0 1px var(--ep-border); text-align: center;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-tile small { display: grid; place-items: center; background: var(--pk); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+  html[data-theme=dark]:root body.employee-payroll-page #payrollYear .ep-st-slip-tile small { color: #0a1834; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-tile b { display: grid; place-items: center; color: var(--ep-ink); font-size: 19px; font-weight: 800; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-main { display: grid; grid-area: main; gap: 2px; min-width: 0; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-main b { color: var(--ep-ink); font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-main small { overflow: hidden; color: var(--ep-muted); font-size: 12.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-state { grid-area: state; justify-self: start; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-pay { display: grid; grid-area: pay; justify-items: end; gap: 1px; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-pay small { color: var(--ep-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-pay b { color: var(--ep-ink); font-size: 19px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-pay b.is-negative { color: #c8385d; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-go { display: inline-flex; grid-area: go; justify-self: end; align-items: center; gap: 6px; color: var(--ep-brand); font-size: 13px; font-weight: 750; white-space: nowrap; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip-go::after {
+    content: ''; width: 14px; height: 14px; background: currentColor; transition: transform .18s ease;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body.employee-payroll-page #payrollYear button.ep-st-slip:hover .ep-st-slip-go::after { transform: translateX(3px); }
+  /* a payroll with no payslip */
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip.is-none,
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip.is-none:hover {
+    grid-template-columns: 50px minmax(0, 1fr); grid-template-areas: "tile main" "tile state"; background: transparent; box-shadow: none;
+    outline: 1.5px dashed color-mix(in srgb, var(--ep-muted) 45%, transparent); outline-offset: -1.5px; cursor: default; transform: none;
+  }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip.is-none::before { content: none; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip.is-none .ep-st-slip-tile small { background: color-mix(in srgb, var(--ep-muted) 55%, transparent); }
+  html:root body.employee-payroll-page #payrollYear .ep-st-slip.is-none .ep-st-slip-main b { color: var(--ep-muted); }
+
+  /* a narrower list: the 15th and the 30th under the month and its total; the cards one under the other */
+  @container ep-st-list (max-width: 720px) {
+    html:root body.employee-payroll-page #payrollYear .ep-st-row,
+    html:root body.employee-payroll-page #payrollYear .ep-st-row:is(:hover, :focus, :focus-visible, :active) {
+      grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr) 32px; grid-template-areas: "tile when total caret" "tile p1 p2 caret"; gap: 10px 14px; padding: 14px 16px;
+    }
+    html:root body.employee-payroll-page #payrollYear .ep-st-tile { grid-area: tile; align-self: start; }
+    html:root body.employee-payroll-page #payrollYear .ep-st-when { grid-area: when; }
+    html:root body.employee-payroll-page #payrollYear .ep-st-row > .ep-st-pay:nth-of-type(3) { grid-area: p1; }
+    html:root body.employee-payroll-page #payrollYear .ep-st-row > .ep-st-pay:nth-of-type(4) { grid-area: p2; }
+    html:root body.employee-payroll-page #payrollYear .ep-st-total { grid-area: total; }
+    html:root body.employee-payroll-page #payrollYear .ep-st-caret { grid-area: caret; }
+    html:root body.employee-payroll-page #payrollYear .ep-st-cards { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.employee-payroll-page #payrollYear :is(.ep-st-month, .ep-st-slip, .ep-st-caret), html:root body.employee-payroll-page #payrollYear :is(.ep-st-caret, .ep-st-slip-go)::after { transition: none; }
+  html:root body.employee-payroll-page #payrollYear .ep-st-month:not(.is-open):hover, html:root body.employee-payroll-page #payrollYear button.ep-st-slip:is(:hover, :active) { transform: none; }
+}
+
+/* ===== Phones: the year's take-home no longer runs under "N to sign · Sign now" (owner, 2026-12-22, a picture of the
+   Payroll card: "in the mobile version it's overlapping fix it"). A large amount and the button did not fit side by
+   side, so the amount ran under the button. The button (or "All signed") now sits on its own line under the amount,
+   the Sign now button across the card's full width. ===== */
+@media (max-width: 700px) {
+  html:root body.employee-payroll-page #payrollYear:not(#_):not(#_) .ep-pm-take { grid-template-columns: minmax(0, 1fr); }
+  html:root body.employee-payroll-page #payrollYear:not(#_):not(#_) .ep-pm-take b { overflow-wrap: anywhere; }
+  html:root body.employee-payroll-page #payrollYear:not(#_):not(#_) .ep-pm-take :is(.ep-pm-done, .ep-pm-sign) { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 12px; }
+  html:root body.employee-payroll-page #payrollYear:not(#_):not(#_) .ep-pm-take .ep-pm-sign { justify-self: stretch; justify-content: center; height: 42px; font-size: 14px; }
+}

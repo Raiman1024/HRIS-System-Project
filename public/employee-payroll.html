@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="/auth-guard.js?v=same-person-1"></script>
+    <title>HRIS</title><link rel="icon" type="image/png" href="/favicon.png?v=teal-1" /><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=teal-1" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js?v=instant-switch-1"></script>
+    <link rel="stylesheet" href="/theme.css?v=look-3" />
+    <link rel="stylesheet" href="/close-buttons.css" />
+    <link rel="stylesheet" href="/employee-mobile-header.css?v=look-3" />
+    <link rel="stylesheet" href="/topbar.css?v=no-box-1" />
+    <link rel="stylesheet" href="/employee-payroll.css?v=no-x-1" />
+    <link rel="stylesheet" href="/payslip-logo.css?v=hris-1" />
+    <link rel="stylesheet" href="/payroll-months.css?v=navy-3" />
+    <script src="/work-schedule.js?v=no-satpay-3"></script><script src="/work-schedule-changes.js"></script>
+    <link rel="stylesheet" href="/employee-page-head.css?v=heads-4" />
+  <link rel="stylesheet" href="/notification-panel-web.css?v=no-satpay-1" /><link rel="stylesheet" href="/profile-menu-web.css?v=look-4" /><link rel="stylesheet" href="/page-switch.css?v=2" /><script src="/page-switch.js?v=2"></script>
+  <link rel="stylesheet" href="/side-menu-phone.css?v=3" /><!-- (phones: the side menu, owner 2026-12-22) --><link rel="stylesheet" href="/side-menu-web.css?v=2" /><!-- (computers: the side menu, owner 2026-12-22) -->
+  <link rel="stylesheet" href="/account-sheets-phone.css?v=menu-straight-1" /><!-- (phones: the account sheets in navy + white cards, owner 2026-12-09) -->
+</head>
+  <body class="employee-mobile-header employee-payroll-page">
+    <div class="app-shell">
+      <aside class="sidebar workspace-sidebar">
+        <div class="brand">
+          <a href="/employee-dashboard.html" class="brand-link" aria-label="Go to dashboard">
+            <img src="/logo.png?v=teal-1" alt="HRIS logo" class="sidebar-logo" />
+          </a>
+        </div>
+        <nav>
+          <div class="sidebar-section-label">WORKSPACE</div>
+          <a href="/employee-dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <path d="M3 12l9-9 9 9" />
+              <path d="M4 10v10h16V10" />
+            </svg>
+            Dashboard
+          </a>
+          <a href="/employee-attendance.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 8v4l3 2" />
+            </svg>
+            Attendance
+          </a>
+          <a href="/employee-payroll.html" class="active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="M2 10h20" />
+              <path d="M6 14h4" />
+            </svg>
+            Payroll
+          </a>
+          <a href="/announcements.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <path d="M4 5h16" />
+              <path d="M4 10h10" />
+              <path d="M4 15h16" />
+              <path d="M4 20h8" />
+            </svg>
+            Announcements
+          </a>
+          <a href="/leave-requests.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4" />
+              <path d="M8 2v4" />
+              <path d="M3 10h18" />
+            </svg>
+            Filings
+          </a>
+        </nav>
+      </aside>
+      <main class="main-content">
+        <div class="dashboard page-shell">
+          <div class="topbar">
+            <div class="topbar-header-row">
+              <div class="topbar-left-actions">
+                <button id="sidebarToggle" class="icon-button icon-button-compact" type="button" aria-label="Toggle sidebar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 17h16" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="topbar-user topbar-user-compact">
+                <div class="topbar-meta">
+                  <div class="topbar-pill topbar-pill-outline">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4" />
+                        <path d="M8 2v4" />
+                        <path d="M3 10h18" />
+                      </svg>
+                      Today
+                    </span>
+                    <strong id="currentDate">Loading...</strong>
+                  </div>
+                  <div class="topbar-pill-divider" aria-hidden="true"></div>
+                  <div class="topbar-pill topbar-pill-outline topbar-pill-clock">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                      Time
+                    </span>
+                    <strong id="liveClock">00:00:00</strong>
+                  </div>
+                </div>
+                <div class="notification-menu-wrapper">
+                  <button id="notificationToggle" class="icon-button" type="button" aria-label="Open notifications" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span class="notification-dot is-hidden"></span>
+                  </button>
+                  <div id="notificationDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Notifications</div>
+                  </div>
+                </div>
+                <div class="profile-menu-wrapper">
+                  <button id="profileMenuToggle" class="avatar avatar-user" type="button" aria-label="Open profile menu" aria-haspopup="true" aria-expanded="false"></button>
+                  <div id="profileDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Profile Menu</div>
+                    <a href="/employee-profile.html">Change profile picture</a>
+                    <a href="/login.html">Logout</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ep-page">
+            <section class="ep-hero" aria-labelledby="payrollTitle">
+              <div class="ep-hero-text">
+                <span class="ep-eyebrow">My pay</span>
+                <h1 id="payrollTitle">Payroll</h1>
+                <p>Your payslips, released by your admin.</p>
+              </div>
+              <div class="ep-hero-side">
+                <div class="ep-next" id="payrollNext" hidden></div>
+                <div class="ep-month">
+                  <span class="ep-month-label" id="payrollMonthLabel">Viewing month</span>
+                  <div class="payroll-month-control ep-month-control">
+                    <input type="hidden" id="payrollMonth" value="">
+                    <button type="button" id="payrollMonthTrigger" class="ep-month-trigger" aria-expanded="false" aria-controls="payrollMonthPopover" aria-describedby="payrollMonthLabel"></button>
+                    <div id="payrollMonthPopover" class="payroll-month-popover ep-month-popover" hidden></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="ep-section" aria-labelledby="payPeriodsTitle">
+              <header class="ep-section-head">
+                <div><span class="ep-eyebrow">Payroll calendar</span><h2 id="payPeriodsTitle">Your pay periods</h2><h2 class="ep-m" hidden>Pay dates</h2><p>Set by your admin · Two pay periods per month</p></div>
+              </header>
+              <div id="employeePayrollDates" class="ep-periods">Loading your pay periods…</div>
+              <aside class="ep-rules" aria-label="Calendar adjustments">
+                <span class="ep-rules-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+                <div>
+                  <strong>Calendar adjustments</strong>
+                  <ul>
+                    <li>Cutoff <b>→</b> every 13 days, Monday to Saturday</li>
+                    <li>Saturday release <b>→</b> Friday · Sunday release <b>→</b> Monday</li>
+                    <li>February release <b>→</b> last day of the month</li>
+                  </ul>
+                  <small>Scheduled dates only. Payment status is not tracked here.</small>
+                </div>
+                <p class="ep-m" hidden><b>Good to know:</b> Work days are <span id="epWorkweek">Monday to Saturday, 8:00 AM to 5:00 PM</span>. A payday that falls on a Saturday moves to Friday and one on a Sunday moves to Monday. Each pay period counts 13 days, Monday to Saturday, so a cutoff can fall on a Saturday. February’s second payday is the last day of the month.</p>
+              </aside>
+            </section>
+
+            <section class="ep-cal" id="payrollYear" aria-labelledby="payrollYearTitle" hidden><header class="ep-cal-head"><h2 id="payrollYearTitle">Pay statement</h2><div class="ep-cal-year"><button type="button" data-cal-year="-1" aria-label="Previous year"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><strong aria-live="polite"></strong><button type="button" data-cal-year="1" aria-label="Next year"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></header><div class="ep-st-stats"></div><div class="ep-st-months"></div></section>
+
+            <section class="ep-section" aria-labelledby="payslipsTitle">
+              <header class="ep-section-head">
+                <div><span class="ep-eyebrow">Earnings</span><h2 id="payslipsTitle">Payslips</h2><h2 class="ep-m" hidden>Payslips</h2><p>Saved by your admin after each pay period.</p></div>
+                <span class="ep-count" id="payslipCount" hidden></span>
+              </header>
+              <div id="employeePayslips" class="ep-slips" aria-live="polite">Loading your payslips…</div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="/app.js?v=slide-down-1"></script>
+    <script src="/gov-numbers.js?v=1"></script>
+    <script src="/payslips.js?v=no-satpay-2"></script>
+    <script src="/payroll-calendar.js?v=sat-work-1"></script>
+    <script src="/payroll-months.js?v=navy-2"></script>
+    <script>
+      (() => {
+        const monthParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit' }).formatToParts(new Date());
+        const defaultMonth = monthParts.find((p) => p.type === 'year').value + '-' + monthParts.find((p) => p.type === 'month').value;
+        const monthInput = document.getElementById('payrollMonth');
+        const monthTrigger = document.getElementById('payrollMonthTrigger');
+        const monthPopover = document.getElementById('payrollMonthPopover');
+        const datesEl = document.getElementById('employeePayrollDates');
+        monthInput.value = defaultMonth;
+        let pickerYear = Number(defaultMonth.slice(0, 4));
+        let overrides = [];
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const closeMonth = () => { monthPopover.hidden = true; monthTrigger.setAttribute('aria-expanded', 'false'); };
+        const updateMonthLabel = () => { monthTrigger.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg><span>' + new Date(monthInput.value + '-01T00:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) + '</span><i class="ep-caret" aria-hidden="true"></i>'; };
+        const drawMonthPicker = () => {
+          monthPopover.innerHTML = '<div class="payroll-picker-year"><button type="button" data-year-step="-1" aria-label="Previous year">‹</button><strong>' + pickerYear + '</strong><button type="button" data-year-step="1" aria-label="Next year">›</button></div><div class="payroll-picker-grid">' + monthNames.map((name, i) => '<button type="button" data-month="' + (i + 1) + '" aria-pressed="' + (monthInput.value === pickerYear + '-' + String(i + 1).padStart(2, '0')) + '">' + name + '</button>').join('') + '</div><button type="button" class="payroll-picker-today">This month</button>';
+        };
+
+        // Today in Manila as YYYY-MM-DD (pay dates are plain calendar dates)
+        const todayParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+        const todayIso = ['year', 'month', 'day'].map((t) => todayParts.find((p) => p.type === t).value).join('-');
+        const iso = (d) => d.toISOString().slice(0, 10);
+        const daysFromToday = (d) => Math.round((Date.parse(iso(d)) - Date.parse(todayIso)) / 86400000);
+        const relative = (d) => { const n = daysFromToday(d); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 0 ? 'in ' + n + ' days' : Math.abs(n) + ' days ago'; };
+        const icon = {
+          cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg>',
+          cut: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>',
+          coin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>'
+        };
+
+        // <… class="ep-m" hidden> = plainer phone wording: the hidden attribute keeps it off desktop, the phone CSS shows it instead of its desktop sibling
+        // The next salary release from today (this month or next), whatever month is being viewed
+        const nextPeriod = () => {
+          const [ty, tm] = todayIso.split('-').map(Number);
+          return [...PayrollCalendar.schedule(ty, tm, overrides), ...PayrollCalendar.schedule(tm === 12 ? ty + 1 : ty, tm === 12 ? 1 : tm + 1, overrides)]
+            .find((period) => iso(period.release) >= todayIso);
+        };
+
+        // Hero: that next salary release
+        const renderNext = () => {
+          const el = document.getElementById('payrollNext');
+          const upcoming = nextPeriod();
+          if (!upcoming) { el.hidden = true; return; }
+          el.hidden = false;
+          el.innerHTML = '<span class="ep-next-icon">' + icon.coin + '</span><span class="ep-next-text"><small>Next salary release</small><small class="ep-m" hidden>Next payday</small><strong>' + upcoming.release.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'long', day: 'numeric' }) + '</strong>' + (upcoming.releaseChange ? '<small class="ep-moved">Released ' + upcoming.releaseChange + ' · usual payday ' + upcoming.releaseUsual.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }) + '</small>' : '') + '</span><b class="ep-next-when">' + relative(upcoming.release) + '</b>';
+        };
+
+        const renderDates = () => {
+          const value = monthInput.value;
+          if (!/^\d{4}-\d{2}$/.test(value)) return;
+          const [year, month] = value.split('-').map(Number);
+          const format = (d) => d.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+          const short = (d) => d.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
+          const periods = PayrollCalendar.schedule(year, month, overrides);
+          const nextIndex = periods.findIndex((period) => iso(period.release) >= todayIso);
+          const upcoming = nextPeriod(), nextIso = upcoming ? iso(upcoming.release) : '';
+          datesEl.innerHTML = periods.map((period, index) => {
+            const state = iso(period.release) < todayIso ? 'past' : index === nextIndex ? 'next' : 'upcoming';
+            const stateLabel = { past: 'Past date', next: 'Next payday', upcoming: 'Upcoming' }[state];
+            const worked = period.attendanceDates.filter((d) => iso(d) <= todayIso).length;
+            const progress = period.attendanceDays ? Math.round((worked / period.attendanceDays) * 100) : 0;
+            const progressText = progress >= 100 ? 'Attendance period complete' : progress <= 0 ? 'Starts ' + relative(period.start).toLowerCase() : worked + ' of ' + period.attendanceDays + ' days so far';
+
+            // Phones: only the real next payday (the one in the Next payday card) is marked; data-next is read by the phone CSS only
+            const isNext = iso(period.release) === nextIso;
+            return '<article class="ep-period" data-period="' + (index + 1) + '" data-state="' + state + '"' + (isNext ? ' data-next' : '') + '>' +
+              '<header class="ep-period-head"><span class="ep-period-num">0' + (index + 1) + '</span><div><strong>' + (index === 0 ? 'First pay period' : 'Second pay period') + '</strong><small>' + (period.manual ? 'Cutoff set by your admin' : 'Regular schedule') + '</small></div><span class="ep-state">' + stateLabel + '</span>' + (state === 'next' && !isNext ? '<span class="ep-state ep-m" hidden>Upcoming</span>' : '') + '</header>' +
+              '<div class="ep-release"><div class="ep-date-tile" aria-hidden="true"><span>' + period.release.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short' }) + '</span><strong>' + period.release.getUTCDate() + '</strong></div>' +
+              '<div class="ep-release-text"><span class="ep-label">Salary release</span><span class="ep-m" hidden>Payday</span><strong>' + period.release.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }) + '</strong><strong class="ep-m" hidden>' + short(period.release) + '</strong><small>' + period.release.getUTCFullYear() + ' · ' + relative(period.release) + '</small><small class="ep-m" hidden>' + relative(period.release) + '</small>' + (period.releaseChange ? '<em>Released ' + period.releaseChange + ' · usual payday ' + short(period.releaseUsual) + '</em><em class="ep-m" hidden>Released ' + period.releaseChange + '</em>' : period.releaseAdjusted ? '<em>Moved to Monday · Sunday release</em><em class="ep-m" hidden>Moved from Sunday</em>' : '') + '</div></div>' +
+              '<div class="ep-attendance"><div class="ep-row"><span class="ep-label">' + icon.cal + 'Attendance period</span><span class="ep-m" hidden>Work days</span><b>' + period.attendanceDays + ' days</b>' + (worked > 0 && worked < period.attendanceDays ? '<b class="ep-m" hidden>' + worked + ' of ' + period.attendanceDays + ' days so far</b>' : '') + '</div>' +
+              '<div class="ep-range"><span>' + short(period.start) + '</span><i class="ep-track" role="progressbar" aria-label="Attendance period progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + progress + '"><i style="width:' + progress + '%"></i></i><span>' + short(period.end) + '</span></div>' +
+              '<small>' + progressText + ' · ' + WorkSchedule.workweekText(iso(period.end)) + (period.paidRestDays ? ' · ' + period.paidRestDays + (period.paidRestDays === 1 ? ' Saturday' : ' Saturdays') + ' paid' : '') + '</small></div>' +
+              '<div class="ep-cutoff"><span class="ep-label">' + icon.cut + 'Cutoff date</span><strong>' + format(period.end) + '</strong><strong class="ep-m" hidden>' + short(period.end) + '</strong>' + (!period.manual && period.cutoffMovedFrom ? '<em>Moved to ' + period.end.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long' }) + ' · ' + period.cutoffMovedFrom + ' cutoff</em><em class="ep-m" hidden>Moved from ' + period.cutoffMovedFrom + '</em>' : '') + '</div>' +
+              '</article>';
+          }).join('');
+          renderNext();
+          // "Good to know" (phones): the workweek and shift of the month shown, from work-schedule.js (Monday to Saturday,
+          // 8:00 AM to 5:00 PM from Dec 12, 2026 - owner, 2026-12-09; it always said Monday to Friday)
+          const workweekNote = document.getElementById('epWorkweek');
+          if (workweekNote && periods.length) {
+            const lastDay = iso(periods[periods.length - 1].end), rule = WorkSchedule.rulesFor(lastDay);
+            const clock = (hm) => { const [h, m] = String(hm).split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+            // (and a Saturday paid without office work says so - the admin can turn Saturday office work off, 2026-12-09)
+            workweekNote.textContent = WorkSchedule.workweekText(lastDay) + (rule.shiftStart && rule.shiftEnd ? ', ' + clock(rule.shiftStart) + ' to ' + clock(rule.shiftEnd) : '') + ((rule.paidRestDays || []).includes(6) ? '; Saturday is paid, with no office work' : '');
+          }
+        };
+
+        // HR's saved pay dates; checked again when something changed (hr-data-changed, from app.js), when the page is looked
+        // at again, and once a minute while it is on screen, so a change made by HR shows up without a reload (it was every
+        // 15 seconds until 2026-10-14; the dates are only redrawn when they changed, or when forced after choosing another month)
+        let lastOverrides = null;
+        const loadOverrides = (force = true) => {
+          fetch('/api/payroll-dates').then((r) => (r.ok ? r.json() : null)).then((rows) => {
+            if (!Array.isArray(rows)) { if (force) renderDates(); return; }
+            // (the admin's work schedule too: a Saturday turned off or new hours redraw the dates - work-schedule-admin.js)
+            const key = JSON.stringify(rows) + JSON.stringify(WorkSchedule.adminChanges ? WorkSchedule.adminChanges() : []);
+            if (!force && key === lastOverrides) return;
+            lastOverrides = key; overrides = rows; renderDates();
+          }).catch(() => { if (force) renderDates(); });
+        };
+        const followOverrides = () => { if (!document.hidden) loadOverrides(false); };
+        window.addEventListener('hr-data-changed', followOverrides);
+        document.addEventListener('visibilitychange', followOverrides);
+        setInterval(followOverrides, 60000);
+        const selectMonth = (value) => { monthInput.value = value; updateMonthLabel(); closeMonth(); loadOverrides(); monthTrigger.focus(); };
+
+        // Phones: the picker sits lower on the page, so bring the opened panel fully into view
+        const showPopover = () => { if (matchMedia('(max-width: 700px)').matches) monthPopover.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+        monthTrigger.onclick = () => { const open = monthPopover.hidden; monthPopover.hidden = !open; monthTrigger.setAttribute('aria-expanded', String(open)); if (open) { pickerYear = Number(monthInput.value.slice(0, 4)); drawMonthPicker(); showPopover(); } };
+        monthPopover.onclick = (event) => {
+          const button = event.target.closest('button'); if (!button) return;
+          if (button.dataset.yearStep) { pickerYear = Math.max(1900, Math.min(9999, pickerYear + Number(button.dataset.yearStep))); drawMonthPicker(); monthPopover.querySelector('[data-year-step="' + button.dataset.yearStep + '"]').focus(); }
+          else if (button.dataset.month) selectMonth(pickerYear + '-' + button.dataset.month.padStart(2, '0'));
+          else if (button.classList.contains('payroll-picker-today')) selectMonth(defaultMonth);
+        };
+        monthPopover.onkeydown = (event) => { if (event.key === 'Escape') { event.stopPropagation(); closeMonth(); monthTrigger.focus(); } };
+        monthTrigger.parentElement.addEventListener('focusout', (event) => { if (!monthTrigger.parentElement.contains(event.relatedTarget)) closeMonth(); });
+        updateMonthLabel();
+        loadOverrides();
+      })();
+    </script>
+  </body>
+</html>

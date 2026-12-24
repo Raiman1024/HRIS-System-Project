@@ -1,0 +1,22 @@
+# Never on GitHub (owner's rule, 2026-10-14): secrets, employee data, uploaded files and database backups.
+# Each copy of the system keeps its own; only the code is shared.
+.env
+.local-https/
+data/
+attendance-images/
+leave-attachments/
+payroll-photos/
+signed-payslips/
+removed-employees/
+hr_platform_database.xlsx
+# database backups and raw MySQL files (mysql-backup-*, mysql-recovery-*) and old hand-made copies
+work/
+original-assets/
+
+# Reinstalled with `npm install`
+node_modules/
+
+# Personal editor state and stray files
+.liveui.json
+query
+*.log

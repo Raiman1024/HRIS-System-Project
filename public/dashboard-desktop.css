@@ -1,0 +1,183 @@
+/* Employee Dashboard — wider screens (≥ 701px), redesigned:
+   · Time In / Time Out / Leave totals as clean tiles (icon, tinted wash, big value, status pill) — no ring decoration
+   · Events & announcements and Leave requests as two equal-height cards with a simple title row
+   · a tidier month calendar (shorter cells, pill-shaped event chips, a clear "today")
+   · leave requests as status-coloured cards with readable status pills; the list scrolls inside its card
+   Phones keep their own Overview / Events / Leave requests tabs. */
+@media (min-width: 701px) {
+  html body.employee-dashboard-page {
+    --dd-ink: #0f1e3d; --dd-text: #3d4b63; --dd-muted: #64748b; --dd-border: #dde5f0; --dd-surface: #fff; --dd-soft: #f4f7fb;
+    --dd-grad: linear-gradient(115deg, #2563eb, #0d9488);
+  }
+  html[data-theme=dark] body.employee-dashboard-page {
+    --dd-ink: #eef3ff; --dd-text: #c9d6ea; --dd-muted: #8fa3c0; --dd-border: #1c2e52; --dd-surface: #0f1d3a; --dd-soft: #13244a;
+    --dd-grad: linear-gradient(115deg, #1d4ed8, #0f766e);
+  }
+
+  /* ----- KPI tiles ----- */
+  html body.employee-dashboard-page .dashboard > .stats-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card,
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card:is(:hover, :focus-visible),
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card,
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card:is(:hover, :focus-visible) {
+    --k: var(--kpi-accent);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; align-items: center; column-gap: 14px; row-gap: 8px;
+    padding: 22px 24px; border: 1px solid color-mix(in srgb, var(--k) 26%, var(--dd-border)); border-top-width: 1px; border-radius: 20px;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--k) 11%, var(--dd-surface)), var(--dd-surface) 70%);
+    box-shadow: 0 1px 2px #0f1e3d0a, 0 14px 30px -24px var(--k); transform: none;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -22px var(--k); }
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card {
+    background: linear-gradient(100deg, color-mix(in srgb, var(--k) 9%, #13244a) 0%, #13244a 50%, #0f1d3a 100%); box-shadow: none;
+  }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card::before { display: none; }
+  html body.employee-dashboard-page .dashboard > .stats-row a.stat-card::after { content: none; display: none; }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card h3 {
+    grid-column: 1; grid-row: 1; margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--dd-muted);
+  }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card strong {
+    grid-column: 1; grid-row: 2; margin: 0; font-size: 36px; font-weight: 800; letter-spacing: -.035em; line-height: 1.05; color: var(--dd-ink);
+  }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card > span {
+    grid-column: 1; grid-row: 3; justify-self: start; margin: 0; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: color-mix(in srgb, var(--k) 14%, transparent); color: var(--k);
+  }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card-icon,
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card-icon,
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card:hover .stat-card-icon {
+    grid-column: 2; grid-row: 1 / 4; position: static; width: 50px; height: 50px; border: 0; border-radius: 16px;
+    background: color-mix(in srgb, var(--k) 16%, var(--dd-surface)); color: var(--k);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 26%, transparent);
+  }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card-icon svg { width: 24px; height: 24px; }
+
+  /* ----- Profile tiles: one left edge ----- */
+  html body.employee-dashboard-page .hero-profile .hero-profile-item { text-align: left; }
+
+  /* ----- Events + Leave requests: two equal cards ----- */
+  html body.employee-dashboard-page .admin-overview.employee-overview { padding-top: 20px; }
+  html body.employee-dashboard-page .employee-overview .overview-panels {
+    display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr); gap: 20px; align-items: stretch;
+  }
+  html body.employee-dashboard-page .employee-overview .overview-panel,
+  html[data-theme=dark] body.employee-dashboard-page .employee-overview .overview-panel {
+    display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 24px 26px; border: 1px solid var(--dd-border); border-radius: 24px;
+    background: var(--dd-surface); box-shadow: 0 1px 2px #0f1e3d0a, 0 16px 34px -26px #1c2e5266;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .employee-overview .overview-panel { box-shadow: none; }
+  /* Title row instead of the tinted band */
+  html body.employee-dashboard-page .employee-overview .overview-panel > header,
+  html[data-theme=dark] body.employee-dashboard-page .employee-overview .overview-panel > header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; padding: 0; border: 0; border-radius: 0;
+    background: none; box-shadow: none;
+  }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header::before { display: none; }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header h2 {
+    margin: 0; padding: 0; border: 0; font-size: 21px; font-weight: 800; letter-spacing: -.025em; color: var(--dd-ink);
+  }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header h2::before { display: none; }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header p { margin: 4px 0 0; font-size: 13px; color: var(--dd-muted); }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header .text-link {
+    flex: none; padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none;
+    background: color-mix(in srgb, #0d9488 12%, var(--dd-surface)); color: #0f766e; box-shadow: inset 0 0 0 1px color-mix(in srgb, #0d9488 24%, transparent);
+  }
+  html[data-theme=dark] body.employee-dashboard-page .employee-overview .overview-panel > header .text-link { color: #cfe7e3; }
+
+  /* ----- Calendar ----- */
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-toolbar { margin: 0 0 12px; padding: 0; }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-toolbar :is(h3, strong, .oc-month) { font-size: 17px; font-weight: 800; color: var(--dd-ink); }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-grid { gap: 8px; }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-weekday { padding: 4px 0 2px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--dd-muted); }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell,
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell {
+    min-height: 88px; padding: 8px; gap: 5px; border: 1px solid var(--dd-border); border-radius: 14px; background: var(--dd-soft);
+  }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell:hover { border-color: color-mix(in srgb, #0d9488 40%, var(--dd-border)); background: color-mix(in srgb, #0d9488 6%, var(--dd-soft)); }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell.has-events,
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell.has-events {
+    border-color: color-mix(in srgb, #0d9488 38%, var(--dd-border)); background: color-mix(in srgb, #0d9488 9%, var(--dd-surface));
+  }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell.is-selected,
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell.is-selected {
+    background: color-mix(in srgb, #2563eb 12%, var(--dd-surface)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #2563eb 70%, transparent);
+  }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-day-number { padding: 2px 8px; font-size: 13px; font-weight: 750; color: var(--dd-text); }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell.is-today .oc-day-number { background: var(--dd-grad); color: #fff; border-radius: 8px; }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-post,
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-post {
+    padding: 4px 8px; border: 0; border-left: 3px solid #0d9488; border-radius: 7px; font-size: 11px; font-weight: 650;
+    background: color-mix(in srgb, #0d9488 16%, var(--dd-surface)); color: color-mix(in srgb, #0d9488 70%, var(--dd-ink));
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-post { color: #cfe7e3; }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-more { font-size: 11px; font-weight: 700; color: #0d9488; }
+
+  /* ----- Leave requests list: fills the card, scrolls inside ----- */
+  html body.employee-dashboard-page #dashboardPanelLeaves #dashboardLeaveList {
+    flex: 1 1 0; min-height: 200px; max-height: none; display: flex; flex-direction: column; gap: 12px;
+    overflow-x: hidden; overflow-y: auto; padding: 2px 4px 4px 2px;
+  }
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card {
+    --t: #d99a1e;
+    position: relative; overflow: hidden; flex: none; display: block; margin: 0; padding: 16px 16px 14px 20px; border-radius: 18px; text-decoration: none;
+    border: 1px solid color-mix(in srgb, var(--t) 30%, var(--dd-border));
+    background: linear-gradient(115deg, color-mix(in srgb, var(--t) 11%, var(--dd-surface)), var(--dd-surface) 65%); color: inherit;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card:has(.status-approved) { --t: #1f9d7c; }
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card:has(.status-rejected) { --t: #d45c78; }
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card { --t: #f0c56a; }
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card:has(.status-approved) { --t: #5fd3ad; }
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card:has(.status-rejected) { --t: #f08aa4; }
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--t); display: block; }
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -22px var(--t); }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-content { display: grid; gap: 10px; padding: 0; border: 0; background: none; }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 0; }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-title-group { display: grid; gap: 8px; min-width: 0; }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-title { font-size: 16px; font-weight: 750; letter-spacing: -.01em; color: var(--dd-ink); }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-dates,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .leave-record-dates {
+    justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 0; border-radius: 999px;
+    background: color-mix(in srgb, var(--t) 8%, var(--dd-soft)); box-shadow: inset 0 0 0 1px var(--dd-border);
+    font-size: 12px; font-weight: 650; color: var(--dd-text);
+  }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-dates svg { width: 13px; height: 13px; color: var(--t); }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-date-arrow { display: none; }
+  /* Status pill: readable (it was a tiny red-on-red chip) */
+  html body.employee-dashboard-page #dashboardLeaveList .status-pill,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .status-pill {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 0; border-radius: 999px;
+    background: color-mix(in srgb, var(--t) 16%, transparent); color: var(--t); font-size: 12px; font-weight: 750; letter-spacing: 0; text-transform: none;
+  }
+  html body.employee-dashboard-page #dashboardLeaveList .status-pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-reason,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .leave-record-reason {
+    display: grid; gap: 3px; margin: 0; padding: 9px 12px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--t) 6%, var(--dd-soft));
+  }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-label { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dd-muted); }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-reason-text {
+    font-size: 13.5px; line-height: 1.45; color: var(--dd-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  html body.employee-dashboard-page #dashboardLeaveList .dashboard-leave-empty {
+    padding: 28px 16px; border: 1.5px dashed var(--dd-border); border-radius: 16px; text-align: center; color: var(--dd-muted);
+  }
+}
+/* Narrower windows: stack the calendar and the leave list */
+@media (min-width: 701px) and (max-width: 999px), (min-width: 1081px) and (max-width: 1199px) {
+  html body.employee-dashboard-page .employee-overview .overview-panels { grid-template-columns: minmax(0, 1fr); }
+  html body.employee-dashboard-page #dashboardPanelLeaves #dashboardLeaveList { flex: none; max-height: 520px; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.employee-dashboard-page :is(.dashboard > .stats-row .stat-card, #dashboardLeaveList a.dashboard-leave-card) { transition: none; }
+  html body.employee-dashboard-page :is(.dashboard > .stats-row .stat-card, #dashboardLeaveList a.dashboard-leave-card):hover { transform: none; }
+}
+
+/* The welcome + profile cards live inside the top bar container: its solid fill showed as a band behind them.
+   The header row keeps its own gradient; the container itself is see-through. */
+@media (min-width: 701px) {
+  html body.employee-dashboard-page .app-shell .topbar,
+  html[data-theme=dark] body.employee-dashboard-page .app-shell .topbar { background: transparent; border: 0; box-shadow: none; }
+  /* theme.css paints every dark .topbar with !important; only the container needs clearing (the header row keeps its gradient) */
+  html[data-theme=dark] body.employee-dashboard-page .app-shell > .main-content .topbar { background-color: transparent !important; }
+}

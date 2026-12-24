@@ -1,0 +1,47 @@
+/* Employee Attendance → a day's Time In and Time Out in the month calendar on computers as one card with two lines
+   (owner asked 2026-10-22; chose "One card, two lines"): one soft rounded card in the day's colour, a thin line between
+   the two, each line a small "IN" / "OUT" label on the left and the time in bold on the right ("8:07 AM"). In a narrow
+   day the label sits above the time. The overtime / adjusted tags stay under the card. attendance-day-times-web.js
+   builds it. Elsewhere the card does not count and the boxes keep their words. */
+.employee-attendance-page .cd-card { display: contents; }
+.employee-attendance-page .cd-card .cd-split { display: none; }
+/* Dark mode: a Half Day's boxes had no dark colours (styles.css has only the light ones - dark purple words on the dark
+   page, unreadable; owner asked 2026-10-22, "cannot be readable on the dark mode fix it"): the light violet of On Leave */
+html[data-theme=dark] .employee-attendance-page .calendar-status.halfday { background: #3e3157; color: #dcc3ff; }
+/* the box's own colour and size reach its words (".panel-card span" would make them grey and 0.8rem) */
+.employee-attendance-page .cd-card :is(.cd-full, .cd-split, .cd-label) { color: inherit; font-size: inherit; }
+
+@media (min-width: 701px) {
+  html:root body.employee-attendance-page .calendar-time-stack:has(> .cd-card):not(#_) {
+    container: ct-day / inline-size; grid-template-rows: none; grid-auto-rows: auto; align-content: start; gap: 8px;
+  }
+  html:root body.employee-attendance-page .calendar-time-stack > .cd-card:not(#_) {
+    display: grid; width: 100%; min-width: 0; border-radius: 12px; overflow: hidden;
+  }
+  html:root body.employee-attendance-page .cd-card:not(#_) > .calendar-status.calendar-time-badge {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 34px; min-width: 0;
+    margin: 0; padding: 0 11px; box-sizing: border-box; border: 0; border-radius: 0; box-shadow: none; visibility: visible;
+    font-size: 13.5px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; white-space: nowrap; text-align: left;
+  }
+  html:root body.employee-attendance-page .cd-card:not(#_) > .calendar-time-badge + .calendar-time-badge {
+    box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 22%, transparent);
+  }
+  html:root body.employee-attendance-page .cd-card:not(#_) .cd-full { display: none; }
+  html:root body.employee-attendance-page .cd-card:not(#_) .cd-split { display: contents; }
+  html:root body.employee-attendance-page .cd-card:not(#_) .cd-label {
+    flex: none; font-size: 10px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; opacity: .72;
+  }
+  html:root body.employee-attendance-page .cd-card:not(#_) .cd-time {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 750; font-variant-numeric: tabular-nums;
+  }
+  html:root body.employee-attendance-page .cd-card:not(#_) > .calendar-time-placeholder .cd-time { opacity: .45; }
+}
+
+/* A narrow day: the label above the time */
+@container ct-day (max-width: 111.98px) {
+  html:root body.employee-attendance-page .cd-card:not(#_) > .calendar-status.calendar-time-badge {
+    flex-direction: column; justify-content: center; gap: 2px; height: 40px; padding: 0 6px; font-size: 12px; text-align: center;
+  }
+  html:root body.employee-attendance-page .cd-card:not(#_) .cd-label { font-size: 9px; }
+  html:root body.employee-attendance-page .cd-card:not(#_) .cd-time { max-width: 100%; }
+}

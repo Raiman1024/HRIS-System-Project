@@ -1,0 +1,238 @@
+/* ===== Web (wider than 700px): the announcement window on the employee Announcements page, redesigned =====
+   A gradient header with a solid megaphone tile, a small "Announcements" pill, the title, and two chips (the audience
+   and the publish date — the separate "Published …" line is dropped); the message as a card with an icon header;
+   a poll card when there is one; replies as their own card on the right (a count pill, avatars, soft reply bubbles,
+   a friendly empty state and a gradient "Reply to Admin" button); a soft round ×. It opens with a quick fade and
+   scale and closes the same way. Phones keep their bottom sheet (employee-announcements.css). ===== */
+@keyframes adWebIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes adWebOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(6px) scale(.98); } }
+@keyframes adWebFade { from { opacity: 0; } to { opacity: 1; } }
+@media (min-width: 701px) {
+  html body.employee-announcements-page #announcementDetail {
+    --ad-ink: #0f1e3d; --ad-text: #3d4b63; --ad-muted: #64748b; --ad-line: #e3e8f2; --ad-surface: #fff; --ad-soft: #f5f7fc;
+    --ad-violet: #0f766e; --ad-blue: #2563eb; --ad-amber: #d98a16; --ad-rose: #e04468;
+    --ad-grad: linear-gradient(135deg, #2563eb 0%, #14b8a6 60%, #0d9488 100%);
+    --ad-band: radial-gradient(90% 160% at 100% 0, #d5f3ee 0, transparent 55%), linear-gradient(115deg, #eaf3ff 0%, #e7f6f3 70%, #eef5ff 100%);
+  }
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail {
+    --ad-ink: #eef3ff; --ad-text: #c9d6ea; --ad-muted: #8fa3c0; --ad-line: #1c2e52; --ad-surface: #0f1d3a; --ad-soft: #13244a;
+    --ad-violet: #2dd4bf; --ad-blue: #8fa6ff; --ad-amber: #f0c16c; --ad-rose: #f58ea6;
+    --ad-grad: linear-gradient(135deg, #4d5fd6 0%, #0f766e 60%, #0f766e 100%);
+    --ad-band: radial-gradient(90% 160% at 100% 0, #0f3346 0, transparent 55%), linear-gradient(115deg, #0b1a38 0%, #0c2240 60%, #0b2a40 100%);
+  }
+
+  /* ----- Backdrop + window ----- */
+  html body.employee-announcements-page #announcementDetail .announcement-detail-overlay {
+    padding: 24px; background: #0612268c; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: adWebFade .2s ease both;
+  }
+  html body.employee-announcements-page #announcementDetail .announcement-detail-content,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-detail-content {
+    width: min(1120px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); margin: 0; padding: 0; overflow-x: hidden; overflow-y: auto;
+    border: 0; border-radius: 26px; background: var(--ad-surface); color: var(--ad-text);
+    box-shadow: 0 0 0 1px var(--ad-line), 0 40px 90px -30px #061226b3; animation: adWebIn .24s cubic-bezier(.2, .8, .2, 1) both;
+    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ad-muted) 45%, transparent) transparent;
+  }
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-detail-content { box-shadow: 0 0 0 1px var(--ad-line), 0 40px 90px -30px #000000cc; }
+  html body.employee-announcements-page #announcementDetail.is-closing .announcement-detail-overlay { animation: adWebFade .2s ease reverse both; }
+  html body.employee-announcements-page #announcementDetail.is-closing .announcement-detail-content { animation: adWebOut .2s ease both; }
+
+  /* ----- Header: megaphone tile · pill · title · audience and date chips ----- */
+  html body.employee-announcements-page #announcementDetail .employee-message-heading,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .employee-message-heading {
+    position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 56px auto auto minmax(0, 1fr);
+    grid-template-areas: "icon badge badge badge" "icon title title title" "icon aud date ."; align-items: center; column-gap: 10px; row-gap: 10px;
+    margin: 0; padding: 28px 96px 26px 30px; border: 0; border-bottom: 1px solid var(--ad-line); background: var(--ad-band);
+  }
+  html body.employee-announcements-page #announcementDetail .employee-message-heading::before {
+    content: ""; grid-area: icon; align-self: center; width: 56px; height: 56px; margin-right: 8px; border-radius: 18px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 11 18-5v12L3 14v-3z'/%3E%3Cpath d='M11.6 16.8a3 3 0 1 1-5.8-1.6'/%3E%3C/svg%3E") center / 26px no-repeat, var(--ad-grad);
+    box-shadow: 0 12px 24px -14px #0d9488;
+  }
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .employee-message-heading::before { box-shadow: none; }
+  html body.employee-announcements-page #announcementDetail .employee-message-heading::after {
+    content: ""; position: absolute; z-index: -1; top: -120px; right: -50px; width: 280px; height: 280px; box-sizing: border-box;
+    border: 42px solid #2dd4bf14; border-radius: 50%; pointer-events: none;
+  }
+  html body.employee-announcements-page #announcementDetail .employee-message-badge,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .employee-message-badge {
+    grid-area: badge; justify-self: start; display: inline-flex; padding: 4px 10px; border: 0; border-radius: 999px;
+    background: #0d94881f; color: #0f766e; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  }
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .employee-message-badge { background: #ffffff14; color: #99f6e4; }
+  html body.employee-announcements-page #announcementDetail .employee-message-heading h3,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .employee-message-heading h3 {
+    grid-area: title; margin: 0; padding: 0; font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: var(--ad-ink); overflow-wrap: anywhere;
+  }
+  html body.employee-announcements-page #announcementDetail :is(.employee-message-audience, .employee-message-date),
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail :is(.employee-message-audience, .employee-message-date) {
+    display: inline-flex; align-items: center; gap: 6px; justify-self: start; height: 28px; padding: 0 11px; border-radius: 999px; white-space: nowrap;
+    background: color-mix(in srgb, var(--ad-surface) 70%, transparent); box-shadow: inset 0 0 0 1px var(--ad-line); color: var(--ad-text); font-size: 12.5px; font-weight: 650;
+  }
+  html body.employee-announcements-page #announcementDetail .employee-message-audience { grid-area: aud; }
+  html body.employee-announcements-page #announcementDetail .employee-message-date { grid-area: date; }
+  html body.employee-announcements-page #announcementDetail .employee-message-audience::before {
+    content: ""; flex: none; width: 14px; height: 14px; background: var(--ad-violet);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.employee-announcements-page #announcementDetail .employee-message-date svg { flex: none; width: 14px; height: 14px; color: var(--ad-violet); }
+  /* the date now sits in the header, so the separate "Published …" line goes */
+  html body.employee-announcements-page #announcementDetail .announcement-detail-meta { display: none; }
+
+  /* close: a soft round button on the band */
+  html body.employee-announcements-page #announcementDetail .announcement-detail-content .modal-close,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-detail-content .modal-close {
+    position: absolute; top: 22px; right: 22px; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 13px;
+    background: #ffffffb3; color: var(--ad-text); box-shadow: inset 0 0 0 1px #d3e2ef; font-size: 22px; line-height: 1;
+  }
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-detail-content .modal-close { background: #ffffff14; color: #dff7f3; box-shadow: inset 0 0 0 1px #ffffff1f; }
+  html body.employee-announcements-page #announcementDetail .announcement-detail-content .modal-close:hover,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-detail-content .modal-close:hover {
+    background: color-mix(in srgb, var(--ad-rose) 14%, var(--ad-surface)); color: var(--ad-rose); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ad-rose) 35%, transparent);
+  }
+
+  /* ...and it goes up with the header when the window scrolls (owner 2026-10-28: "when scrolling down the x button also
+     scrolling down fix it"; from 2026-10-20 it floated at the top): the same look and corner as every window's x
+     (close-buttons.css), in the flow, taking no room, so the header starts under it. :not(#_) twice: three IDs'
+     weight, over close-buttons.css's corner rule (two). */
+  html body.employee-announcements-page #announcementDetail .announcement-detail-content > .modal-close:not(#_):not(#_) {
+    position: relative; top: auto; right: auto; margin: 20px 20px -56px auto;
+  }
+
+  /* ----- Body, read like a Facebook post: the message, its picture and poll, then the comments under them (2026-10-20) ----- */
+  html body.employee-announcements-page #announcementDetail .announcement-split-layout {
+    display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 22px; margin: 0; padding: 24px 30px 30px;
+  }
+  html body.employee-announcements-page #announcementDetail .announcement-main-column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  /* section cards: a tinted header band with a solid icon tile */
+  html body.employee-announcements-page #announcementDetail :is(.employee-message-body, .announcement-poll-vote, .announcement-replies-column),
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail :is(.employee-message-body, .announcement-poll-vote, .announcement-replies-column) {
+    --tone: var(--ad-violet); --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6M16 13H8M16 17H8M10 9H8'/%3E%3C/svg%3E");
+    min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--ad-line)); border-radius: 22px;
+    background: var(--ad-surface); box-shadow: 0 14px 26px -24px var(--tone);
+  }
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail :is(.employee-message-body, .announcement-poll-vote, .announcement-replies-column) { box-shadow: none; }
+  html body.employee-announcements-page #announcementDetail .announcement-poll-vote,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-poll-vote {
+    --tone: var(--ad-amber); --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v18h18'/%3E%3Cpath d='M8 17v-5M13 17V8M18 17v-9'/%3E%3C/svg%3E");
+    padding: 0 0 18px;
+  }
+  html body.employee-announcements-page #announcementDetail .announcement-replies-column,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-replies-column {
+    --tone: var(--ad-blue); --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E");
+    border-left: 1px solid color-mix(in srgb, var(--tone) 22%, var(--ad-line));
+  }
+  html body.employee-announcements-page #announcementDetail :is(.employee-message-body h4, .employee-replies-heading, .announcement-poll-prompt),
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail :is(.employee-message-body h4, .employee-replies-heading, .announcement-poll-prompt) {
+    display: flex; align-items: center; gap: 12px; margin: 0; padding: 13px 18px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--tone) 18%, var(--ad-line));
+    background: linear-gradient(115deg, color-mix(in srgb, var(--tone) 15%, var(--ad-surface)) 0%, color-mix(in srgb, var(--tone) 3%, var(--ad-surface)) 75%);
+    font-size: 15.5px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; text-transform: none; color: var(--ad-ink);
+  }
+  html body.employee-announcements-page #announcementDetail :is(.employee-message-body h4, .employee-replies-heading, .announcement-poll-prompt)::before {
+    content: ""; flex: none; width: 36px; height: 36px; border-radius: 12px;
+    background: var(--ic) center / 18px no-repeat, linear-gradient(145deg, var(--tone), color-mix(in srgb, var(--tone) 65%, #fff)); box-shadow: 0 8px 16px -10px var(--tone);
+  }
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail :is(.employee-message-body h4, .employee-replies-heading, .announcement-poll-prompt)::before {
+    background: var(--ic) center / 18px no-repeat, linear-gradient(145deg, color-mix(in srgb, var(--tone) 85%, #000), color-mix(in srgb, var(--tone) 60%, #000)); box-shadow: none;
+  }
+
+  /* the message */
+  html body.employee-announcements-page #announcementDetail .employee-message-body p,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .employee-message-body p {
+    margin: 0; padding: 18px 20px 20px; font-size: 15px; font-weight: 500; line-height: 1.75; color: var(--ad-text); white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+
+  /* the poll */
+  html body.employee-announcements-page #announcementDetail .employee-poll-hint,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .employee-poll-hint { margin: 14px 18px 10px; font-size: 12.5px; font-weight: 600; color: var(--ad-muted); }
+  html body.employee-announcements-page #announcementDetail .announcement-poll-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 18px; }
+  html body.employee-announcements-page #announcementDetail .announcement-poll-choice,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-poll-choice {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; margin: 0; padding: 0 14px;
+    border: 0; border-radius: 14px; background: var(--ad-soft); box-shadow: inset 0 0 0 1px var(--ad-line); color: var(--ad-ink); font-size: 14px; font-weight: 700; text-align: left; cursor: pointer;
+    transition: box-shadow .15s ease, background-color .15s ease;
+  }
+  html body.employee-announcements-page #announcementDetail .announcement-poll-choice::before {
+    content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--pct, 0%); background: color-mix(in srgb, var(--tone) 16%, transparent); transition: width .4s ease;
+  }
+  html body.employee-announcements-page #announcementDetail .announcement-poll-choice:hover:not(:disabled) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 50%, var(--ad-line)); }
+  html body.employee-announcements-page #announcementDetail .announcement-poll-choice.is-selected,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-poll-choice.is-selected { box-shadow: inset 0 0 0 2px var(--tone); color: var(--ad-ink); }
+  html body.employee-announcements-page #announcementDetail .announcement-poll-choice-tally { font-size: 12px; font-weight: 750; color: var(--ad-muted); }
+  html body.employee-announcements-page #announcementDetail .announcement-poll-status { margin: 10px 18px 0; font-size: 12.5px; font-weight: 600; color: var(--ad-muted); }
+  html body.employee-announcements-page #announcementDetail .announcement-poll-status:empty { display: none; }
+
+  /* ----- Replies ----- */
+  html body.employee-announcements-page #announcementDetail .employee-replies-heading[data-count]:not([data-count="0"])::after {
+    content: attr(data-count); display: inline-grid; place-items: center; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 7px; border-radius: 999px;
+    background: var(--ad-grad); color: #fff; font-size: 11.5px; font-weight: 800; letter-spacing: 0;
+  }
+  html body.employee-announcements-page #announcementDetail #announcementReplies {
+    display: grid; gap: 10px; margin: 0; padding: 14px 16px 4px;
+  }
+  html body.employee-announcements-page #announcementDetail #announcementReplies:empty { display: block; padding: 14px 16px 4px; }
+  html body.employee-announcements-page #announcementDetail #announcementReplies:empty::after,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail #announcementReplies:empty::after {
+    content: "No replies yet. Be the first to respond."; display: block; padding: 22px 16px; border-radius: 16px; text-align: center;
+    background: var(--ad-soft); box-shadow: inset 0 0 0 1px var(--ad-line); color: var(--ad-muted); font-size: 13px; font-weight: 600;
+  }
+  html body.employee-announcements-page #announcementDetail .announcement-replies-column .admin-announcement-reply,
+  html body.employee-announcements-page #announcementDetail .announcement-replies-column .admin-announcement-reply:hover,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-replies-column .admin-announcement-reply,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-replies-column .admin-announcement-reply:hover {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: start; gap: 12px; margin: 0; padding: 12px 14px; border: 0; border-radius: 16px;
+    background: var(--ad-soft); box-shadow: inset 0 0 0 1px var(--ad-line); cursor: default;
+  }
+  html body.employee-announcements-page #announcementDetail .admin-announcement-reply-avatar,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .admin-announcement-reply-avatar {
+    position: relative; display: grid; place-items: center; width: 40px; height: 40px; min-width: 40px; overflow: hidden; border: 0; border-radius: 50%;
+    background: var(--ad-grad); color: #fff; font-size: 13px; font-weight: 800; box-shadow: 0 0 0 2px var(--ad-surface), 0 0 0 3.5px color-mix(in srgb, #14b8a6 40%, transparent);
+  }
+  html body.employee-announcements-page #announcementDetail .admin-announcement-reply-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+  html body.employee-announcements-page #announcementDetail .admin-announcement-reply-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 3px; }
+  html body.employee-announcements-page #announcementDetail .admin-announcement-reply-head strong,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .admin-announcement-reply-head strong { font-size: 13.5px; font-weight: 750; color: var(--ad-ink); }
+  html body.employee-announcements-page #announcementDetail .admin-announcement-reply-time,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .admin-announcement-reply-time { font-size: 11.5px; font-weight: 600; color: var(--ad-muted); }
+  html body.employee-announcements-page #announcementDetail .admin-announcement-reply-body p,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .admin-announcement-reply-body p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ad-text); }
+  /* Reply to Admin / Edit your reply */
+  html body.employee-announcements-page #announcementDetail .announcement-replies-column .announcement-detail-actions { display: block; margin: 0; padding: 14px 16px 16px; }
+  html body.employee-announcements-page #announcementDetail .announcement-detail-actions button,
+  html body.employee-announcements-page #announcementDetail .announcement-detail-actions button:is(:hover, :focus, :active),
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-detail-actions button,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-detail-actions button:is(:hover, :focus, :active) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 46px; margin: 0; padding: 0 18px; border: 0; border-radius: 14px;
+    background: var(--ad-grad); color: #fff; font-size: 14px; font-weight: 750; box-shadow: 0 12px 24px -14px #0d9488; transform: none; outline: none; cursor: pointer;
+    transition: transform .15s ease;
+  }
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-detail-actions button { box-shadow: none; }
+  html body.employee-announcements-page #announcementDetail .announcement-detail-actions button::before {
+    content: ""; flex: none; width: 16px; height: 16px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17 4 12l5-5'/%3E%3Cpath d='M20 18v-2a4 4 0 0 0-4-4H4'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17 4 12l5-5'/%3E%3Cpath d='M20 18v-2a4 4 0 0 0-4-4H4'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.employee-announcements-page #announcementDetail .announcement-detail-actions button:hover { transform: translateY(-1px); }
+  html body.employee-announcements-page #announcementDetail .announcement-detail-actions button:active { transform: scale(.98); }
+  html body.employee-announcements-page #announcementDetail .announcement-detail-actions button:focus-visible { outline: 2px solid var(--ad-violet); outline-offset: 2px; }
+  html body.employee-announcements-page #announcementDetail #announcementReplyMessage { margin: 0; padding: 0 16px 14px; font-size: 12.5px; font-weight: 600; }
+
+  /* an attached image or file, in the post under its message */
+  html body.employee-announcements-page #announcementDetail .announcement-attachment,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .announcement-attachment {
+    margin: 0; padding: 12px; border: 0; border-radius: 20px; background: var(--ad-soft); box-shadow: inset 0 0 0 1px var(--ad-line);
+  }
+  html body.employee-announcements-page #announcementDetail .announcement-attachment img { display: block; width: 100%; max-height: 380px; object-fit: contain; border-radius: 14px; }
+}
+/* narrower windows: a little less room around it */
+@media (min-width: 701px) and (max-width: 900px) {
+  html body.employee-announcements-page #announcementDetail .announcement-split-layout { grid-template-columns: minmax(0, 1fr); padding: 20px 22px 24px; }
+  html body.employee-announcements-page #announcementDetail .employee-message-heading,
+  html[data-theme=dark] body.employee-announcements-page #announcementDetail .employee-message-heading { padding: 24px 84px 22px 22px; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.employee-announcements-page #announcementDetail :is(.announcement-detail-overlay, .announcement-detail-content),
+  html body.employee-announcements-page #announcementDetail.is-closing :is(.announcement-detail-overlay, .announcement-detail-content) { animation: none; }
+  html body.employee-announcements-page #announcementDetail .announcement-detail-actions button { transition: none; }
+}

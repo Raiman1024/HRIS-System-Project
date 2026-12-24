@@ -1,0 +1,222 @@
+/* ===== Phones: Filings > Overtime as "Summary strip + step form" (2026-10-26) =====
+   Owner sent a picture of the phone's three boxes (Approved in October, Waiting for approval, Not approved in October)
+   and the File overtime form with "redesign this on the mobile version make it simple and easy to understand by the
+   user but make it attractive", and chose "Summary strip + step form":
+   - the three boxes as one card (the month once, three numbers side by side) - removed the same day ("removed this"):
+     phones show no totals;
+   - the form as numbered steps (1 the day, 2 the hours, 3 what it was for), the
+     attendance note as a small line right under the day (Today / Yesterday buttons over the day were removed the
+     same day: "can you removed this and only the calendar?" - only the calendar field); the File overtime button as before.
+   "My overtime" is unchanged. Computers unchanged (employee-overtime-web.css). */
+@media (max-width: 700px) {
+  html:root body.employee-overtime-page { --op-card: #fff; --op-soft: #f4f7fb; --op-line: #dde5f0; --op-ink: #0f1e3d; --op-muted: #5b6b84; --op-brand: #0f766e; --op-brand-tint: #d5f3ee; }
+  html[data-theme=dark]:root body.employee-overtime-page { --op-card: #0f1d3a; --op-soft: #13244a; --op-line: #1c2e52; --op-ink: #eef3ff; --op-muted: #8fa3c0; --op-brand: #14b8a6; --op-brand-tint: #10264d; }
+
+  /* the summary strip: gone (owner, same day: "removed this") - on phones the totals do not show; the Overtime tab's
+     own count says how many wait */
+  html:root body.employee-overtime-page #otTiles:not(#_) { display: none; }
+
+  /* the form: numbered steps */
+  html:root body.employee-overtime-page #otForm:not(#_) { display: flex; flex-direction: column; gap: 16px; counter-reset: ot-step; }
+  html:root body.employee-overtime-page #otForm:not(#_) > label.ot-field:first-of-type { order: 1; }
+  html:root body.employee-overtime-page #otForm:not(#_) > #otHint { order: 2; margin-top: -8px; }
+  html:root body.employee-overtime-page #otForm:not(#_) > div.ot-field { order: 3; }
+  html:root body.employee-overtime-page #otForm:not(#_) > label.ot-field:last-of-type { order: 4; }
+  html:root body.employee-overtime-page #otForm:not(#_) > #otMessage { order: 5; }
+  html:root body.employee-overtime-page #otForm:not(#_) > .ot-btn { order: 6; }
+  html:root body.employee-overtime-page #otForm:not(#_) .ot-field { gap: 8px; margin: 0; }
+  html:root body.employee-overtime-page #otForm:not(#_) .ot-field > span:first-child { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 800; color: var(--op-ink); }
+  html:root body.employee-overtime-page #otForm:not(#_) .ot-field > span:first-child::before {
+    counter-increment: ot-step; content: counter(ot-step); flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(135deg, #1e40af, #0d9488); color: #fff; font-size: 12.5px; font-weight: 800;
+  }
+  html:root body.employee-overtime-page #otForm:not(#_) .ot-field > span:first-child small { font-size: 12px; font-weight: 700; color: var(--op-muted); }
+  /* the attendance note: a small line under the day */
+  html:root body.employee-overtime-page #otForm:not(#_) > #otHint:not([hidden]) {
+    display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--op-soft); box-shadow: inset 0 0 0 1px var(--op-line);
+    color: var(--op-muted); font-size: 12.5px; line-height: 1.45;
+  }
+  html:root body.employee-overtime-page #otForm:not(#_) > #otHint:not([hidden])::before {
+    content: ''; flex: none; width: 16px; height: 16px; margin-top: 1px; background: var(--op-brand); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body.employee-overtime-page #otForm:not(#_) > #otHint span { display: block; }
+  /* ...gone (owner, same day: "removed this"); only the line that says a decided day cannot be filed again stays -
+     it is the one reason shown when the File button is off */
+  html:root body.employee-overtime-page #otForm:not(#_) > #otHint:not([data-decided="yes"]) { display: none; }
+  /* no "For today or any day in the last 31 days." under "File overtime" (owner, same day: "removed this"); the
+     calendar itself still only offers those days. Nor "The last three months, newest first." under "My overtime"
+     (owner, same day, "removed this") */
+  html:root body.employee-overtime-page .ot-panel:not(#_) .ot-panel-head p { display: none; }
+  /* no "My overtime" title above the list either (owner, 2026-10-27, "removed this"): it stays for screen readers - the
+     section is named by it - and its head takes no room in the card's grid, so the status tabs open the card */
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) :is(.ot-panel-head, .ot-panel-head > div) { display: contents; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) #otListTitle {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+}
+
+/* ===== Phones: "File overtime" and "My overtime" apart, like the Leave tab (2026-10-26) =====
+   Owner, with a picture of My overtime under the form: "make the separation of the my overtime the same on the leave in
+   mobile version of it". Under the summary strip, the Leave tab's switch (leave-workspace.css .leave-mobile-switch: a
+   soft track, two halves, the chosen one in the blue-violet gradient), here "File overtime | My overtime"; only the
+   chosen part shows (employee-overtime.js showPart). The same size as the Leave tab's; 14px under the Filings tabs
+   (the summary strip above it went the same day), 18px above the part. Computers keep their own buttons. */
+.ot-mobile-switch { display: none; }
+@media (max-width: 700px) {
+  html:root body.employee-overtime-page .ot-mobile-switch:not(#_) {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 4px; padding: 5px; border: 1px solid #dce3f0; border-radius: 14px; background: #edf1f9;
+  }
+  html[data-theme=dark]:root body.employee-overtime-page .ot-mobile-switch:not(#_) { background: #13244a; border-color: #34507e; }
+  html:root body.employee-overtime-page .ot-mobile-switch:not(#_) button,
+  html:root body.employee-overtime-page .ot-mobile-switch:not(#_) button:is(:hover, :focus, :active) {
+    min-width: 0; margin: 0; padding: 12px 8px; border: 0; border-radius: 10px; background: transparent; box-shadow: none; transform: none;
+    color: #62748c; font: inherit; font-size: 13px; font-weight: 650; line-height: 20px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  html[data-theme=dark]:root body.employee-overtime-page .ot-mobile-switch:not(#_) button { color: #c5d2e6; }
+  html:root body.employee-overtime-page .ot-mobile-switch:not(#_) button[aria-pressed="true"],
+  html[data-theme=dark]:root body.employee-overtime-page .ot-mobile-switch:not(#_) button[aria-pressed="true"] { background: linear-gradient(110deg, #2563eb, #0d9488); color: #fff; }
+  html:root body.employee-overtime-page .ot-mobile-switch:not(#_) button:focus:not(:focus-visible) { outline: none; }
+  html:root body.employee-overtime-page .ot-mobile-switch:not(#_) button:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+  html:root body.employee-overtime-page .ot-columns > .ot-panel.ot-part-off:not(#_) { display: none; }
+}
+
+/* ===== Phones: My overtime as "Status tabs + compact cards" (2026-10-26) =====
+   Owner sent a picture of the phone's filing cards with "redesign this on the mobile version make it simple and easy to
+   understand by the user but make it attractive", and chose "Status tabs + compact cards":
+   - tabs on top: Waiting · Approved · Declined, first like the Dashboard's leave tabs (a coloured dot and its number),
+     since 2026-10-27 like the Incidents tabs (plain words, the chosen one filled); a tab shows only its filings
+     (employee-overtime.js);
+   - each filing a short card: a date tile in the status colour, the hours as the title ("1 hr asked", "1 hr approved",
+     "Not approved"), the date (the line "In 9:00 AM · Out 7:00 PM" under it was removed 2026-10-27), the reason, and for a waiting one its buttons. The three
+     time boxes, the status chip and "You filed this" are not shown on phones.
+   Computers unchanged. */
+@media (max-width: 700px) {
+  /* the tabs: since 2026-10-27 the Incidents tabs' flat switch (incident-report.css .ir-tabs; owner, with a picture of
+     them: "in my overtime can you do like this design") - plain words, the chosen one filled blue to purple */
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-stabs:not([hidden]) {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 5px; border: 1px solid #dce3f0; border-radius: 14px;
+    background: #edf1f9; box-shadow: none; overflow: visible;
+  }
+  html[data-theme=dark]:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-stabs:not([hidden]) { border-color: #34507e; background: #13244a; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-stab,
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-stab:is(:hover, :focus, :active) {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: auto; min-width: 0; height: auto; min-height: 44px; margin: 0; padding: 12px 4px;
+    border: 0; border-radius: 10px; background: transparent; box-shadow: none; color: #62748c; font: inherit; font-size: 13px; font-weight: 650; line-height: 20px;
+    white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .25s ease, transform .15s ease; transform: none;
+  }
+  html[data-theme=dark]:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-stab { color: #c5d2e6; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-stab:active { transform: scale(.96); }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-stab[aria-selected="true"],
+  html[data-theme=dark]:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-stab[aria-selected="true"] { background: linear-gradient(110deg, #2563eb, #0d9488); color: #fff; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-stab > b { display: none; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-stab:focus:not(:focus-visible) { outline: none; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-stab:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+
+  /* the cards */
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card,
+  html[data-theme=dark]:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card {
+    --st: #0f766e;
+    position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-areas: none; column-gap: 12px; row-gap: 3px; align-items: start; margin: 0; padding: 14px;
+    border: 0; border-radius: 18px; background: var(--op-soft); box-shadow: inset 0 0 0 1px var(--op-line);
+  }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card[data-status="approved"] { --st: #0b7a5e; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card[data-status="declined"] { --st: #5b6b84; }
+  html[data-theme=dark]:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card { --st: #0d9488; }
+  html[data-theme=dark]:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card[data-status="approved"] { --st: #1f9d7c; }
+  html[data-theme=dark]:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card[data-status="declined"] { --st: #64748b; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card::before,
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card::after { content: none; display: none; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > * { grid-area: auto; grid-column: 2; min-width: 0; margin: 0; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > .ot-date-tile {
+    grid-column: 1; grid-row: 1 / span 2; display: grid; grid-template-rows: 18px 1fr auto; overflow: hidden; width: 48px; height: 64px; padding: 0; border: 0; border-radius: 13px;
+    place-items: stretch; align-content: stretch; background: var(--op-card); box-shadow: inset 0 0 0 1px var(--op-line); text-align: center;
+  }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > .ot-date-tile small { display: grid; place-items: center; margin: 0; background: var(--st); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > .ot-date-tile b { display: grid; place-items: center; margin: 0; font-size: 20px; font-weight: 800; color: var(--op-ink); }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > .ot-big { font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; color: var(--op-ink); }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card[data-status="approved"] > .ot-big { color: #0b7a5e; }
+  html[data-theme=dark]:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card[data-status="approved"] > .ot-big { color: #6cd6b6; }
+  /* the day of the week under the number, no date under the hours (owner 2026-10-27, "removed the first picture, in the
+     2nd picture it is possible to add like monday, tuesday etc"; like Leave history's and My reports' tiles) */
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > .ot-date-tile i { display: block; margin: 0; padding: 0 0 7px; color: var(--op-muted); font-size: 9.5px; font-style: normal; font-weight: 800; letter-spacing: .08em; line-height: 1; text-transform: uppercase; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > .ot-who { display: none; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > :is(.ot-state, .ot-facts) { display: none; }
+  /* the reason and the admin's note: a quote - a bar in the status colour, a small caption over the words (owner,
+     2026-10-27, with a picture of the boxed "Reason: …": "can you redesign this part"; chose "Side bar quote") */
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > .ot-reason {
+    position: relative; margin-top: 8px; padding: 1px 0 1px 13px; border: 0; border-radius: 0; background: none; box-shadow: none;
+    color: var(--op-ink); font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere;
+  }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > .ot-reason::before { content: ''; position: absolute; left: 0; top: 2px; bottom: 2px; width: 3px; border-radius: 3px; background: var(--st); }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > .ot-reason + .ot-reason { margin-top: 10px; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > .ot-reason b { display: block; margin: 0 0 2px; color: var(--op-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; line-height: 1.4; text-transform: uppercase; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > .ot-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > .ot-actions > span { grid-column: 1 / -1; font-size: 12.5px; color: var(--op-muted); }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_) .ot-card > .ot-actions .ot-btn { height: 40px; min-height: 0; margin: 0; padding: 0 10px; border-radius: 12px; font-size: 14px; }
+}
+
+/* ===== Phones: the clock tile beside "File overtime", like the Leave tab's "Requests" (2026-10-26) =====
+   Owner asked: "can you add a icon on the file overtime in the mobile version of it just liek on the leave". The tile
+   computers show is no longer computer-only (employee-overtime.html); here it takes Leave's look (leave-workspace.css
+   .lf-heading-icon): 48px, 14px corners, the purple gradient, a white 22px icon, 14px to the title, the title centred on
+   it. My overtime keeps its title alone. */
+@media (max-width: 700px) {
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="form"]:not(#_) .ot-panel-head { flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 14px; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="form"]:not(#_) .ot-panel-head > div { min-width: 0; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="form"]:not(#_) .ot-card-icon {
+    display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px;
+    background: linear-gradient(135deg, #5269ca, #0d9488); color: #fff; box-shadow: 0 10px 22px -12px #0f766e;
+  }
+  html[data-theme=dark]:root body.employee-overtime-page .ot-panel[data-ot-part="form"]:not(#_) .ot-card-icon { background: linear-gradient(135deg, #6a7fe0, #14b8a6); box-shadow: 0 10px 22px -12px #000; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="form"]:not(#_) .ot-card-icon svg { width: 22px; height: 22px; }
+}
+
+/* ===== Phones: shorter step names in File overtime (2026-10-26) =====
+   Owner sent pictures of the three steps: "Change that one on Date", "change the hours to Time", "removed the text".
+   Step 1 says "Date", step 2 "Time" (with "In half hours"), step 3 shows only its number - the words "What was it for?"
+   stay for screen readers so the box keeps its name (employee-overtime.html). Computers keep their names. */
+@media (max-width: 700px) {
+  html:root body.employee-overtime-page #otForm:not(#_) .ot-step-words {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+}
+
+/* phones: the "File overtime" card in the look of Leave's "New request" card (owner 2026-10-27, with a picture of the card:
+   "can you make like on the request on the background") - Leave's card (leave-workspace.css .leave-dashboard-panel): white
+   with a 1px line, no shadow, 18px corners; dark #1b283b with a #364962 line. The form inside as before. */
+@media (max-width: 700px) {
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="form"]:not(#_):not(#_) { border: 1px solid #dce5f2; border-radius: 18px; background: #fff; box-shadow: none; }
+  html[data-theme=dark]:root body.employee-overtime-page .ot-panel[data-ot-part="form"]:not(#_):not(#_) { border-color: #2b4470; background: #13244a; }
+}
+
+/* phones: My overtime like Leave history (owner 2026-10-27, with a picture of Leave history's list: "in the overtime in my
+   overtime the waiting, approved, declined is not the same animation on the leave fix it also can you do the design as
+   well on the my overtime the same on the picture") - the tabs and the cards straight on the page (no box around them),
+   the chosen tab's highlight slides across and the cards slide in from its side (employee-overtime.js), 12px between the
+   cards, the cards without their buttons (Cancel filing / Change are in the card's window), "nothing here" in Leave's
+   dashed box (leave-history-mobile.css .lh-empty) */
+.ot-stab-glider { display: none; }
+@media (max-width: 700px) {
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_):not(#_) { padding: 4px 0 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; gap: 16px; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_):not(#_) .ot-stabs { position: relative; isolation: isolate; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_):not(#_) .ot-stabs > .ot-stab-glider {
+    display: block; position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 10px; opacity: 0; pointer-events: none;
+    background: linear-gradient(110deg, #2563eb, #0d9488);
+    transition: transform .38s cubic-bezier(.3, 1.2, .45, 1), width .38s cubic-bezier(.3, 1.2, .45, 1);
+  }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_):not(#_) .ot-stabs > .ot-stab-glider.is-placed { opacity: 1; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_):not(#_) .ot-stabs:has(> .ot-stab-glider.is-placed) .ot-stab[aria-selected="true"] { background: transparent; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_):not(#_) .ot-list { gap: 12px; overflow-x: clip; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_):not(#_) .ot-card > .ot-actions { display: none; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_):not(#_) .ot-list > .ot-empty { gap: 8px; padding: 36px 16px; border: 1px dashed #dde5f0; border-radius: 20px; background: #f4f7fb; box-shadow: none; }
+  html[data-theme=dark]:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_):not(#_) .ot-list > .ot-empty { border-color: #1c2e52; background: #13244a; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_):not(#_) .ot-list > .ot-empty strong { font-size: 14px; font-weight: 700; color: #2b4470; }
+  html[data-theme=dark]:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_):not(#_) .ot-list > .ot-empty strong { color: #dfe8f7; }
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_):not(#_) .ot-list > .ot-empty::before {
+    content: "\2713" / ""; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #d5f3ee; color: #0d9488; font-size: 20px;
+  }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.employee-overtime-page .ot-panel[data-ot-part="list"]:not(#_):not(#_) .ot-stabs > .ot-stab-glider { transition: none; }
+}

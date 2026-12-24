@@ -1,0 +1,300 @@
+/* ===== Sign-in page (login.html) =====
+   Set-up since 2026-12-03 (the owner showed an example sign-in page - "similar to this set up" - and picked "blocks with
+   HR icons"): dark across the whole screen; a 3D field of navy and blue blocks in the middle, the teal ones carrying HR
+   icons (login-scene.js draws it); the small HRIS logo and the headline top left, what HRIS covers bottom left; a dark
+   sign-in card on the right with today's greeting at its top. Phones: the logo and headline over a smaller picture, the
+   card below.
+   Kept from the first redesign the same day (owner picked all four): the logo's stripes draw in and the headline slides up
+   when the page opens; the password has a show/hide eye and a Caps Lock badge; a correct sign-in sweeps the screen in the
+   logo colours with "Welcome, <name>" while the dashboard opens (under half a second). All motion stops when the device
+   asks for less. Only this page loads this file; app.js runs the greeting, the eye, Caps Lock and the welcome. */
+
+html:has(.login-page) { background: #071127; }
+.login-page { margin: 0; min-height: 100vh; min-height: 100svh; background: #071127; color: #e2e8f0; }
+
+.login-stage {
+  position: relative; isolation: isolate; overflow: hidden; overflow: clip;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 440px); gap: 24px;
+  min-height: 100vh; min-height: 100svh; padding: 16px;
+  background:
+    radial-gradient(55% 60% at 52% 52%, rgba(29, 78, 160, .38) 0%, transparent 70%),
+    radial-gradient(45% 55% at 0% 0%, rgba(20, 52, 104, .55) 0%, transparent 70%),
+    linear-gradient(180deg, #0a1834 0%, #071127 100%);
+}
+
+/* ---------- The 3D picture ---------- */
+/* (a frame the size of the page clips it: the picture runs past the bottom and the right, and nothing may scroll to it -
+   a click or a focused box once scrolled the page up by itself) */
+.login-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; overflow: clip; pointer-events: none; }
+.login-scene svg {
+  position: absolute; left: 6%; top: 14%; width: 100%; height: 130%; overflow: visible;
+  -webkit-mask-image: radial-gradient(70% 72% at 52% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(70% 72% at 52% 50%, #000 58%, transparent 100%);
+}
+
+/* ---------- Top left and bottom left ---------- */
+.login-brand-side { display: flex; flex-direction: column; min-width: 0; padding: clamp(18px, 2.4vw, 36px) 0 clamp(18px, 2.4vw, 32px) clamp(18px, 2.4vw, 36px); }
+.login-logo { display: block; width: 112px; height: auto; overflow: visible; }
+.login-pitch { margin-top: clamp(36px, 8vh, 96px); max-width: 640px; }
+.login-headline {
+  margin: 0; color: #ffffff;
+  font-size: clamp(44px, 5.2vw, 84px); font-weight: 800; line-height: 1.02; letter-spacing: -.045em;
+  text-shadow: 0 8px 40px rgba(4, 10, 25, .6);
+}
+.login-headline span {
+  display: block; padding-bottom: .06em;
+  background: linear-gradient(95deg, #5eead4 0%, #2dd4bf 40%, #60a5fa 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent; text-shadow: none;
+}
+.login-tagline { margin: 18px 0 0; color: #c3cee0; font-size: 16px; line-height: 1.6; }
+.login-modules { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: auto 0 0; padding: 0; list-style: none; }
+.login-modules li { display: inline-flex; align-items: center; gap: 8px; color: #dbe4f0; font-size: 13.5px; font-weight: 600; }
+.login-modules svg { width: 17px; height: 17px; color: #2dd4bf; }
+
+/* ---------- The sign-in card ---------- */
+.login-card {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  padding: 26px clamp(26px, 2.8vw, 44px) 22px;
+  border: 1px solid rgba(148, 163, 184, .13); border-radius: 22px;
+  background: linear-gradient(180deg, rgba(20, 34, 64, .9) 0%, rgba(14, 26, 52, .92) 100%);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+.login-form-wrap { width: 100%; max-width: 380px; margin: auto; padding: 28px 0; }
+.login-card h2 { margin: 0 0 8px; color: #ffffff; font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+.login-intro { margin: 0 0 30px; color: #94a3b8; font-size: 14.5px; }
+
+/* Today's greeting: "Good morning" over the date and time (app.js fills it, then shows it) */
+.login-greeting { display: flex; align-items: center; gap: 12px; }
+.login-greeting:not(.is-ready) { visibility: hidden; }
+.login-greeting-icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: rgba(45, 212, 191, .13); color: #5eead4; }
+.login-greeting-icon svg { width: 20px; height: 20px; }
+.login-greeting .login-moon, .login-greeting.is-evening .login-sun { display: none; }
+.login-greeting.is-evening .login-moon { display: block; }
+.login-greeting strong { display: block; color: #f1f5f9; font-size: 14px; font-weight: 700; line-height: 1.3; }
+.login-greeting-when { display: block; color: #8fa0b8; font-size: 12.5px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.login-greeting-time { white-space: nowrap; }
+.login-greeting-time::before { content: " · "; }
+
+/* The boxes */
+.login-page #loginForm { display: block; }
+.login-field { position: relative; margin: 0 0 20px; }
+.login-field > label { display: block; margin: 0 0 8px; color: #cbd5e1; font-size: 13px; font-weight: 600; }
+.login-input { position: relative; }
+.login-page .login-input input {
+  display: block; width: 100%; height: 50px; margin: 0; padding: 0 16px 0 44px;
+  border: 1px solid rgba(148, 163, 184, .16); border-radius: 11px; background: rgba(6, 14, 32, .55); color: #f1f5f9;
+  font-size: 15px; box-shadow: none; caret-color: #5eead4; transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+.login-page .login-input input::placeholder { color: #64748b; }
+.login-page .login-input input:hover { border-color: rgba(148, 163, 184, .3); }
+.login-page .login-input input:focus { outline: none; border-color: #2dd4bf; background: rgba(6, 14, 32, .8); box-shadow: 0 0 0 4px rgba(45, 212, 191, .16); }
+/* (a box the browser filled in keeps the dark look instead of its own pale fill) */
+.login-page .login-input input:-webkit-autofill { -webkit-text-fill-color: #f1f5f9; -webkit-box-shadow: 0 0 0 1000px #0b1730 inset; transition: background-color 9999s 0s; }
+.login-page .login-input input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px #0b1730 inset, 0 0 0 4px rgba(45, 212, 191, .16); }
+.login-input-icon { position: absolute; left: 15px; top: 50%; z-index: 1; width: 18px; height: 18px; transform: translateY(-50%); color: #64748b; pointer-events: none; transition: color .2s; }
+.login-input:focus-within .login-input-icon { color: #5eead4; }
+
+/* The password: room on the right for the eye (and the Caps Lock badge while Caps Lock is on) */
+.login-page .login-input #password { padding-right: 54px; }
+.login-page .login-input.caps-on #password { padding-right: 150px; }
+.login-page .login-eye {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 38px; height: 38px; margin: 0; padding: 0;
+  border: 0; border-radius: 9px; background: transparent; color: #8fa0b8; box-shadow: none; cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+.login-page .login-eye:hover { background: rgba(148, 163, 184, .12); color: #f1f5f9; transform: translateY(-50%); }
+.login-page .login-eye:focus-visible { outline: 2px solid #5eead4; outline-offset: 1px; }
+.login-eye svg { width: 19px; height: 19px; }
+.login-eye .login-eye-shut, .login-eye[aria-pressed="true"] .login-eye-open { display: none; }
+.login-eye[aria-pressed="true"] .login-eye-shut { display: block; }
+.login-caps {
+  position: absolute; right: 48px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px;
+  border-radius: 999px; background: rgba(251, 191, 36, .14); color: #fcd34d; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+}
+.login-caps:empty { display: none; }
+.login-caps::before { content: "⇪"; font-size: 13px; line-height: 1; }
+
+/* Remember me (a switch; "Forgot password?" beside it was removed 2026-12-04: the admin gives a new one-time password) */
+.login-options { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 40px 0 24px; }
+.login-remember { position: relative; display: inline-flex; align-items: center; gap: 10px; color: #cbd5e1; font-size: 13.5px; cursor: pointer; user-select: none; }
+.login-page .login-remember input { position: absolute; left: 0; top: 50%; width: 34px; height: 20px; margin: -10px 0 0; padding: 0; opacity: 0; cursor: pointer; }
+.login-switch { position: relative; flex: none; width: 34px; height: 20px; border: 1px solid rgba(148, 163, 184, .28); border-radius: 999px; background: rgba(6, 14, 32, .6); transition: background-color .2s, border-color .2s; }
+.login-switch::before { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #94a3b8; transition: transform .2s, background-color .2s; }
+.login-remember input:checked + .login-switch { border-color: #14b8a6; background: #14b8a6; }
+.login-remember input:checked + .login-switch::before { transform: translateX(14px); background: #ffffff; }
+.login-remember input:focus-visible + .login-switch { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+/* Sign in */
+.login-page .login-submit {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; height: 52px; margin: 0; padding: 0 20px;
+  border: 0; border-radius: 11px; background: linear-gradient(100deg, #2dd4bf 0%, #14b8a6 100%); color: #042f2e;
+  font-size: 15.5px; font-weight: 800; letter-spacing: .01em;
+  box-shadow: 0 16px 32px -16px rgba(45, 212, 191, .75);
+  transition: box-shadow .2s, transform .2s;
+}
+/* a brighter sheen on hover */
+.login-page .login-submit::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0;
+  background: linear-gradient(100deg, #5eead4 0%, #2dd4bf 100%);
+  transition: opacity .25s;
+}
+.login-page .login-submit:hover::before { opacity: 1; }
+.login-page .login-submit:hover { box-shadow: 0 18px 36px -14px rgba(45, 212, 191, .85); transform: translateY(-1px); }
+.login-page .login-submit:active { transform: translateY(0); }
+.login-page .login-submit:focus-visible { outline: 3px solid #99f6e4; outline-offset: 3px; }
+.login-arrow { width: 19px; height: 19px; transition: transform .2s; }
+.login-page .login-submit:hover .login-arrow { transform: translateX(3px); }
+/* busy (signing in): keeps its colour; the 1-minute wait after 3 wrong passwords: dimmed */
+.login-page .login-submit:disabled { cursor: wait; transform: none; }
+.login-page .login-submit:disabled::before { opacity: 0; }
+.login-page #loginForm:not([aria-busy]) .login-submit:disabled { opacity: .5; cursor: not-allowed; }
+.login-submit-spinner { width: 18px; height: 18px; border: 2px solid rgba(4, 47, 46, .3); border-top-color: #042f2e; border-radius: 50%; animation: login-submit-spin .7s linear infinite; }
+.login-success-icon { display: inline-grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; background: rgba(4, 47, 46, .16); }
+@keyframes login-submit-spin { to { transform: rotate(360deg); } }
+
+/* New here? Ask the admin (only the admin makes accounts) */
+.login-newhere { display: flex; align-items: center; gap: 12px; margin: 26px 0 12px; color: #64748b; font-size: 12.5px; }
+.login-newhere::before, .login-newhere::after { content: ""; flex: 1; height: 1px; background: rgba(148, 163, 184, .16); }
+.login-ask-admin { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; color: #cbd5e1; font-size: 13.5px; }
+.login-ask-admin svg { width: 17px; height: 17px; color: #8fa0b8; }
+
+/* The version this copy runs, at the foot of the card (server.js, /version.js) */
+.login-page .login-version { margin: 0; color: #64748b; font-size: 12px; letter-spacing: .02em; text-align: center; }
+
+/* ---------- Sign-in message: one line just under the Password box, so nothing on the page moves. The detail line
+   stays for screen readers; the boxes are outlined in red. Plain status text ("Signing in…", the welcome) is for screen
+   readers only - the button already shows it. ---------- */
+.login-page #loginMessage { position: absolute; left: 0; right: 0; top: calc(100% + 8px); margin: 0; font-size: 13px; }
+.login-page #loginMessage:empty { display: none; }
+.login-page #loginMessage:not(.login-error):not(.login-notice):not(:empty) {
+  width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.login-page #loginMessage.login-error,
+.login-page #loginMessage.login-notice { display: flex; align-items: center; gap: 8px; min-width: 0; color: #fda4af; font-weight: 600; line-height: 20px; }
+.login-page #loginMessage.login-notice { display: block; overflow: hidden; color: #5eead4; white-space: nowrap; text-overflow: ellipsis; }
+.login-page #loginMessage .login-error-icon {
+  display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%;
+  background: #f43f5e; color: #ffffff; font-size: 11px; font-weight: 800; line-height: 1;
+}
+.login-page #loginMessage.login-error > div { min-width: 0; overflow: hidden; }
+.login-page #loginMessage.login-error strong { display: block; overflow: hidden; color: #fda4af; font-size: 13px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.login-page #loginMessage.login-error p { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.login-page .login-input input[aria-invalid="true"] { border-color: rgba(244, 63, 94, .7); background: rgba(244, 63, 94, .06); box-shadow: 0 0 0 3px rgba(244, 63, 94, .12); }
+.login-page .login-input input[aria-invalid="true"]:focus { border-color: #f43f5e; box-shadow: 0 0 0 4px rgba(244, 63, 94, .2); }
+
+/* ---------- The signed-in moment: a teal edge, then navy, sweep across the screen with "Welcome, <name>" ---------- */
+.login-welcome { position: fixed; inset: 0; z-index: 100; visibility: hidden; pointer-events: none; }
+.login-welcome-edge, .login-welcome-fill { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); }
+.login-welcome-edge { background: linear-gradient(100deg, #2dd4bf, #3b82f6); }
+.login-welcome-fill {
+  display: grid; place-items: center;
+  background: radial-gradient(70% 90% at 85% 100%, rgba(45, 212, 191, .3), transparent 70%), linear-gradient(150deg, #0c1d40 0%, #10264d 55%, #0f3b56 100%);
+}
+.login-welcome-text { display: grid; justify-items: center; gap: 10px; padding: 24px; text-align: center; }
+.login-welcome-text strong { color: #ffffff; font-size: clamp(30px, 4.2vw, 52px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }
+.login-welcome-text span { color: #9fb0c9; font-size: 15px; }
+.login-welcome-text::after { content: ""; order: -1; width: 64px; height: 14px; margin-bottom: 6px; background: linear-gradient(#2dd4bf 0 4px, transparent 4px 9px, #3b82f6 9px 13px, transparent 13px); border-radius: 2px; }
+
+/* ---------- Motion (only when the device does not ask for less) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Opening: the blocks drop into place (back rows first, the teal ones last), the logo's letters rise and its stripes
+     draw in, the headline slides up, the card settles */
+  .login-block { animation: login-drop .6s cubic-bezier(.2, .8, .25, 1) both; animation-delay: var(--d, 0ms); }
+  .login-block-teal { animation-name: login-drop-teal; animation-duration: .75s; }
+  /* Then only the teal boxes keep moving: each lifts a little off its stack and settles back, on its own timing
+     (login-scene.js sets --fl and --fd); the navy boxes stay still */
+  .login-float { animation: login-float var(--fl, 1.8s) ease-in-out var(--fd, 1.2s) infinite alternate both; }
+  @keyframes login-float { from { transform: translateY(0); } to { transform: translateY(-13px); } }
+  .login-logo-letters { animation: login-rise .55s cubic-bezier(.2, .8, .2, 1) .05s both; }
+  .login-logo-stripe { transform-box: fill-box; transform-origin: left center; animation: login-draw .7s cubic-bezier(.65, 0, .35, 1) .3s both; }
+  .login-logo-stripe + .login-logo-stripe { animation-delay: .42s; }
+  .login-headline { animation: login-rise .7s cubic-bezier(.2, .8, .2, 1) .15s both; }
+  .login-headline span { animation: login-rise .7s cubic-bezier(.2, .8, .2, 1) .27s both; }
+  .login-tagline { animation: login-fade .6s ease-out .45s both; }
+  .login-modules { animation: login-rise .6s cubic-bezier(.2, .8, .2, 1) .6s both; }
+  .login-card { animation: login-settle .6s cubic-bezier(.2, .8, .2, 1) .05s both; }
+  .login-greeting.is-ready { animation: login-fade .5s ease-out .35s both; }
+  @keyframes login-drop { from { opacity: 0; transform: translateY(-46px); } to { opacity: 1; transform: none; } }
+  @keyframes login-drop-teal { 0% { opacity: 0; transform: translateY(-70px); } 70% { opacity: 1; transform: translateY(4px); } 100% { opacity: 1; transform: none; } }
+  @keyframes login-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @keyframes login-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes login-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes login-settle { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+
+  /* A wrong sign-in: the message shakes once */
+  .login-page #loginMessage.login-error { animation: login-error-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes login-error-in {
+    0% { opacity: 0; transform: translateY(-3px); }
+    40% { opacity: 1; transform: translateX(-4px); }
+    60% { transform: translateX(3px); }
+    80% { transform: translateX(-2px); }
+    100% { opacity: 1; transform: none; }
+  }
+
+  /* Signed in: teal edge first, navy right behind it, then the welcome (app.js opens the dashboard at 0.45s) */
+  .login-page.login-complete .login-welcome { visibility: visible; }
+  .login-page.login-complete .login-welcome-edge { animation: login-sweep .3s cubic-bezier(.7, 0, .25, 1) both; }
+  .login-page.login-complete .login-welcome-fill { animation: login-sweep .3s cubic-bezier(.7, 0, .25, 1) .07s both; }
+  .login-page.login-complete .login-welcome-text { animation: login-rise .26s cubic-bezier(.2, .8, .2, 1) .2s both; }
+  .login-page.login-complete .login-success-icon { animation: login-check .25s ease-out both; }
+  @keyframes login-sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes login-check { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-submit-spinner { animation: none; }
+  .login-page .login-submit, .login-page .login-submit::before, .login-arrow, .login-switch, .login-switch::before { transition: none; }
+}
+
+/* ---------- Narrower computers and tablets: a narrower card, the picture further left ---------- */
+@media (max-width: 1100px) and (min-width: 901px) {
+  .login-stage { grid-template-columns: minmax(0, 1fr) minmax(360px, 390px); gap: 18px; }
+  .login-scene svg { left: -4%; top: 24%; width: 108%; }
+  .login-headline { font-size: clamp(40px, 5.4vw, 60px); }
+  .login-modules { gap: 10px 18px; }
+}
+
+/* ---------- Phones and upright tablets: the logo and headline over a smaller picture, the card below ---------- */
+@media (max-width: 900px) {
+  .login-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0; padding: 0; }
+  .login-scene svg { left: 4%; top: 0; width: 135%; height: 330px; opacity: .6; }
+  .login-brand-side { padding: calc(26px + env(safe-area-inset-top)) 24px 34px; }
+  .login-logo { width: 92px; }
+  .login-pitch { margin-top: 30px; }
+  .login-headline { font-size: clamp(36px, 10.5vw, 46px); }
+  .login-tagline, .login-modules { display: none; }
+  .login-card {
+    border-width: 1px 0 0; border-radius: 24px 24px 0 0;
+    padding: 20px 24px calc(18px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, #13223f 0%, #0d1a33 100%);
+  }
+  .login-form-wrap { max-width: 440px; margin: auto; padding: 18px 0 14px; }
+  .login-card h2 { font-size: 27px; }
+  .login-intro { margin-bottom: 22px; }
+  /* 16px keeps iOS from zooming the page when a box takes focus */
+  .login-page .login-input input { height: 52px; font-size: 16px; }
+  .login-options { margin: 38px 0 20px; }
+  .login-page .login-submit { height: 54px; font-size: 16px; }
+  .login-newhere { margin: 20px 0 10px; }
+}
+/* Short phones: tighter, so the boxes and Sign in fit on the first screen */
+@media (max-width: 900px) and (max-height: 700px) {
+  .login-brand-side { padding-top: calc(18px + env(safe-area-inset-top)); padding-bottom: 24px; }
+  .login-logo { width: 80px; }
+  .login-pitch { margin-top: 18px; }
+  .login-headline { font-size: 32px; }
+  .login-scene svg { height: 250px; }
+  .login-card { padding-top: 16px; }
+  .login-form-wrap { padding: 16px 0 12px; }
+  .login-card h2 { font-size: 25px; margin-bottom: 4px; }
+  .login-intro { margin-bottom: 16px; }
+  .login-field { margin-bottom: 16px; }
+  .login-field > label { margin-bottom: 6px; }
+  .login-page .login-input input { height: 50px; }
+  .login-options { margin: 34px 0 16px; }
+}

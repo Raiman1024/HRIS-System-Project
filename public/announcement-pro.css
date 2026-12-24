@@ -1,0 +1,403 @@
+/* ===== Announcement windows: a calmer, more professional look =====
+   Owner asked 2026-10-20 ("feels not professional enough ... keep the placement"). Loaded after every other
+   announcement stylesheet, it changes how the two windows look, never where anything sits: the employees' window
+   (announcements.html) and the admin's (admin-announcements.html, admin-dashboard.html). Neutral surfaces, one accent
+   colour, no gradients or decorations, plain type; light and dark; computers and phones. Taking out this file's
+   <link> brings the earlier look back.
+   Weights: the employees' rules add a class to #announcementDetail and :root to html, so they outweigh that window's own
+   rules, dark ones included; the admin's rules carry :not(#_) (one ID's weight) over its phone sheet's. The x keeps the
+   look every window shares (close-buttons.css). ===== */
+
+:root {
+  --ap-surface: #ffffff; --ap-soft: #f5f6f8; --ap-line: #e4e7ec; --ap-line-strong: #d0d5dd;
+  --ap-ink: #0f1e3d; --ap-text: #3d4b63; --ap-muted: #667085;
+  --ap-accent: #0d9488; --ap-accent-soft: #e7f6f3; --ap-accent-ink: #0f766e;
+  --ap-danger: #b42318; --ap-danger-soft: #fef3f2; --ap-danger-line: #fecdca;
+  --ap-shadow: 0 0 0 1px #0f1e3d14, 0 24px 56px -20px #0f1e3d4d;
+}
+html[data-theme=dark] {
+  --ap-surface: #0f1d3a; --ap-soft: #13244a; --ap-line: #1c2e52; --ap-line-strong: #22385f;
+  --ap-ink: #f2f5f9; --ap-text: #c8d2df; --ap-muted: #8d9bb0;
+  --ap-accent: #2dd4bf; --ap-accent-soft: #0f3346; --ap-accent-ink: #99f6e4;
+  --ap-danger: #fda29b; --ap-danger-soft: #3a1f25; --ap-danger-line: #5c2b33;
+  --ap-shadow: 0 0 0 1px #ffffff12, 0 24px 56px -20px #000000b3;
+}
+
+/* ---------- The employees' window: every size ---------- */
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card {
+  /* the window's own colours, made neutral, so whatever still uses them follows */
+  --ad-ink: var(--ap-ink); --ad-text: var(--ap-text); --ad-muted: var(--ap-muted); --ad-line: var(--ap-line);
+  --ad-surface: var(--ap-surface); --ad-soft: var(--ap-soft); --ad-violet: var(--ap-accent); --ad-blue: var(--ap-accent);
+  --ad-amber: var(--ap-accent); --ad-grad: var(--ap-accent); --ad-band: var(--ap-surface);
+  --as-grad: var(--ap-accent); --tone: var(--ap-accent);
+}
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-heading { background: var(--ap-surface); }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-heading::after { content: none; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-badge {
+  padding: 3px 8px; border: 0; border-radius: 6px; background: var(--ap-accent-soft); color: var(--ap-accent-ink); box-shadow: none;
+  font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+}
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-heading h3 { color: var(--ap-ink); font-weight: 700; letter-spacing: -.015em; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card :is(.employee-message-audience, .employee-message-date) {
+  height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ap-muted); font-size: 13px; font-weight: 500;
+}
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card :is(.employee-message-audience::before, .employee-message-date svg) { color: var(--ap-muted); background-color: var(--ap-muted); }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-date svg { background: none; }
+/* the message: plain text, no card or "Message" label */
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-body { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-body h4 { display: none; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-body p { padding: 0; color: var(--ap-text); font-size: 15.5px; font-weight: 400; line-height: 1.75; }
+/* the picture: full width, soft corners */
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-attachment {
+  margin: 0; padding: 0; border: 0; border-radius: 12px; background: var(--ap-soft); box-shadow: inset 0 0 0 1px var(--ap-line); overflow: hidden; flex-shrink: 0;
+}
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-attachment img { display: block; width: 100%; max-height: 520px; border-radius: 0; object-fit: contain; }
+/* the poll: one quiet card, options as rows with a soft result fill */
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-poll-vote {
+  padding: 18px 20px; border: 1px solid var(--ap-line); border-radius: 12px; background: var(--ap-surface); box-shadow: none; overflow: visible;
+}
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-poll-prompt {
+  display: block; margin: 0; padding: 0; border: 0; background: none; color: var(--ap-ink); font-size: 15px; font-weight: 600; letter-spacing: 0;
+}
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card :is(.announcement-poll-prompt, .employee-replies-heading, .employee-message-body h4)::before { content: none; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-poll-hint { margin: 4px 0 14px; color: var(--ap-muted); font-size: 13px; font-weight: 400; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-poll-choices { margin: 0; gap: 10px; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-poll-choice {
+  min-height: 46px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--ap-surface); box-shadow: inset 0 0 0 1px var(--ap-line-strong);
+  color: var(--ap-ink); font-size: 14px; font-weight: 500;
+}
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-poll-choice::before { background: var(--ap-accent-soft); }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-poll-choice:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--ap-accent); }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-poll-choice.is-selected { box-shadow: inset 0 0 0 2px var(--ap-accent); color: var(--ap-ink); font-weight: 600; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-poll-choice-tally { color: var(--ap-muted); font-size: 12.5px; font-weight: 500; opacity: 1; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-poll-status { margin: 12px 0 0; color: var(--ap-muted); font-size: 12.5px; font-weight: 400; }
+/* comments: a plain section, each comment a name line, the words, and small links */
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-replies-column { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-replies-heading {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 0 4px; border: 0; background: none; color: var(--ap-ink); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none;
+}
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-replies-heading[data-count]:not([data-count="0"])::after {
+  min-width: 0; height: auto; padding: 1px 8px; border-radius: 999px; background: var(--ap-soft); box-shadow: inset 0 0 0 1px var(--ap-line); color: var(--ap-muted); font-size: 12px; font-weight: 600;
+}
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card #announcementReplies { gap: 18px; padding: 14px 0 4px; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card #announcementReplies:empty::after { border-radius: 10px; background: var(--ap-soft); box-shadow: none; color: var(--ap-muted); font-weight: 500; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-replies-column .admin-announcement-reply,
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-replies-column .admin-announcement-reply:hover {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-replies-column .admin-announcement-answer,
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-replies-column .admin-announcement-answer:hover { grid-template-columns: 30px minmax(0, 1fr); gap: 10px; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .admin-announcement-reply-avatar {
+  width: 36px; height: 36px; min-width: 36px; border: 0; background: var(--ap-accent-soft); color: var(--ap-accent-ink); box-shadow: none; font-size: 12.5px; font-weight: 600;
+}
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .admin-announcement-answer .admin-announcement-reply-avatar { width: 30px; height: 30px; min-width: 30px; font-size: 11px; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .admin-announcement-reply-head { justify-content: flex-start; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 2px; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .admin-announcement-reply-head strong { display: inline-flex; align-items: center; gap: 6px; color: var(--ap-ink); font-size: 14px; font-weight: 600; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .admin-announcement-reply-time { color: var(--ap-muted); font-size: 12px; font-weight: 400; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .admin-announcement-reply-body p { color: var(--ap-text); font-size: 14.5px; line-height: 1.6; }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .comment-conversation {
+  display: grid; gap: 14px; margin: 12px 0 0; padding: 2px 0 2px 14px; border-left: 2px solid var(--ap-line);
+}
+/* "Write a comment": a quiet field-like bar, not a gradient button */
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-detail-actions button,
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-detail-actions button:is(:hover, :focus, :active) {
+  justify-content: flex-start; height: 46px; min-height: 46px; padding: 0 18px; border: 1px solid var(--ap-line-strong); border-radius: 999px;
+  background: var(--ap-soft); background-image: none; color: var(--ap-muted); box-shadow: none; font-size: 14px; font-weight: 500; transform: none;
+}
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-detail-actions button:hover { border-color: var(--ap-accent); background: var(--ap-surface); color: var(--ap-text); }
+html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-detail-actions button:focus-visible { outline: 2px solid var(--ap-accent); outline-offset: 2px; }
+
+/* ---------- The employees' window: computers ---------- */
+@media (min-width: 701px) {
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-detail-overlay { background: #0f172a8c; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-detail-content { border-radius: 16px; background: var(--ap-surface); box-shadow: var(--ap-shadow); }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-heading {
+    grid-template-columns: 44px auto auto minmax(0, 1fr); column-gap: 14px; row-gap: 6px; padding: 28px 96px 22px 32px;
+  }
+  /* the megaphone: a plain solid tile */
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-heading::before {
+    width: 44px; height: 44px; margin: 0; border-radius: 12px; box-shadow: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 11 18-5v12L3 14v-3z'/%3E%3Cpath d='M11.6 16.8a3 3 0 1 1-5.8-1.6'/%3E%3C/svg%3E") center / 21px no-repeat, var(--ap-accent);
+  }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-heading h3 { font-size: 24px; line-height: 1.25; }
+  /* the audience and the date: one grey line, a thin divider between them */
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-date { padding-left: 14px; box-shadow: inset 1px 0 0 var(--ap-line); }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-split-layout { gap: 24px; padding: 24px 32px 28px; }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-main-column { gap: 22px; }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-replies-column { padding-top: 20px; box-shadow: inset 0 1px 0 var(--ap-line); }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-replies-column .announcement-detail-actions { padding: 18px 0 0; }
+}
+
+/* ---------- The employees' window: phones ---------- */
+@media (max-width: 700px) {
+  /* the picture under the message, as on computers (it showed above it) */
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-attachment { order: 2; }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-detail-content { background: var(--ap-surface); }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-heading { border-bottom: 1px solid var(--ap-line); }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-body { padding: 0; }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-replies-heading { padding-top: 16px; border-top: 1px solid var(--ap-line); }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card :is(.employee-message-audience, .employee-message-date) { margin: 0 12px 0 0; }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .announcement-detail-actions { background: linear-gradient(to top, var(--ap-surface) 78%, transparent); }
+  /* (full width: in the header's wrapping column it was measured narrow - two lines tall - and drawn on one, leaving a gap) */
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .employee-message-heading h3 { width: 100%; margin: 10px 0 8px; font-size: 23px; line-height: 1.25; }
+  html:root body.employee-announcements-page #announcementDetail.announcement-detail-card .admin-announcement-reply-body { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+}
+
+/* ---------- The admin's window ---------- */
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) { border: 0; background: var(--ap-surface); color: var(--ap-text); }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_)::backdrop { background: #0f172a8c; backdrop-filter: blur(2px); }
+/* (its head stays the coloured header every admin window shares - page-hero.css, owner's choice 2026-10-16) */
+/* "Published …": one grey line, not a box */
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-meta { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ap-muted); font-size: 13px; font-weight: 500; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-meta svg { color: var(--ap-muted); }
+@media (max-width: 700px) {
+  /* the admin's phone sheet: its own colours made neutral, its header plain like the employees' phone window */
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) {
+    --as-ink: var(--ap-ink); --as-text: var(--ap-text); --as-muted: var(--ap-muted); --as-border: var(--ap-line); --as-surface: var(--ap-surface);
+    --as-soft: var(--ap-soft); --as-brand: var(--ap-accent-ink); --as-grad: var(--ap-accent);
+  }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .leave-dialog-head { background: var(--ap-surface); border-bottom: 1px solid var(--ap-line); }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .leave-dialog-head small {
+    padding: 3px 8px; border-radius: 6px; background: var(--ap-accent-soft); color: var(--ap-accent-ink); box-shadow: none; font-size: 11px; font-weight: 600; letter-spacing: .06em;
+  }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .leave-dialog-head h3 { margin: 10px 0; font-size: 23px; font-weight: 700; letter-spacing: -.015em; }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) :is(.admin-announcement-meta, .as-chip) { padding: 0; background: none; box-shadow: none; color: var(--ap-muted); font-weight: 500; }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-poll-total { margin: 2px 0 0; }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-replies-column > h4 {
+    margin: 0 0 8px; padding-top: 0; border-top: 0; color: var(--ap-ink); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-replies-column > h4[data-count]:not([data-count="0"])::after { background: var(--ap-soft); box-shadow: inset 0 0 0 1px var(--ap-line); color: var(--ap-muted); }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-reply-body { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+}
+/* sections: the message as plain text; the poll as one quiet card; the comments under a thin line */
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-section { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-section h4 {
+  display: block; margin: 0 0 12px; padding: 0; border: 0; background: none; color: var(--ap-ink); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none;
+}
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-section h4::before { display: none; content: none; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-section:not(.announcement-replies-column):not(:has(#adminAnnouncementPoll)) h4 { display: none; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-section p { color: var(--ap-text); font-size: 15.5px; line-height: 1.75; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-section:has(#adminAnnouncementPoll) { padding: 18px 20px; border: 1px solid var(--ap-line); border-radius: 12px; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-attachment {
+  margin: 0; padding: 0; border: 0; border-radius: 12px; background: var(--ap-soft); box-shadow: inset 0 0 0 1px var(--ap-line); overflow: hidden; flex-shrink: 0;
+}
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-attachment img { display: block; width: 100%; max-height: 520px; border-radius: 0; object-fit: contain; }
+/* poll results: label and count, a thin bar, who voted */
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-poll-total { color: var(--ap-muted); font-size: 12.5px; font-weight: 500; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-poll-label { color: var(--ap-ink); font-size: 14px; font-weight: 500; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-poll-label span:last-child { color: var(--ap-muted); font-weight: 500; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-poll-bar { height: 8px; border-radius: 999px; background: var(--ap-soft); box-shadow: inset 0 0 0 1px var(--ap-line); }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-poll-bar span { border-radius: 999px; background: var(--ap-accent); }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-poll-voter-avatar { background: var(--ap-accent-soft); color: var(--ap-accent-ink); box-shadow: 0 0 0 2px var(--ap-surface); }
+/* comments */
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-replies-column { padding-top: 20px; border-top: 1px solid var(--ap-line); }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-replies { gap: 18px; }
+/* (read in place, with Reply · Edit · Delete under them, since 2026-10-20: no row to tap - no hover, no arrow) */
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-replies > .admin-announcement-reply,
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-replies > .admin-announcement-reply:is(:hover, :focus, :active) {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: 12px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left;
+}
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-reply { cursor: default; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-reply::after { content: none; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-reply:active .admin-announcement-reply-body { transform: none; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-answer { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: start; gap: 10px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-reply-avatar {
+  width: 36px; height: 36px; min-width: 36px; border: 0; background: var(--ap-accent-soft); color: var(--ap-accent-ink); box-shadow: none; font-size: 12.5px; font-weight: 600;
+}
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-answer .admin-announcement-reply-avatar { width: 30px; height: 30px; min-width: 30px; font-size: 11px; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-reply-head { display: flex; justify-content: flex-start; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 2px; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-reply-head strong { display: inline-flex; align-items: center; gap: 6px; color: var(--ap-ink); font-size: 14px; font-weight: 600; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-reply-time { color: var(--ap-muted); font-size: 12px; font-weight: 400; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-reply-body p { margin: 0; color: var(--ap-text); font-size: 14.5px; line-height: 1.6; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .comment-conversation { display: grid; gap: 12px; margin: 10px 0 0; padding: 2px 0 2px 14px; border-left: 2px solid var(--ap-line); }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-empty { color: var(--ap-muted); }
+/* the admin's own comment: the box at the bottom (the admin comments too, since 2026-10-20) */
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-comment-new { margin: 18px 0 0; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-comment-status { margin: 10px 0 0; color: var(--ap-danger); font-size: 13px; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-comment-status:empty { display: none; }
+/* the foot: a quiet line and an outlined Delete */
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-footer { background: var(--ap-surface); border-top: 1px solid var(--ap-line); }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-warning { color: var(--ap-muted); font-size: 12.5px; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-warning svg { color: var(--ap-danger); opacity: 1; }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-delete {
+  border: 1px solid var(--ap-danger-line); border-radius: 8px; background: var(--ap-surface); color: var(--ap-danger); box-shadow: none; font-weight: 600;
+}
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-delete:hover { background: var(--ap-danger-soft); }
+/* Edit (since 2026-10-20): beside Delete, a quiet outline; on phones a full-width button above it */
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-edit,
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-edit:is(:hover, :focus, :active) {
+  width: auto; margin: 0; padding: 7px 12px; border: 1px solid var(--ap-line-strong); border-radius: 8px; background: var(--ap-surface); background-image: none;
+  color: var(--ap-ink); box-shadow: none; font: inherit; font-size: 11.5px; font-weight: 600; transform: none; cursor: pointer;
+}
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-edit:hover { background: var(--ap-soft); }
+html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-edit:focus-visible { outline: 2px solid var(--ap-accent); outline-offset: 2px; }
+@media (max-width: 700px) {
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-edit,
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-edit:is(:hover, :focus, :active) {
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0 16px; font-size: 14.5px;
+  }
+}
+/* the composer while it edits one: why the poll is locked */
+html:root body .announcement-composer .compose-poll-locked { margin: 2px 0 10px; color: var(--ap-muted); font-size: 13px; }
+@media (min-width: 701px) {
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) { border-radius: 16px; box-shadow: var(--ap-shadow); }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-body { gap: 22px; padding: 24px 32px 28px; }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .announcement-main-column { gap: 22px; }
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_) .admin-announcement-footer { padding: 12px 32px; }
+}
+
+/* ---------- Both: writing in place, as on Facebook (2026-10-20; it was a writing window) ---------- */
+/* (form.comment-box and the field in the selectors: the employees' old bar styles still match any button in its spot) */
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box { display: grid; gap: 4px; width: 100%; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box.is-inline { margin: 10px 0 0; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field {
+  display: flex; align-items: flex-end; gap: 6px; padding: 5px 5px 5px 16px; border: 1px solid var(--ap-line-strong); border-radius: 22px;
+  background: var(--ap-soft); transition: border-color .15s ease, box-shadow .15s ease;
+}
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field:focus-within { border-color: var(--ap-accent); background: var(--ap-surface); box-shadow: 0 0 0 3px var(--ap-accent-soft); }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > textarea,
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > textarea:is(:hover, :focus) {
+  flex: 1; min-width: 0; height: 34px; min-height: 34px; max-height: 200px; margin: 0; padding: 7px 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: none;
+  color: var(--ap-text); font: inherit; font-size: 14.5px; line-height: 1.4; resize: none; overflow-y: auto;
+}
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > textarea::placeholder { color: var(--ap-muted); opacity: 1; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > button.comment-box-send,
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > button.comment-box-send:is(:hover, :focus, :active, :disabled) {
+  display: grid; place-items: center; flex: none; width: 34px; height: 34px; min-width: 34px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%;
+  background: var(--ap-accent); background-image: none; color: #fff; box-shadow: none; transform: none; opacity: 1; cursor: pointer;
+}
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > button.comment-box-send:disabled { background: transparent; color: var(--ap-muted); cursor: default; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > button.comment-box-send::before { content: none; display: none; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > button.comment-box-send svg { width: 17px; height: 17px; margin-left: -2px; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > button.comment-box-send:focus-visible { outline: 2px solid var(--ap-accent); outline-offset: 2px; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-foot { display: flex; align-items: center; gap: 10px; padding: 0 16px; color: var(--ap-muted); font-size: 12px; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-foot > button,
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-foot > button:is(:hover, :focus, :active) {
+  width: auto; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ap-muted); font: inherit; font-size: 12px; font-weight: 600; transform: none; cursor: pointer;
+}
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-foot > button:hover { color: var(--ap-accent); }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-status { margin: 0 16px; color: var(--ap-danger); font-size: 12.5px; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-status:empty { display: none; }
+/* (phones: no keys to mention; and while a reply or a change is written in the list, what is pinned to the bottom steps
+   aside - the employees' "Write a comment" box, the admin's Edit / Delete: with the keyboard up it covered the box) */
+@media (max-width: 700px) {
+  html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-foot > span { display: none; }
+  html:root body #announcementDetail:has(#announcementReplies form.comment-box) .announcement-detail-actions,
+  html:root body dialog.admin-announcement-dialog:has(#adminAnnouncementReplies form.comment-box) .admin-announcement-footer { display: none; }
+  /* (and the phone's own scrolling to a field stops short of the bottom edge) */
+  html:root body #announcementDetail .announcement-detail-content,
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog { scroll-padding-bottom: 88px; }
+}
+
+/* ---------- Both: @mentions (2026-10-20) - the names to pick from, above the box; a mention in a comment ---------- */
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field { position: relative; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > .mention-list {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 6; display: grid; gap: 2px; max-height: 248px; overflow-y: auto; padding: 6px;
+  border: 1px solid var(--ap-line-strong); border-radius: 12px; background: var(--ap-surface); box-shadow: var(--ap-shadow);
+}
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > .mention-list[hidden] { display: none; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > .mention-list > button.mention-option,
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > .mention-list > button.mention-option:is(:hover, :focus, :active) {
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: auto; min-height: 0; margin: 0; padding: 7px 10px; border: 0; border-radius: 8px;
+  background: none; background-image: none; box-shadow: none; transform: none; color: var(--ap-ink); font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer;
+}
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > .mention-list > button.mention-option:is(.is-active, :hover) { background: var(--ap-accent-soft); }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) form.comment-box .comment-box-field > .mention-list > button.mention-option::before { content: none; display: none; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) .mention-avatar {
+  display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; background: var(--ap-accent-soft); color: var(--ap-accent-ink); font-size: 11px; font-weight: 600;
+}
+html:root body :is(#announcementDetail, .admin-announcement-dialog) .mention-avatar img { width: 100%; height: 100%; object-fit: cover; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) .mention-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) .comment-mention { padding: 0 3px; border-radius: 4px; background: var(--ap-accent-soft); color: var(--ap-accent-ink); font-weight: 600; }
+
+/* ---------- Asking before deleting: the program's own small window (2026-10-20; it was the browser's OK / Cancel) ---------- */
+html:root body dialog.confirm-dialog {
+  width: min(400px, calc(100vw - 32px)); max-width: none; margin: auto; padding: 0; border: 0; border-radius: 16px;
+  background: var(--ap-surface); color: var(--ap-text); box-shadow: var(--ap-shadow);
+}
+html:root body dialog.confirm-dialog[open] { animation: confirmDialogIn .16s ease-out; }
+@keyframes confirmDialogIn { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+html:root body dialog.confirm-dialog::backdrop { background: #0f172a8c; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+html:root body dialog.confirm-dialog .confirm-dialog-card { display: grid; justify-items: center; gap: 8px; padding: 26px 24px 20px; text-align: center; }
+html:root body dialog.confirm-dialog .confirm-dialog-icon { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 0 4px; border-radius: 50%; background: var(--ap-danger-soft); color: var(--ap-danger); }
+html:root body dialog.confirm-dialog .confirm-dialog-icon svg { width: 22px; height: 22px; }
+html:root body dialog.confirm-dialog h3 { margin: 0; color: var(--ap-ink); font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+html:root body dialog.confirm-dialog p { margin: 0; color: var(--ap-muted); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+html:root body dialog.confirm-dialog .confirm-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin: 14px 0 0; }
+html:root body dialog.confirm-dialog .confirm-dialog-actions button,
+html:root body dialog.confirm-dialog .confirm-dialog-actions button:is(:hover, :focus, :active) {
+  width: 100%; height: 42px; min-height: 0; margin: 0; padding: 0 14px; border-radius: 10px; background-image: none; box-shadow: none; transform: none;
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+html:root body dialog.confirm-dialog .confirm-dialog-actions .confirm-dialog-cancel,
+html:root body dialog.confirm-dialog .confirm-dialog-actions .confirm-dialog-cancel:is(:hover, :focus, :active) { border: 1px solid var(--ap-line-strong); background: var(--ap-surface); color: var(--ap-ink); }
+html:root body dialog.confirm-dialog .confirm-dialog-actions .confirm-dialog-cancel:hover { background: var(--ap-soft); }
+html:root body dialog.confirm-dialog .confirm-dialog-actions .confirm-dialog-confirm,
+html:root body dialog.confirm-dialog .confirm-dialog-actions .confirm-dialog-confirm:is(:hover, :focus, :active) { border: 1px solid #d92d20; background: #d92d20; color: #fff; }
+html:root body dialog.confirm-dialog .confirm-dialog-actions .confirm-dialog-confirm:hover { border-color: #b42318; background: #b42318; }
+html:root body dialog.confirm-dialog .confirm-dialog-actions button:focus-visible { outline: 2px solid var(--ap-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { html:root body dialog.confirm-dialog[open] { animation: none; } }
+
+/* ---------- Both: the small links and tags under comments ---------- */
+html:root body :is(#announcementDetail, .admin-announcement-dialog) .comment-actions { gap: 6px; margin-top: 4px; color: var(--ap-muted); }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) .comment-actions .comment-action { color: var(--ap-muted); font-size: 12.5px; font-weight: 600; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) .comment-actions .comment-action:hover { color: var(--ap-accent); text-decoration: none; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) .comment-actions .comment-action.is-danger:hover { color: var(--ap-danger); }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) .comment-actions.comment-reply-row { margin-top: 8px; }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) .comment-actions.comment-reply-row .comment-action { color: var(--ap-muted); }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) :is(.comment-you, .comment-admin) {
+  padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0; line-height: 1.5;
+}
+html:root body :is(#announcementDetail, .admin-announcement-dialog) .comment-you { background: var(--ap-soft); color: var(--ap-muted); box-shadow: inset 0 0 0 1px var(--ap-line); }
+html:root body :is(#announcementDetail, .admin-announcement-dialog) .comment-admin { background: var(--ap-accent-soft); color: var(--ap-accent-ink); }
+
+/* ===== The employee's announcement window: no page scrollbar when it opens, and smooth scrolling (2026-10-28) =====
+   Owner, with a picture of a page scrollbar: "when clicking the announcement it shows this and adjusted the box of the
+   announcement fix it and also when scrolling down of the posted announcement it's lagging".
+   - The window's holder is the page column's last child: shown, it took the column's 16px gap, so a page that just fitted
+     grew past the screen - a page scrollbar came and the window moved over by its width. Out of the column now (it holds
+     only the fixed window and its dim; no z-index, so the window still sits above the top bar and the menu).
+   - The blur behind the window redrew the blurred page on every scrolled frame: about 18 frames a second against 60
+     without it. A plain dim instead, a little darker, on computers and phones. */
+html:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) { position: absolute; width: 0; height: 0; margin: 0; padding: 0; }
+html:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) .announcement-detail-overlay { background: #061226a6; backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ===== Computers: the employee's announcement window's header in the page banner's colours (2026-10-28) =====
+   Owner, with a picture of the Announcements banner: "can you add like a background like on the photo when clicking the
+   annoucements". The banner's blue-violet gradient (deeper in dark mode) and the light circle in its top-right corner,
+   white words; the megaphone tile, the label and the chips see-through white; the old rings go. Phones already have it
+   as the window's cover. The x keeps the look every window's x shares (close-buttons.css). */
+@media (min-width: 701px) {
+  html:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) .employee-message-heading {
+    border-bottom-color: transparent; color: #fff;
+    background: radial-gradient(circle at 100% 0%, #ffffff2e 0 110px, transparent 111px), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%),
+      linear-gradient(120deg, #1e40af 0%, #0d9488 55%, #2dd4bf 100%);
+  }
+  html[data-theme=dark]:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) .employee-message-heading {
+    background: radial-gradient(circle at 100% 0%, #ffffff24 0 110px, transparent 111px), radial-gradient(120% 140% at 0% 100%, #ffffff10, transparent 55%),
+      linear-gradient(120deg, #1d4ed8 0%, #0f766e 55%, #14b8a6 100%);
+  }
+  html:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) .employee-message-heading::after { content: none; display: none; }
+  html:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) .employee-message-heading::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 11 18-5v12L3 14v-3z'/%3E%3Cpath d='M11.6 16.8a3 3 0 1 1-5.8-1.6'/%3E%3C/svg%3E") center / 21px no-repeat, #ffffff2e; box-shadow: inset 0 0 0 1px #ffffff40; }
+  html:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) .employee-message-heading .employee-message-badge { background: #ffffff2e; color: #fff; box-shadow: none; }
+  html:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) .employee-message-heading h3 { color: #fff; }
+  html:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) .employee-message-heading :is(.employee-message-audience, .employee-message-date) { color: #ffffffe0; }
+  html:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) .employee-message-heading .employee-message-date { box-shadow: inset 1px 0 0 #ffffff47; }
+  html:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) .employee-message-heading .employee-message-event { border-color: #ffffff47; background: #ffffff26; color: #fff; }
+  html:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) .employee-message-heading svg { color: currentColor; stroke: currentColor; }
+}
+
+/* (the employee's announcement window without its own scrollbar - owner 2026-10-28, with a picture of the thin bar along
+   its right edge: "removed this"; it still scrolls with the wheel, the touchpad, the keys or a finger) */
+html:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) .announcement-detail-content { scrollbar-width: none; }
+html:root body.employee-announcements-page #announcementDetail:not(#_):not(#_) .announcement-detail-content::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* ===== Computers: no blur behind the admin's announcement window (2026-10-30) =====
+   Owner: "in the announcement in the admin when clicking the announcement that posted its lagging fix it including the
+   scroll down only on the web version of it". Measured on a throwaway copy: the page behind it was blurred again on
+   every frame (the ::backdrop's blur(2px), above) - opening dropped 4-7 frames, and scrolling the window took 33 ms
+   for about one frame in five; without the blur every frame took 16.7 ms. A plain dim instead, as the employee's window
+   since 2026-10-28. The same window opens from the Overview's events (also fixed). Phones keep their sheet as it is. */
+@media (min-width: 701px) {
+  html:root body dialog.leave-request-dialog.admin-announcement-dialog:not(#_):not(#_)::backdrop { background: #061226a6; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#071127" />
+    <title>HRIS</title><link rel="icon" type="image/png" href="/favicon.png?v=teal-1" /><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=teal-1" />
+    <script src="/theme.js?v=instant-switch-1"></script>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/login.css?v=no-forgot-1" />
+  <link rel="stylesheet" href="/close-buttons.css" />
+</head>
+  <body class="login-page">
+    <main class="login-stage">
+      <!-- The 3D picture: navy and blue blocks, the teal ones with HR icons (login-scene.js draws it) -->
+      <div class="login-scene" id="loginScene" aria-hidden="true"></div>
+
+      <!-- Top left: the logo (drawn here so its stripes can draw in) and the headline; bottom left: what HRIS covers -->
+      <section class="login-brand-side">
+        <svg class="login-logo" viewBox="0 0 278 134" role="img" aria-label="HRIS">
+          <g class="login-logo-letters" fill="#FFFFFF" fill-rule="evenodd">
+            <path d="M0 0H24V38H52V0H76V100H52V62H24V100H0Z"/>
+            <path transform="translate(86 0)" d="M0 0H58A18 18 0 0 1 76 18V42A18 18 0 0 1 58 60L76 100H52L34 60H24V100H0ZM24 22V38H46A6 6 0 0 0 52 32V28A6 6 0 0 0 46 22Z"/>
+            <path transform="translate(172 0)" d="M0 0H24V100H0Z"/>
+            <path transform="translate(206 0)" d="M18 0H72V22H24V39H54A18 18 0 0 1 72 57V82A18 18 0 0 1 54 100H0V78H48V61H18A18 18 0 0 1 0 43V18A18 18 0 0 1 18 0Z"/>
+          </g>
+          <rect class="login-logo-stripe" x="0" y="112" width="278" height="8" rx="4" fill="#2DD4BF"/>
+          <rect class="login-logo-stripe" x="0" y="126" width="278" height="8" rx="4" fill="#3B82F6"/>
+        </svg>
+
+        <div class="login-pitch">
+          <h1 class="login-headline">Great work.<span>Starts here.</span></h1>
+          <p class="login-tagline">Attendance, leave, overtime and payroll in one place.</p>
+        </div>
+
+        <ul class="login-modules" aria-label="What HRIS covers">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/></svg>Attendance</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg>Leave</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM12 9v4l2.5 1.5M10 2.5h4"/></svg>Overtime</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 21V4h5a4.5 4.5 0 0 1 0 9h-5M5.5 7h13M5.5 10h13"/></svg>Payroll</li>
+        </ul>
+      </section>
+
+      <!-- The sign-in card: today's greeting at the top (app.js keeps it current), the form, the version at the bottom -->
+      <section class="login-card">
+        <div class="login-greeting" id="loginGreeting">
+          <span class="login-greeting-icon" aria-hidden="true">
+            <svg class="login-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+            <svg class="login-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.5A8.5 8.5 0 0 1 10.5 3.5a8.5 8.5 0 1 0 10 10Z"/></svg>
+          </span>
+          <div class="login-greeting-text"><strong></strong><span class="login-greeting-when"><span class="login-greeting-date"></span><span class="login-greeting-time"></span></span></div>
+        </div>
+
+        <div class="login-form-wrap">
+          <h2>Welcome back</h2>
+          <p class="login-intro">Sign in to your account to continue.</p>
+          <form id="loginForm">
+            <div class="login-field">
+              <label for="username">Username or email</label>
+              <div class="login-input">
+                <svg class="login-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5a8 8 0 0 1 16 0"/></svg>
+                <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Enter your username or email" required />
+              </div>
+            </div>
+            <div class="login-field login-field-password">
+              <label for="password">Password</label>
+              <div class="login-input">
+                <svg class="login-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+                <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter your password" aria-describedby="capsWarning" required />
+                <span class="login-caps" id="capsWarning" role="status" aria-live="polite"></span>
+                <button type="button" class="login-eye" id="passwordToggle" aria-controls="password" aria-pressed="false" aria-label="Show password" title="Show password">
+                  <svg class="login-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="login-eye-shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3.5l17 17"/><path d="M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.7 6.7C4 8.5 2.5 12 2.5 12S6 18.5 12 18.5c1.8 0 3.4-.6 4.8-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                </button>
+              </div>
+              <div id="loginMessage" role="status" aria-live="polite" aria-atomic="true"></div>
+            </div>
+            <div class="login-options">
+              <label class="login-remember"><input type="checkbox" id="rememberMe" role="switch" /><span class="login-switch" aria-hidden="true"></span>Remember me</label>
+            </div>
+            <button type="submit" class="login-submit"><span>Sign in</span><svg class="login-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+          <p class="login-newhere"><span>New here?</span></p>
+          <p class="login-ask-admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2.5 20.5a7.5 7.5 0 0 1 15 0M19 8v6M16 11h6"/></svg>Ask the admin for your account.</p>
+        </div>
+
+        <p class="login-version" id="appVersion" hidden></p>
+      </section>
+    </main>
+
+    <!-- The signed-in moment: a sweep in the logo colours with "Welcome, <name>" while the dashboard opens (app.js) -->
+    <div class="login-welcome" aria-hidden="true">
+      <i class="login-welcome-edge"></i>
+      <div class="login-welcome-fill">
+        <div class="login-welcome-text"><strong id="loginWelcomeName">Welcome</strong><span id="loginWelcomeNext">Opening your dashboard…</span></div>
+      </div>
+    </div>
+
+    <script src="/login-scene.js?v=look-overview-1"></script>
+    <script src="/version.js"></script>
+    <script src="/app.js?v=slide-down-1"></script>
+  </body>
+</html>

@@ -1,0 +1,121 @@
+/* ===== Filings → Leave on computers: the new leave request form (2026-12-21) =====
+   Owner, with a picture of the form: "redesign this make it look modern and professional look and have a impact when the
+   employee use this one"; then "Build it". The three steps have
+   their number and name again, the leave type is a larger drop-down in its own colour, and a navy "Your request" panel
+   beside the form says what is being asked as it is filled in: the days, the dates, the credits left now and after an
+   approval (leave-form-web.js), with "Submit request" at its foot. The balance cards have a bar of what is left. Phones (700px and under) keep their form. ===== */
+.lfw, .lfw-bar { display: none; }
+@media (min-width: 701px) {
+  /* ----- balance cards: a bar of what is left ----- */
+  html:root body.leave-workspace .leave-kpis .leave-kpi:not(#_) { padding: 20px 22px; }
+  html:root body.leave-workspace .leave-kpis .leave-kpi:not(#_)::after { grid-row: 1 / 3; }
+  html:root body.leave-workspace .leave-kpis .leave-kpi > .lfw-bar { grid-column: 1 / -1; display: block; height: 7px; margin-top: 8px; border-radius: 7px; background: color-mix(in srgb, var(--k) 16%, var(--lw-surface)); overflow: hidden; }
+  html:root body.leave-workspace .leave-kpis .leave-kpi > .lfw-bar::before {
+    content: ''; display: block; height: 100%; border-radius: inherit; background: var(--k);
+    transform: translateX(calc((var(--left, 0) - 1) * 100%)); transition: transform .7s cubic-bezier(.22, .61, .36, 1);
+  }
+
+  /* ----- the card: the steps on the left, the request on the right ----- */
+  html:root body.leave-workspace .leave-dashboard-panel[data-leave-panel="requests"] > .page-card { container: leave-form / inline-size; }
+  html:root body.leave-workspace #leaveForm.lf-form:not(#_) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 28px; }
+
+  /* the three steps' names (the files' bar says its own) */
+  html:root body.leave-workspace #leaveForm .lf-section:not(.lf-files) > legend.lf-label:not(#_) {
+    position: static !important; display: flex; align-items: center; gap: 10px; width: auto; height: auto; margin: 0 0 12px; overflow: visible; clip: auto;
+    font-size: 14.5px; font-weight: 750; color: var(--lw-ink);
+  }
+  html:root body.leave-workspace #leaveForm legend.lf-label:not(#_) > [data-phone] { display: none; }
+  html:root body.leave-workspace #leaveForm legend.lf-label:not(#_) > .lf-step { flex: none; width: 24px; height: 24px; background: #10264d; color: #fff; font-size: 12px; }
+  html[data-theme=dark]:root body.leave-workspace #leaveForm legend.lf-label:not(#_) > .lf-step { background: #22385f; color: #7fe3d0; }
+
+  /* the leave type: a drop-down again (owner, the same day, after seeing the tiles: "i think the what kind of leave is a
+     dropdown for that"). The box has the chosen type's colour; the list, one under the other (leave-desktop.css), says at
+     the right of a type how many days of it are left (data-left, leave-form-web.js) */
+  html:root body.leave-workspace .lf-typepick > .lf-typepick-trigger:not(#_) {
+    min-height: 72px; padding: 13px 52px 13px 15px; gap: 14px; border-color: color-mix(in srgb, var(--lf-accent) 42%, var(--lw-border)); border-radius: 18px;
+    background: linear-gradient(100deg, color-mix(in srgb, var(--lf-accent) 11%, var(--lw-surface)), var(--lw-surface) 62%);
+  }
+  html:root body.leave-workspace .lf-typepick > .lf-typepick-trigger:not(#_):hover { border-color: var(--lf-accent); }
+  html:root body.leave-workspace .lf-typepick > .lf-typepick-trigger:not(#_) .lf-type-icon { width: 44px; height: 44px; border-radius: 14px; background: var(--lf-accent); color: #fff; }
+  html[data-theme=dark]:root body.leave-workspace .lf-typepick > .lf-typepick-trigger:not(#_) .lf-type-icon { background: color-mix(in srgb, var(--lf-accent) 45%, #fff); color: #0a1834; }
+  html:root body.leave-workspace .lf-typepick > .lf-typepick-trigger:not(#_) .lf-type-text strong { font-size: 16px; font-weight: 750; }
+  html:root body.leave-workspace .lf-typepick > .lf-typepick-trigger:not(#_) .lf-type-text small { font-size: 12.5px; }
+  html:root body.leave-workspace .lf-typepick > .lf-typepick-trigger:not(#_)::after { right: 22px; }
+  html[data-theme=dark]:root body.leave-workspace .lf-typepick > .lf-typepick-trigger:not(#_)::after { border-color: color-mix(in srgb, var(--lf-accent) 45%, #fff); }
+  /* (all seven in sight without scrolling) */
+  html:root body.leave-workspace .lf-typepick #leaveTypeCards.lf-types:not(#_) { max-height: min(424px, 66vh); }
+  html:root body.leave-workspace .lf-typepick #leaveTypeCards .lf-type:not(#_) { padding-top: 8px; padding-bottom: 8px; }
+  html:root body.leave-workspace .lf-typepick #leaveTypeCards .lf-type[data-left]:not(#_)::before {
+    content: attr(data-left); order: 3; flex: none; margin-left: auto; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, var(--lf-accent) 12%, var(--lw-surface)); color: var(--lf-accent);
+  }
+  html[data-theme=dark]:root body.leave-workspace .lf-typepick #leaveTypeCards .lf-type[data-left]:not(#_)::before { background: var(--lf-dark-tint); color: var(--lf-dark-ink); }
+
+  /* the panel says the days and the dates; the small line under the dates is not needed too */
+  html:root body.leave-workspace #leaveForm #leaveSummary:not(#_) { display: none; }
+
+  /* ----- "Your request" ----- */
+  html:root body.leave-workspace #leaveForm > .lfw {
+    --lfw-place: right 14px top 6px / auto 108px no-repeat;
+    position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-width: 0; padding: 24px; box-sizing: border-box; border-radius: 22px; color: #fff;
+    background: var(--eph-blocks) var(--lfw-place), radial-gradient(90% 60% at 0% 100%, #14b8a638 0%, transparent 70%), linear-gradient(160deg, #0f1e3d 0%, #12306a 60%, #0f5f6b 100%);
+    box-shadow: 0 24px 44px -30px #0f1e3d;
+  }
+  html[data-theme=dark]:root body.leave-workspace #leaveForm > .lfw {
+    background: var(--eph-blocks) var(--lfw-place), radial-gradient(90% 60% at 0% 100%, #2dd4bf1f 0%, transparent 70%), linear-gradient(160deg, #0a1834 0%, #10264d 60%, #0f3b56 100%);
+    box-shadow: inset 0 0 0 1px #2b4470;
+  }
+  .lfw::before, .lfw::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--eph-teal-a) var(--lfw-place); pointer-events: none; }
+  .lfw::after { background-image: var(--eph-teal-b); }
+  html:root body.leave-workspace .lfw .lfw-eyebrow { margin: 0; padding-right: 150px; font-size: 13px; font-weight: 700; color: #7fe3d0; }
+  html:root body.leave-workspace .lfw .lfw-days { min-height: 1.1em; margin: 56px 0 0; font-size: 44px; font-weight: 800; letter-spacing: -.04em; line-height: 1.1; color: #fff; overflow-wrap: anywhere; }
+  html:root body.leave-workspace .lfw .lfw-days.is-words { font-size: 26px; letter-spacing: -.025em; line-height: 1.25; }
+  html:root body.leave-workspace .lfw .lfw-when { margin: 6px 0 20px; font-size: 14px; font-weight: 600; line-height: 1.45; color: #cfdcf3; }
+  .lfw .lfw-rows { display: grid; margin: 0 0 20px; }
+  .lfw .lfw-rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 11px 0; border-top: 1px solid #ffffff24; }
+  .lfw .lfw-rows > div[hidden] { display: none; }
+  .lfw .lfw-rows dt { flex: none; margin: 0; font-size: 13px; font-weight: 600; color: #b4c5e4; }
+  .lfw .lfw-rows dd { margin: 0; font-size: 14px; font-weight: 750; text-align: right; color: #fff; font-variant-numeric: tabular-nums; }
+  .lfw .lfw-rows .lfw-after dd { color: #7fe3d0; }
+  .lfw .lfw-rows .lfw-after.is-over dd { color: #fcd34d; }
+  html:root body.leave-workspace .lfw > .lf-submit-row:not(#_) { display: flex; margin: auto 0 0; padding: 0; border: 0; }
+  html:root body.leave-workspace .lfw > .lf-submit-row > #leaveSubmit:not(#_):not([data-lsm="sent"]) { margin: 0; background: linear-gradient(110deg, #2dd4bf, #14b8a6); color: #06263a; box-shadow: 0 16px 28px -18px #2dd4bf; }
+  html:root body.leave-workspace .lfw > .lf-submit-row > #leaveSubmit:not(#_) { margin: 0; }
+  html:root body.leave-workspace .lfw > .lf-submit-row > #leaveSubmit:not(#_):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  html:root body.leave-workspace .lfw > .lf-message:not(#_) { margin: 12px 0 0; }
+}
+/* side by side once the card has the room (the sidebar takes some of the window's) */
+@media (min-width: 701px) {
+  @container leave-form (min-width: 760px) {
+    html:root body.leave-workspace #leaveForm.lf-form:not(#_) { grid-template-columns: minmax(0, 1fr) clamp(290px, 30cqw, 380px); grid-template-rows: auto auto auto 1fr; }
+    html:root body.leave-workspace #leaveForm > .lf-section:not(#_) { grid-column: 1; }
+    html:root body.leave-workspace #leaveForm > .lfw { grid-column: 2; grid-row: 1 / 5; }
+  }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  .lfw::before { animation: eph-blocks-float 1.8s ease-in-out .5s infinite alternate; }
+  .lfw::after { animation: eph-blocks-float 2.1s ease-in-out 1.1s infinite alternate; }
+  .lfw .lfw-days.is-new { animation: lfw-new .32s cubic-bezier(.22, .61, .36, 1); }
+  @keyframes lfw-new { from { opacity: 0; transform: translateY(8px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root body.leave-workspace .leave-kpis .leave-kpi > .lfw-bar::before { transition: none; }
+}
+/* (the card's heading: "New leave request" on computers, "Requests" on phones as before) */
+@media (min-width: 701px) { html body.leave-workspace .lf-heading [data-phone] { display: none; } html:root body.leave-workspace .lf-heading:not(#_) { align-items: center; } html:root body.leave-workspace .lf-heading:not(#_) h3 { margin: 0; } }
+@media (max-width: 700px) { html body.leave-workspace .lf-heading [data-web] { display: none; } }
+
+/* ===== Computers: Leave history as wide as the "Your request" panel under it (owner, 2026-12-22, a picture of the
+   Leave form: "in the filings in the web version can you make the leave history big? like the sized of the your
+   request"). When the panel sits beside the form, the button takes the panel's width (the same clamp) and is taller,
+   with larger words; when the card is too narrow for the two columns it stays as it was. ===== */
+@media (min-width: 701px) {
+  @container leave-form (min-width: 760px) {
+    html:root body.leave-workspace .lf-heading .lf-part-btn:not(#_),
+    html:root body.leave-workspace .lf-heading .lf-part-btn:not(#_):is(:hover, :focus, :focus-visible, :active) {
+      box-sizing: border-box; width: clamp(290px, 30cqw, 380px); height: 50px; justify-content: center; gap: 10px; border-radius: 16px; font-size: 15px;
+    }
+    html:root body.leave-workspace .lf-heading .lf-part-btn:not(#_):active { transform: scale(.98); }
+    html:root body.leave-workspace .lf-heading .lf-part-btn:not(#_) svg { width: 19px; height: 19px; }
+  }
+}

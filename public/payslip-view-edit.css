@@ -1,0 +1,25 @@
+/* ===== "Edit payslip" on the admin's payslip window (owner 2026-11-09, a picture of a payslip opened from a 15th / 30th row:
+   "can you add a edit payslip when clicking the row in the 15th and 30th on that one"). A white button in the header,
+   beside the period chip and the ×, at its own width (styles.css makes every button full width): it closes this window
+   and opens the payslip's editor (payslips.js openSlipWindow, admin-payroll.js viewSlip). Phones: the same button where the × would be (the sheet has no ×); very narrow phones say
+   only "Edit". Not on the server's payslip photos (the button is never drawn there). ===== */
+html:root body.admin-payroll-page dialog.pp-full-dialog.ep-slip-dialog .ep-doc-bar .ep-doc-edit:not(#_) {
+  flex: none; display: inline-flex; align-items: center; gap: 7px; width: auto; min-width: 0; height: 36px; margin: 0; padding: 0 15px 0 13px; border: 0; border-radius: 12px;
+  background: #fff; color: #0f766e; font: inherit; font-size: 13px; font-weight: 800; letter-spacing: 0; line-height: 1; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 6px 16px -8px #06122699; transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+html:root body.admin-payroll-page dialog.pp-full-dialog.ep-slip-dialog .ep-doc-bar .ep-doc-edit:not(#_) svg { width: 15px; height: 15px; flex: none; }
+html:root body.admin-payroll-page dialog.pp-full-dialog.ep-slip-dialog .ep-doc-bar .ep-doc-edit:not(#_) span { display: inline; width: auto; }
+html:root body.admin-payroll-page dialog.pp-full-dialog.ep-slip-dialog .ep-doc-bar .ep-doc-edit:not(#_):hover { transform: translateY(-1px); background: #ecf8f6; box-shadow: 0 10px 20px -10px #061226b3; }
+html:root body.admin-payroll-page dialog.pp-full-dialog.ep-slip-dialog .ep-doc-bar .ep-doc-edit:not(#_):active { transform: scale(.96); box-shadow: 0 3px 8px -6px #06122699; }
+html:root body.admin-payroll-page dialog.pp-full-dialog.ep-slip-dialog .ep-doc-bar .ep-doc-edit:not(#_):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+html[data-theme=dark]:root body.admin-payroll-page dialog.pp-full-dialog.ep-slip-dialog .ep-doc-bar .ep-doc-edit:not(#_) { background: #e6f6f3; color: #0f766e; }
+html[data-theme=dark]:root body.admin-payroll-page dialog.pp-full-dialog.ep-slip-dialog .ep-doc-bar .ep-doc-edit:not(#_):hover { background: #fff; }
+@media (max-width: 420px) {
+  html:root body.admin-payroll-page dialog.pp-full-dialog.ep-slip-dialog .ep-doc-bar .ep-doc-edit:not(#_) .ep-doc-edit-more { display: none; }
+  html:root body.admin-payroll-page dialog.pp-full-dialog.ep-slip-dialog .ep-doc-bar .ep-doc-edit:not(#_) { height: 34px; padding: 0 13px 0 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root body.admin-payroll-page dialog.pp-full-dialog.ep-slip-dialog .ep-doc-bar .ep-doc-edit:not(#_) { transition: none; }
+  html:root body.admin-payroll-page dialog.pp-full-dialog.ep-slip-dialog .ep-doc-bar .ep-doc-edit:not(#_):is(:hover, :active) { transform: none; }
+}

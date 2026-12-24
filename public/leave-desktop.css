@@ -1,0 +1,320 @@
+/* Leave Requests — wider screens (≥ 701px), redesigned:
+   · balance tiles with an icon, a tinted wash and a big number
+   · the request form and Leave history as two equal-height cards that fill the row
+     (history scrolls inside its card and stays in view)
+   · leave-type choices with full names (no "Vacation Le…"), three to a row
+   · history cards washed in their status colour, like on phones */
+@media (min-width: 701px) {
+  html body.leave-workspace {
+    --lw-ink: #0f1e3d; --lw-text: #3d4b63; --lw-muted: #64748b; --lw-border: #dde5f0; --lw-surface: #fff; --lw-soft: #f4f7fb;
+    --lw-grad: linear-gradient(115deg, #2563eb, #0d9488);
+  }
+  html[data-theme=dark] body.leave-workspace {
+    --lw-ink: #eef3ff; --lw-text: #c9d6ea; --lw-muted: #8fa3c0; --lw-border: #1c2e52; --lw-surface: #0f1d3a; --lw-soft: #13244a;
+    --lw-grad: linear-gradient(115deg, #1d4ed8, #0f766e);
+  }
+
+  /* ----- Balance tiles ----- */
+  html body.leave-workspace .leave-kpis { gap: 18px; margin-bottom: 22px; }
+  html body.leave-workspace .leave-kpis .leave-kpi,
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi {
+    --k: #d45c78; --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z'/%3E%3C/svg%3E");
+    position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto;
+    column-gap: 14px; row-gap: 6px; align-items: center; padding: 22px 24px; border: 1px solid color-mix(in srgb, var(--k) 26%, var(--lw-border));
+    border-top-width: 1px; border-radius: 20px;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--k) 12%, var(--lw-surface)), var(--lw-surface) 70%);
+    box-shadow: 0 1px 2px #0f1e3d0a, 0 14px 30px -24px var(--k);
+  }
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi { box-shadow: none; }
+  html body.leave-workspace .leave-kpis .leave-kpi:nth-child(2) {
+    --k: #1f9d7c; --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+  }
+  /* (Service incentive leave: amber since the navy and teal look, 2026-12-03, as in the admin Leave page's credits) */
+  html body.leave-workspace .leave-kpis .leave-kpi:nth-child(3) {
+    --k: #d97706; --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2 15 8.5 22 9.3l-5.2 4.8L18.2 21 12 17.6 5.8 21l1.4-6.9L2 9.3l7-.8Z'/%3E%3C/svg%3E");
+  }
+  html body.leave-workspace .leave-kpis .leave-kpi::after {
+    content: ''; grid-column: 2; grid-row: 1 / 4; width: 48px; height: 48px; border-radius: 16px;
+    background: var(--k-icon) center / 22px no-repeat, linear-gradient(140deg, color-mix(in srgb, var(--k) 80%, #fff), var(--k));
+    box-shadow: 0 10px 20px -12px var(--k);
+  }
+  html body.leave-workspace .leave-kpis .leave-kpi > span { grid-column: 1; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--lw-muted); }
+  html body.leave-workspace .leave-kpis .leave-kpi > strong { grid-column: 1; font-size: 38px; font-weight: 800; letter-spacing: -.04em; line-height: 1.05; color: var(--lw-ink); }
+  html body.leave-workspace .leave-kpis .leave-kpi > small { grid-column: 1; font-size: 12px; font-weight: 600; color: var(--lw-muted); }
+
+  /* ----- Two cards side by side, same height ----- */
+  html body.leave-workspace .leave-dashboard-grid { grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 20px; }
+  html body.leave-workspace .leave-dashboard-grid > .leave-dashboard-panel,
+  html[data-theme=dark] body.leave-workspace .leave-dashboard-grid > .leave-dashboard-panel {
+    display: flex; flex-direction: column; min-width: 0; padding: 26px 28px; border: 1px solid var(--lw-border); border-radius: 24px;
+    background: var(--lw-surface); box-shadow: 0 1px 2px #0f1e3d0a, 0 16px 34px -26px #1c2e5266;
+  }
+  html[data-theme=dark] body.leave-workspace .leave-dashboard-grid > .leave-dashboard-panel { box-shadow: none; }
+  /* The form sat in a second card inside the panel (double padding): let the panel be the card */
+  html body.leave-workspace .leave-dashboard-panel[data-leave-panel="requests"] > .page-card,
+  html[data-theme=dark] body.leave-workspace .leave-dashboard-panel[data-leave-panel="requests"] > .page-card {
+    margin: 0 !important; padding: 0 !important; border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+
+  /* Form heading + steps */
+  html body.leave-workspace .lf-heading { margin-bottom: 22px; }
+  html body.leave-workspace .lf-heading h3 { font-size: 22px; font-weight: 800; letter-spacing: -.025em; color: var(--lw-ink); }
+  html body.leave-workspace .lf-form { gap: 26px; }
+  html body.leave-workspace .lf-label { font-size: 14px; font-weight: 750; color: var(--lw-ink); }
+
+  /* Leave-type choices: full names, three to a row (wraps to two on narrower windows) */
+  /* Icon on top, name and hint below: the text gets the card's full width */
+  html body.leave-workspace #leaveTypeCards.lf-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  html body.leave-workspace #leaveTypeCards .lf-type {
+    flex: none; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 0; padding: 14px 14px 14px; border-radius: 16px;
+  }
+  html body.leave-workspace #leaveTypeCards .lf-type-icon { width: 38px; height: 38px; border-radius: 12px; }
+  html body.leave-workspace #leaveTypeCards .lf-type-check { top: 12px; right: 12px; }
+  html body.leave-workspace #leaveTypeCards .lf-type-text strong,
+  html body.leave-workspace #leaveTypeCards .lf-type-text small {
+    white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; display: block; -webkit-line-clamp: unset;
+  }
+  html body.leave-workspace #leaveTypeCards .lf-type-text strong { font-size: 13.5px; line-height: 1.25; }
+  html body.leave-workspace #leaveTypeCards .lf-type-text small { line-height: 1.35; }
+
+  /* ----- Leave history card: fills its column; the list scrolls inside ----- */
+  html body.leave-workspace .leave-dashboard-panel[data-leave-panel="history"] { min-height: 0; }
+  html body.leave-workspace .leave-dashboard-panel[data-leave-panel="history"] .leave-history-heading {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; padding: 0; border: 0;
+  }
+  html body.leave-workspace .leave-dashboard-panel[data-leave-panel="history"] .leave-history-heading h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.025em; color: var(--lw-ink); }
+  html body.leave-workspace .leave-dashboard-panel[data-leave-panel="history"] .leave-history-heading p { display: none; }
+  html body.leave-workspace .leave-dashboard-panel[data-leave-panel="history"] #leaveHistoryList {
+    flex: 1 1 0; min-height: 240px; max-height: none; margin-top: 0 !important; overflow-y: auto; overflow-x: hidden; /* no sideways bar while cards slide in */ gap: 12px; padding: 2px 4px 8px 2px;
+    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--lw-muted) 40%, transparent) transparent;
+  }
+  /* End of the list: a quiet marker so a short list doesn't look unfinished */
+  html body.leave-workspace #leaveHistoryList:has(.leave-history-card)::after {
+    content: 'That’s everything in this tab'; display: block; margin: 8px 0 0; padding-top: 14px; border-top: 1px dashed var(--lw-border);
+    text-align: center; font-size: 12px; font-weight: 600; color: var(--lw-muted);
+  }
+
+  /* History cards in their status colour */
+  html body.leave-workspace .leave-history-card { --lhc: var(--lh-accent); }
+  html[data-theme=dark] body.leave-workspace .leave-history-card { --lhc: var(--lh-dark-ink); }
+  html body.leave-workspace #leaveHistoryList .leave-history-card,
+  html body.leave-workspace #leaveHistoryList .leave-history-card:is(:hover, :focus, .is-selected),
+  html[data-theme=dark] body.leave-workspace #leaveHistoryList .leave-history-card,
+  html[data-theme=dark] body.leave-workspace #leaveHistoryList .leave-history-card:is(:hover, :focus, .is-selected) {
+    position: relative; overflow: hidden; flex: none; gap: 14px; padding: 16px 16px 14px 20px; border-radius: 20px;
+    border: 1px solid color-mix(in srgb, var(--lhc) 30%, var(--lw-border));
+    background: linear-gradient(115deg, color-mix(in srgb, var(--lhc) 12%, var(--lw-surface)), color-mix(in srgb, var(--lhc) 3%, var(--lw-surface)) 60%, var(--lw-surface));
+    box-shadow: 0 1px 2px #13244a0d, 0 12px 26px -22px var(--lhc); transform: none;
+  }
+  html body.leave-workspace #leaveHistoryList .leave-history-card:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -20px var(--lhc); }
+  html body.leave-workspace #leaveHistoryList .leave-history-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--lhc); }
+  html body.leave-workspace #leaveHistoryList .leave-history-card .lh-icon,
+  html[data-theme=dark] body.leave-workspace #leaveHistoryList .leave-history-card .lh-icon {
+    width: 46px; height: 46px; border-radius: 15px; background: color-mix(in srgb, var(--lhc) 18%, var(--lw-surface)); color: var(--lhc);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lhc) 24%, transparent);
+  }
+  html body.leave-workspace #leaveHistoryList .leave-history-card:hover .lh-icon { background: var(--lhc); color: #fff; }
+  html[data-theme=dark] body.leave-workspace #leaveHistoryList .leave-history-card:hover .lh-icon { color: #0a1834; }
+  html body.leave-workspace #leaveHistoryList .leave-history-card .lh-title { font-size: 16px; font-weight: 750; color: var(--lw-ink); }
+  html body.leave-workspace #leaveHistoryList .leave-history-card .lh-status { background: color-mix(in srgb, var(--lhc) 16%, transparent); color: var(--lhc); }
+  html body.leave-workspace #leaveHistoryList .leave-history-card .lh-chip,
+  html[data-theme=dark] body.leave-workspace #leaveHistoryList .leave-history-card .lh-chip {
+    border-radius: 999px; background: color-mix(in srgb, var(--lhc) 7%, var(--lw-soft)); color: var(--lw-text); box-shadow: inset 0 0 0 1px var(--lw-border);
+  }
+  html body.leave-workspace #leaveHistoryList .leave-history-card .lh-chip svg { color: var(--lhc); }
+  html body.leave-workspace #leaveHistoryList .leave-history-card .lh-chip.lh-chip-soft,
+  html[data-theme=dark] body.leave-workspace #leaveHistoryList .leave-history-card .lh-chip.lh-chip-soft { background: color-mix(in srgb, var(--lhc) 16%, transparent); color: var(--lhc); box-shadow: none; }
+  html body.leave-workspace #leaveHistoryList .leave-history-card :is(.lh-reason, .lh-reply) {
+    padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, var(--lhc) 6%, var(--lw-soft)); color: var(--lw-ink); -webkit-line-clamp: 2;
+  }
+  html body.leave-workspace #leaveHistoryList .leave-history-card .lh-reply { background: color-mix(in srgb, #0d9488 10%, var(--lw-soft)); }
+  html body.leave-workspace #leaveHistoryList .leave-history-card .lh-foot { padding-top: 2px; border: 0; }
+  html body.leave-workspace #leaveHistoryList .leave-history-card .lh-more {
+    display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; border-radius: 999px;
+    background: color-mix(in srgb, var(--lhc) 14%, transparent); color: var(--lhc);
+  }
+}
+/* Two columns only when there is room for both: 1000–1080px (the sidebar is a drawer there) or 1280px and up
+   (the sidebar takes 272px). In between, the form and the history stack, and history keeps its natural height. */
+@media (min-width: 1000px) and (max-width: 1080px), (min-width: 1280px) {
+  html body.leave-workspace .leave-dashboard-grid { grid-template-columns: minmax(0, 1.3fr) minmax(340px, 1fr); }
+}
+@media (min-width: 701px) and (max-width: 999px), (min-width: 1081px) and (max-width: 1279px) {
+  html body.leave-workspace .leave-dashboard-panel[data-leave-panel="history"] #leaveHistoryList { flex: none; min-height: 0; max-height: 560px; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.leave-workspace #leaveHistoryList .leave-history-card:hover { transform: none; }
+}
+
+/* Dark mode: the balance tiles' washes had turned muddy (rose / green / violet mixed into navy).
+   Use the dark palette's lighter accents, a clean left-to-right wash that fades to the card colour,
+   a soft glow behind the icon, and accent-tinted labels. */
+@media (min-width: 701px) {
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi { --k: #f08aa4; --k2: #d95b7c; }
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi:nth-child(2) { --k: #5fd3ad; --k2: #1f9d7c; }
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi:nth-child(3) { --k: #fbbf24; --k2: #d97706; }
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi {
+    border-color: color-mix(in srgb, var(--k) 22%, #22385f);
+    background:
+      radial-gradient(circle at calc(100% - 52px) 50%, color-mix(in srgb, var(--k) 20%, transparent) 0, transparent 150px),
+      linear-gradient(100deg, color-mix(in srgb, var(--k) 10%, #13244a) 0%, #13244a 45%, #0f1d3a 100%);
+  }
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi::after {
+    background: var(--k-icon) center / 22px no-repeat, linear-gradient(140deg, var(--k), var(--k2));
+    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--k2) 80%, transparent);
+  }
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi > span { color: color-mix(in srgb, var(--k) 70%, #c9d6ea); }
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi > strong { color: #f4f7ff; }
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi > small { color: #8fa3c0; }
+}
+
+/* Dark mode: softer icon tiles — a faint tint of the tile's colour with the icon drawn in that colour
+   (the solid bright gradient tiles were too loud on the dark background) */
+@media (min-width: 701px) {
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi { --k-icon-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f08aa4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z'/%3E%3C/svg%3E"); }
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi:nth-child(2) { --k-icon-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235fd3ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E"); }
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi:nth-child(3) { --k-icon-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbbf24' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2 15 8.5 22 9.3l-5.2 4.8L18.2 21 12 17.6 5.8 21l1.4-6.9L2 9.3l7-.8Z'/%3E%3C/svg%3E"); }
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi::after {
+    background: var(--k-icon-dark) center / 22px no-repeat, color-mix(in srgb, var(--k) 14%, #13244a);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 26%, transparent);
+  }
+  html[data-theme=dark] body.leave-workspace .leave-kpis .leave-kpi {
+    background:
+      radial-gradient(circle at calc(100% - 52px) 50%, color-mix(in srgb, var(--k) 10%, transparent) 0, transparent 140px),
+      linear-gradient(100deg, color-mix(in srgb, var(--k) 8%, #13244a) 0%, #13244a 45%, #0f1d3a 100%);
+  }
+}
+
+/* Wider screens: no numbered step headings ("1 Leave type", "2 When", "3 Reason"); they stay for screen readers */
+@media (min-width: 701px) {
+  html body.leave-workspace #leaveForm legend.lf-label {
+    position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  /* Without the headings, one even 20px rhythm between the type, the dates, the reason and the submit row */
+  html body.leave-workspace #leaveForm.lf-form { gap: 20px; }
+  html body.leave-workspace #leaveForm.lf-form > .lf-section { margin: 0; }
+}
+
+/* Wider screens: leave type as a dropdown, like the phone version — the trigger shows the chosen type's icon,
+   name and hint; the panel lists every type with its icon */
+@media (min-width: 701px) {
+  html body.leave-workspace .lf-typepick { position: relative; }
+  html body.leave-workspace .lf-typepick-trigger {
+    position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; margin: 0; box-sizing: border-box;
+    padding: 11px 46px 11px 12px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+    border: 1.5px solid var(--lw-border); border-radius: 16px; background: var(--lw-surface); box-shadow: none;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  html body.leave-workspace .lf-typepick-trigger:hover { border-color: color-mix(in srgb, var(--lf-accent, #0f766e) 45%, var(--lw-border)); }
+  html body.leave-workspace .lf-typepick-trigger::after {
+    content: ''; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px; margin-top: -7px;
+    border-right: 2.2px solid var(--lf-accent, #0f766e); border-bottom: 2.2px solid var(--lf-accent, #0f766e);
+    transform: rotate(45deg); transition: transform .2s ease, margin-top .2s ease; pointer-events: none;
+  }
+  html body.leave-workspace .lf-typepick.is-open .lf-typepick-trigger {
+    border-color: var(--lf-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lf-accent) 16%, transparent);
+  }
+  html body.leave-workspace .lf-typepick.is-open .lf-typepick-trigger::after { transform: rotate(-135deg); margin-top: -3px; }
+  html body.leave-workspace .lf-typepick-trigger .lf-type-icon { width: 40px; height: 40px; border-radius: 13px; background: var(--lf-tint); color: var(--lf-accent); }
+  html[data-theme=dark] body.leave-workspace .lf-typepick-trigger .lf-type-icon { background: color-mix(in srgb, var(--lf-accent) 26%, #1c2e52); color: color-mix(in srgb, var(--lf-accent) 45%, #ffffff); }
+  html body.leave-workspace .lf-typepick-trigger .lf-type-text strong { font-size: 14.5px; color: var(--lw-ink); }
+  html body.leave-workspace .lf-typepick-trigger .lf-type-text small { font-size: 12px; color: var(--lw-muted); }
+  html body.leave-workspace .lf-typepick-trigger:focus-visible { outline: 3px solid var(--lf-accent); outline-offset: 2px; }
+
+  /* The card list becomes the dropdown panel */
+  html body.leave-workspace .lf-typepick #leaveTypeCards.lf-types {
+    display: none; position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 40;
+    flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--lw-border); border-radius: 16px;
+    background: var(--lw-surface); box-shadow: 0 24px 48px -24px rgba(22, 37, 66, .55); max-height: 360px; overflow: auto;
+    animation: lfIn .18s ease both;
+  }
+  html[data-theme=dark] body.leave-workspace .lf-typepick #leaveTypeCards.lf-types { background: #1c2e52; border-color: #2b4470; box-shadow: 0 24px 48px -22px #000; }
+  html body.leave-workspace .lf-typepick.is-open #leaveTypeCards.lf-types { display: flex; }
+  html body.leave-workspace .lf-typepick #leaveTypeCards .lf-type {
+    flex: none; flex-direction: row; align-items: center; gap: 12px; min-height: 0; padding: 10px 40px 10px 10px;
+    border-color: transparent; border-radius: 12px; background: transparent; box-shadow: none;
+  }
+  html body.leave-workspace .lf-typepick #leaveTypeCards .lf-type:hover { transform: none; box-shadow: none; background: color-mix(in srgb, var(--lf-accent) 8%, transparent); }
+  html body.leave-workspace .lf-typepick #leaveTypeCards .lf-type[aria-checked="true"] { background: var(--lf-tint); border-color: color-mix(in srgb, var(--lf-accent) 45%, transparent); box-shadow: none; }
+  html[data-theme=dark] body.leave-workspace .lf-typepick #leaveTypeCards .lf-type[aria-checked="true"] { background: color-mix(in srgb, var(--lf-accent) 18%, #1c2e52); }
+  html body.leave-workspace .lf-typepick #leaveTypeCards .lf-type-icon { width: 36px; height: 36px; border-radius: 11px; }
+  html body.leave-workspace .lf-typepick #leaveTypeCards .lf-type-check { top: 50%; margin-top: -8px; right: 14px; }
+}
+
+/* ===== Requests and Leave history apart (2026-10-21) =====
+   Owner asked: "can you separate the request and the leave history add a button if possible?", and chose "Button in
+   the heading". On computers one card at a time, the whole width: Requests with a "Leave history" button at the right
+   of its heading (with the number of requests waiting), Leave history - an icon tile and title like Requests' - with a
+   "New request" button to go back (leave-mobile-navigation.js; ?tab=history and the dashboard's links open the
+   history). History keeps its natural height. Phones keep their switch. */
+@media (max-width: 700px) {
+  html body.leave-workspace :is(.lf-part-btn, .lh-part-icon) { display: none !important; }
+}
+@media (min-width: 701px) {
+  html body.leave-workspace .leave-dashboard-grid:not(#_) { grid-template-columns: minmax(0, 1fr); }
+  html body.leave-workspace .leave-dashboard-panel.leave-part-off:not(#_) { display: none; }
+  html body.leave-workspace .leave-dashboard-panel[data-leave-panel="history"] #leaveHistoryList:not(#_) { flex: none; min-height: 0; max-height: none; }
+  /* the history's heading like Requests': the icon tile, the title beside it, top-aligned, 14px apart */
+  html body.leave-workspace .leave-dashboard-panel[data-leave-panel="history"] .leave-history-heading:not(#_) { justify-content: flex-start; align-items: flex-start; gap: 14px; margin-bottom: 22px; }
+  html body.leave-workspace .leave-dashboard-panel[data-leave-panel="history"] .leave-history-heading:not(#_) h3 { line-height: 1.5; }
+  /* the button, at the right of the heading */
+  html body.leave-workspace .lf-part-btn,
+  html body.leave-workspace .lf-part-btn:is(:hover, :focus, :focus-visible, :active) {
+    display: inline-flex; align-items: center; gap: 8px; flex: none; align-self: center; width: auto; height: 42px; min-height: 0; margin: 0 0 0 auto; padding: 0 16px;
+    border: 1.5px solid color-mix(in srgb, #0d9488 35%, var(--lw-border)); border-radius: 14px; background: color-mix(in srgb, #0d9488 10%, var(--lw-surface));
+    color: #0f766e; box-shadow: none; transform: none; font: inherit; font-size: 13.5px; font-weight: 750; line-height: 1; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, transform .15s ease;
+  }
+  html[data-theme=dark] body.leave-workspace .lf-part-btn,
+  html[data-theme=dark] body.leave-workspace .lf-part-btn:is(:hover, :focus, :focus-visible, :active) { color: #cfe7e3; }
+  html body.leave-workspace .lf-part-btn:hover { background: color-mix(in srgb, #0d9488 17%, var(--lw-surface)); }
+  html body.leave-workspace .lf-part-btn:active { transform: scale(.97); }
+  html body.leave-workspace .lf-part-btn:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html body.leave-workspace .lf-part-btn svg { flex: none; width: 17px; height: 17px; }
+  html body.leave-workspace .lf-part-btn b {
+    min-width: 20px; box-sizing: border-box; padding: 3px 7px; border-radius: 999px; background: var(--lw-grad); color: #fff;
+    font-size: 11.5px; font-weight: 800; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums;
+  }
+  html body.leave-workspace .lf-part-btn b[hidden] { display: none; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.leave-workspace .lf-part-btn { transition: none; }
+  html body.leave-workspace .lf-part-btn:active { transform: none; }
+}
+
+/* ===== Leave history without the balance cards (2026-10-21) =====
+   Owner asked: "when clicking the leave history the kpi cards will be not show". On computers the three leave balance
+   cards (and their loading line) show with Requests only; while Leave history shows they are hidden and the history sits
+   right under the tabs (leave-mobile-navigation.js marks the page). Phones keep theirs. */
+@media (min-width: 701px) {
+  html body.leave-workspace.leave-history-only :is(.leave-kpis, .leave-totals-status):not(#_) { display: none; }
+}
+
+/* The note beside "Submit request" ("Your admin reviews every request and you'll be notified of the decision.") is
+   removed on computers (owner asked 2026-10-22, "removed this") and, since 2026-10-26, on phones too - it is no longer
+   in the page; the button stays at the right of its row */
+@media (min-width: 701px) {
+  html body.leave-workspace .lf-submit-row:not(#_) { justify-content: flex-end; }
+}
+
+/* "Submit request" the same size as Overtime's "File overtime" (owner asked 2026-10-22, "make the submit request the
+   same sized in the overtime"): the form's full width, 52px tall, 16px corners, 15px bold words; its own colours, the
+   arrow and the animation (leave-submit-motion.css) as before */
+@media (min-width: 701px) {
+  html body.leave-workspace .lf-submit-row > #leaveSubmit:not(#_) {
+    flex: 1 1 auto; width: 100%; height: 52px; min-height: 0; margin: 4px 0 0; padding: 0 24px; box-sizing: border-box;
+    align-items: center; justify-content: center; border-radius: 16px; font-size: 15px; font-weight: 750;
+  }
+  html body.leave-workspace .lf-submit-row > #leaveSubmit:not(#_) > .lf-submit-text { color: inherit; font: inherit; }
+}
+
+/* ===== The list of request types: one column, top to bottom (2026-10-12) =====
+   Owner's request: "align the saturday pay on the request below the half day, i want it like a vertical scroll not a
+   horizontal". With a sixth type the list no longer fitted its height on the web and the last one jumped into a second
+   column on the right, with a sideways scroll. Now every type sits under the one before it, and a list too tall for the
+   window scrolls up and down - never sideways. (Moved here from saturday-pay.css on 2026-12-09, when Saturday Pay left
+   the list: the seven types still need it.) */
+html body.leave-workspace .lf-typepick #leaveTypeCards.lf-types { flex-wrap: nowrap; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+@media (min-width: 701px) {
+  html body.leave-workspace .lf-typepick #leaveTypeCards.lf-types { max-height: min(404px, 62vh); }
+}

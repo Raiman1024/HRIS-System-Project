@@ -1,0 +1,260 @@
+/* ===== The HR pages' headings: the Overtime page's heading, on every page (2026-10-16) =====
+   Owner asked, with a picture of the Overtime heading: "can you do in all page header that's the design of it?", and
+   chose the HR pages first (the employees' pages are a second part), the icon and the title only, computers only.
+   So on Overview, Employees, Leave & Filings, Payroll, Incident Reports and Announcements the heading is Overtime's
+   coloured banner (admin-overtime.css .ot-hero: the same colours, corners, padding, the icon tile, the white title at
+   its size), the page's own icon from the side menu, and no small label or sentence. What does something stays in the
+   banner, as white chips: Payroll's Pay setup / Payroll history / Print payslips and the month; Employees' "+ New
+   employee"; Overview's "View employees". Phones keep their own headings (701px and wider only).
+   Each page's heading has the class page-hero (and .page-hero-icon for the icon). The :not(#_) parts weigh as two IDs,
+   so these rules win over each page's own heading styles. */
+@media (max-width: 700px) {
+  html body .page-hero-icon:not(.pa-hero-icon) { display: none; }
+}
+/* The 3D blocks' pictures (see "the sign-in page's 3D blocks" below): --ph-blocks, --ph-teal-a and --ph-teal-b are in
+   blocks-picture.css since 2026-12-04 (the windows show them too), which every page loading this file loads. Where the
+   picture sits is outside the computers' part, so the phones' title cards can use it too (see the end of this file). */
+html:root body .page-hero:not(#_):not(#_) { --ph-blocks-x: clamp(214px, 19%, 280px); }
+@media (min-width: 701px) {
+  /* (navy and teal since 2026-12-03, the sign-in page's colours, with its small 3D blocks: see the end of this block) */
+  html:root body .page-hero:not(#_):not(#_) { --ph-hero: radial-gradient(60% 140% at 92% 0%, #2dd4bf3d 0, transparent 62%), radial-gradient(50% 120% at 0% 100%, #3b82f62e 0, transparent 60%), linear-gradient(118deg, #0f1e3d 0%, #12306a 52%, #0f4f63 100%); }
+  html:root[data-theme=dark] body .page-hero:not(#_):not(#_) { --ph-hero: radial-gradient(60% 140% at 92% 0%, #2dd4bf2e 0, transparent 62%), radial-gradient(50% 120% at 0% 100%, #3b82f624 0, transparent 60%), linear-gradient(118deg, #0c1d40 0%, #10264d 52%, #0f3b56 100%); }
+  html:root body .page-hero:not(#_):not(#_) {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: flex-start; flex-wrap: nowrap; gap: 18px; box-sizing: border-box;
+    padding: 24px 30px; border: 0; border-radius: 26px; background: var(--ph-hero); color: #fff; box-shadow: 0 22px 44px -30px #0f1e3d;
+  }
+  html:root[data-theme=dark] body .page-hero:not(#_):not(#_) { box-shadow: inset 0 0 0 1px #ffffff14; }
+  /* the sign-in page's 3D blocks, small, on the right (2026-12-03, owner chose "short opening motion": the teal boxes float
+     like the sign-in page's): navy stacks drawn on the banner itself, the two teal boxes (a clock, a calendar) each on a layer
+     of its own over them, the same picture size and place, so they line up; --ph-blocks-x moves the picture clear of what
+     sits on the right of a banner. The pictures: scratchpad's hero-blocks.js drew them (the same way as login-scene.js). */
+  html:root body .page-hero:not(#_):not(#_) { background: var(--ph-blocks) right var(--ph-blocks-x) center / auto 175px no-repeat, var(--ph-hero); }
+  html:root body .page-hero:not(#_):not(#_)::before, html:root body .page-hero:not(#_):not(#_)::after {
+    content: ""; display: block; position: absolute; inset: 0; z-index: -1; margin: 0; border: 0; border-radius: inherit; pointer-events: none;
+    background: var(--ph-teal-a) right var(--ph-blocks-x) center / auto 175px no-repeat; opacity: 1; transform: none;
+    /* the whole banner, whatever size older rules gave these layers for their circles (Employees 240px and 280px, Overview
+       270px, Announcements 260px): they hid the teal boxes (owner, 2026-12-03: "in the employees there's no green box") */
+    width: auto; height: auto;
+  }
+  html:root body .page-hero:not(#_):not(#_)::after { background-image: var(--ph-teal-b); }
+  /* Payroll's banner has its buttons and the month on the right (measured 2026-12-03: 558px of a 1102px banner), so the
+     picture sits left of them */
+  html:root body .payroll-page-heading.page-hero:not(#_):not(#_) { --ph-blocks-x: 590px; }
+  /* ...but on a wide window the four buttons sit on the title's line (admin-payroll.css: "module" 984px and wider) and
+     covered the picture (owner, 2026-12-03: "it on the back of the button adjust it on the left"). There the picture sits
+     in the free space between the title and the buttons, against the first button, however many buttons there are: the
+     title's column (.payroll-heading-text) fills that space, so the navy stacks and the two teal boxes are drawn on it (its
+     ::before, its title's ::before, its ::after, all under the title), as tall as on the other pages and cut at the banner's
+     edges, 10px into the gap before the first button (the picture has its own margin: about 30px stays clear). A column under
+     300px has no room beside the title: the banner keeps only its colours. */
+  @container module (min-width: 984px) {
+    html:root body .payroll-page-heading.page-hero:not(#_):not(#_) { background: var(--ph-hero); }
+    html:root body .payroll-page-heading.page-hero:not(#_):not(#_)::before, html:root body .payroll-page-heading.page-hero:not(#_):not(#_)::after { content: none; display: none; }
+    html:root body .payroll-page-heading.page-hero:not(#_):not(#_) > .payroll-heading-text { position: relative; container: ph-free / inline-size; }
+    @container ph-free (min-width: 300px) {
+      html:root body .payroll-page-heading.page-hero:not(#_):not(#_) > .payroll-heading-text::before,
+      html:root body .payroll-page-heading.page-hero:not(#_):not(#_) > .payroll-heading-text > h2::before,
+      html:root body .payroll-page-heading.page-hero:not(#_):not(#_) > .payroll-heading-text::after {
+        content: ""; display: block; position: absolute; left: 0; right: -10px; top: calc(50% - 87.5px); height: 175px; z-index: -1; margin: 0; pointer-events: none;
+        background: var(--ph-blocks) right center / auto 175px no-repeat;
+      }
+      html:root body .payroll-page-heading.page-hero:not(#_):not(#_) > .payroll-heading-text > h2::before { background-image: var(--ph-teal-a); }
+      html:root body .payroll-page-heading.page-hero:not(#_):not(#_) > .payroll-heading-text::after { background-image: var(--ph-teal-b); }
+    }
+  }
+  /* the title, as Overtime's; no small label over it, no sentence under it */
+  html:root body .page-hero:not(#_):not(#_) > div:not(.payroll-head-side):not(.employees-header-actions), html:root body .page-hero:not(#_):not(#_) .pa-hero-left > div:not(.page-hero-icon) { flex: 1 1 auto; min-width: 0; }
+  html:root body .page-hero:not(#_):not(#_) .pa-hero-left { display: flex; align-items: center; flex: 1 1 auto; gap: 18px; min-width: 0; }
+  html:root body .page-hero:not(#_):not(#_) :is(h1, h2) { margin: 0; color: #fff; font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  html:root body .page-hero:not(#_):not(#_) :is(.eyebrow, .overview-eyebrow, .employees-eyebrow), html:root body .page-hero:not(#_):not(#_) :is(h1, h2) ~ p { display: none; }
+  /* the icon tile */
+  html:root body .page-hero:not(#_):not(#_) .page-hero-icon {
+    display: grid; place-items: center; flex: none; box-sizing: border-box; width: 58px; height: 58px; margin: 0; border: 0; border-radius: 18px;
+    background: #2dd4bf29; color: #ccfbf1; box-shadow: inset 0 0 0 1px #5eead466, 0 0 26px -6px #2dd4bf66;
+  }
+  html:root body .page-hero:not(#_):not(#_) .page-hero-icon svg { width: 28px; height: 28px; }
+
+  /* what sits in a banner: white chips, as readable as they were on the light card */
+  html:root body .page-hero:not(#_):not(#_) :is(.payroll-head-btn, .payroll-month-switch),
+  html:root body .page-hero:not(#_):not(#_) .payroll-head-btn:is(:hover, :focus, :active) { background: #fff; box-shadow: 0 12px 26px -18px #0a1430; }
+  html:root body .page-hero:not(#_):not(#_) .payroll-head-btn:hover { background: #effaf8; box-shadow: 0 16px 30px -16px #0a1430; }
+  html:root body .page-hero:not(#_):not(#_) .payroll-head-btn.is-create > i { background: var(--tile); box-shadow: 0 8px 16px -10px #0f1e3d; }
+  html:root body .page-hero:not(#_):not(#_) .payroll-head-btn.is-create strong { color: var(--py-ink); }
+  html:root body .page-hero:not(#_):not(#_) .payroll-head-btn.is-create:hover { filter: none; }
+  html:root body .page-hero:not(#_):not(#_) .payroll-head-badge { box-shadow: 0 0 0 3px #ffffff; }
+  html:root body .page-hero:not(#_):not(#_) :is(#newEmployeeButton, .overview-header-link),
+  html:root body .page-hero:not(#_):not(#_) :is(#newEmployeeButton, .overview-header-link):is(:hover, :focus, :focus-visible, :active) {
+    flex: none; border: 0; background: #fff; color: #0f766e; box-shadow: 0 12px 26px -18px #0a1430; text-decoration: none;
+  }
+  html:root body .page-hero:not(#_):not(#_) :is(#newEmployeeButton, .overview-header-link):hover { background: #effaf8; box-shadow: 0 16px 30px -16px #0a1430; }
+  html:root body .page-hero:not(#_):not(#_) :is(#newEmployeeButton, .overview-header-link):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  html:root[data-theme=dark] body .page-hero:not(#_):not(#_) :is(.payroll-head-btn, .payroll-month-switch),
+  html:root[data-theme=dark] body .page-hero:not(#_):not(#_) .payroll-head-btn:is(:hover, :focus, :active) { background: #ffffff1c; box-shadow: inset 0 0 0 1px #ffffff26; }
+  html:root[data-theme=dark] body .page-hero:not(#_):not(#_) .payroll-head-btn:hover { background: #ffffff29; box-shadow: inset 0 0 0 1px #ffffff33; }
+  html:root[data-theme=dark] body .page-hero:not(#_):not(#_) .payroll-head-btn.is-create > i { box-shadow: none; }
+  html:root[data-theme=dark] body .page-hero:not(#_):not(#_) .payroll-head-badge { box-shadow: 0 0 0 3px #10264d; }
+  html:root[data-theme=dark] body .page-hero:not(#_):not(#_) :is(#newEmployeeButton, .overview-header-link),
+  html:root[data-theme=dark] body .page-hero:not(#_):not(#_) :is(#newEmployeeButton, .overview-header-link):is(:hover, :focus, :focus-visible, :active) { background: #ffffff1f; color: #fff; box-shadow: inset 0 0 0 1px #ffffff2e; }
+  html:root[data-theme=dark] body .page-hero:not(#_):not(#_) :is(#newEmployeeButton, .overview-header-link):hover { background: #ffffff2e; }
+
+  /* Payroll: the icon and the title, the three buttons under them, the month on the right (as before) */
+  html:root body .payroll-page-heading.page-hero:not(#_):not(#_) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon text switch" "actions actions switch"; align-items: center; gap: 20px 18px; }
+  html:root body .payroll-page-heading.page-hero:not(#_):not(#_) .page-hero-icon { grid-area: icon; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  html:root body .page-hero:not(#_):not(#_) { padding: 22px 26px; }
+}
+/* narrower screens: no room for the picture beside the title and the buttons, so the banner keeps only its colours
+   (Payroll's buttons wrap under its title below 1300px) */
+@media (min-width: 701px) and (max-width: 1100px) {
+  html:root body .page-hero:not(#_):not(#_) { background: var(--ph-hero); }
+  html:root body .page-hero:not(#_):not(#_)::before, html:root body .page-hero:not(#_):not(#_)::after { content: none; display: none; }
+}
+@media (min-width: 701px) and (max-width: 1299px) {
+  html:root body .payroll-page-heading.page-hero:not(#_):not(#_) { background: var(--ph-hero); }
+  html:root body .payroll-page-heading.page-hero:not(#_):not(#_)::before, html:root body .payroll-page-heading.page-hero:not(#_):not(#_)::after { content: none; display: none; }
+}
+/* the banner's teal boxes float, each on its own pace (as the sign-in page's); nothing moves with "reduce motion" */
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  html:root body .page-hero:not(#_):not(#_)::before { animation: ph-float 1.8s ease-in-out .5s infinite alternate both; }
+  html:root body .page-hero:not(#_):not(#_)::after { animation: ph-float 2.1s ease-in-out 1.1s infinite alternate both; }
+  /* (Payroll's, when they sit in its title's column: see above) */
+  html:root body .payroll-page-heading.page-hero:not(#_):not(#_) > .payroll-heading-text > h2::before { animation: ph-float 1.8s ease-in-out .5s infinite alternate both; }
+  html:root body .payroll-page-heading.page-hero:not(#_):not(#_) > .payroll-heading-text::after { animation: ph-float 2.1s ease-in-out 1.1s infinite alternate both; }
+  @keyframes ph-float { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+}
+
+/* ---- where the banner sits (owner asked 2026-10-16: "can you do also the alignment of it is all the same like the gap
+   between the top header and the page header?"): on every page as on Overtime - 24px under the top bar, 18px over what
+   comes under it (its left and right edges already matched). The pages get there differently: on most, the banner's
+   margin meets the 22px under the top bar and margins that meet count once, so it takes 24px; on Leave & Filings and
+   Incident Reports the page is a column (flex) where they add up, so it takes 2px; Overview's sits in a section with
+   its own 20px of padding, taken away here. !important: Announcements' own heading sets its padding and margins so. ---- */
+@media (min-width: 701px) {
+  html:root body .page-hero:not(#_):not(#_) { margin-top: 24px !important; margin-bottom: 18px !important; padding: 24px 30px !important; }
+  html:root body .page-hero:not(#_):not(#_) + * { margin-top: 0 !important; }
+  html:root body .leave-page-heading.page-hero:not(#_):not(#_) { margin-top: 2px !important; }
+  html:root body .admin-overview:has(> .page-hero) { padding-top: 0 !important; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  html:root body .page-hero:not(#_):not(#_) { padding: 22px 26px !important; }
+}
+
+/* ===== The Payroll windows' headers, in the page heading's colours (2026-10-16) =====
+   Owner asked, with a picture of Pay setup's window header: "can you do also on the header of the button the background
+   is like that just like on the page header?", and chose the Payroll windows first, computers only. So Payroll history,
+   Print payslips, Pay schedule, Edit cutoff, an employee's View payroll, the payslip editor, Apply to others and a
+   signature open with Pay setup's coloured header (admin-payroll.css #paySetupDialog .pst-head): white title and text,
+   the icon (or the employee's initials) on a see-through white tile, the small labels as white pills. The x is the common
+   one (close-buttons.css). The small "Remove this payslip?" question has no header strip and keeps its look. */
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_) {
+    background: radial-gradient(circle at 100% 0, #ffffff24 0 110px, transparent 111px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    border-bottom-color: transparent; color: #fff;
+  }
+  html:root[data-theme=dark] body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_) { background: radial-gradient(circle at 100% 0, #ffffff1a 0 110px, transparent 111px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_)::before, html:root body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_)::after { content: none; display: none; }
+  html:root body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_) :is(h2, h3, h4) { color: #fff; }
+  html:root body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_) :is(p, small:not([class*="eyebrow"]), :is(h2, h3, h4, p) span) { color: #ffffffd9; }
+  html:root body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_) :is(.payroll-panel-icon, .payroll-employee-avatar:not(.has-photo)) { background: #ffffff26; color: #fff; box-shadow: inset 0 0 0 1px #ffffff40, 0 10px 20px -14px #0a1430; }
+  html:root body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_) .payroll-employee-avatar.has-photo { box-shadow: 0 0 0 2px #ffffff59; }
+  html:root body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_) :is(.payroll-eyebrow, .payroll-dates-eyebrow) { background: #fff; color: #0f766e; box-shadow: none; }
+  html:root body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_) .payroll-dates-eyebrow { color: var(--pd-accent, #0f766e); }
+  /* (Apply to others: the step not reached yet, see-through on the colour; the current one stays white) */
+  html:root body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_) .psa-steps li:not([aria-current]) { background: #ffffff26; color: #ffffffe6; box-shadow: none; }
+  html:root body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_) .psa-steps li:not([aria-current]) i { background: #ffffff33; color: #fff; }
+  html:root[data-theme=dark] body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_) :is(.payroll-panel-icon, .payroll-employee-avatar:not(.has-photo)) { box-shadow: inset 0 0 0 1px #ffffff2e; }
+  html:root[data-theme=dark] body.admin-payroll-page :is(.payroll-manage-dialog .payroll-manage-head, .payslip-editor-dialog .payslip-editor-head, .payroll-dates-dialog .payroll-dates-head, .payslip-apply-dialog .psa-head, .payroll-sig-dialog > header):not(#_):not(#_) :is(.payroll-eyebrow, .payroll-dates-eyebrow) { background: #ffffff24; color: #fff; }
+}
+
+/* ===== The other HR modules' window headers, like the Payroll windows' (2026-10-16) =====
+   Owner asked: "can you do on the other window header in other module is the same on the payroll?". So a leave
+   request and leave credits (Leave & Filings), a report (Incident Reports), the KPI lists, attendance photos and an
+   employee's profile (Employees), an announcement and a new one (Announcements) - and any other window on these pages
+   with a leave-dialog-head - open with the same coloured header: white title and text, the icon / initials on a
+   see-through white tile, labels and status chips as white pills (they keep their own colour). Overtime's windows
+   already had it. Computers only. */
+@media (min-width: 701px) {
+  html:root body :is(.leave-request-dialog .leave-dialog-head, .pa-view-modal .pa-stat-modal-header, .pa-view-modal .pa-detail-header, .announcement-compose-dialog .announcement-composer-heading):not(#_):not(#_) {
+    background: radial-gradient(circle at 100% 0, #ffffff24 0 110px, transparent 111px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    border-bottom-color: transparent; color: #fff;
+  }
+  html:root[data-theme=dark] body :is(.leave-request-dialog .leave-dialog-head, .pa-view-modal .pa-stat-modal-header, .pa-view-modal .pa-detail-header, .announcement-compose-dialog .announcement-composer-heading):not(#_):not(#_) { background: radial-gradient(circle at 100% 0, #ffffff1a 0 110px, transparent 111px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body :is(.leave-request-dialog .leave-dialog-head, .pa-view-modal .pa-stat-modal-header, .pa-view-modal .pa-detail-header, .announcement-compose-dialog .announcement-composer-heading):not(#_):not(#_)::before, html:root body :is(.leave-request-dialog .leave-dialog-head, .pa-view-modal .pa-stat-modal-header, .pa-view-modal .pa-detail-header, .announcement-compose-dialog .announcement-composer-heading):not(#_):not(#_)::after { content: none; display: none; }
+  html:root body :is(.leave-request-dialog .leave-dialog-head, .pa-view-modal .pa-stat-modal-header, .pa-view-modal .pa-detail-header, .announcement-compose-dialog .announcement-composer-heading):not(#_):not(#_) :is(h2, h3, h4) { color: #fff; }
+  html:root body :is(.leave-request-dialog .leave-dialog-head, .pa-view-modal .pa-stat-modal-header, .pa-view-modal .pa-detail-header, .announcement-compose-dialog .announcement-composer-heading):not(#_):not(#_) :is(p, small, .lc-eyebrow, .incident-dialog-eyebrow) { color: #ffffffd9; }
+  /* the icon or the initials: a see-through white tile */
+  html:root body :is(.leave-request-dialog .leave-dialog-head, .pa-view-modal .pa-stat-modal-header, .pa-view-modal .pa-detail-header, .announcement-compose-dialog .announcement-composer-heading):not(#_):not(#_) :is(.lc-avatar, .incident-dialog-icon, .pa-stat-modal-icon, .pa-avatar-lg, .announcement-compose-icon) { background: #ffffff26; color: #fff; box-shadow: inset 0 0 0 1px #ffffff40, 0 10px 20px -14px #0a1430; }
+  /* labels on a pill, and status chips: white pills (their own colour stays) */
+  html:root body :is(.leave-request-dialog .leave-dialog-head, .pa-view-modal .pa-stat-modal-header, .pa-view-modal .pa-detail-header, .announcement-compose-dialog .announcement-composer-heading):not(#_):not(#_) :is(.lc-email, .incident-badge, .pa-badge-active) { background: #fff; box-shadow: none; }
+  html:root body :is(.leave-request-dialog .leave-dialog-head, .pa-view-modal .pa-stat-modal-header, .pa-view-modal .pa-detail-header, .announcement-compose-dialog .announcement-composer-heading):not(#_):not(#_) .lc-email { color: #3f4d63; }
+  html:root body .admin-announcement-dialog .leave-dialog-head.leave-dialog-head:not(#_):not(#_) small { background: #fff; color: #0f766e; }
+  html:root[data-theme=dark] body :is(.leave-request-dialog .leave-dialog-head, .pa-view-modal .pa-stat-modal-header, .pa-view-modal .pa-detail-header, .announcement-compose-dialog .announcement-composer-heading):not(#_):not(#_) :is(.lc-avatar, .incident-dialog-icon, .pa-stat-modal-icon, .pa-avatar-lg, .announcement-compose-icon) { box-shadow: inset 0 0 0 1px #ffffff2e; }
+  html:root[data-theme=dark] body :is(.leave-request-dialog .leave-dialog-head, .pa-view-modal .pa-stat-modal-header, .pa-view-modal .pa-detail-header, .announcement-compose-dialog .announcement-composer-heading):not(#_):not(#_) :is(.lc-email, .incident-badge, .pa-badge-active) { background: #ffffff24; }
+  html:root[data-theme=dark] body :is(.leave-request-dialog .leave-dialog-head, .pa-view-modal .pa-stat-modal-header, .pa-view-modal .pa-detail-header, .announcement-compose-dialog .announcement-composer-heading):not(#_):not(#_) .lc-email { color: #fff; }
+  html:root[data-theme=dark] body .admin-announcement-dialog .leave-dialog-head.leave-dialog-head:not(#_):not(#_) small { background: #ffffff24; color: #fff; }
+  /* Edit employee information: its header is a band drawn behind the title (admin-employees-web.css), the icon too */
+  html:root body #paEditOverlay .pa-view-modal-body:not(#_):not(#_)::before { background: radial-gradient(circle at 100% 0, #ffffff24 0 110px, transparent 111px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); border-bottom-color: transparent; }
+  html:root[data-theme=dark] body #paEditOverlay .pa-view-modal-body:not(#_):not(#_)::before { background: radial-gradient(circle at 100% 0, #ffffff1a 0 110px, transparent 111px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body #paEditOverlay .pa-view-modal-body:not(#_):not(#_)::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.5 15H7a4 4 0 0 0-4 4v2'/%3E%3Cpath d='M21.4 16.6a1 1 0 0 0-3-3l-4 4a2 2 0 0 0-.5.9l-.8 2.9a.5.5 0 0 0 .6.6l2.9-.8a2 2 0 0 0 .9-.5z'/%3E%3Ccircle cx='10' cy='7' r='4'/%3E%3C/svg%3E") center / 25px no-repeat, #ffffff26; box-shadow: inset 0 0 0 1px #ffffff40, 0 10px 20px -14px #0a1430; }
+  html:root[data-theme=dark] body #paEditOverlay .pa-view-modal-body:not(#_):not(#_)::after { box-shadow: inset 0 0 0 1px #ffffff2e; }
+  html:root body #paEditOverlay .pa-view-modal-body:not(#_):not(#_) .pa-edit-title { color: #fff; }
+  html:root body #paEditOverlay #paEditIdentity:not(#_):not(#_) { color: #ffffffd9; }
+  html:root body #paEditOverlay #paEditIdentity:not(#_):not(#_) .employee-edit-number { background: #fff; color: #0f766e; box-shadow: none; }
+  html:root[data-theme=dark] body #paEditOverlay #paEditIdentity:not(#_):not(#_) .employee-edit-number { background: #ffffff24; color: #fff; }
+}
+
+/* ===== Phones: the admin modules' title cards in the Pay setup window's background (2026-10-28) =====
+   Owner, with a picture of the Incident Reports card: "can you do in all module of the employee change the background just like on the announcement mobile version of it" (the
+   admin's modules, the owner confirmed), as the Announcements card already had it (admin-announcements-mobile.css). Pay
+   setup's gradient and corner circle (admin-payroll.css #paySetupDialog .pst-head), white title, no border or ring; what
+   sits in a card as on the computers' banners above: white chips on light, see-through white on dark. Overview has no
+   title card on phones. (Overtime's card is in admin-overtime.css.) */
+@media (max-width: 700px) {
+  html:root body .page-hero:not(.overview-heading):not(#_):not(#_) { border-color: transparent; color: #fff; background: radial-gradient(circle at 100% 0, #ffffff24 0 110px, transparent 111px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html:root[data-theme=dark] body .page-hero:not(.overview-heading):not(#_):not(#_) { background: radial-gradient(circle at 100% 0, #ffffff1a 0 110px, transparent 111px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body .page-hero:not(.overview-heading):not(#_):not(#_)::after { content: none; }
+  html:root body .page-hero:not(.overview-heading):not(#_):not(#_) :is(h1, h2) { color: #fff; }
+  /* Payroll's Pay setup / Payroll history and its month; Employees' "+ New employee" */
+  html:root body .page-hero:not(.overview-heading):not(#_):not(#_) :is(.payroll-head-btn, .payroll-month-switch),
+  html:root body .page-hero:not(.overview-heading):not(#_):not(#_) .payroll-head-btn:is(:hover, :focus, :active) { background: #fff; box-shadow: 0 12px 26px -18px #0a1430; }
+  html:root body .page-hero:not(.overview-heading):not(#_):not(#_) .payroll-head-btn strong { color: var(--py-ink); }
+  html:root body .page-hero:not(.overview-heading):not(#_):not(#_) .payroll-head-btn.is-create > i { background: var(--tile); box-shadow: 0 8px 16px -10px #0f1e3d; }
+  html:root body .page-hero:not(.overview-heading):not(#_):not(#_) #newEmployeeButton,
+  html:root body .page-hero:not(.overview-heading):not(#_):not(#_) #newEmployeeButton:is(:hover, :focus, :focus-visible, :active) { border: 0; background: #fff; color: #0f766e; box-shadow: 0 12px 26px -18px #0a1430; }
+  html:root[data-theme=dark] body .page-hero:not(.overview-heading):not(#_):not(#_) :is(.payroll-head-btn, .payroll-month-switch),
+  html:root[data-theme=dark] body .page-hero:not(.overview-heading):not(#_):not(#_) .payroll-head-btn:is(:hover, :focus, :active) { background: #ffffff1c; box-shadow: inset 0 0 0 1px #ffffff26; }
+  html:root[data-theme=dark] body .page-hero:not(.overview-heading):not(#_):not(#_) .payroll-head-btn strong { color: #fff; }
+  html:root[data-theme=dark] body .page-hero:not(.overview-heading):not(#_):not(#_) .payroll-head-btn.is-create > i { box-shadow: none; }
+  html:root[data-theme=dark] body .page-hero:not(.overview-heading):not(#_):not(#_) .payroll-month-current > span { color: #ffffffcc; }
+  html:root[data-theme=dark] body .page-hero:not(.overview-heading):not(#_):not(#_) #newEmployeeButton,
+  html:root[data-theme=dark] body .page-hero:not(.overview-heading):not(#_):not(#_) #newEmployeeButton:is(:hover, :focus, :focus-visible, :active) { background: #ffffff1f; color: #fff; box-shadow: inset 0 0 0 1px #ffffff2e; }
+}
+/* ===== Phones: the sign-in page's 3D blocks on the title cards too (2026-12-03) =====
+   Owner, with pictures of the phone Announcements card and a computer banner: "can you add like this one on the mobile
+   version", and chose the four cards that hold only a title: Announcements, Leave & Filings, Overtime and Incident
+   Reports (Incident Reports uses Leave's .leave-page-heading). The computers' pictures, smaller, on the right, in place
+   of the corner circle: the navy stacks on the card, the two teal boxes each on a layer of its own over them, floating.
+   Employees ("+ New account") and Payroll (its month and buttons) keep the circle: their right side is taken. On a
+   narrow phone (under 360px) the picture moves further right, clear of a long title (34px past the edge since the blocks
+   are one size, 2026-12-09: "Incident Reports" and "Announcements" stay 10px clear at 320px wide). */
+@media (max-width: 700px) {
+  /* (the blocks 110px wide on a normal phone, smaller on small phones: one size on every page's title card, owner 2026-12-09) */
+  html:root body .page-hero:is(.announcement-page-heading, .leave-page-heading, .ot-hero):not(#_):not(#_) { --ph-phone-x: -14px; --ph-phone-bw: clamp(88px, 29.4vw, 110px); position: relative; isolation: isolate; overflow: hidden; background: var(--ph-blocks) right var(--ph-phone-x) center / var(--ph-phone-bw) auto no-repeat, linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html:root[data-theme=dark] body .page-hero:is(.announcement-page-heading, .leave-page-heading, .ot-hero):not(#_):not(#_) { background: var(--ph-blocks) right var(--ph-phone-x) center / var(--ph-phone-bw) auto no-repeat, linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  /* (each card's own file draws its corner ring on these layers: every size and border of it is undone here) */
+  html:root body .page-hero:is(.announcement-page-heading, .leave-page-heading, .ot-hero):not(#_):not(#_)::before,
+  html:root body .page-hero:is(.announcement-page-heading, .leave-page-heading, .ot-hero):not(#_):not(#_)::after {
+    content: ""; display: block; position: absolute; inset: 0; width: auto; height: auto; z-index: -1; margin: 0; border: 0; border-radius: inherit; pointer-events: none;
+    background: var(--ph-teal-a) right var(--ph-phone-x) center / var(--ph-phone-bw) auto no-repeat; opacity: 1; transform: none;
+  }
+  html:root body .page-hero:is(.announcement-page-heading, .leave-page-heading, .ot-hero):not(#_):not(#_)::after { background-image: var(--ph-teal-b); }
+}
+@media (max-width: 359px) {
+  html:root body .page-hero:is(.announcement-page-heading, .leave-page-heading, .ot-hero):not(#_):not(#_) { --ph-phone-x: -34px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html:root body .page-hero:is(.announcement-page-heading, .leave-page-heading, .ot-hero):not(#_):not(#_)::before { animation: ph-phone-float 1.8s ease-in-out .5s infinite alternate both; }
+  html:root body .page-hero:is(.announcement-page-heading, .leave-page-heading, .ot-hero):not(#_):not(#_)::after { animation: ph-phone-float 2.1s ease-in-out 1.1s infinite alternate both; }
+  @keyframes ph-phone-float { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+}

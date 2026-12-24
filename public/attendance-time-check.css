@@ -1,0 +1,43 @@
+/* ===== Time In / Out: "You haven't timed in today" (2026-12-02) =====
+   Asked before a Time Out is saved before noon with no Time In that day (app.js, askMorningTimeOut): a phone that kept
+   the page open from the day before was still on Time Out, and the morning's photo was saved as a Time Out. The same
+   small window as "Delete?" (announcement-pro.css, confirm-dialog), in the Time page's colours: Time In green (the safe
+   answer, first and focused), Time Out violet. */
+html:root body dialog.time-check-dialog {
+  --tc-card: #fff; --tc-ink: #0f1e3d; --tc-muted: #5b6b84; --tc-line: #dde5f0; --tc-soft: #f4f7fb;
+  --tc-in: #0b7a5e; --tc-in2: #08654d; --tc-out-ink: #0f766e; --tc-warn: #b45309; --tc-warn-tint: #fff4e0;
+  width: min(380px, calc(100vw - 32px)); max-width: none; margin: auto; padding: 0; border: 0; border-radius: 16px;
+  background: var(--tc-card); color: var(--tc-ink); box-shadow: 0 24px 60px rgba(10, 24, 52, .28);
+}
+html[data-theme=dark]:root body dialog.time-check-dialog {
+  --tc-card: #0f1d3a; --tc-ink: #eef3ff; --tc-muted: #8fa3c0; --tc-line: #1c2e52; --tc-soft: #13244a;
+  --tc-out-ink: #2dd4bf; --tc-warn: #f5b85a; --tc-warn-tint: #3a2e17;
+}
+html:root body dialog.time-check-dialog[open] { animation: timeCheckIn .16s ease-out; }
+@keyframes timeCheckIn { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+html:root body dialog.time-check-dialog::backdrop { background: #0a18348c; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+html:root body dialog.time-check-dialog .time-check-card { display: grid; justify-items: center; gap: 8px; padding: 26px 22px 20px; text-align: center; }
+html:root body dialog.time-check-dialog .time-check-icon { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 0 4px; border-radius: 50%; background: var(--tc-warn-tint); color: var(--tc-warn); }
+html:root body dialog.time-check-dialog .time-check-icon svg { width: 24px; height: 24px; }
+html:root body dialog.time-check-dialog h3 { margin: 0; color: var(--tc-ink); font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+html:root body dialog.time-check-dialog p { margin: 0; color: var(--tc-muted); font-size: 14.5px; line-height: 1.5; }
+html:root body dialog.time-check-dialog .time-check-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin: 14px 0 0; }
+html:root body dialog.time-check-dialog .time-check-actions button,
+html:root body dialog.time-check-dialog .time-check-actions button:is(:hover, :focus, :active) {
+  width: 100%; height: 44px; min-height: 0; margin: 0; padding: 0 12px; border-radius: 10px; background-image: none; box-shadow: none; transform: none;
+  font: inherit; font-size: 14.5px; font-weight: 650; cursor: pointer;
+}
+html:root body dialog.time-check-dialog .time-check-actions .time-check-in,
+html:root body dialog.time-check-dialog .time-check-actions .time-check-in:is(:hover, :focus, :active) { border: 1px solid var(--tc-in); background: var(--tc-in); color: #fff; }
+html:root body dialog.time-check-dialog .time-check-actions .time-check-in:hover { border-color: var(--tc-in2); background: var(--tc-in2); }
+html:root body dialog.time-check-dialog .time-check-actions .time-check-out,
+html:root body dialog.time-check-dialog .time-check-actions .time-check-out:is(:hover, :focus, :active) { border: 1px solid var(--tc-line); background: var(--tc-card); color: var(--tc-out-ink); }
+html:root body dialog.time-check-dialog .time-check-actions .time-check-out:hover { background: var(--tc-soft); }
+html:root body dialog.time-check-dialog .time-check-actions button:focus-visible { outline: 2px solid var(--tc-in); outline-offset: 2px; }
+/* phones: the two answers one above the other, Time In on top, big enough for a thumb */
+@media (max-width: 420px) {
+  html:root body dialog.time-check-dialog .time-check-actions { grid-template-columns: 1fr; }
+  html:root body dialog.time-check-dialog .time-check-actions button,
+  html:root body dialog.time-check-dialog .time-check-actions button:is(:hover, :focus, :active) { height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { html:root body dialog.time-check-dialog[open] { animation: none; } }

@@ -1,0 +1,47 @@
+/* Employee Attendance → a day's overtime and "Adjusted by HR" labels in the month calendar on computers as small tags in
+   one row (owner asked 2026-10-22; chose "Small tags in one row"): a clock + "OT 2 hrs" (green with a tick when approved,
+   amber while it waits, grey with a cross when not approved) and a pencil + "Adjusted" (blue) under the times; the full
+   words show when pointing at a tag. The tags follow the day's width: when both don't fit on one line, "Adjusted" goes
+   under the overtime (it always says "Adjusted" - a round pencil alone could not be seen, owner 2026-10-22); in a
+   narrow day "OT 2h" and no leading icon. attendance-day-tags-web.js builds them. Elsewhere the row does not count and
+   the labels keep their full words. */
+.employee-attendance-page .ct-tags { display: contents; }
+.employee-attendance-page .ct-tags .ct-short { display: none; }
+/* the label's own colour and size reach its words (".panel-card span" would make them grey and 0.8rem) */
+.employee-attendance-page .ct-tags :is(.ct-full, .ct-short) { color: inherit; font-size: inherit; }
+
+@media (min-width: 701px) {
+  html:root body.employee-attendance-page .calendar-time-stack:has(> .ct-tags):not(#_) { container: ct-day / inline-size; }
+  html:root body.employee-attendance-page .calendar-time-stack > .ct-tags:not(#_) {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; width: 100%; min-width: 0;
+  }
+  html:root body.employee-attendance-page .ct-tags:not(#_) > .calendar-status.calendar-time-badge {
+    display: inline-flex; align-items: center; justify-content: center; width: auto; max-width: 100%; min-width: 0; height: 22px;
+    margin: 0; padding: 0 8px 0 7px; box-sizing: border-box; border: 0; border-radius: 999px; box-shadow: none;
+    background: var(--ct-bg); color: var(--ct-ink); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0;
+    white-space: nowrap; cursor: inherit;
+  }
+  html:root body.employee-attendance-page .ct-tags:not(#_) > .calendar-adj { --ct-bg: #e0f2fe; --ct-ink: #075985; }
+  html:root body.employee-attendance-page .ct-tags:not(#_) > .calendar-ot.is-approved { --ct-bg: #dcfce7; --ct-ink: #15803d; }
+  html:root body.employee-attendance-page .ct-tags:not(#_) > .calendar-ot.is-pending { --ct-bg: #fef3c7; --ct-ink: #92400e; }
+  html:root body.employee-attendance-page .ct-tags:not(#_) > .calendar-ot.is-declined { --ct-bg: #f1f5f9; --ct-ink: #64748b; }
+  html:root[data-theme=dark] body.employee-attendance-page .ct-tags:not(#_) > .calendar-adj { --ct-bg: #1e4c69; --ct-ink: #c8ecff; }
+  html:root[data-theme=dark] body.employee-attendance-page .ct-tags:not(#_) > .calendar-ot.is-approved { --ct-bg: #1f4035; --ct-ink: #8fe0bd; }
+  html:root[data-theme=dark] body.employee-attendance-page .ct-tags:not(#_) > .calendar-ot.is-pending { --ct-bg: #3d3320; --ct-ink: #f0d48a; }
+  html:root[data-theme=dark] body.employee-attendance-page .ct-tags:not(#_) > .calendar-ot.is-declined { --ct-bg: #26344a; --ct-ink: #9fb0c8; }
+
+  html:root body.employee-attendance-page .ct-tags:not(#_) .ct-full,
+  html:root body.employee-attendance-page .ct-tags:not(#_) .ct-tiny { display: none; }
+  html:root body.employee-attendance-page .ct-tags:not(#_) .ct-short { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+  html:root body.employee-attendance-page .ct-tags:not(#_) .ct-short b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+  html:root body.employee-attendance-page .ct-tags:not(#_) .ct-short svg { flex: none; width: 12px; height: 12px; }
+  html:root body.employee-attendance-page .ct-tags:not(#_) .ct-short b ~ svg { width: 11px; height: 11px; margin-left: -1px; }
+}
+
+/* A narrow day: "OT 2h", and the words without their leading icon */
+@container ct-day (max-width: 103.98px) {
+  html:root body.employee-attendance-page .ct-tags:not(#_) > .calendar-status.calendar-time-badge { padding: 0 7px; }
+  html:root body.employee-attendance-page .ct-tags:not(#_) > .calendar-ot .ct-word { display: none; }
+  html:root body.employee-attendance-page .ct-tags:not(#_) > .calendar-ot .ct-tiny { display: inline; }
+  html:root body.employee-attendance-page .ct-tags:not(#_) > :is(.calendar-ot, .calendar-adj) .ct-short > svg:first-child { display: none; }
+}

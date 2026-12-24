@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="/auth-guard.js?v=same-person-1"></script>
+    <link rel="stylesheet" href="/page-switch.css?v=2" /><script src="/page-switch.js?v=2"></script>
+    <title>HRIS</title><link rel="icon" type="image/png" href="/favicon.png?v=teal-1" /><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=teal-1" />
+    <meta http-equiv="refresh" content="0;url=/employee-registration.html" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script>window.location.href = '/employee-registration.html';</script>
+  <script src="/theme.js?v=instant-switch-1"></script><link rel="stylesheet" href="/theme.css?v=look-3" />
+  <link rel="stylesheet" href="/close-buttons.css" />
+<link rel="stylesheet" href="/employee-mobile-header.css?v=look-3" /><link rel="stylesheet" href="/topbar.css?v=no-box-1" /><link rel="stylesheet" href="/notification-people.css?v=look-1" /><link rel="stylesheet" href="/notification-panel-web.css?v=no-satpay-1" /><link rel="stylesheet" href="/profile-menu-web.css?v=look-4" />
+<link rel="stylesheet" href="/account-sheets-phone.css?v=menu-straight-1" /><!-- (phones: the account sheets in navy + white cards, owner 2026-12-09) -->
+</head>
+  <body class="app-mobile-header">
+    <div class="app-shell">
+      <aside class="sidebar admin-sidebar workspace-sidebar">
+        <div class="brand">
+          <a href="/admin-dashboard.html" class="brand-link" aria-label="Go to dashboard">
+            <img src="/logo.png?v=teal-1" alt="HRIS logo" class="sidebar-logo" />
+          </a>
+        </div>
+        <nav aria-label="Admin navigation"><div class="sidebar-section-label">WORKSPACE</div>
+          <a href="/admin-dashboard.html">Overview</a>
+          
+          <a href="/admin-employees.html">Employees</a>
+          <a href="/admin-payroll.html">Payroll</a>
+          <a href="/admin-announcements.html">Announcements</a>
+        </nav>
+      </aside>
+      <main class="main-content">
+        <div class="dashboard page-shell">
+          <div class="topbar">
+            <div class="topbar-header-row">
+              <div class="topbar-left-actions">
+                <button id="sidebarToggle" class="icon-button icon-button-compact" type="button" aria-label="Toggle sidebar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 17h16" />
+                  </svg>
+                </button>
+            </div>
+            <div class="topbar-user topbar-user-compact">
+                <div class="topbar-meta">
+                  <div class="topbar-pill topbar-pill-outline">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4" />
+                        <path d="M8 2v4" />
+                        <path d="M3 10h18" />
+                      </svg>
+                      Today
+                    </span>
+                    <strong id="currentDate">Loading...</strong>
+                  </div>
+                  <div class="topbar-pill-divider" aria-hidden="true"></div>
+                  <div class="topbar-pill topbar-pill-outline topbar-pill-clock">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                      Time
+                    </span>
+                    <strong id="liveClock">00:00:00</strong>
+                  </div>
+                </div>
+                <div class="notification-menu-wrapper">
+                  <button id="notificationToggle" class="icon-button" type="button" aria-label="Open notifications" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span class="notification-dot is-hidden"></span>
+                  </button>
+                  <div id="notificationDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Notifications</div>
+                  </div>
+                </div>
+                <div class="profile-menu-wrapper">
+                  <button id="profileMenuToggle" class="avatar avatar-user" type="button" aria-label="Open profile menu" aria-haspopup="true" aria-expanded="false"></button>
+                  <div id="profileDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Profile Menu</div>
+                    <a href="/employee-profile.html">Change profile picture</a>
+                    <a href="/login.html">Logout</a>
+                  </div>
+                </div>
+              </div>
+          </div>
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Admin Portal</p>
+              <h2>Add New Employee</h2>
+              <p>Enter employee details and payroll information in one clean form.</p>
+            </div>
+          </div>
+
+          <div class="page-card" style="max-width: 860px; margin: 0 auto;">
+            <form id="registerForm">
+              <div class="grid">
+                <label class="form-field">
+                  <span>Full Name</span>
+                  <input type="text" id="fullName" placeholder="Full Name" required />
+                </label>
+                <label class="form-field">
+                  <span>Username</span>
+                  <input type="text" id="regUsername" placeholder="Username" required />
+                </label>
+              </div>
+              <div class="grid">
+                <label class="form-field">
+                  <span>Password</span>
+                  <input type="password" id="regPassword" placeholder="Password" required />
+                </label>
+                <label class="form-field">
+                  <span>Email</span>
+                  <input type="email" id="email" placeholder="Email" required />
+                </label>
+              </div>
+              <div class="grid">
+                <label class="form-field">
+                  <span>Employee Number</span>
+                  <input type="text" id="employeeNumber" placeholder="Employee Number" />
+                </label>
+                <label class="form-field">
+                  <span>Contact Number</span>
+                  <input type="text" id="contactNumber" placeholder="Contact Number" />
+                </label>
+              </div>
+              <label class="form-field">
+                <span>Address</span>
+                <input type="text" id="address" placeholder="Address" />
+              </label>
+              <div class="grid">
+                <label class="form-field">
+                  <span>Emergency Contact</span>
+                  <input type="text" id="emergencyContact" placeholder="Emergency Contact Person" />
+                </label>
+                <label class="form-field">
+                  <span>Emergency Number</span>
+                  <input type="text" id="emergencyNumber" placeholder="Emergency Contact Number" />
+                </label>
+              </div>
+              <div class="grid">
+                <label class="form-field">
+                  <span>TIN</span>
+                  <input type="text" id="tin" placeholder="TIN" />
+                </label>
+                <label class="form-field">
+                  <span>Philhealth</span>
+                  <input type="text" id="philhealth" placeholder="Philhealth" />
+                </label>
+              </div>
+              <div class="grid">
+                <label class="form-field">
+                  <span>NBI Clearance</span>
+                  <input type="file" id="nbiFile" accept=".pdf,image/*" />
+                </label>
+                <label class="form-field">
+                  <span>Resume</span>
+                  <input type="file" id="resumeFile" accept=".pdf,image/*" />
+                </label>
+              </div>
+              <div class="grid">
+                <label class="form-field">
+                  <span>Pag-Ibig</span>
+                  <input type="text" id="pagibig" placeholder="Pag-Ibig" />
+                </label>
+                <label class="form-field">
+                  <span>SSS</span>
+                  <input type="text" id="sss" placeholder="SSS" />
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">Create Employee</button>
+            </form>
+            <p class="message" id="registerMessage"></p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="/app.js?v=slide-down-1"></script>
+  </body>
+</html>
+

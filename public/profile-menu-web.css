@@ -1,0 +1,340 @@
+/* ===== The profile menu on computers: an account card (2026-10-21) =====
+   Owner asked, with a picture of the admin's menu (name, sun button, "Change profile picture", "Logout"): "redesign
+   this", and chose "Account card", for the admin and the employee pages alike. On computers: the photo (or initials)
+   beside the name and the role at the top; rows with a small icon tile and a short line; an "Appearance" row with a
+   Light | Dark switch in place of the sun button (app.js adds it; it works theme.js's button); "Logout" in red at the
+   foot, set apart by a thin line. Phones keep their menu. ===== */
+#profileDropdown .profile-appearance { display: none; }
+
+@media (min-width: 701px) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) {
+    --pm-ink: #0f1e3d; --pm-muted: #5b6b84; --pm-surface: #fff; --pm-soft: #f4f7fb; --pm-line: #dde5f0; --pm-brand: #0d9488; --pm-danger: #c8385d;
+    width: 300px; max-width: calc(100vw - 24px); padding: 8px; border: 0; border-radius: 20px; background: var(--pm-surface);
+    box-shadow: 0 0 0 1px var(--pm-line), 0 24px 50px -24px #0b142b66;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) {
+    --pm-ink: #eef3ff; --pm-muted: #8fa3c0; --pm-surface: #0f1d3a; --pm-soft: #13244a; --pm-line: #1c2e52; --pm-brand: #5eead4; --pm-danger: #f095ac;
+    box-shadow: 0 0 0 1px var(--pm-line), 0 24px 50px -20px #000000b3;
+  }
+
+  /* ----- the account: photo, name, role ----- */
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-heading {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 12px; row-gap: 1px;
+    margin: 0 0 6px; padding: 10px 10px 14px; border: 0; border-bottom: 1px solid var(--pm-line); border-radius: 0; background: none; box-shadow: none;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-heading::before { content: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-sheet-avatar {
+    display: grid; place-items: center; grid-column: 1; grid-row: 1 / 3; width: 44px; height: 44px; min-width: 44px; margin: 0; padding: 0; overflow: hidden;
+    border: 0; border-radius: 50%; background: linear-gradient(135deg, #1e40af 0%, #0d9488 60%, #2dd4bf 100%); box-shadow: 0 8px 16px -10px #0d9488b0;
+    color: #fff; font-size: 15px; font-weight: 800; line-height: 1;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-sheet-avatar img {
+    width: 100%; height: 100%; border: 0; border-radius: 50%; object-fit: cover;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .notification-dropdown-title {
+    grid-column: 2; grid-row: 1; align-self: end; min-width: 0; margin: 0; padding: 0; border: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 15px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; color: var(--pm-ink);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-sheet-subtitle {
+    display: block; grid-column: 2; grid-row: 2; align-self: start; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12.5px; font-weight: 600; line-height: 1.4; color: var(--pm-muted);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) :is(.profile-sheet-hired, #themeToggle) { display: none; }
+
+  /* ----- rows ----- */
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > :is(a, .profile-appearance),
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > a:is(:hover, :focus, :active) {
+    --tone: var(--pm-brand);
+    position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+    margin: 0; padding: 9px 10px; border: 0; border-radius: 12px; background: transparent; box-shadow: none; color: var(--pm-ink);
+    font-size: 13.5px; text-decoration: none; transform: none; transition: background-color .15s ease;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > a:hover { background: var(--pm-soft); color: var(--pm-ink); }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > a:focus:not(:focus-visible) { outline: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > a:focus-visible { outline: 2px solid var(--tone); outline-offset: -2px; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > a::after { content: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-row-icon {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+    background: color-mix(in srgb, var(--tone) 12%, var(--pm-surface)); color: var(--tone);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-row-icon::after {
+    content: ''; width: 18px; height: 18px; background: currentColor;
+    -webkit-mask: var(--row-icon) center / contain no-repeat; mask: var(--row-icon) center / contain no-repeat;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-row-text { display: grid; gap: 1px; min-width: 0; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-row-text strong { font-size: 13.5px; font-weight: 700; line-height: 1.3; color: inherit; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-row-text small {
+    display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; line-height: 1.35; color: var(--pm-muted);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > a[href*="profile"] {
+    --row-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h3l2-2h8l2 2h3v12H3z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E");
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > .profile-appearance {
+    --row-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 3a9 9 0 0 0 0 18Z' fill='black'/%3E%3C/svg%3E");
+  }
+  /* Logout: red, at the foot, a thin line above it */
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > a[href*="login"] {
+    --tone: var(--pm-danger); margin-top: 13px; color: var(--pm-danger);
+    --row-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5'/%3E%3Cpath d='M16 17l5-5-5-5M21 12H9'/%3E%3C/svg%3E");
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > a[href*="login"]::before {
+    content: ''; display: block; position: absolute; top: -7px; left: 2px; right: 2px; height: 1px; background: var(--pm-line); pointer-events: none;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > a[href*="login"]:hover { background: color-mix(in srgb, var(--pm-danger) 9%, var(--pm-surface)); color: var(--pm-danger); }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > a[href*="login"] .profile-row-text small { display: none; }
+
+  /* ----- Appearance: Light | Dark ----- */
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-switch {
+    display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--pm-soft); box-shadow: inset 0 0 0 1px var(--pm-line);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-switch button,
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-switch button:is(:hover, :focus, :active) {
+    width: auto; height: 26px; margin: 0; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; transform: none;
+    color: var(--pm-muted); font: inherit; font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; outline: none;
+    transition: background-color .15s ease, color .15s ease;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-switch button:hover:not([aria-pressed="true"]) { color: var(--pm-ink); }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-switch button[aria-pressed="true"] {
+    background: var(--pm-surface); color: var(--pm-ink); box-shadow: 0 1px 2px #1018281f, 0 0 0 1px var(--pm-line);
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-switch button[aria-pressed="true"] { background: #33445b; box-shadow: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-switch button:focus-visible { outline: 2px solid var(--pm-brand); outline-offset: 1px; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > a,
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-switch button { transition: none; }
+}
+
+/* ===== Computers: the profile menu with a navy head + teal (owner 2026-12-07, a picture of the admin's menu: "this one
+   as well"; chose "Navy head + teal", for the admin and the employee pages alike) =====
+   - the account (photo, name, role) a navy bar across the top, like the windows' heads: the photo in a white ring, the
+     name in white, the role light grey;
+   - "Maintenance mode" (app.js, the admin's only) a row like the others: a wrench in an amber tile, its words on the
+     left, its short line wrapping (it was cut off), its switch amber when on. Until now it kept theme.css's plain row
+     here: a dark square for its icon and its words centred. A developer's "Employee mode" row (app.js) takes the same
+     look with its own person icon and a blue switch;
+   - the chosen half of Light | Dark teal; Logout red as it was. No 3D blocks: the menu is too small for them.
+   Phones keep their menu. ===== */
+@media (min-width: 701px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) {
+    --pm-navy: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    --pm-teal: linear-gradient(135deg, #0f766e, #0d9488); --pm-teal-shadow: 0 6px 14px -8px #0d9488;
+    --pm-amber: #d97706; --pm-blue: #2563eb; --pm-switch-off: #cbd5e1;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) {
+    --pm-navy: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+    --pm-teal-shadow: none;
+    --pm-amber: #fbbf24; --pm-blue: #7aa2ff; --pm-switch-off: #2b4470;
+  }
+
+  /* ----- the navy head ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-heading {
+    margin: -8px -8px 0; padding: 18px; border: 0; border-radius: 20px 20px 0 0; background: var(--pm-navy);
+  }
+  /* (dark: a thin line under it, as the menu is nearly as dark) */
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-heading { border-bottom: 1px solid var(--pm-line); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-sheet-avatar {
+    box-shadow: 0 0 0 2px #fff, 0 8px 18px -8px #000000a6;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .notification-dropdown-title { color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-sheet-subtitle { color: #b9c7dd; }
+
+  /* ----- Maintenance mode (and a developer's Employee mode): a row like the others ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > .maintenance-menu-toggle,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > .maintenance-menu-toggle:is(:hover, :focus, :active) {
+    --tone: var(--pm-amber); --switch-on: #f08a24;
+    position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+    width: 100%; margin: 0; padding: 9px 10px; border: 0; border-radius: 12px; background: transparent; box-shadow: none; color: var(--pm-ink);
+    font-family: inherit; font-size: 13.5px; text-align: left; transform: none; cursor: pointer; transition: background-color .15s ease;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > .maintenance-menu-toggle:hover { background: var(--pm-soft); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > .maintenance-menu-toggle:focus:not(:focus-visible) { outline: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > .maintenance-menu-toggle:focus-visible { outline: 2px solid var(--tone); outline-offset: -2px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > .maintenance-menu-toggle:not(.developer-mode-toggle) {
+    --row-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z'/%3E%3C/svg%3E");
+  }
+  /* (Employee mode: app.js gives it its person icon) */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > .maintenance-menu-toggle.developer-mode-toggle { --tone: var(--pm-blue); --switch-on: #568af0; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > .maintenance-menu-toggle .profile-row-text small { overflow: visible; text-overflow: clip; white-space: normal; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > .maintenance-menu-toggle .theme-switch { background: var(--pm-switch-off); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > .maintenance-menu-toggle[aria-pressed="true"] .theme-switch { background: var(--switch-on); }
+
+  /* ----- Appearance: the chosen half teal ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-switch button[aria-pressed="true"],
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) .profile-theme-switch button[aria-pressed="true"] {
+    background: var(--pm-teal); box-shadow: var(--pm-teal-shadow); color: #fff;
+  }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_) > .maintenance-menu-toggle { transition: none; }
+}
+
+/* ===== Computers: the profile picture windows in navy bars + teal (owner 2026-12-07, a picture of "YOUR ACCOUNT ·
+   Change profile picture": "this one as well"; chose "Navy bars + teal", and "Yes, both" for "Crop and position") =====
+   app.js opens these from this menu's "Change profile picture" (or "Edit Profile Info") link, on the admin's and the
+   employees' pages alike. The navy head and its x stay (the x is every window's, close-buttons.css). "Choose photo",
+   Cancel and Reset crop white with a thin line (a teal edge under the pointer); the foot a thin line on the window's own
+   colour; the photo's keyboard ring teal; Save picture and Apply crop solid teal, Save soft grey until a photo is chosen (while saving teal, once saved green, in
+   both modes). Phones keep their sheets. ===== */
+@media (min-width: 701px) {
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) {
+    --pp-thin: color-mix(in srgb, #77859d 22%, #e5e7f0);
+    --pp-ink: #273951; --pp-muted: #77859d; --pp-teal-ink: #0f766e;
+    --pp-btn: #fff; --pp-btn-hover: color-mix(in srgb, #0d9488 6%, #fff); --pp-edge: color-mix(in srgb, #0d9488 45%, #e5e7f0);
+    --pp-teal: linear-gradient(135deg, #0f766e, #0d9488); --pp-teal-shadow: 0 10px 22px -12px #0d9488;
+    --pp-off: #eef1f6; --pp-off-ink: #a0abbd;
+  }
+  html[data-theme=dark]:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) {
+    --pp-thin: color-mix(in srgb, #a6b5cd 14%, #2b4470);
+    --pp-ink: #d8e3f2; --pp-muted: #a6b5cd; --pp-teal-ink: #5eead4;
+    --pp-btn: transparent; --pp-btn-hover: color-mix(in srgb, #14b8a6 10%, transparent); --pp-edge: color-mix(in srgb, #14b8a6 50%, #2b4470);
+    --pp-teal-shadow: none;
+    --pp-off: #1b2f57; --pp-off-ink: #6f83a6;
+  }
+
+  /* "Choose photo": white with a thin line and a teal arrow */
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker {
+    gap: 8px; padding: 10px 18px; border: 1px solid var(--pp-thin); border-radius: 11px; background: var(--pp-btn);
+    box-shadow: 0 1px 2px #0f1e3d0a; color: var(--pp-ink); font-weight: 700;
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker::before { color: var(--pp-teal-ink); font-size: 18px; font-weight: 700; }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker:hover { border-color: var(--pp-edge); background: var(--pp-btn-hover); }
+  /* (its ring for the keyboard only: app.js puts the focus back on it after a crop, and a ring then looked like another button) */
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker:focus-within { outline: 0; }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker:has(input:focus-visible) { outline: 2px solid #0d9488; outline-offset: 3px; }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker { box-shadow: none; }
+
+  /* the foot: a thin line on the window's own colour */
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-footer {
+    padding: 16px 24px 20px; border-top: 1px solid var(--pp-thin); background: transparent;
+  }
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-footer button {
+    min-height: 44px; padding: 10px 14px; border-radius: 11px; font-size: 13px; font-weight: 700;
+  }
+
+  /* Save picture / Apply crop: solid teal */
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-save:not(.is-saving, .is-saved),
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .crop-apply {
+    border: 0; background: var(--pp-teal); box-shadow: var(--pp-teal-shadow); color: #fff; cursor: pointer;
+  }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-save:not(.is-saving, .is-saved, :disabled):hover,
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .crop-apply:hover { filter: brightness(1.06); }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-save:disabled:not(.is-saving, .is-saved) {
+    background: var(--pp-off); box-shadow: none; color: var(--pp-off-ink); cursor: not-allowed; filter: none;
+  }
+  /* saving: theme.css's teal, then green once saved - in dark mode too (its dark grey for a disabled Save used to win there) */
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-save.is-saving { border: 0; background: #0f766e; box-shadow: none; color: #fff; cursor: progress; }
+  html:root body dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-save.is-saved { border: 0; background: #268570; box-shadow: none; color: #fff; cursor: default; }
+  html:root body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-footer button:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+
+  /* Cancel: white with a thin line */
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .crop-cancel {
+    border: 1px solid var(--pp-thin); background: var(--pp-btn); box-shadow: none; color: var(--pp-ink);
+  }
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .crop-cancel:hover { border-color: var(--pp-edge); background: var(--pp-btn-hover); }
+
+  /* the crop: Zoom's word, Reset crop white with a thin line and teal words */
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor label { color: var(--pp-muted); font-weight: 700; }
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor button {
+    padding: 7px 14px; border: 1px solid var(--pp-thin); border-radius: 9px; background: var(--pp-btn); box-shadow: none; color: var(--pp-teal-ink); font-weight: 700;
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor button:hover:not(:disabled) { border-color: var(--pp-edge); background: var(--pp-btn-hover); }
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor button:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor canvas:focus-visible { outline: 3px solid #0d9488; outline-offset: 6px; }
+  html[data-theme=dark]:root body dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor canvas:focus-visible { outline-color: #5eead4; }
+}
+
+/* ===== The Maintenance mode window in navy bars + teal (owner 2026-12-07, a picture of "Enable maintenance mode?":
+   "this one also"; chose "Navy bar + teal", and "Amber Enable, teal Turn off") =====
+   app.js opens it from this menu's Maintenance mode switch (and from the bar's "Turn off"), on the admin's pages. On
+   computers: a navy header like the other windows' (blocks-picture.css draws the 3D blocks on it, on the pages that load
+   that file), the wrench in an amber tile, the title in white, and the x every window has (close-buttons.css); the
+   explanation and the boxes on white, "(optional)" beside its words, the boxes white with a thin line; a thin line over
+   the buttons, Cancel white, Enable amber (it changes things for every employee, like the amber switch), Turn off teal.
+   Phones keep their card: there the header is no box of its own, and there is no x. ===== */
+html:root body dialog.maintenance-dialog .maintenance-dialog-head { display: contents; }
+@media (max-width: 700px) {
+  html:root body dialog.maintenance-dialog .maintenance-dialog-x:not(#_):not(#_):not(#_) { display: none; }
+}
+@media (min-width: 701px) {
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) {
+    --md-thin: color-mix(in srgb, #77859d 22%, #e5e7f0);
+    --md-title: #0f1e3d; --md-ink: #273951; --md-muted: #77859d;
+    --md-box: #fff; --md-edge: color-mix(in srgb, #0d9488 45%, #e5e7f0);
+    --md-btn: #fff; --md-btn-hover: color-mix(in srgb, #0d9488 6%, #fff);
+    --md-teal: linear-gradient(135deg, #0f766e, #0d9488); --md-teal-shadow: 0 10px 22px -12px #0d9488;
+    --md-amber: linear-gradient(135deg, #c95f0c, #e0761a); --md-amber-shadow: 0 10px 22px -12px #e0761a;
+    width: min(440px, calc(100vw - 32px)); border-radius: 20px; background: #fff; color: var(--md-ink);
+    color-scheme: light; /* (the date and time boxes' icons dark on white, even when the computer itself is set to dark) */
+  }
+  html[data-theme=dark]:root body dialog.maintenance-dialog:not(#_):not(#_) {
+    --md-thin: color-mix(in srgb, #a6b5cd 14%, #2b4470);
+    --md-title: #eef3ff; --md-ink: #d8e3f2; --md-muted: #a6b5cd;
+    --md-box: transparent; --md-edge: color-mix(in srgb, #14b8a6 50%, #2b4470);
+    --md-btn: transparent; --md-btn-hover: color-mix(in srgb, #14b8a6 10%, transparent);
+    --md-teal-shadow: none; --md-amber-shadow: none;
+    background: #0f1d3a; color-scheme: dark;
+  }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-card { gap: 14px; padding: 0; }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-card > :not(.maintenance-dialog-head, .maintenance-dialog-actions) { margin-inline: 24px; }
+
+  /* ----- the navy header: the wrench in an amber tile, the title, the x (the blocks: blocks-picture.css) ----- */
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head {
+    --wb-x: 64px; --wb-h: min(calc(100% + 4px), 124px);
+    position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 14px;
+    margin: 0; padding: 22px 188px 22px 24px; background: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+  }
+  html[data-theme=dark]:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head { background: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-icon {
+    justify-self: start; width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #f59e0b, #e0761a); box-shadow: 0 8px 18px -10px #f59e0b; color: #fff;
+  }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-icon svg { width: 20px; height: 20px; }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) h3 { margin: 0; color: #fff; font-size: 17px; font-weight: 800; line-height: 1.3; text-align: left; }
+
+  /* ----- the explanation and the boxes ----- */
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-text { margin-top: 6px; color: var(--md-muted); font-size: 14px; line-height: 1.55; text-align: left; }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) :is(label, .maintenance-dialog-when > span) { display: block; color: var(--md-ink); font-size: 13px; font-weight: 700; }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) :is(label, .maintenance-dialog-when > span) small { color: var(--md-muted); font-size: 12px; font-weight: 500; }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) label textarea { display: block; margin-top: 8px; }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-when { gap: 8px 10px; }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input) {
+    min-height: 44px; padding: 10px 12px; border: 1px solid var(--md-thin); border-radius: 11px; background: var(--md-box);
+    box-shadow: 0 1px 2px #0f1e3d0a; color: var(--md-title); font-size: 14px; font-weight: 500; /* (not the label's bold) */
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  html[data-theme=dark]:root body dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input) { box-shadow: none; }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input)::placeholder { color: var(--md-muted); opacity: 1; }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input):hover { border-color: var(--md-edge); }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input):focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 3px color-mix(in srgb, #0d9488 18%, transparent); }
+  html[data-theme=dark]:root body dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input):focus { border-color: #5eead4; box-shadow: 0 0 0 3px color-mix(in srgb, #5eead4 16%, transparent); }
+
+  /* ----- the foot: a thin line, Cancel white, Enable amber, Turn off teal ----- */
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions { gap: 10px; margin: 6px 0 0; padding: 16px 24px 20px; border-top: 1px solid var(--md-thin); }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions button,
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions button:is(:hover, :focus, :active) {
+    height: 44px; border-radius: 11px; font-size: 13.5px; font-weight: 700; transition: background-color .15s ease, border-color .15s ease, filter .15s ease;
+  }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-cancel,
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-cancel:is(:focus, :active) {
+    border: 1px solid var(--md-thin); background: var(--md-btn); color: var(--md-ink);
+  }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-cancel:hover { border: 1px solid var(--md-edge); background: var(--md-btn-hover); color: var(--md-ink); }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm,
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:is(:hover, :focus, :active) {
+    border: 0; background: var(--md-teal); box-shadow: var(--md-teal-shadow); color: #fff;
+  }
+  html:root body dialog.maintenance-dialog:has(.maintenance-dialog-when):not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm,
+  html:root body dialog.maintenance-dialog:has(.maintenance-dialog-when):not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:is(:hover, :focus, :active) {
+    background: var(--md-amber); box-shadow: var(--md-amber-shadow);
+  }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:hover:not(:disabled) { filter: brightness(1.06); }
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions button:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html:root body dialog.maintenance-dialog:has(.maintenance-dialog-when):not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:focus-visible { outline-color: #e0761a; }
+  html[data-theme=dark]:root body dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-cancel:focus-visible { outline-color: #5eead4; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input, .maintenance-dialog-actions button) { transition: none; }
+}

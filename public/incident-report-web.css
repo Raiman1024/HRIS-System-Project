@@ -1,0 +1,449 @@
+/* ===== The employee's Incident Report page on computers (2026-10-20) =====
+   Owner asked, with a picture of the page: "redesign this to look more modern and professional and easy to understand
+   it", and chose "Like the Overtime page". Computers only (701px and wider); phones keep incident-report.css as it is -
+   the parts only a computer shows are marked data-web.
+   - Three cards on top like the Overtime page's (incident-report-web.js): Submitted / Resolved / Dismissed in the page's
+     status colours (amber, green, rose), the label, an icon tile, a big number, a caption under a hairline; a card
+     chooses the list and is marked; they stand in for the status tabs, hidden here.
+   - The form as three numbered steps (Title, Details, Evidence), the labels in plain words.
+   - "My reports" as a table when the list is 520px or wider: Report | Filed | Status, the details and the admin's note
+     under the line, the status colour as a bar on the left; a narrower list keeps its cards. ===== */
+@media (max-width: 700px) {
+  html body.incident-page [data-web] { display: none !important; }
+}
+@media (min-width: 701px) {
+  html:root body.incident-page {
+    --irk-shadow: 0 1px 2px #0f1e3d0a, 0 14px 30px -24px #0f1e3d66;
+    --irk-pending: #d99a1e; --irk-approved: #1f9d7c; --irk-rejected: #d45c78;
+  }
+  html:root[data-theme=dark] body.incident-page { --irk-shadow: none; --irk-pending: #f0c56a; --irk-approved: #6cd6b6; --irk-rejected: #ef94ae; }
+
+  /* ---- the three cards ---- */
+  html:root body.incident-page .ir-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 28px 18px; }
+  html:root body.incident-page .ir-kpi,
+  html:root body.incident-page .ir-kpi:is(:hover, :focus, :active) {
+    --tone: var(--irk-pending);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label icon" "value value" "caption caption"; align-items: center; gap: 12px;
+    width: auto; min-height: 0; margin: 0; padding: 20px 20px 16px; border: 0; border-radius: 20px; color: var(--ir-ink); text-align: left; font: inherit; cursor: pointer;
+    background: linear-gradient(150deg, color-mix(in srgb, var(--tone) 12%, var(--ir-surface)) 0%, var(--ir-surface) 62%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, var(--ir-border)), var(--irk-shadow);
+    transform: none; transition: transform .18s ease, box-shadow .2s ease; -webkit-tap-highlight-color: transparent;
+  }
+  html:root body.incident-page .ir-kpi[data-tone="approved"] { --tone: var(--irk-approved); }
+  html:root body.incident-page .ir-kpi[data-tone="rejected"] { --tone: var(--irk-rejected); }
+  html:root body.incident-page .ir-kpi:is(:hover, .is-active) {
+    transform: translateY(-3px);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--tone) 17%, var(--ir-surface)) 0%, var(--ir-surface) 65%);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 50%, transparent), 0 18px 34px -22px var(--tone);
+  }
+  html:root body.incident-page .ir-kpi:focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+  html:root body.incident-page .ir-kpi > span { grid-area: label; min-width: 0; font-size: 13.5px; font-weight: 700; color: var(--ir-text); }
+  html:root body.incident-page .ir-kpi-ico {
+    grid-area: icon; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; color: #fff;
+    background: linear-gradient(145deg, var(--tone), color-mix(in srgb, var(--tone) 68%, #fff)); box-shadow: 0 8px 16px -10px var(--tone);
+  }
+  html:root[data-theme=dark] body.incident-page .ir-kpi-ico { background: linear-gradient(145deg, color-mix(in srgb, var(--tone) 85%, #000), color-mix(in srgb, var(--tone) 60%, #000)); box-shadow: none; }
+  html:root body.incident-page .ir-kpi-ico svg { width: 20px; height: 20px; }
+  html:root body.incident-page .ir-kpi > strong { grid-area: value; font-size: 40px; font-weight: 800; letter-spacing: -.04em; line-height: 1; color: color-mix(in srgb, var(--tone) 78%, var(--ir-ink)); font-variant-numeric: tabular-nums; }
+  html:root[data-theme=dark] body.incident-page .ir-kpi > strong { color: var(--tone); }
+  html:root body.incident-page .ir-kpi > small {
+    grid-area: caption; display: block; margin-top: 2px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--tone) 18%, var(--ir-border));
+    font-size: 12px; font-weight: 650; line-height: 1.4; color: var(--ir-muted);
+  }
+  /* (the cards choose the list here, so the tabs step aside) */
+  html:root body.incident-page #incidentTabs { display: none !important; }
+
+  /* ---- the form: three numbered steps, the labels in plain words ---- */
+  html:root body.incident-page .ir-form { counter-reset: irstep; }
+  html:root body.incident-page .ir-label { justify-content: flex-start; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 750; letter-spacing: 0; text-transform: none; color: var(--ir-ink); }
+  html:root body.incident-page .ir-label::before {
+    counter-increment: irstep; content: counter(irstep); display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--ir-grad); color: #fff; font-size: 11.5px; font-weight: 800;
+  }
+  html:root body.incident-page .ir-label :is(.ir-counter, em) { margin-left: auto; color: var(--ir-muted); }
+  html:root body.incident-page .ir-label em { padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ir-muted) 14%, transparent); font-size: 11px; opacity: 1; }
+
+  /* ---- My reports as a table ---- */
+  html:root body.incident-page .ir-list-card { container: irlist / inline-size; --irk-cols: 36px minmax(0, 1fr) 172px 112px; }
+  html:root body.incident-page .ir-thead { display: none; }
+  @container irlist (min-width: 520px) {
+    html:root body.incident-page .ir-list-card:has(.ir-report) .ir-thead {
+      display: grid; grid-template-columns: var(--irk-cols); column-gap: 14px; padding: 11px 16px 11px 20px; border-radius: 16px 16px 0 0;
+      background: var(--ir-soft); box-shadow: inset 0 0 0 1px var(--ir-border);
+      font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--ir-muted);
+    }
+    html:root body.incident-page .ir-thead > span:first-child { grid-column: 1 / span 2; }
+    html:root body.incident-page .ir-list-card:has(.ir-report) .ir-list { gap: 0; overflow: hidden; border-radius: 0 0 16px 16px; box-shadow: inset 0 0 0 1px var(--ir-border); }
+    html:root body.incident-page .ir-report {
+      grid-template-columns: var(--irk-cols); align-items: center; column-gap: 14px; row-gap: 6px;
+      padding: 14px 16px 14px 20px; border: 0; border-radius: 0; background: none;
+    }
+    html:root body.incident-page .ir-report + .ir-report { box-shadow: inset 0 1px 0 var(--ir-border); }
+    html:root body.incident-page .ir-report::before { width: 3px; }
+    html:root body.incident-page :is(.ir-report-body, .ir-report-top) { display: contents; }
+    html:root body.incident-page .ir-report-icon { grid-column: 1; grid-row: 1; width: 36px; height: 36px; border-radius: 11px; }
+    html:root body.incident-page .ir-report-icon svg { width: 18px; height: 18px; }
+    html:root body.incident-page .ir-report-top strong { grid-column: 2; grid-row: 1; margin: 0; font-size: 14.5px; }
+    html:root body.incident-page .ir-report-date { grid-column: 3; grid-row: 1; font-size: 12px; white-space: nowrap; }
+    html:root body.incident-page .ir-status { grid-column: 4; grid-row: 1; justify-self: start; }
+    /* under the line: the details, the admin's note, the file */
+    html:root body.incident-page :is(.ir-report-desc, .ir-report-note, .ir-report-files, .ir-report-file) { grid-column: 2 / -1; }
+    html:root body.incident-page .ir-report-desc { margin: 0; padding: 0; background: none; font-size: 13px; color: var(--ir-muted); }
+    html:root body.incident-page .ir-report-desc > span { -webkit-line-clamp: 2; }
+  }
+}
+@media (min-width: 901px) {
+  html:root body.incident-page .ir-layout { grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.incident-page .ir-kpi { transition: none; }
+  html:root body.incident-page .ir-kpi:is(:hover, .is-active) { transform: none; }
+}
+
+/* ===== The report's fields (2026-10-21) =====
+   Owner's report fields: Date and time, Incident category (a drop-down), Description, Parties involved. The new boxes
+   look like the others (computers and phones); the date-and-time and the drop-down keep their icon on the left; "Parties
+   involved" shows under a report, and in the table the Date & time column is wide enough for "Oct 20, 2026 · 9:10 AM". */
+body.incident-page .ir-form :is(select, input[type=datetime-local]) {
+  width: 100%; box-sizing: border-box; min-height: 52px; margin: 0; padding: 13px 15px 13px 42px; border: 1.5px solid var(--ir-border); border-radius: 15px;
+  background-color: var(--ir-soft); color: var(--ir-ink); font: inherit; font-size: 16px; line-height: 1.5; box-shadow: none;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+html[data-theme=dark] body.incident-page .ir-form :is(select, input[type=datetime-local]) { color-scheme: dark; }
+body.incident-page .ir-form select {
+  appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8aa3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 16px;
+}
+/* (theme.css paints every box's background in dark with !important - a rule that counts as an id - which would take the
+   arrow away; the id here outweighs it) */
+html[data-theme=dark] body.incident-page .ir-form select#incidentCategory {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239fb0c8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 14px center !important; background-size: 16px !important;
+}
+body.incident-page .ir-form select:has(option[value=""]:checked) { color: var(--ir-muted); }
+body.incident-page .ir-form select option { color: var(--ir-ink); background: var(--ir-surface); }
+body.incident-page .ir-form :is(select, input[type=datetime-local]):focus {
+  outline: none; border-color: color-mix(in srgb, #0d9488 65%, transparent); background-color: var(--ir-surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, #0d9488 14%, transparent);
+}
+body.incident-page .ir-report-parties { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ir-text); overflow-wrap: anywhere; }
+body.incident-page .ir-report-parties b { font-weight: 700; color: var(--ir-ink); }
+@media (min-width: 701px) {
+  html:root body.incident-page .ir-list-card:not(#_) { --irk-cols: 36px minmax(0, 1fr) 184px 112px; }
+  @container irlist (min-width: 520px) {
+    html:root body.incident-page .ir-report-parties { grid-column: 2 / -1; font-size: 12.5px; color: var(--ir-muted); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.incident-page .ir-form :is(select, input[type=datetime-local]) { transition: none; }
+}
+
+/* ===== The form on computers: category tiles (2026-10-21) =====
+   Owner asked, with a picture of the form: "redesign this part to make it modern and professional look of it", and chose
+   "Category tiles"; the same day the category went back to its drop-down ("make it the incident category drop down").
+   Date and time side by side with "Now"; the parties as name chips; quieter labels without the numbered circles.
+   incident-report-web.js builds the new parts. Phones keep the plain boxes ([data-web] parts hidden). */
+@media (max-width: 700px) {
+  html body.incident-page .ir-form [data-web] { display: none !important; }
+}
+/* (a warning under the form - "Choose the incident category." and the like - in red, not the green of "Report submitted";
+   computers and phones: the form had only the green) */
+html body.incident-page .ir-message[data-tone="error"] { background: color-mix(in srgb, #d45c78 12%, transparent); color: color-mix(in srgb, #d45c78 85%, var(--ir-ink)); }
+html[data-theme=dark] body.incident-page .ir-message[data-tone="error"] { color: #f3a5b7; }
+@media (min-width: 701px) {
+  /* the form's own boxes give way to the new parts */
+  html:root body.incident-page .ir-form.has-web-fields .ir-input-wrap:has(#incidentWhen, #incidentParties) { display: none; }
+  html:root body.incident-page .ir-form.has-web-fields .ir-field:has(#incidentWhen, #incidentParties) { gap: 0; }
+  html:root body.incident-page .ir-form.has-web-fields :is(.ir-when, .ir-chips) { margin-top: -8px; }
+  /* quieter labels: no numbered circles */
+  html:root body.incident-page .ir-form.has-web-fields .ir-label { gap: 8px; font-size: 13px; font-weight: 700; color: var(--ir-text); }
+  html:root body.incident-page .ir-form.has-web-fields .ir-label::before { content: none; }
+  html:root body.incident-page .ir-form.has-web-fields .ir-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---- date and time, side by side, and "Now" ---- */
+  html:root body.incident-page .ir-form.has-web-fields .ir-when { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; gap: 8px; }
+  html:root body.incident-page .ir-form.has-web-fields .ir-when-box { display: block; min-width: 0; margin: 0; }
+  html:root body.incident-page .ir-form.has-web-fields .ir-when input {
+    width: 100%; box-sizing: border-box; height: 52px; margin: 0; padding: 0 12px; border: 1.5px solid var(--ir-border); border-radius: 15px;
+    background: var(--ir-soft); color: var(--ir-ink); font: inherit; font-size: 15px; font-weight: 600; box-shadow: none;
+  }
+  html:root[data-theme=dark] body.incident-page .ir-form.has-web-fields .ir-when input { color-scheme: dark; }
+  html:root body.incident-page .ir-form.has-web-fields .ir-when input:focus { outline: none; border-color: color-mix(in srgb, #0d9488 65%, transparent); background: var(--ir-surface); box-shadow: 0 0 0 4px color-mix(in srgb, #0d9488 14%, transparent); }
+  html:root body.incident-page .ir-now,
+  html:root body.incident-page .ir-now:is(:hover, :focus, :active) {
+    width: auto; height: 52px; min-height: 0; margin: 0; padding: 0 16px; border: 1.5px solid color-mix(in srgb, #0d9488 35%, var(--ir-border)); border-radius: 15px;
+    background: color-mix(in srgb, #0d9488 10%, var(--ir-surface)); color: var(--ir-brand); box-shadow: none; transform: none;
+    font: inherit; font-size: 13.5px; font-weight: 750; cursor: pointer;
+  }
+  html:root body.incident-page .ir-now:hover { background: color-mix(in srgb, #0d9488 16%, var(--ir-surface)); }
+  html:root body.incident-page .ir-now:active { transform: scale(.97); }
+
+  /* ---- the parties as name chips ---- */
+  html:root body.incident-page .ir-form.has-web-fields .ir-chips {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 52px; box-sizing: border-box; padding: 7px 10px; cursor: text;
+    border: 1.5px solid var(--ir-border); border-radius: 15px; background: var(--ir-soft); transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  html:root body.incident-page .ir-form.has-web-fields .ir-chips:focus-within { border-color: color-mix(in srgb, #0d9488 65%, transparent); background: var(--ir-surface); box-shadow: 0 0 0 4px color-mix(in srgb, #0d9488 14%, transparent); }
+  html:root body.incident-page .ir-form.has-web-fields .ir-chip {
+    display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 4px 4px 4px 11px; border-radius: 999px;
+    background: color-mix(in srgb, #0d9488 13%, var(--ir-surface)); color: var(--ir-ink); font-size: 13px; font-weight: 650;
+  }
+  html:root body.incident-page .ir-form.has-web-fields .ir-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.incident-page .ir-chip > button,
+  html:root body.incident-page .ir-chip > button:is(:hover, :focus, :active) {
+    display: grid; place-items: center; flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%;
+    background: transparent; color: var(--ir-muted); box-shadow: none; transform: none; font-size: 16px; line-height: 1; cursor: pointer;
+  }
+  html:root body.incident-page .ir-chip > button:hover { background: color-mix(in srgb, #d45c78 16%, transparent); color: #d45c78; }
+  html:root body.incident-page .ir-chips > #incidentPartyInput,
+  html:root[data-theme=dark] body.incident-page .ir-chips > #incidentPartyInput {
+    flex: 1 1 140px; min-width: 120px; height: 34px; margin: 0; padding: 0 4px; border: 0 !important; border-radius: 0; outline: none;
+    background: transparent !important; color: var(--ir-ink) !important; font: inherit; font-size: 15px; box-shadow: none;
+  }
+  html:root body.incident-page .ir-form.has-web-fields .ir-chips > input::placeholder { color: var(--ir-muted); opacity: .75; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.incident-page .ir-chips { transition: none; }
+}
+
+/* ===== The incident category: a drop-down with the categories' icons (2026-10-21) =====
+   Owner asked: "revise the design of the incident category including the icon keep it just do it the drop down". On
+   computers a box like the others shows the chosen category with its icon in a tile (a tag before one is chosen) and an
+   arrow; it opens a list below it - each category with its icon, the one under the pointer or the keys lit, the chosen one
+   ticked. incident-report-web.js builds it and keeps the form's own drop-down (hidden here) in step. Phones keep the plain
+   drop-down. */
+@media (min-width: 701px) {
+  html:root body.incident-page .ir-form.has-cat-menu .ir-input-wrap:has(#incidentCategory) { display: none; }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-field:has(#incidentCategory) { gap: 0; }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu { position: relative; margin-top: -8px; }
+  /* the box */
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-box,
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-box:is(:hover, :focus, :active) {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; margin: 0; padding: 8px 14px 8px 8px; box-sizing: border-box;
+    border: 1.5px solid var(--ir-border); border-radius: 15px; background: var(--ir-soft); color: var(--ir-ink); box-shadow: none; transform: none;
+    font: inherit; font-size: 15px; font-weight: 650; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+  }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-box:hover { border-color: color-mix(in srgb, #0d9488 45%, var(--ir-border)); }
+  html:root body.incident-page .ir-form.has-cat-menu :is(.ir-catmenu-box:focus-visible, .ir-catmenu.is-open .ir-catmenu-box) {
+    outline: none; border-color: color-mix(in srgb, #0d9488 65%, transparent); background: var(--ir-surface); box-shadow: 0 0 0 4px color-mix(in srgb, #0d9488 14%, transparent);
+  }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu.is-missing .ir-catmenu-box { border-color: color-mix(in srgb, #d45c78 70%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, #d45c78 14%, transparent); }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-box > i {
+    display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px;
+    background: var(--ir-grad); color: #fff; box-shadow: 0 6px 14px -8px #0d9488;
+  }
+  html:root[data-theme=dark] body.incident-page .ir-form.has-cat-menu .ir-catmenu-box > i { box-shadow: none; }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-box.is-empty > i { background: color-mix(in srgb, #0d9488 12%, var(--ir-surface)); color: var(--ir-brand); box-shadow: none; }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-box > i svg { width: 18px; height: 18px; }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-box > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-box.is-empty > span { color: var(--ir-muted); font-weight: 500; }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-box > b {
+    flex: none; width: 16px; height: 16px; background: var(--ir-muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: transform .2s ease;
+  }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu.is-open .ir-catmenu-box > b { transform: rotate(180deg); background: var(--ir-brand); }
+  /* the list */
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-list {
+    position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; display: grid; gap: 2px; margin: 0; padding: 6px; list-style: none;
+    border: 1px solid var(--ir-border); border-radius: 16px; background: var(--ir-surface); outline: none;
+    box-shadow: 0 2px 6px #0f1e3d0f, 0 24px 48px -20px #0f1e3d59; transform-origin: top center; animation: irCatMenuIn .16s cubic-bezier(.2, .8, .2, 1);
+  }
+  html:root[data-theme=dark] body.incident-page .ir-form.has-cat-menu .ir-catmenu-list { border-color: #2b4470; box-shadow: 0 24px 48px -16px #000000b3; }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-list[hidden] { display: none; }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-list > li {
+    position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; padding: 6px 40px 6px 8px; border-radius: 11px;
+    color: var(--ir-ink); font-size: 14px; font-weight: 600; line-height: 1.3; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-list > li > i {
+    display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px;
+    background: color-mix(in srgb, #0d9488 11%, var(--ir-surface)); color: var(--ir-brand);
+  }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-list > li > i svg { width: 17px; height: 17px; }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-list > li.is-active { background: color-mix(in srgb, #0d9488 8%, var(--ir-surface)); }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-list > li[aria-selected="true"] { background: color-mix(in srgb, #0d9488 13%, var(--ir-surface)); color: var(--ir-ink); }
+  html:root[data-theme=dark] body.incident-page .ir-form.has-cat-menu .ir-catmenu-list > li[aria-selected="true"] { background: color-mix(in srgb, #0d9488 24%, var(--ir-surface)); }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-list > li[aria-selected="true"] > i { background: var(--ir-grad); color: #fff; }
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-list > li[aria-selected="true"]::after {
+    content: ""; position: absolute; right: 14px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: var(--ir-brand);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+@keyframes irCatMenuIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.incident-page .ir-form.has-cat-menu .ir-catmenu-list { animation: none; }
+  html:root body.incident-page .ir-form.has-cat-menu :is(.ir-catmenu-box, .ir-catmenu-box > b) { transition: none; }
+}
+
+/* ===== Laid out like the Leave tab (2026-10-21) =====
+   Owner asked: "can you make the size of the new report the same size on the leave request". On computers the two cards
+   follow Leave's (leave-desktop.css): two columns 1.3 : 1 (the right one at least 340px) at 1000-1080px and from 1280px,
+   stacked in between; a 20px gap; the same height side by side; Leave's padding (26 / 28px), corners (24px) and shadow;
+   and Leave's 24px side margins (the Filings head takes them from the hidden heading, so it lines up with the Leave tab's
+   too). My reports is narrower then: under 520px its reports show as cards, like Leave history. */
+@media (min-width: 701px) {
+  html:root body.incident-page :is(.ir-hero, .ir-layout, .ir-kpis):not(#_) { margin-left: 24px; margin-right: 24px; }
+  html:root body.incident-page .ir-layout:not(#_) { grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 20px; }
+  html:root body.incident-page .ir-layout > .ir-card:not(#_) { padding: 26px 28px; border-radius: 24px; box-shadow: 0 1px 2px #0f1e3d0a, 0 16px 34px -26px #1c2e5266; }
+  html:root[data-theme=dark] body.incident-page .ir-layout > .ir-card:not(#_) { box-shadow: none; }
+}
+@media (min-width: 1000px) and (max-width: 1080px), (min-width: 1280px) {
+  html:root body.incident-page .ir-layout:not(#_) { grid-template-columns: minmax(0, 1.3fr) minmax(340px, 1fr); }
+}
+
+/* ===== An icon on the New report card (2026-10-21) =====
+   Owner asked: "add a icon on the new report", as the Leave tab's Requests card has (leave-workspace.css .lf-heading-icon):
+   a 48px tile in its purple gradient with the incident shield, on the left of the heading - the badge, "What happened?" and
+   its line beside it. Computers and phones (42px there). */
+body.incident-page .ir-card-head:has(> .ir-card-icon) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; }
+body.incident-page .ir-card-head:has(> .ir-card-icon) > :not(.ir-card-icon) { grid-column: 2; justify-self: start; }
+body.incident-page .ir-card-icon {
+  grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px;
+  background: linear-gradient(135deg, #5269ca, #0d9488); color: #fff; box-shadow: 0 10px 22px -12px #0f766e;
+}
+html[data-theme=dark] body.incident-page .ir-card-icon { background: linear-gradient(135deg, #6a7fe0, #14b8a6); box-shadow: 0 10px 22px -12px #000; }
+body.incident-page .ir-card-icon svg { width: 22px; height: 22px; }
+@media (max-width: 700px) {
+  body.incident-page .ir-card-head:has(> .ir-card-icon) { column-gap: 12px; }
+  body.incident-page .ir-card-icon { width: 42px; height: 42px; border-radius: 13px; }
+  body.incident-page .ir-card-icon svg { width: 20px; height: 20px; }
+}
+
+/* ===== The New report card without "What happened?" and its line (2026-10-21) =====
+   Owner asked, with a picture of them: "removed this". Computers: the head is the icon and the "New report" pill; the
+   heading stays for screen readers (it names the card), out of sight. Phones keep theirs. */
+@media (min-width: 701px) {
+  html:root body.incident-page .ir-card-head:not(#_) > :is(h2, p) {
+    position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  html:root body.incident-page .ir-card-head:not(#_) > .ir-card-icon { grid-row: 1; }
+  html:root body.incident-page .ir-card-head:not(#_) { margin-bottom: 22px; }
+}
+
+/* ===== "New report" as a title, like the Leave tab's "Requests" (2026-10-21) =====
+   Owner asked, with a picture of the "NEW REPORT" pill: "make the same on the leave request". Computers: the pill becomes
+   the card's title beside its icon, as Leave's heading is - 22px, extra bold, tight letters, the page's ink, not in
+   capitals, top-aligned with the icon and 14px from it. Phones keep the pill. */
+@media (min-width: 701px) {
+  html:root body.incident-page .ir-card-head:not(#_) { align-items: start; column-gap: 14px; }
+  html:root body.incident-page .ir-card-head:not(#_) > .ir-badge {
+    display: block; margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ir-ink);
+    font-size: 22px; font-weight: 800; line-height: 1.5; letter-spacing: -.025em; text-transform: none;
+  }
+}
+
+/* ===== One card at a time, like Leave (2026-10-21) =====
+   Owner asked: "still not the same on the leave fix it", and chose Overtime and Incident reports like Leave. On computers
+   one card shows at a time, the whole width: "New report" with a "My reports" button at the right of its heading (with
+   how many wait), "My reports" - a tile and a 22px title like the form's - with a "New report" button to go back (the
+   switch script in employee-leaves.html; a status card opens the list; ?tab=reports opens it too). The count beside "My
+   reports" steps aside, as Leave history has none. The list is wide enough for its table. The buttons look like Leave's.
+   Phones keep their switch. */
+@media (min-width: 701px) {
+  html:root body.incident-page .ir-layout:not(#_) { grid-template-columns: minmax(0, 1fr); }
+  html:root body.incident-page [data-ir-panel].ir-part-off:not(#_) { display: none; }
+  html:root body.incident-page .ir-card-head:not(#_) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  html:root body.incident-page .ir-card-head:not(#_) > .ir-part-btn { grid-column: 3; grid-row: 1; justify-self: end; }
+  html:root body.incident-page .ir-list-head:not(#_) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; column-gap: 14px; margin-bottom: 22px; }
+  html:root body.incident-page .ir-list-head:not(#_) > .ir-card-icon { grid-column: 1; grid-row: 1; }
+  html:root body.incident-page .ir-list-head:not(#_) > h2 { grid-column: 2; grid-row: 1; font-size: 22px; line-height: 1.5; letter-spacing: -.025em; }
+  html:root body.incident-page .ir-list-head:not(#_) > .ir-count { display: none; }
+  html:root body.incident-page .ir-list-head:not(#_) > .ir-part-btn { grid-column: 3; grid-row: 1; }
+  html:root body.incident-page .ir-part-btn,
+  html:root body.incident-page .ir-part-btn:is(:hover, :focus, :focus-visible, :active) {
+    display: inline-flex; align-items: center; gap: 8px; flex: none; align-self: center; width: auto; height: 42px; min-height: 0; margin: 0; padding: 0 16px;
+    border: 1.5px solid color-mix(in srgb, #0d9488 35%, #dde5f0); border-radius: 14px; background: color-mix(in srgb, #0d9488 10%, #fff);
+    color: #0f766e; box-shadow: none; transform: none; font: inherit; font-size: 13.5px; font-weight: 750; line-height: 1; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, transform .15s ease;
+  }
+  html:root[data-theme=dark] body.incident-page .ir-part-btn,
+  html:root[data-theme=dark] body.incident-page .ir-part-btn:is(:hover, :focus, :focus-visible, :active) {
+    border-color: color-mix(in srgb, #0d9488 35%, #1c2e52); background: color-mix(in srgb, #0d9488 10%, #0f1d3a); color: #cfe7e3;
+  }
+  html:root body.incident-page .ir-part-btn:hover { background: color-mix(in srgb, #0d9488 17%, #fff); }
+  html:root[data-theme=dark] body.incident-page .ir-part-btn:hover { background: color-mix(in srgb, #0d9488 17%, #0f1d3a); }
+  html:root body.incident-page .ir-part-btn:active { transform: scale(.97); }
+  html:root body.incident-page .ir-part-btn:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html:root body.incident-page .ir-part-btn svg { flex: none; width: 17px; height: 17px; }
+  html:root body.incident-page .ir-part-btn b {
+    min-width: 20px; box-sizing: border-box; padding: 3px 7px; border-radius: 999px; background: linear-gradient(115deg, #2563eb, #0d9488); color: #fff;
+    font-size: 11.5px; font-weight: 800; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums;
+  }
+  html:root[data-theme=dark] body.incident-page .ir-part-btn b { background: linear-gradient(115deg, #1d4ed8, #0f766e); }
+  html:root body.incident-page .ir-part-btn b[hidden] { display: none; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.incident-page .ir-part-btn { transition: none; }
+  html:root body.incident-page .ir-part-btn:active { transform: none; }
+}
+
+/* ===== The totals inside My reports: status tabs like Leave history's (2026-10-21) =====
+   Owner asked: "do it also on the incident reports" (after the Overtime tab's: the cards' totals inside the list). On
+   computers the Submitted / Resolved / Dismissed cards go; the status tabs app.js draws show inside My reports, in Leave
+   history's look (leave-workspace.css .lh-tabs): a light bar, each tab with its number, the chosen one white in its colour
+   (amber, green, rose); a tab shows only those reports (app.js); also when there are none yet, as Leave's and Overtime's.
+   To begin with the first tab that has reports (incident-report-web.js). Phones keep their switch. */
+@media (min-width: 701px) {
+  html:root body.incident-page #incidentKpis:not(.x) { display: none !important; }
+  html:root body.incident-page #incidentTabs:not(:empty):not(.x) {
+    display: flex !important; gap: 4px; margin: 0 0 14px; padding: 4px; border: 1px solid #e1e8f3; border-radius: 12px; background: #f2f5fa; box-shadow: none;
+  }
+  html:root[data-theme=dark] body.incident-page #incidentTabs:not(:empty):not(.x) { border-color: #2b4470; background: #13244a; }
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab-glider { display: none; }
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab,
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab:is(:hover, :focus, :focus-visible, :active) {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-width: 0; height: auto; min-height: 0; margin: 0;
+    padding: 9px 10px; border: 0; border-radius: 9px; background: transparent; box-shadow: none; transform: none;
+    color: #6b7c94; font: inherit; font-size: 12.5px; font-weight: 650; line-height: 1.5; white-space: nowrap; cursor: pointer;
+    transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab:hover { background: #e7edf7; color: #2b4470; }
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab-dot { display: none; }
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab-count {
+    display: inline-block; min-width: 20px; box-sizing: border-box; padding: 1px 7px; border-radius: 999px; background: #dde5f0; color: #56677f;
+    font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center;
+  }
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab[aria-selected="true"] { background: #fff; box-shadow: 0 2px 8px #1a33581a; }
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab-pending[aria-selected="true"] { color: #a76a08; }
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab-pending[aria-selected="true"] .ir-tab-count { background: #fff5df; color: #a76a08; }
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab-approved[aria-selected="true"] { color: #17856d; }
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab-approved[aria-selected="true"] .ir-tab-count { background: #e8f7f1; color: #17856d; }
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab-rejected[aria-selected="true"] { color: #c4546e; }
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab-rejected[aria-selected="true"] .ir-tab-count { background: #fdeef2; color: #c4546e; }
+  html:root body.incident-page #incidentTabs:not(.x) .ir-tab:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html:root[data-theme=dark] body.incident-page #incidentTabs:not(.x) .ir-tab { color: #a9bad3; }
+  html:root[data-theme=dark] body.incident-page #incidentTabs:not(.x) .ir-tab:hover { background: #1a3358; color: #e2ebf8; }
+  html:root[data-theme=dark] body.incident-page #incidentTabs:not(.x) .ir-tab-count { background: #22385f; color: #c8d7ee; }
+  html:root[data-theme=dark] body.incident-page #incidentTabs:not(.x) .ir-tab[aria-selected="true"] { background: #1a3358; box-shadow: none; }
+  html:root[data-theme=dark] body.incident-page #incidentTabs:not(.x) .ir-tab-pending[aria-selected="true"] { color: #e9bd60; }
+  html:root[data-theme=dark] body.incident-page #incidentTabs:not(.x) .ir-tab-pending[aria-selected="true"] .ir-tab-count { background: #3b3526; color: #e9bd60; }
+  html:root[data-theme=dark] body.incident-page #incidentTabs:not(.x) .ir-tab-approved[aria-selected="true"] { color: #6cd6b6; }
+  html:root[data-theme=dark] body.incident-page #incidentTabs:not(.x) .ir-tab-approved[aria-selected="true"] .ir-tab-count { background: #203d39; color: #6cd6b6; }
+  html:root[data-theme=dark] body.incident-page #incidentTabs:not(.x) .ir-tab-rejected[aria-selected="true"] { color: #ef94ae; }
+  html:root[data-theme=dark] body.incident-page #incidentTabs:not(.x) .ir-tab-rejected[aria-selected="true"] .ir-tab-count { background: #3d2b39; color: #ef94ae; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.incident-page #incidentTabs .ir-tab { transition: none; }
+}
+/* ===== My reports on a wide screen: more columns (2026-10-27) =====
+   Owner sent a picture of the table on a wide screen - the report on the left, the date and status far on the right, the
+   middle empty - with "can you centered the information maximized the spaced of it", and chose "More columns". When the
+   list is 880px or wider the table reads Report | What happened | Parties involved | Date & time | Status: what happened
+   keeps two lines (the whole of it is in the report's window), no one named shows "—", the admin's note and the files
+   stay under their row. A narrower list keeps Report | Date & time | Status. Phones unchanged. */
+html:root body.incident-page .ir-thead > .ir-th-wide:not(#_) { display: none; }
+@media (min-width: 701px) {
+  @container irlist (min-width: 880px) {
+    html:root body.incident-page .ir-list-card:has(.ir-report) :is(.ir-thead, .ir-report):not(#_) {
+      grid-template-columns: 36px minmax(150px, 1.1fr) minmax(0, 2fr) minmax(110px, .9fr) minmax(170px, .9fr) minmax(110px, .6fr);
+    }
+    html:root body.incident-page .ir-thead > .ir-th-wide:not(#_) { display: block; }
+    html:root body.incident-page .ir-report > .ir-report-body > .ir-report-desc:not(#_) { grid-column: 3; grid-row: 1; color: var(--ir-text); }
+    html:root body.incident-page .ir-report > .ir-report-body > .ir-report-parties:not(#_) { grid-column: 4; grid-row: 1; font-size: 13px; color: var(--ir-text); }
+    html:root body.incident-page .ir-report-parties > b:not(#_) { display: none; }
+    html:root body.incident-page .ir-report:not(:has(.ir-report-parties)) > .ir-report-body:not(#_)::after { content: '—'; grid-column: 4; grid-row: 1; color: var(--ir-muted); }
+    html:root body.incident-page .ir-report > .ir-report-body > .ir-report-date:not(#_) { grid-column: 5; }
+    html:root body.incident-page .ir-report .ir-status:not(#_) { grid-column: 6; }
+  }
+}

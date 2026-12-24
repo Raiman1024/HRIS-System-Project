@@ -1,0 +1,641 @@
+/* Admin → Leave & Filings, wider screens (≥ 701px), redesigned:
+   · the five tiles as clean status tiles (tinted icon, uppercase label, big number); the chosen one glows in its colour
+   · Leave credits: a quiet table with row cards and balance chips that show how much is left as a bar
+   · Review & manage: status-coloured request cards in a responsive grid with clear Approve / Reject buttons
+   Phones keep their own layout. */
+@media (min-width: 701px) {
+  html body.admin-leaves-page {
+    --al-ink: #0f1e3d; --al-text: #3d4b63; --al-muted: #5b6b84; --al-border: #dde5f0; --al-surface: #fff; --al-soft: #f4f7fb;
+  }
+  html[data-theme=dark] body.admin-leaves-page {
+    --al-ink: #eef3ff; --al-text: #c9d6ea; --al-muted: #8fa3c0; --al-border: #1c2e52; --al-surface: #0f1d3a; --al-soft: #13244a;
+  }
+
+  /* ----- Tiles ----- */
+  html body.admin-leaves-page .leave-summary-grid { max-width: none; gap: 16px; margin-top: 18px; margin-bottom: 18px; }
+  html body.admin-leaves-page .leave-summary-grid > article,
+  html[data-theme=dark] body.admin-leaves-page .leave-summary-grid > article {
+    --k: #0d9488;
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; align-items: center;
+    column-gap: 12px; row-gap: 6px; min-width: 0; padding: 18px 20px; cursor: pointer;
+    border: 1px solid var(--al-border); border-top-width: 1px; border-radius: 20px; background: var(--al-surface); box-shadow: none;
+    transition: border-color .3s ease, box-shadow .35s ease, background-color .3s ease, transform .18s ease;
+  }
+  html body.admin-leaves-page .leave-summary-grid > article.is-credits { --k: #d97706; }
+  html body.admin-leaves-page .leave-summary-grid > article.is-pending { --k: #2563eb; }
+  html body.admin-leaves-page .leave-summary-grid > article.is-approved { --k: #059669; }
+  html body.admin-leaves-page .leave-summary-grid > article.is-rejected { --k: #e11d48; }
+  html body.admin-leaves-page .leave-summary-grid > article.is-total { --k: #2563eb; }
+  html[data-theme=dark] body.admin-leaves-page .leave-summary-grid > article.is-credits { --k: #fbbf24; }
+  html[data-theme=dark] body.admin-leaves-page .leave-summary-grid > article.is-pending { --k: #60a5fa; }
+  html[data-theme=dark] body.admin-leaves-page .leave-summary-grid > article.is-approved { --k: #34d399; }
+  html[data-theme=dark] body.admin-leaves-page .leave-summary-grid > article.is-rejected { --k: #fb7185; }
+  html[data-theme=dark] body.admin-leaves-page .leave-summary-grid > article.is-total { --k: #60a5fa; }
+  html body.admin-leaves-page .leave-summary-grid > article:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--k) 45%, var(--al-border)); }
+  html body.admin-leaves-page .leave-summary-grid > article:active { transform: scale(.98); }
+  html body.admin-leaves-page .leave-summary-grid > article[aria-pressed="true"],
+  html[data-theme=dark] body.admin-leaves-page .leave-summary-grid > article[aria-pressed="true"] {
+    border-color: color-mix(in srgb, var(--k) 60%, transparent);
+    background: linear-gradient(120deg, color-mix(in srgb, var(--k) 14%, var(--al-surface)), var(--al-surface) 75%);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--k) 40%, transparent), 0 14px 28px -20px var(--k);
+  }
+  html body.admin-leaves-page .leave-summary-grid > article > span {
+    grid-column: 1; grid-row: 1; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--k);
+  }
+  html body.admin-leaves-page .leave-summary-grid > article > strong {
+    grid-column: 1; grid-row: 2; font-size: 34px; font-weight: 800; letter-spacing: -.035em; line-height: 1.05; color: var(--al-ink); font-variant-numeric: tabular-nums;
+  }
+  html body.admin-leaves-page .leave-summary-grid > article > small { grid-column: 1; grid-row: 3; font-size: 12.5px; color: var(--al-muted); }
+  html body.admin-leaves-page .leave-summary-grid > article > .leave-kpi-icon,
+  html[data-theme=dark] body.admin-leaves-page .leave-summary-grid > article > .leave-kpi-icon {
+    grid-column: 2; grid-row: 1 / 4; position: static; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px;
+    font-style: normal; font-size: 20px; font-weight: 800; line-height: 1;
+    background: color-mix(in srgb, var(--k) 15%, var(--al-surface)); color: var(--k); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 26%, transparent);
+    transition: background-color .3s ease, color .3s ease;
+  }
+  html body.admin-leaves-page .leave-summary-grid > article[aria-pressed="true"] > .leave-kpi-icon {
+    background: var(--k); color: #fff; animation: alTilePop .45s cubic-bezier(.3, 1.5, .5, 1);
+  }
+  html[data-theme=dark] body.admin-leaves-page .leave-summary-grid > article[aria-pressed="true"] > .leave-kpi-icon { color: #111925; }
+
+  /* ----- Panels ----- */
+  html body.admin-leaves-page .leave-directory,
+  html[data-theme=dark] body.admin-leaves-page .leave-directory {
+    max-width: none; padding: 26px 28px; border: 1px solid var(--al-border); border-radius: 24px; background: var(--al-surface);
+    box-shadow: 0 1px 2px #1018280a, 0 16px 34px -26px #0f1e3d66;
+  }
+  html[data-theme=dark] body.admin-leaves-page .leave-directory { box-shadow: none; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-heading,
+  html body.admin-leaves-page .lc-header { margin-bottom: 18px; padding-bottom: 0; border: 0; }
+  html body.admin-leaves-page :is(.leave-review-heading, .lc-heading) span:first-child,
+  html body.admin-leaves-page .lc-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: #0d9488; }
+  html[data-theme=dark] body.admin-leaves-page :is(.leave-review-heading, .lc-heading) span:first-child,
+  html[data-theme=dark] body.admin-leaves-page .lc-eyebrow { color: #2dd4bf; }
+  html body.admin-leaves-page :is(.leave-review-heading, .lc-heading) h3 { margin: 6px 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -.025em; color: var(--al-ink); }
+  html body.admin-leaves-page :is(.leave-review-heading, .lc-heading) p { margin: 0; font-size: 13.5px; color: var(--al-muted); }
+
+  /* ----- Leave credits table ----- */
+  html body.admin-leaves-page #leaveCreditsPanel .lc-table { border-spacing: 0 10px; }
+  html body.admin-leaves-page #leaveCreditsPanel .lc-table thead th { padding: 4px 16px 2px; font-size: 11px; font-weight: 800; letter-spacing: .1em; color: var(--al-muted); border: 0; }
+  html body.admin-leaves-page #leaveCreditsPanel .lc-table tbody td,
+  html[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel .lc-table tbody td {
+    padding: 12px 14px; background: var(--al-soft); border-color: var(--al-border); color: var(--al-text);
+  }
+  html body.admin-leaves-page #leaveCreditsPanel .lc-table tbody td:first-child { border-radius: 16px 0 0 16px; }
+  html body.admin-leaves-page #leaveCreditsPanel .lc-table tbody td:last-child { border-radius: 0 16px 16px 0; }
+  html body.admin-leaves-page #leaveCreditsPanel .lc-table tbody tr:hover td,
+  html[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel .lc-table tbody tr:hover td { background: color-mix(in srgb, #0d9488 8%, var(--al-soft)); border-color: color-mix(in srgb, #0d9488 30%, var(--al-border)); }
+  html body.admin-leaves-page .lc-name { font-size: 14.5px; font-weight: 750; color: var(--al-ink); }
+  html body.admin-leaves-page .lc-email { font-size: 12.5px; color: var(--al-muted); }
+  html body.admin-leaves-page .lc-avatar { width: 40px; height: 40px; border-radius: 50%; }
+  /* Balance chip: allocated total, remaining / used, and a bar of what's left */
+  html body.admin-leaves-page .lc-balance,
+  html[data-theme=dark] body.admin-leaves-page .lc-balance {
+    display: grid; gap: 4px; padding: 10px 14px 12px; border: 1px solid color-mix(in srgb, var(--credit-color) 22%, var(--al-border)); border-left-width: 1px;
+    border-radius: 14px; background: color-mix(in srgb, var(--credit-color) 8%, var(--al-surface));
+  }
+  html body.admin-leaves-page .lc-balance .lc-total { font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--credit-color); }
+  html body.admin-leaves-page .lc-balance .lc-total small { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--al-muted); }
+  html body.admin-leaves-page .lc-balance .lc-sub { font-size: 12px; font-weight: 600; color: var(--al-text); }
+  html body.admin-leaves-page .lc-balance .lc-bar { display: block; height: 5px; margin-top: 3px; border-radius: 999px; background: color-mix(in srgb, var(--credit-color) 16%, transparent); overflow: hidden; }
+  html body.admin-leaves-page .lc-balance .lc-bar::before { content: ''; display: block; width: var(--left, 100%); height: 100%; border-radius: inherit; background: var(--credit-color); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+  html body.admin-leaves-page .lc-footer { margin-top: 6px; font-size: 12.5px; color: var(--al-muted); }
+  html body.admin-leaves-page .lc-pill { padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+  /* ----- Request cards ----- */
+  html body.admin-leaves-page #leaveRequestList.leave-request-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 16px; align-content: start; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-card.leave-request-row,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-card.leave-request-row {
+    --t: #0d9488;
+    position: relative; overflow: hidden; display: grid; gap: 12px; margin: 0; padding: 18px 18px 16px 22px;
+    border: 1px solid color-mix(in srgb, var(--t) 28%, var(--al-border)); border-top-width: 1px; border-radius: 20px;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--t) 10%, var(--al-surface)), var(--al-surface) 65%); box-shadow: none;
+    transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-review-card[data-status="pending"] { --t: #d97706; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-card[data-status="approved"] { --t: #059669; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-card[data-status="rejected"] { --t: #e11d48; }
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-card[data-status="pending"] { --t: #fbbf24; }
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-card[data-status="approved"] { --t: #34d399; }
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-card[data-status="rejected"] { --t: #fb7185; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-card.leave-request-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--t); display: block; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-card.leave-request-row:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--t) 55%, var(--al-border)); box-shadow: 0 16px 30px -22px var(--t); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-employee { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0 0 12px; border-bottom: 1px solid var(--al-border); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-employee-avatar { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-employee-name { font-size: 14.5px; font-weight: 750; color: var(--al-ink); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 0; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-top strong { font-size: 19px; font-weight: 800; letter-spacing: -.02em; color: var(--al-ink); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-top .pa-status-pill,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-top .pa-status-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 0; border-radius: 999px; font-size: 12px; font-weight: 750;
+    background: color-mix(in srgb, var(--t) 16%, transparent); color: var(--t);
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-review-top .pa-status-pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-dates,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-dates {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 13.5px; font-weight: 700; color: var(--al-text);
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-review-dates span {
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--t) 14%, transparent); color: var(--t);
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-review-reason,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-reason {
+    margin: 0; padding: 11px 14px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--t) 6%, var(--al-soft));
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-review-reason > span { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--al-muted); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-reason p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--al-ink); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 2px 0 0; border: 0; }
+  html body.admin-leaves-page #leaveRequestList .leave-view-request { padding: 6px 2px; border: 0; background: none; box-shadow: none; font-size: 13px; font-weight: 750; color: var(--t); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions { display: flex; gap: 8px; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button {
+    min-height: 40px; padding: 0 16px; border-radius: 12px; font-size: 13px; font-weight: 750; box-shadow: none; transition: filter .15s ease, transform .15s ease;
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button[data-leave-decision="Rejected"],
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button[data-leave-decision="Rejected"] {
+    border: 1px solid color-mix(in srgb, #e11d48 35%, transparent); background: color-mix(in srgb, #e11d48 12%, var(--al-surface)); color: #c14d6c;
+  }
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button[data-leave-decision="Rejected"] { color: #fb7185; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button[data-leave-decision="Approved"],
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button[data-leave-decision="Approved"] {
+    border: 0; background: linear-gradient(115deg, #1fa77f, #13866a); color: #fff;
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  html body.admin-leaves-page .leave-directory-empty { border-radius: 18px; border: 1.5px dashed var(--al-border); background: var(--al-soft); color: var(--al-muted); }
+}
+@keyframes alTilePop { 0% { transform: scale(.82) rotate(-8deg); } 60% { transform: scale(1.1) rotate(3deg); } 100% { transform: none; } }
+@media (min-width: 701px) and (max-width: 1280px) {
+  html body.admin-leaves-page .leave-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.admin-leaves-page :is(.leave-summary-grid > article, .leave-review-card.leave-request-row, .leave-kpi-icon) { transition: none; animation: none !important; }
+  html body.admin-leaves-page :is(.leave-summary-grid > article, .leave-review-card.leave-request-row):hover { transform: none; }
+}
+
+/* Tiles: label + small icon on the first line, the number and hint below (all on one line each, so every tile lines up) */
+@media (min-width: 701px) {
+  html body.admin-leaves-page .leave-summary-grid > article { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; row-gap: 8px; padding: 16px 18px; }
+  html body.admin-leaves-page .leave-summary-grid > article > span { grid-row: 1; font-size: 11px; letter-spacing: .07em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html body.admin-leaves-page .leave-summary-grid > article > .leave-kpi-icon,
+  html[data-theme=dark] body.admin-leaves-page .leave-summary-grid > article > .leave-kpi-icon { grid-row: 1; width: 36px; height: 36px; border-radius: 12px; font-size: 16px; }
+  html body.admin-leaves-page .leave-summary-grid > article > strong { grid-column: 1 / -1; grid-row: 2; }
+  html body.admin-leaves-page .leave-summary-grid > article > small { grid-column: 1 / -1; grid-row: 3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* No leftover coloured strip along the top of the request cards */
+  html body.admin-leaves-page #leaveRequestList .leave-review-card.leave-request-row,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-card.leave-request-row { border-top: 1px solid color-mix(in srgb, var(--t) 28%, var(--al-border)); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-card.leave-request-row::after { display: none; }
+}
+
+/* Tile labels in normal case (full names fit on one line); 5 tiles in a row down to ~1180px windows */
+@media (min-width: 701px) {
+  html body.admin-leaves-page .leave-summary-grid > article > span { padding: 0; font-size: 13px; font-weight: 750; letter-spacing: 0; text-transform: none; }
+}
+@media (min-width: 1181px) and (max-width: 1280px) {
+  html body.admin-leaves-page .leave-summary-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* Narrower windows: slimmer tile padding and icon so the full labels still fit on one line */
+@media (min-width: 701px) and (max-width: 1400px) {
+  html body.admin-leaves-page .leave-summary-grid { gap: 12px; }
+  html body.admin-leaves-page .leave-summary-grid > article { column-gap: 8px; padding: 14px 14px; }
+  html body.admin-leaves-page .leave-summary-grid > article > span { font-size: 12.5px; }
+  html body.admin-leaves-page .leave-summary-grid > article > .leave-kpi-icon,
+  html[data-theme=dark] body.admin-leaves-page .leave-summary-grid > article > .leave-kpi-icon { width: 30px; height: 30px; border-radius: 10px; font-size: 14px; }
+  html body.admin-leaves-page .leave-summary-grid > article > small { font-size: 12px; }
+}
+
+/* ===== Manage leave credits window, redesigned =====
+   Header: round avatar, name, position chip. Each leave type: icon + name, remaining / used, a bar of what's left,
+   and a − [n] + stepper for the total. Footer: status, Cancel, Save (lights up only after a change). */
+.leave-request-dialog.leave-credits-dialog {
+  --lcd-ink: #0f1e3d; --lcd-text: #3d4b63; --lcd-muted: #5b6b84; --lcd-border: #dde5f0; --lcd-surface: #fff; --lcd-soft: #f4f7fb;
+  width: min(880px, calc(100vw - 32px)); padding: 0; overflow: hidden; border: 1px solid var(--lcd-border); border-radius: 26px;
+  background: var(--lcd-surface); color: var(--lcd-ink); box-shadow: 0 40px 90px -40px #061226b3;
+}
+html[data-theme=dark] .leave-request-dialog.leave-credits-dialog {
+  --lcd-ink: #eef3ff; --lcd-text: #c9d6ea; --lcd-muted: #8fa3c0; --lcd-border: #1c2e52; --lcd-surface: #0f1d3a; --lcd-soft: #13244a;
+}
+.leave-credits-dialog::backdrop { background: #0612268c; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* Header */
+.leave-credits-dialog .leave-dialog-head,
+html[data-theme=dark] .leave-credits-dialog .leave-dialog-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0; padding: 22px 24px; border: 0;
+  border-bottom: 1px solid var(--lcd-border);
+  background: radial-gradient(at 100% 0, #d5f3ee 0, transparent 55%), linear-gradient(135deg, #eef2ff 0%, #ecf8f6 55%, #fff0f6 100%);
+}
+html[data-theme=dark] .leave-credits-dialog .leave-dialog-head {
+  background: radial-gradient(at 100% 0, #0f3346 0, transparent 55%), linear-gradient(135deg, #1f2a4d 0%, #0c2240 55%, #0b2a40 100%);
+}
+.leave-credits-dialog .leave-dialog-head .lc-identity { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.leave-credits-dialog .lc-avatar.lc-avatar-lg { width: 60px; height: 60px; flex: none; border-radius: 50%; overflow: hidden; font-size: 18px; box-shadow: 0 0 0 3px var(--lcd-surface), 0 10px 22px -12px #0f766e; }
+.leave-credits-dialog .lc-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.leave-credits-dialog .lc-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: #0d9488; }
+html[data-theme=dark] .leave-credits-dialog .lc-eyebrow { color: #2dd4bf; }
+.leave-credits-dialog .leave-dialog-head h3 { margin: 4px 0 6px; font-size: 25px; font-weight: 800; letter-spacing: -.03em; color: var(--lcd-ink); }
+.leave-credits-dialog .leave-dialog-head .lc-email {
+  display: inline-flex; padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 650;
+  background: #ffffffa6; box-shadow: inset 0 0 0 1px #0d94881f; color: var(--lcd-text);
+}
+html[data-theme=dark] .leave-credits-dialog .leave-dialog-head .lc-email { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff14; }
+.leave-credits-dialog .leave-dialog-close,
+html[data-theme=dark] .leave-credits-dialog .leave-dialog-close {
+  position: static; flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0 0 2px;
+  border: 1px solid var(--lcd-border); border-radius: 13px; background: var(--lcd-surface); color: var(--lcd-text); font-size: 22px; line-height: 1; box-shadow: none;
+}
+
+/* Cards */
+.leave-credits-dialog .leave-dialog-content { max-height: none; padding: 22px 24px; }
+.leave-credits-dialog .lc-cards { gap: 14px; }
+.leave-credits-dialog .lc-card,
+html[data-theme=dark] .leave-credits-dialog .lc-card {
+  --c: #2563eb;
+  display: grid; gap: 14px; padding: 18px; border: 1px solid color-mix(in srgb, var(--c) 26%, var(--lcd-border)); border-top-width: 1px;
+  border-radius: 20px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 10%, var(--lcd-surface)), var(--lcd-surface) 70%);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.leave-credits-dialog .lc-card[data-type="vacation"] { --c: #059669; }
+.leave-credits-dialog .lc-card[data-type="sil"] { --c: #d97706; }
+html[data-theme=dark] .leave-credits-dialog .lc-card { --c: #60a5fa; }
+html[data-theme=dark] .leave-credits-dialog .lc-card[data-type="vacation"] { --c: #34d399; }
+html[data-theme=dark] .leave-credits-dialog .lc-card[data-type="sil"] { --c: #fbbf24; }
+.leave-credits-dialog .lc-card.is-changed { border-color: color-mix(in srgb, var(--c) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 16%, transparent); }
+.leave-credits-dialog .lc-card-head { display: flex; align-items: center; gap: 10px; }
+.leave-credits-dialog .lc-card-icon {
+  display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px;
+  background: color-mix(in srgb, var(--c) 16%, var(--lcd-surface)); color: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 26%, transparent);
+}
+.leave-credits-dialog .lc-card-icon svg { width: 19px; height: 19px; }
+.leave-credits-dialog .lc-card h4,
+html[data-theme=dark] .leave-credits-dialog .lc-card h4 { min-height: 0; margin: 0; font-size: 14.5px; font-weight: 750; line-height: 1.25; color: var(--lcd-ink); }
+.leave-credits-dialog .lc-card-stats { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.leave-credits-dialog .lc-card-stats > div { display: grid; gap: 2px; }
+.leave-credits-dialog .lc-card-stats > div:last-child { text-align: right; }
+.leave-credits-dialog .lc-card-stats strong,
+html[data-theme=dark] .leave-credits-dialog .lc-card-stats strong { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -.035em; line-height: 1; color: var(--lcd-ink); font-variant-numeric: tabular-nums; }
+.leave-credits-dialog .lc-card-stats > div:last-child strong { font-size: 22px; color: var(--lcd-muted); }
+.leave-credits-dialog .lc-card-stats span,
+html[data-theme=dark] .leave-credits-dialog .lc-card-stats span { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--lcd-muted); }
+.leave-credits-dialog .lc-meter { height: 7px; border-radius: 999px; background: color-mix(in srgb, var(--c) 16%, transparent); overflow: hidden; }
+.leave-credits-dialog .lc-meter i { display: block; width: var(--left, 100%); height: 100%; border-radius: inherit; background: var(--c); transition: width .4s cubic-bezier(.2, .8, .2, 1); }
+/* Stepper */
+.leave-credits-dialog .lc-credit,
+html[data-theme=dark] .leave-credits-dialog .lc-credit { display: grid; gap: 6px; margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--lcd-muted); }
+.leave-credits-dialog .lc-stepper {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; height: 46px; overflow: hidden;
+  border: 1.5px solid var(--lcd-border); border-radius: 14px; background: var(--lcd-surface);
+}
+.leave-credits-dialog .lc-stepper:focus-within { border-color: color-mix(in srgb, var(--c) 70%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 16%, transparent); }
+.leave-credits-dialog .lc-stepper button {
+  display: grid; place-items: center; width: 40px; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: color-mix(in srgb, var(--c) 8%, transparent); color: var(--c); font-size: 20px; font-weight: 700; line-height: 1; box-shadow: none; cursor: pointer;
+}
+.leave-credits-dialog .lc-stepper button:hover { background: color-mix(in srgb, var(--c) 16%, transparent); }
+.leave-credits-dialog .lc-stepper input,
+html[data-theme=dark] .leave-credits-dialog .lc-stepper input {
+  width: 100%; height: 100%; margin: 0; padding: 0 6px; border: 0; border-radius: 0; outline: none; box-shadow: none; background: transparent;
+  text-align: center; font-size: 18px; font-weight: 800; letter-spacing: 0; text-transform: none; color: var(--lcd-ink); -moz-appearance: textfield;
+}
+.leave-credits-dialog .lc-stepper input::-webkit-outer-spin-button,
+.leave-credits-dialog .lc-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Footer */
+.leave-credits-dialog .leave-dialog-footer,
+html[data-theme=dark] .leave-credits-dialog .leave-dialog-footer {
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 0; padding: 16px 24px; border-top: 1px solid var(--lcd-border); background: var(--lcd-soft);
+}
+.leave-credits-dialog .lc-status { margin: 0 auto 0 0; font-size: 13px; font-weight: 650; color: var(--lcd-muted); }
+.leave-credits-dialog .lc-status[data-state=ok] { color: #059669; }
+.leave-credits-dialog .lc-status[data-state=error] { color: #c14d6c; }
+.leave-credits-dialog :is(.lc-cancel, .lc-save) { min-height: 44px; width: auto; padding: 0 20px; border-radius: 13px; font-size: 14px; font-weight: 750; cursor: pointer; }
+.leave-credits-dialog .lc-cancel { border: 1px solid var(--lcd-border); background: var(--lcd-surface); color: var(--lcd-text); box-shadow: none; }
+.leave-credits-dialog .lc-save { border: 0; background: linear-gradient(115deg, #1e40af, #0d9488); color: #fff; box-shadow: 0 10px 22px -12px #0d9488; }
+.leave-credits-dialog .lc-save:disabled { opacity: .45; cursor: default; box-shadow: none; filter: none; }
+@media (max-width: 640px) {
+  .leave-credits-dialog .lc-avatar.lc-avatar-lg { width: 48px; height: 48px; }
+  .leave-credits-dialog .leave-dialog-head h3 { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) { .leave-credits-dialog .lc-meter i, .leave-credits-dialog .lc-card { transition: none; } }
+
+/* Footer: status on the left, Cancel + Save in one row on the right */
+html body .leave-request-dialog.leave-credits-dialog > .leave-dialog-footer { display: flex !important; flex-direction: row !important; flex-wrap: nowrap; align-items: center; justify-content: flex-end; }
+html body .leave-request-dialog.leave-credits-dialog > .leave-dialog-footer > :is(.lc-cancel, .lc-save) { flex: none; width: auto !important; margin: 0; }
+html body .leave-request-dialog.leave-credits-dialog > .leave-dialog-footer > .lc-status { flex: 1 1 auto; margin: 0; text-align: left; }
+
+/* ===== Save changes: spinner while saving, then a green check; the saved cards flash; the status pops in ===== */
+.leave-credits-dialog .lc-save { position: relative; overflow: hidden; transition: background .3s ease, box-shadow .3s ease, transform .15s ease, opacity .2s ease; }
+.leave-credits-dialog .lc-save:active:not(:disabled) { transform: scale(.96); }
+.leave-credits-dialog .lc-save.is-saving,
+.leave-credits-dialog .lc-save.is-saved { color: transparent !important; opacity: 1 !important; }
+.leave-credits-dialog .lc-save.is-saving::after,
+.leave-credits-dialog .lc-save.is-saved::after { content: ''; position: absolute; left: 50%; top: 50%; }
+.leave-credits-dialog .lc-save.is-saving::after {
+  width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
+  border: 2.5px solid #ffffff55; border-top-color: #fff; animation: lcSpin .7s linear infinite;
+}
+.leave-credits-dialog .lc-save.is-saved { background: linear-gradient(115deg, #1fa77f, #13866a) !important; box-shadow: 0 10px 22px -12px #13866a; }
+.leave-credits-dialog .lc-save.is-saved::after {
+  width: 7px; height: 13px; margin: -9px 0 0 -4px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg) scale(0);
+  animation: lcCheck .35s cubic-bezier(.3, 1.5, .5, 1) .05s forwards;
+}
+.leave-credits-dialog .lc-save.is-failed { animation: lcShake .45s ease; }
+.leave-credits-dialog .lc-card.is-just-saved { animation: lcSavedFlash 1.2s ease; }
+.leave-credits-dialog .lc-status[data-state=ok],
+.leave-credits-dialog .lc-status[data-state=error] { animation: lcStatusIn .3s cubic-bezier(.2, .8, .2, 1); }
+.leave-credits-dialog .lc-status[data-state=ok]::before { content: '✓ '; font-weight: 800; }
+@keyframes lcSpin { to { transform: rotate(360deg); } }
+@keyframes lcCheck { to { transform: rotate(45deg) scale(1); } }
+@keyframes lcShake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@keyframes lcSavedFlash {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 45%, transparent); }
+  35% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 22%, transparent); border-color: var(--c); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes lcStatusIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .leave-credits-dialog .lc-save.is-saving::after { animation-duration: 1.6s; }
+  .leave-credits-dialog :is(.lc-save.is-failed, .lc-card.is-just-saved, .lc-status) { animation: none !important; }
+  .leave-credits-dialog .lc-save.is-saved::after { animation: none; transform: rotate(45deg); }
+}
+
+/* ===== Total requests: filter by month of leave + month headings ===== */
+.leave-month-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; }
+.leave-month-bar[hidden] { display: none; }
+.leave-month-label { display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #5b6b84; }
+.leave-month-label svg { width: 15px; height: 15px; color: #0d9488; }
+.leave-month-chip {
+  display: inline-flex; align-items: center; gap: 8px; width: auto; min-height: 36px; margin: 0; padding: 0 8px 0 14px; border: 1px solid #dde5f0; border-radius: 999px;
+  background: #fff; color: #3d4b63; font: inherit; font-size: 13px; font-weight: 700; box-shadow: none; cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .15s ease;
+}
+.leave-month-chip b { min-width: 22px; padding: 2px 7px; border-radius: 999px; background: #eef3f9; color: #3d4b63; font-size: 11.5px; text-align: center; box-sizing: border-box; }
+.leave-month-chip:hover { border-color: #5eead4; }
+.leave-month-chip:active { transform: scale(.96); }
+.leave-month-chip[aria-pressed="true"] { border-color: transparent; background: linear-gradient(115deg, #1e40af, #0d9488); color: #fff; box-shadow: 0 8px 18px -12px #0d9488; }
+.leave-month-chip[aria-pressed="true"] b { background: #ffffff33; color: #fff; }
+html[data-theme=dark] .leave-month-label { color: #8fa3c0; }
+html[data-theme=dark] .leave-month-label svg { color: #5eead4; }
+html[data-theme=dark] .leave-month-chip { background: #0f1d3a; border-color: #1c2e52; color: #c9d6ea; }
+html[data-theme=dark] .leave-month-chip b { background: #1a3358; color: #c9d6ea; }
+html[data-theme=dark] .leave-month-chip[aria-pressed="true"] { background: linear-gradient(115deg, #1d4ed8, #0f766e); color: #fff; }
+.leave-month-heading {
+  grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; margin: 6px 0 -2px; padding: 0 2px;
+  font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: #0f1e3d;
+}
+.leave-month-heading:first-child { margin-top: 0; }
+.leave-month-heading small { font-size: 12px; font-weight: 700; color: #5b6b84; }
+.leave-month-heading::after { content: ''; flex: 1; height: 1px; align-self: center; background: #dde5f0; }
+html[data-theme=dark] .leave-month-heading { color: #eef3ff; }
+html[data-theme=dark] .leave-month-heading small { color: #8fa3c0; }
+html[data-theme=dark] .leave-month-heading::after { background: #1c2e52; }
+@media (prefers-reduced-motion: reduce) { .leave-month-chip { transition: none; } .leave-month-chip:active { transform: none; } }
+
+/* ===== Month picker (Total requests) ===== */
+.leave-month-bar { position: relative; z-index: 5; }
+.lmp {
+  --lmp-ink: #0f1e3d; --lmp-text: #3d4b63; --lmp-muted: #5b6b84; --lmp-border: #dde5f0; --lmp-surface: #fff; --lmp-soft: #f4f7fb;
+  --lmp-accent: #0d9488; --lmp-grad: linear-gradient(115deg, #1e40af, #0d9488);
+  position: relative; display: flex; align-items: center; gap: 10px;
+}
+html[data-theme=dark] .lmp {
+  --lmp-ink: #eef3ff; --lmp-text: #c9d6ea; --lmp-muted: #8fa3c0; --lmp-border: #1c2e52; --lmp-surface: #0f1d3a; --lmp-soft: #13244a;
+  --lmp-accent: #5eead4; --lmp-grad: linear-gradient(115deg, #1d4ed8, #0f766e);
+}
+.lmp-trigger {
+  display: grid; grid-template-columns: 42px auto auto 14px; align-items: center; gap: 12px; width: auto; min-height: 58px; margin: 0;
+  padding: 8px 16px 8px 8px; border: 1px solid var(--lmp-border); border-radius: 18px; background: var(--lmp-surface); color: inherit;
+  font: inherit; text-align: left; box-shadow: 0 1px 2px #1018280a; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease;
+}
+.lmp-trigger:hover { border-color: color-mix(in srgb, var(--lmp-accent) 45%, var(--lmp-border)); }
+.lmp.is-open .lmp-trigger { border-color: color-mix(in srgb, var(--lmp-accent) 65%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lmp-accent) 16%, transparent); }
+.lmp-trigger-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--lmp-grad); color: #fff; box-shadow: 0 8px 16px -10px var(--lmp-accent); }
+.lmp-trigger-icon svg { width: 20px; height: 20px; }
+.lmp-trigger-text { display: grid; gap: 1px; }
+.lmp-trigger-text small { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--lmp-muted); }
+.lmp-trigger-text strong { font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: var(--lmp-ink); white-space: nowrap; }
+.lmp-trigger-count { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 750; white-space: nowrap; background: color-mix(in srgb, var(--lmp-accent) 14%, transparent); color: var(--lmp-accent); }
+.lmp-caret { width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid var(--lmp-muted); border-bottom: 2px solid var(--lmp-muted); transform: rotate(45deg); transition: transform .2s ease, margin-top .2s ease; }
+.lmp.is-open .lmp-caret { transform: rotate(-135deg); margin-top: 4px; }
+.lmp-clear {
+  width: auto; min-height: 36px; margin: 0; padding: 0 14px; border: 1px solid var(--lmp-border); border-radius: 999px;
+  background: var(--lmp-soft); color: var(--lmp-text); font: inherit; font-size: 12.5px; font-weight: 700; box-shadow: none; cursor: pointer;
+}
+.lmp-clear:hover { color: #c14d6c; border-color: color-mix(in srgb, #e11d48 40%, var(--lmp-border)); }
+
+/* Panel */
+.lmp-panel {
+  position: absolute; left: 0; top: calc(100% + 10px); width: 360px; padding: 16px; box-sizing: border-box;
+  border: 1px solid var(--lmp-border); border-radius: 22px; background: var(--lmp-surface); box-shadow: 0 30px 60px -28px #061226b3;
+}
+.lmp-panel[hidden] { display: none; }
+.lmp-year { display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px; align-items: center; gap: 8px; margin-bottom: 14px; text-align: center; }
+.lmp-year strong { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--lmp-ink); }
+.lmp-year small { font-size: 12px; font-weight: 600; color: var(--lmp-muted); }
+.lmp-nav {
+  display: grid; place-items: center; width: 38px; height: 38px; min-width: 0; margin: 0; padding: 0 0 2px; border: 1px solid var(--lmp-border);
+  border-radius: 12px; background: var(--lmp-soft); color: var(--lmp-ink); font-size: 20px; font-weight: 700; line-height: 1; box-shadow: none; cursor: pointer;
+}
+.lmp-nav:disabled { opacity: .35; cursor: default; }
+.lmp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lmp-month {
+  position: relative; display: grid; justify-items: center; gap: 4px; min-width: 0; margin: 0; padding: 10px 4px 9px; border: 1px solid var(--lmp-border);
+  border-radius: 14px; background: var(--lmp-soft); color: var(--lmp-text); font: inherit; box-shadow: none; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+.lmp-month span { font-size: 13.5px; font-weight: 750; }
+.lmp-month b { min-width: 20px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; background: color-mix(in srgb, var(--lmp-accent) 16%, transparent); color: var(--lmp-accent); box-sizing: border-box; }
+.lmp-month i { font-style: normal; font-size: 11px; color: var(--lmp-muted); opacity: .6; }
+.lmp-month:disabled { opacity: .45; cursor: default; background: transparent; }
+.lmp-month.has-leave:hover { border-color: color-mix(in srgb, var(--lmp-accent) 50%, var(--lmp-border)); background: color-mix(in srgb, var(--lmp-accent) 8%, var(--lmp-soft)); transform: translateY(-1px); }
+.lmp-month.is-now::after { content: ''; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: #d97706; }
+.lmp-month[aria-pressed="true"] { border-color: transparent; background: var(--lmp-grad); color: #fff; box-shadow: 0 10px 20px -12px var(--lmp-accent); }
+.lmp-month[aria-pressed="true"] b { background: #ffffff33; color: #fff; }
+.lmp-all {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; margin: 12px 0 0; border: 1px dashed var(--lmp-border);
+  border-radius: 13px; background: transparent; color: var(--lmp-text); font: inherit; font-size: 13px; font-weight: 700; box-shadow: none; cursor: pointer;
+}
+.lmp-all b { padding: 1px 8px; border-radius: 999px; font-size: 11.5px; background: var(--lmp-soft); }
+.lmp-all[aria-pressed="true"] { border-style: solid; border-color: color-mix(in srgb, var(--lmp-accent) 45%, var(--lmp-border)); color: var(--lmp-accent); }
+.lmp :is(button):focus:not(:focus-visible) { outline: none; }
+.lmp :is(button):focus-visible { outline: 2px solid var(--lmp-accent); outline-offset: 2px; }
+@media (max-width: 520px) {
+  .lmp-trigger { grid-template-columns: 38px minmax(0, 1fr) 14px; }
+  .lmp-trigger-count { display: none; }
+  .lmp-panel { width: min(340px, calc(100vw - 48px)); }
+}
+@media (prefers-reduced-motion: reduce) { .lmp-caret, .lmp-month, .lmp-trigger { transition: none; } .lmp-month.has-leave:hover { transform: none; } }
+
+/* Four tiles now (Total requests removed): one row of four on wider screens, two by two on narrower ones */
+@media (min-width: 701px) {
+  html body.admin-leaves-page .leave-summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 701px) and (max-width: 999px), (min-width: 1081px) and (max-width: 1180px) {
+  html body.admin-leaves-page .leave-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ===== Web: "Review & manage" refreshed — the title and the month control share one row (‹ month ▾ › and Clear on the
+   right), month headings with a count chip, and request cards that fill the width: avatar with a status dot, the name
+   over the leave type, the status pill, a calendar-dated line with a duration chip, the reason, and a footer with
+   "View request" on the left and Reject / Approve (with icons) on the right. ===== */
+@media (min-width: 701px) {
+  html body.admin-leaves-page {
+    --dk-ic-cal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='3'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E");
+    --dk-ic-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
+    --dk-ic-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+    --dk-ic-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+  }
+
+  /* ----- Section: title on the left, the month control on the right ----- */
+  html body.admin-leaves-page #leaveRequestsSection.leave-directory,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestsSection.leave-directory {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head bar" "list list"; align-items: end; align-content: start;
+    column-gap: 24px; row-gap: 22px; padding: 26px 28px 28px;
+  }
+  html body.admin-leaves-page #leaveRequestsSection > .leave-review-heading { grid-area: head; margin: 0; padding: 0; border: 0; min-width: 0; }
+  html body.admin-leaves-page #leaveRequestsSection > .leave-review-heading h3 { margin: 6px 0 4px; font-size: 24px; }
+  html body.admin-leaves-page #leaveRequestsSection > #leaveMonthBar { grid-area: bar; margin: 0; }
+  html body.admin-leaves-page #leaveRequestsSection > #leaveRequestList { grid-area: list; }
+
+  /* ----- Month control: ‹ [📅 Month of leave · February 2026 · count ▾] › and Clear ----- */
+  html body.admin-leaves-page #leaveMonthBar .lmp { display: flex; align-items: center; gap: 8px; }
+  html body.admin-leaves-page #leaveMonthBar .lmp-steps { display: contents; }
+  html body.admin-leaves-page #leaveMonthBar .lmp-step[data-month-step="-1"] { order: 0; }
+  html body.admin-leaves-page #leaveMonthBar .lmp-trigger { order: 1; }
+  html body.admin-leaves-page #leaveMonthBar .lmp-step[data-month-step="1"] { order: 2; }
+  html body.admin-leaves-page #leaveMonthBar .lmp-clear { order: 3; }
+  html body.admin-leaves-page #leaveMonthBar .lmp-step,
+  html body.admin-leaves-page #leaveMonthBar .lmp-step:is(:hover, :focus, :active) {
+    display: grid; place-items: center; width: 44px; height: 44px; min-width: 0; margin: 0; padding: 0 0 2px; border: 1px solid var(--lmp-border); border-radius: 14px;
+    background: var(--lmp-surface); color: var(--lmp-ink); font: inherit; font-size: 17px; font-weight: 700; line-height: 1; box-shadow: 0 1px 2px #1018280a;
+    transform: none; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+  }
+  html body.admin-leaves-page #leaveMonthBar .lmp-step:hover { border-color: color-mix(in srgb, var(--lmp-accent) 45%, var(--lmp-border)); background: color-mix(in srgb, var(--lmp-accent) 7%, var(--lmp-surface)); }
+  html body.admin-leaves-page #leaveMonthBar .lmp-step:active { transform: scale(.94); }
+  html body.admin-leaves-page #leaveMonthBar .lmp-trigger { min-height: 52px; padding: 6px 14px 6px 6px; border-radius: 16px; grid-template-columns: 40px auto auto 14px; gap: 12px; }
+  html body.admin-leaves-page #leaveMonthBar .lmp-trigger-icon { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #1e40af 0%, #0d9488 60%, #2dd4bf 100%); box-shadow: 0 8px 16px -10px #0d9488; }
+  html body.admin-leaves-page #leaveMonthBar .lmp-trigger-text strong { font-size: 15.5px; }
+  html body.admin-leaves-page #leaveMonthBar .lmp-clear { min-height: 44px; border-radius: 14px; }
+  html body.admin-leaves-page #leaveMonthBar .lmp-panel { left: auto; right: 0; }
+
+  /* ----- Month headings ----- */
+  html body.admin-leaves-page #leaveRequestList .leave-month-heading {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 14px 2px 2px; font-size: 16px; font-weight: 800; letter-spacing: -.01em;
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-month-heading:first-child { margin-top: 0; }
+  html body.admin-leaves-page #leaveRequestList .leave-month-heading small,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-month-heading small {
+    padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, #0d9488 12%, transparent); color: #0f766e; font-size: 12px; font-weight: 750;
+  }
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-month-heading small { background: #ffffff12; color: #99f6e4; }
+
+  /* ----- Request cards ----- */
+  html body.admin-leaves-page #leaveRequestList.leave-request-list { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-card.leave-request-row,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-card.leave-request-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto; grid-template-areas: "av name pill" "av type pill" "dates dates dates" "reason reason reason" "foot foot foot";
+    align-items: center; column-gap: 14px; row-gap: 0; padding: 18px 18px 16px 22px; border: 0; border-radius: 22px; cursor: pointer;
+    background: linear-gradient(150deg, color-mix(in srgb, var(--t) 12%, var(--al-surface)) 0%, color-mix(in srgb, var(--t) 3%, var(--al-surface)) 60%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 26%, var(--al-border)), 0 1px 2px #1018280a;
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-review-card.leave-request-row:hover,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-card.leave-request-row:hover {
+    transform: translateY(-2px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 55%, var(--al-border)), 0 18px 34px -24px var(--t);
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-review-card.leave-request-row::before { width: 4px; background: linear-gradient(180deg, var(--t), color-mix(in srgb, var(--t) 50%, #fff)); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-employee,
+  html body.admin-leaves-page #leaveRequestList .leave-review-top { display: contents; }
+  /* avatar with a status dot */
+  html body.admin-leaves-page #leaveRequestList .leave-review-employee-avatar,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-employee-avatar {
+    grid-area: av; position: relative; display: grid; place-items: center; width: 48px; height: 48px; overflow: visible; border-radius: 50%;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--t) 26%, var(--al-surface)), color-mix(in srgb, var(--t) 10%, var(--al-surface)));
+    color: color-mix(in srgb, var(--t) 85%, var(--al-ink)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--t) 40%, transparent); font-size: 14px; font-weight: 800;
+  }
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-employee-avatar { color: var(--t); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-employee-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--t) 40%, transparent); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-employee-avatar::after {
+    content: ""; position: absolute; right: -1px; bottom: -1px; width: 14px; height: 14px; border-radius: 50%; background: var(--t); box-shadow: 0 0 0 3px var(--al-surface);
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-review-employee-name { grid-area: name; align-self: end; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: var(--al-ink); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-top strong { grid-area: type; align-self: start; margin-top: 2px; font-size: 13.5px; font-weight: 650; letter-spacing: 0; color: var(--al-muted); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-top .pa-status-pill,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-top .pa-status-pill { grid-area: pill; align-self: start; justify-self: end; white-space: nowrap; color: color-mix(in srgb, var(--t) 80%, var(--al-ink)); }
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-top .pa-status-pill { color: var(--t); }
+  /* dates */
+  html body.admin-leaves-page #leaveRequestList .leave-review-dates,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-dates { grid-area: dates; margin: 16px 0 0; gap: 8px; font-size: 14px; font-weight: 750; color: var(--al-ink); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-dates::before {
+    content: ""; flex: none; width: 16px; height: 16px; background: color-mix(in srgb, var(--t) 80%, var(--al-muted));
+    -webkit-mask: var(--dk-ic-cal) center / contain no-repeat; mask: var(--dk-ic-cal) center / contain no-repeat;
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-review-dates span { color: color-mix(in srgb, var(--t) 80%, var(--al-ink)); font-weight: 750; }
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-dates span { color: var(--t); }
+  /* reason */
+  html body.admin-leaves-page #leaveRequestList .leave-review-reason,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-reason {
+    grid-area: reason; margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--t) 6%, var(--al-soft));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 12%, var(--al-border));
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-review-reason p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* footer: View request on the left, the decisions on the right */
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer { grid-area: foot; margin: 14px 0 0; padding: 0; }
+  html body.admin-leaves-page #leaveRequestList .leave-view-request,
+  html body.admin-leaves-page #leaveRequestList .leave-view-request:is(:hover, :focus) {
+    display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 999px;
+    background: color-mix(in srgb, var(--t) 12%, transparent); color: color-mix(in srgb, var(--t) 80%, var(--al-ink)); font-size: 13px; font-weight: 750; transform: none;
+  }
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-view-request { color: var(--t); }
+  html body.admin-leaves-page #leaveRequestList .leave-view-request:hover { background: color-mix(in srgb, var(--t) 20%, transparent); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions { margin-left: auto; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 15px; border-radius: 13px; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button::before {
+    content: ""; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--dk-ic-x) center / contain no-repeat; mask: var(--dk-ic-x) center / contain no-repeat;
+  }
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button[data-leave-decision="Approved"]::before { -webkit-mask-image: var(--dk-ic-check); mask-image: var(--dk-ic-check); }
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button[data-leave-decision="Approved"],
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button[data-leave-decision="Approved"] { box-shadow: 0 10px 20px -12px #13866a; }
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button[data-leave-decision="Approved"] { background: linear-gradient(115deg, #2aa383, #1d7f66); box-shadow: none; }
+  /* empty month */
+  html body.admin-leaves-page #leaveRequestList .leave-directory-empty { grid-column: 1 / -1; min-height: 170px; border-radius: 20px; }
+}
+/* Narrower web windows: the month control drops under the title */
+@media (min-width: 701px) and (max-width: 1100px) {
+  html body.admin-leaves-page #leaveRequestsSection.leave-directory,
+  html[data-theme=dark] body.admin-leaves-page #leaveRequestsSection.leave-directory { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "bar" "list"; row-gap: 18px; }
+  html body.admin-leaves-page #leaveMonthBar .lmp-panel { left: 0; right: auto; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.admin-leaves-page #leaveMonthBar .lmp-step { transition: none; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-card.leave-request-row:hover { transform: none; }
+}
+
+/* Web: pending cards show just the two decisions, side by side across the card (the card itself opens the request) */
+@media (min-width: 701px) {
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer:has(.pa-leave-actions) .leave-view-request { display: none; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 auto; gap: 10px; width: 100%; margin: 0; }
+  html body.admin-leaves-page #leaveRequestList .leave-review-footer .pa-leave-actions button { justify-content: center; width: 100%; min-height: 42px; }
+}
+
+/* Web: browsed by month only — every month in the grid can be clicked (months without requests too), with the same hover */
+@media (min-width: 701px) {
+  html body.admin-leaves-page #leaveMonthBar .lmp-month:not(:disabled) { cursor: pointer; }
+  html body.admin-leaves-page #leaveMonthBar .lmp-month:not([aria-pressed="true"]):hover {
+    border-color: color-mix(in srgb, var(--lmp-accent) 50%, var(--lmp-border)); background: color-mix(in srgb, var(--lmp-accent) 8%, var(--lmp-soft)); transform: translateY(-1px);
+  }
+  html body.admin-leaves-page #leaveMonthBar .lmp-month[aria-pressed="true"] i { color: #fff; opacity: .8; }
+  html body.admin-leaves-page #leaveMonthBar .lmp-nav:not(:disabled):hover { border-color: color-mix(in srgb, var(--lmp-accent) 45%, var(--lmp-border)); }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.admin-leaves-page #leaveMonthBar .lmp-month:hover { transform: none; }
+}
+
+/* ===== No title over the requests (2026-12-10, owner, a picture of "Leave requests": "removed this"; chose "Yes, remove
+   it"): as Incident Reports' (2026-10-30), the box opens with the month switch on the right and the requests under it;
+   the number cards above already say what is shown. Phones never showed it. ===== */
+@media (min-width: 701px) {
+  html:root body.admin-leaves-page #leaveRequestsSection.leave-directory:not(#_) > .leave-review-heading { display: none; }
+}
+
+/* ===== Pending review: no month switch (2026-12-10, owner: "can you removed the calendar in the pending review so all
+   the submitted will be there any date of it?"; chose "Leave + Overtime"): admin-leaves.js hides it on that list, which
+   shows every waiting request, as Incident Reports'. Hidden over the phones' month card look too. ===== */
+html body.admin-leaves-page #leaveMonthBar[hidden] { display: none !important; }

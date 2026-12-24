@@ -1,0 +1,720 @@
+/* ===== Phones: the "Add Employee" wizard shown inside the admin's bottom sheet (employee-registration.html?embed=1).
+   Compact header, 4-dot progress stepper, section headers with an icon tile, two-column fields (long ones full width),
+   soft 46px inputs (16px text so iOS doesn't zoom), pill gender choice, compact document cards, sticky footer.
+   Scoped to html.registration-embedded, so the standalone registration page is unchanged. ===== */
+@media (max-width: 700px) {
+  html.registration-embedded {
+    --rg-ink: #172033; --rg-text: #3d4b63; --rg-muted: #5a6981; --rg-line: #e3e8f2; --rg-surface: #fff; --rg-soft: #f5f7fc;
+    --rg-brand: #5b5fe0; --rg-grad: linear-gradient(120deg, #5b5fe0, #8b5cf6);
+  }
+  html.registration-embedded[data-theme=dark] {
+    --rg-ink: #eef3ff; --rg-text: #c9d6ea; --rg-muted: #9fb0c8; --rg-line: #2c3a50; --rg-surface: #172131; --rg-soft: #1d2a3d;
+    --rg-brand: #a9aefc; --rg-grad: linear-gradient(120deg, #4d52c4, #7650d6);
+  }
+  html.registration-embedded body.registration-redesign,
+  html.registration-embedded body.registration-redesign :is(.main-content, .dashboard.page-shell, .registration-workspace, .accordion-item, .accordion-header) {
+    background: var(--rg-surface); border-color: var(--rg-line);
+  }
+
+  /* Header: title + one short line, room on the right for the sheet's close button */
+  html.registration-embedded body.registration-redesign .reg-header {
+    width: 100%; margin: 0; padding: 22px 60px 12px 16px; border: 0; background: var(--rg-surface); box-shadow: none;
+  }
+  html.registration-embedded body.registration-redesign .reg-header-left { gap: 0; }
+  html.registration-embedded body.registration-redesign .reg-header-icon { display: none; }
+  html.registration-embedded body.registration-redesign .reg-header h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: var(--rg-ink); }
+  html.registration-embedded body.registration-redesign .reg-header p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--rg-muted); }
+  html.registration-embedded body.registration-redesign .reg-header .reg-stepper { display: none; }
+
+  /* Stepper: four dots on a track, label under each */
+  html.registration-embedded body.registration-redesign .registration-steps {
+    position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 4px 12px 14px;
+    border: 0; border-bottom: 1px solid var(--rg-line); border-radius: 0; background: var(--rg-surface);
+  }
+  html.registration-embedded body.registration-redesign .registration-steps::before {
+    content: ""; position: absolute; top: 18px; left: 12.5%; right: 12.5%; height: 2px; border-radius: 2px; background: var(--rg-line);
+  }
+  html.registration-embedded body.registration-redesign .registration-steps button {
+    position: relative; display: grid; justify-items: center; gap: 5px; width: 100%; min-height: 0; margin: 0; padding: 0;
+    border: 0; border-radius: 0; background: none; box-shadow: none; text-align: center; color: var(--rg-muted); cursor: pointer;
+  }
+  html.registration-embedded body.registration-redesign .registration-steps button > span:first-child {
+    width: 30px; height: 30px; border: 2px solid var(--rg-surface); border-radius: 50%; background: var(--rg-soft); box-shadow: 0 0 0 1px var(--rg-line);
+    color: var(--rg-muted); font-size: 12.5px; font-weight: 800;
+  }
+  html.registration-embedded body.registration-redesign .registration-steps button[aria-current="step"] { background: none; }
+  html.registration-embedded body.registration-redesign .registration-steps button[aria-current="step"] > span:first-child { background: var(--rg-grad); box-shadow: 0 0 0 4px color-mix(in srgb, var(--rg-brand) 20%, transparent); color: #fff; }
+  html.registration-embedded body.registration-redesign .registration-steps .registration-step-copy { display: block; width: 100%; height: auto; border: 0; background: none; color: inherit; }
+  html.registration-embedded body.registration-redesign .registration-steps button { min-width: 0; }
+  html.registration-embedded body.registration-redesign .registration-steps .registration-step-copy { display: block; justify-self: stretch; min-width: 0; max-width: 100%; text-align: center; }
+  html.registration-embedded body.registration-redesign .registration-steps button > span:first-child { justify-self: center; }
+  html.registration-embedded body.registration-redesign .registration-steps button:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+  html.registration-embedded body.registration-redesign .registration-steps button:focus-visible { outline: 2px solid var(--rg-brand); outline-offset: 3px; border-radius: 10px; }
+  /* The fields already show what's missing, so the red "complete the highlighted fields" box isn't needed on phones
+     (other messages, e.g. a server error when creating the employee, still show) */
+  html.registration-embedded body.registration-redesign:has(.form-field :is(input, select, textarea).invalid) #alertBanner { display: none !important; }
+  html.registration-embedded body.registration-redesign .registration-steps .registration-step-copy strong { display: block; width: 100%; max-width: none; margin: 0 auto; text-align: center; white-space: normal; font-size: 10.5px; font-weight: 700; line-height: 1.2; color: var(--rg-muted); }
+  html.registration-embedded body.registration-redesign .registration-steps button[aria-current="step"] .registration-step-copy strong { color: var(--rg-ink); }
+  html.registration-embedded body.registration-redesign .registration-step-copy small { display: none; }
+
+  /* Sections */
+  html.registration-embedded body.registration-redesign .registration-workspace { width: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+  html.registration-embedded body.registration-redesign #registrationAccordion { padding: 0; }
+  html.registration-embedded body.registration-redesign .accordion-item { margin: 0; padding: 16px 16px 4px; border: 0; border-radius: 0; box-shadow: none; }
+  html.registration-embedded body.registration-redesign .accordion-header { margin: 0 0 14px; padding: 0; border: 0; }
+  html.registration-embedded body.registration-redesign .accordion-title { display: flex; align-items: center; gap: 12px; }
+  html.registration-embedded body.registration-redesign .accordion-title .section-icon {
+    display: grid; place-items: center; flex: none; width: 38px; height: 38px; margin: 0; border-radius: 12px;
+    background: color-mix(in srgb, var(--rg-brand) 14%, transparent); color: var(--rg-brand); font-size: 17px;
+  }
+  html.registration-embedded body.registration-redesign .accordion-title strong { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.01em; color: var(--rg-ink); }
+  html.registration-embedded body.registration-redesign .accordion-title > div span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--rg-muted); }
+  html.registration-embedded body.registration-redesign .accordion-panel { padding: 0; border: 0; }
+  html.registration-embedded body.registration-redesign .wizard-group-title {
+    margin: 10px 0 10px; padding: 14px 0 0; border-top: 1px solid var(--rg-line); font-size: 14px; font-weight: 800; color: var(--rg-ink);
+  }
+
+  /* Fields: two columns, long ones full width */
+  html.registration-embedded body.registration-redesign :is(.four-column, .two-column) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 12px 10px; margin: 0 0 12px; }
+  html.registration-embedded body.registration-redesign .form-field { display: grid; gap: 6px; min-width: 0; margin: 0; }
+  html.registration-embedded body.registration-redesign .form-field:is(.radio-group, :has(textarea), :has(input[type="email"]), :has(#mobileNumber), :has(#civilStatus), :has(#emergencyContactName), :has(#emergencyRelationship)) { grid-column: 1 / -1; }
+  html.registration-embedded body.registration-redesign .form-field > span { font-size: 12.5px; font-weight: 650; color: var(--rg-text); }
+  html.registration-embedded body.registration-redesign .form-field > span .required-mark { color: #d4506e; }
+  html.registration-embedded body.registration-redesign .form-field :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea) {
+    width: 100%; min-width: 0; min-height: 46px; height: 46px; margin: 0; box-sizing: border-box; padding: 0 12px;
+    border: 1px solid var(--rg-line); border-radius: 12px; background: var(--rg-soft); color: var(--rg-ink);
+    font: inherit; font-size: 16px !important; font-weight: 600; box-shadow: none;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+  }
+  html.registration-embedded body.registration-redesign .form-field textarea { height: auto; min-height: 84px; padding: 11px 12px; line-height: 1.4; resize: vertical; }
+  html.registration-embedded body.registration-redesign section[data-section="personal"] .form-field .field-icon-wrap :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea) { padding-left: 38px; }
+  html.registration-embedded body.registration-redesign .form-field .field-icon-wrap > i { left: 13px; color: var(--rg-muted); }
+  html.registration-embedded body.registration-redesign .form-field input[readonly] { background: color-mix(in srgb, var(--rg-soft) 60%, var(--rg-surface)); color: var(--rg-muted); }
+  html.registration-embedded body.registration-redesign .form-field :is(input, select, textarea)::placeholder { color: var(--rg-muted); opacity: .75; font-weight: 500; font-size: 14px; }
+  html.registration-embedded body.registration-redesign .form-field :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea):focus {
+    outline: none; border-color: color-mix(in srgb, var(--rg-brand) 60%, var(--rg-line)); background: var(--rg-surface);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--rg-brand) 16%, transparent);
+  }
+  html.registration-embedded body.registration-redesign .field-help, html.registration-embedded body.registration-redesign .field-error { font-size: 12px; }
+
+  /* Gender: two pills */
+  html.registration-embedded body.registration-redesign .radio-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  html.registration-embedded body.registration-redesign .radio-row label {
+    display: flex; align-items: center; gap: 10px; height: 46px; margin: 0; padding: 0 14px; border: 1px solid var(--rg-line); border-radius: 12px;
+    background: var(--rg-soft); color: var(--rg-text); font-size: 15px; font-weight: 650; cursor: pointer;
+  }
+  html.registration-embedded body.registration-redesign .radio-row label:has(input:checked) {
+    border-color: color-mix(in srgb, var(--rg-brand) 55%, var(--rg-line)); background: color-mix(in srgb, var(--rg-brand) 10%, var(--rg-surface)); color: var(--rg-ink);
+  }
+  html.registration-embedded body.registration-redesign .radio-row input { accent-color: var(--rg-brand); width: 18px; height: 18px; margin: 0; }
+
+  /* Documents */
+  html.registration-embedded body.registration-redesign .document-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  html.registration-embedded body.registration-redesign .document-card { display: grid; gap: 10px; margin: 0; padding: 12px; border: 1px solid var(--rg-line); border-radius: 16px; background: var(--rg-soft); box-shadow: none; }
+  html.registration-embedded body.registration-redesign .document-card-title p { margin: 0; font-size: 14px; font-weight: 700; color: var(--rg-ink); }
+  html.registration-embedded body.registration-redesign .document-card-title span { font-size: 12px; color: var(--rg-muted); }
+  html.registration-embedded body.registration-redesign .upload-zone {
+    width: 100%; box-sizing: border-box; justify-self: stretch;
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 12px;
+    border: 1px dashed color-mix(in srgb, var(--rg-brand) 45%, var(--rg-line)); border-radius: 12px; background: var(--rg-surface);
+    color: var(--rg-brand); font-size: 13.5px; font-weight: 700;
+  }
+
+  /* Review */
+  html.registration-embedded body.registration-redesign #registrationReview { padding: 16px 16px 4px; }
+  html.registration-embedded body.registration-redesign #registrationReview > section { margin: 0 0 12px; padding: 14px; border: 1px solid var(--rg-line); border-radius: 16px; background: var(--rg-soft); }
+  html.registration-embedded body.registration-redesign #registrationReview h3 { margin: 0 0 10px; font-size: 15px; font-weight: 800; color: var(--rg-ink); }
+  html.registration-embedded body.registration-redesign #registrationReview dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+  html.registration-embedded body.registration-redesign #registrationReview dt { font-size: 11.5px; color: var(--rg-muted); }
+  html.registration-embedded body.registration-redesign #registrationReview dd { margin: 2px 0 0; font-size: 13.5px; font-weight: 650; color: var(--rg-ink); }
+  html.registration-embedded body.registration-redesign #registrationReview > p { margin: 0 0 6px; font-size: 13px; color: var(--rg-text); }
+  html.registration-embedded body.registration-redesign .wizard-edit { height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+  /* Sticky footer: step count, then Cancel · Back · Continue (Continue takes the room) */
+  html.registration-embedded, html.registration-embedded body.registration-redesign { background: var(--rg-surface); }
+  html.registration-embedded body.registration-redesign #registrationAccordion { padding-bottom: 128px; }
+  html.registration-embedded body.registration-redesign .wizard-footer {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: auto; max-width: none; margin: 0;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 24px -18px #0b142866;
+    border-top: 1px solid var(--rg-line); background: var(--rg-surface);
+  }
+  html.registration-embedded body.registration-redesign .wizard-footer > span { font-size: 11.5px; color: var(--rg-muted); }
+  html.registration-embedded body.registration-redesign .wizard-footer > div { display: flex; gap: 8px; width: 100%; flex-wrap: nowrap; }
+  html.registration-embedded body.registration-redesign .wizard-footer :is(.btn, a.btn) {
+    display: inline-flex; align-items: center; justify-content: center; height: 46px; min-height: 46px; margin: 0; padding: 0 14px;
+    border-radius: 13px; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: none; text-decoration: none;
+  }
+  html.registration-embedded body.registration-redesign .wizard-footer .btn-secondary { flex: none; border: 1px solid var(--rg-line); background: var(--rg-soft); color: var(--rg-text); }
+  html.registration-embedded body.registration-redesign .wizard-footer #wizardNext { flex: 1 1 auto; min-width: 0; border: 0; background: var(--rg-grad); color: #fff; }
+  html.registration-embedded body.registration-redesign #alertBanner { margin: 12px 16px 0 !important; border-radius: 12px !important; font-size: 13px; }
+  /* Selects keep their text on one line */
+  html.registration-embedded body.registration-redesign .form-field select { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 30px; }
+  /* Birth date (2/3) + a small read-only Age box (1/3) */
+  html.registration-embedded body.registration-redesign .form-grid:has(#age) { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+  html.registration-embedded body.registration-redesign .form-grid:has(#age) > .form-field { grid-column: 1 / -1; }
+  html.registration-embedded body.registration-redesign .form-grid:has(#age) > .form-field:has(#birthDate) { grid-column: span 2; }
+  html.registration-embedded body.registration-redesign .form-grid:has(#age) > .form-field:has(#age) { grid-column: span 1; }
+  html.registration-embedded body.registration-redesign .form-field:has(#age) > span { font-size: 0; }
+  html.registration-embedded body.registration-redesign .form-field:has(#age) > span::before { content: "Age"; font-size: 12.5px; }
+  html.registration-embedded body.registration-redesign .form-field:has(#age) > span::after { content: " · auto"; font-size: 11.5px; font-weight: 500; color: var(--rg-muted); }
+  html.registration-embedded body.registration-redesign section[data-section="personal"] .form-field .field-icon-wrap #age { padding-left: 12px; text-align: center; }
+  html.registration-embedded body.registration-redesign .form-field:has(#age) .field-icon-wrap > i { display: none; }
+  html.registration-embedded body.registration-redesign .form-field .field-icon-wrap #age::placeholder { color: transparent !important; -webkit-text-fill-color: transparent; }
+}
+@media (max-width: 350px) {
+  html.registration-embedded body.registration-redesign :is(.four-column, .two-column) { grid-template-columns: 1fr; }
+  html.registration-embedded body.registration-redesign .wizard-footer :is(.btn, a.btn) { padding: 0 11px; font-size: 13px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html.registration-embedded body.registration-redesign .form-field :is(input, select, textarea) { transition: none; }
+}
+
+/* Phones: the sheet closes by pulling it down, so no Cancel button (and the title can use the full width) */
+@media (max-width: 700px) {
+  html.registration-embedded body.registration-redesign .wizard-footer a.btn-secondary { display: none !important; }
+  html.registration-embedded body.registration-redesign .reg-header { padding-right: 16px; }
+}
+
+/* ===== Phones: "Add Employee" refreshed — the same look as the Edit employee sheet: a soft gradient wash behind the title
+   and a stepper whose line fills as you go (finished steps get a check), each section as a colour-coded card with a solid
+   icon tile, soft 48px inputs that light up in the section colour (errors in pink), documents as compact rows with an
+   Upload button, the Review step as summary cards, and a slim footer. Only in the admin's sheet (html.registration-embedded). ===== */
+@media (max-width: 700px) {
+  html.registration-embedded {
+    --rg-teal: #0f9f86; --rg-amber: #d99022; --rg-violet: #7c5ce6; --rg-pink: #e0456b; --rg-green: #16a37f; --rg-glyph: #fff;
+    --rg-ic-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3C/svg%3E");
+    --rg-ic-file-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3Cpath d='m9 15 2 2 4-4'/%3E%3C/svg%3E");
+    --rg-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8aa3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --rg-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
+  }
+  html.registration-embedded[data-theme=dark] {
+    --rg-teal: #5fd4bb; --rg-amber: #f0c16c; --rg-violet: #b9a8f7; --rg-pink: #f58ea6; --rg-green: #5fd1a5; --rg-glyph: #111a2a;
+    --rg-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111a2a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
+  }
+
+  /* ----- Page: a gradient wash behind the title and the stepper; the wrappers stay see-through ----- */
+  html.registration-embedded body.registration-redesign {
+    background:
+      radial-gradient(120% 150px at 100% 0, #e8e4ff 0, transparent 70%),
+      linear-gradient(180deg, transparent 0, var(--rg-surface) 200px),
+      linear-gradient(135deg, #eef2ff 0%, #f6efff 55%, #fff0f6 100%) top / 100% 200px no-repeat,
+      var(--rg-surface);
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign {
+    background:
+      radial-gradient(120% 150px at 100% 0, #3a3066 0, transparent 70%),
+      linear-gradient(180deg, transparent 0, var(--rg-surface) 200px),
+      linear-gradient(135deg, #1f2a4d 0%, #2a2350 55%, #34233f 100%) top / 100% 200px no-repeat,
+      var(--rg-surface);
+  }
+  html.registration-embedded body.registration-redesign :is(.main-content, .dashboard.page-shell, .registration-workspace, .reg-header, .registration-steps, #registrationAccordion),
+  html.registration-embedded[data-theme=dark] body.registration-redesign :is(.main-content, .dashboard.page-shell, .registration-workspace, .reg-header, .registration-steps, #registrationAccordion) { background: transparent; }
+
+  /* ----- Title: just "Add Employee" ----- */
+  html.registration-embedded body.registration-redesign .reg-header { padding: 26px 18px 14px; }
+  html.registration-embedded body.registration-redesign .reg-header h1 { font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+  html.registration-embedded body.registration-redesign .reg-header p { display: none; }
+
+  /* ----- Stepper: a track that fills with the brand gradient; finished steps get a check ----- */
+  html.registration-embedded body.registration-redesign .registration-steps { padding: 4px 12px 16px; border-bottom: 1px solid var(--rg-line); }
+  html.registration-embedded body.registration-redesign .registration-steps::before { top: 19px; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--rg-muted) 22%, transparent); }
+  html.registration-embedded body.registration-redesign .registration-steps::after {
+    content: ""; position: absolute; top: 19px; left: 12.5%; width: 0; height: 4px; border-radius: 4px;
+    background: linear-gradient(90deg, #4f6bff, #8a5cf6 60%, #d9559d); transition: width .35s cubic-bezier(.2, .8, .2, 1);
+  }
+  html.registration-embedded body.registration-redesign .registration-steps:has([data-wizard-step="documents"][aria-current="step"])::after { width: 25%; }
+  html.registration-embedded body.registration-redesign .registration-steps:has([data-wizard-step="account"][aria-current="step"])::after { width: 50%; }
+  html.registration-embedded body.registration-redesign .registration-steps:has([data-wizard-step="review"][aria-current="step"])::after { width: 75%; }
+  html.registration-embedded body.registration-redesign .registration-steps button > span:first-child,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .registration-steps button > span:first-child {
+    position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%;
+    background: var(--rg-surface); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rg-muted) 35%, transparent); color: var(--rg-muted); font-size: 13px; font-weight: 800;
+    transition: background .25s ease, box-shadow .25s ease, color .25s ease;
+  }
+  html.registration-embedded body.registration-redesign .registration-steps button[aria-current="step"] > span:first-child,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .registration-steps button[aria-current="step"] > span:first-child {
+    background: linear-gradient(135deg, #4f6bff 0%, #8a5cf6 60%, #d9559d 100%); color: #fff;
+    box-shadow: 0 0 0 4px color-mix(in srgb, #8a5cf6 22%, transparent), 0 8px 16px -6px #7b5cf2b0;
+  }
+  /* finished steps: a check in a brand disc */
+  html.registration-embedded body.registration-redesign .registration-steps button:has(~ button[aria-current="step"]) > span:first-child,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .registration-steps button:has(~ button[aria-current="step"]) > span:first-child {
+    background: var(--rg-check) center / 16px no-repeat, linear-gradient(135deg, #4f6bff, #8a5cf6); color: transparent; box-shadow: none;
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign .registration-steps button:has(~ button[aria-current="step"]) > span:first-child {
+    background: var(--rg-check) center / 16px no-repeat, linear-gradient(135deg, #a9aefc, #c3b0ff);
+  }
+  html.registration-embedded body.registration-redesign .registration-steps .registration-step-copy strong { font-size: 11px; font-weight: 750; color: var(--rg-muted); }
+  html.registration-embedded body.registration-redesign .registration-steps button:has(~ button[aria-current="step"]) .registration-step-copy strong { color: var(--rg-text); }
+  html.registration-embedded body.registration-redesign .registration-steps button[aria-current="step"] .registration-step-copy strong { font-weight: 800; color: var(--rg-ink); }
+
+  /* ----- Sections as colour-coded cards ----- */
+  html.registration-embedded body.registration-redesign #registrationAccordion { padding: 14px 16px 128px; }
+  html.registration-embedded body.registration-redesign .accordion-item,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .accordion-item {
+    --tone: var(--rg-brand);
+    margin: 0 0 12px; padding: 0; overflow: hidden; border: 0; border-radius: 22px; background: var(--rg-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, var(--rg-line)), 0 14px 26px -24px var(--tone);
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign .accordion-item { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, var(--rg-line)); }
+  html.registration-embedded body.registration-redesign .accordion-item[data-section="benefits"] { --tone: var(--rg-amber); }
+  html.registration-embedded body.registration-redesign .accordion-item[data-section="documents"] { --tone: var(--rg-violet); }
+  html.registration-embedded body.registration-redesign .accordion-item[data-section="account"] { --tone: var(--rg-teal); }
+  html.registration-embedded body.registration-redesign .accordion-header,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .accordion-header {
+    margin: 0; padding: 13px 16px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--tone) 18%, var(--rg-line));
+    background: linear-gradient(115deg, color-mix(in srgb, var(--tone) 16%, var(--rg-surface)) 0%, color-mix(in srgb, var(--tone) 4%, var(--rg-surface)) 75%);
+  }
+  html.registration-embedded body.registration-redesign .accordion-title { gap: 12px; }
+  html.registration-embedded body.registration-redesign .accordion-title .section-icon,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .accordion-title .section-icon {
+    width: 36px; height: 36px; border-radius: 12px; font-size: 17px; color: var(--rg-glyph);
+    background: linear-gradient(145deg, var(--tone), color-mix(in srgb, var(--tone) 68%, #fff)); box-shadow: 0 6px 14px -6px var(--tone);
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign .accordion-title .section-icon { background: linear-gradient(145deg, var(--tone), color-mix(in srgb, var(--tone) 78%, #000)); box-shadow: none; }
+  html.registration-embedded body.registration-redesign .accordion-title strong { font-size: 15.5px; font-weight: 800; }
+  html.registration-embedded body.registration-redesign .accordion-title > div span { display: none; }
+  html.registration-embedded body.registration-redesign .accordion-panel { padding: 14px 16px 16px; }
+  html.registration-embedded body.registration-redesign .accordion-panel > .form-grid:last-child,
+  html.registration-embedded body.registration-redesign .accordion-panel > :last-child { margin-bottom: 0; }
+  /* "Contact details" / "Emergency contact": a small coloured label with a hairline */
+  html.registration-embedded body.registration-redesign .wizard-group-title {
+    display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; padding: 0; border: 0;
+    font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--tone) 85%, var(--rg-ink));
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign .wizard-group-title { color: var(--tone); }
+  html.registration-embedded body.registration-redesign .wizard-group-title::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--tone) 22%, var(--rg-line)); }
+
+  /* ----- Fields ----- */
+  html.registration-embedded body.registration-redesign :is(.four-column, .two-column) { gap: 14px 10px; }
+  html.registration-embedded body.registration-redesign .form-field { gap: 6px; }
+  html.registration-embedded body.registration-redesign .form-field > span {
+    font-size: 10.5px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; color: var(--rg-muted); transition: color .15s ease;
+  }
+  html.registration-embedded body.registration-redesign .form-field > span .required-mark { color: var(--rg-pink); }
+  html.registration-embedded body.registration-redesign .form-field:focus-within > span { color: color-mix(in srgb, var(--tone) 85%, var(--rg-ink)); }
+  html.registration-embedded[data-theme=dark] body.registration-redesign .form-field:focus-within > span { color: var(--tone); }
+  html.registration-embedded body.registration-redesign .form-field:has(#age) > span::before { font-size: 10.5px; }
+  html.registration-embedded body.registration-redesign .form-field:has(#age) > span::after { font-size: 10px; letter-spacing: .02em; text-transform: none; }
+  html.registration-embedded body.registration-redesign .form-field :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea),
+  html.registration-embedded[data-theme=dark] body.registration-redesign .form-field :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea) {
+    height: 48px; min-height: 48px; border: 0; border-radius: 14px; background-color: var(--rg-soft); box-shadow: inset 0 0 0 1px var(--rg-line);
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign .form-field :is(input, select, textarea) { color-scheme: dark; }
+  html.registration-embedded body.registration-redesign .form-field textarea,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .form-field textarea { height: auto; min-height: 88px; padding-top: 13px; }
+  html.registration-embedded body.registration-redesign .form-field select,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .form-field select {
+    appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
+    background-image: var(--rg-chevron); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px;
+  }
+  /* an unpicked select reads like a placeholder */
+  html.registration-embedded body.registration-redesign .form-field select:has(option[value=""]:checked) { color: var(--rg-muted); font-weight: 500; font-size: 15px !important; }
+  html.registration-embedded body.registration-redesign .form-field :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea):focus,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .form-field :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea):focus {
+    outline: none; background-color: var(--rg-surface); box-shadow: inset 0 0 0 2px var(--tone), 0 0 0 4px color-mix(in srgb, var(--tone) 16%, transparent);
+  }
+  html.registration-embedded body.registration-redesign .form-field .field-icon-wrap > i { transition: color .15s ease; }
+  html.registration-embedded body.registration-redesign .form-field .field-icon-wrap:focus-within > i { color: var(--tone); }
+  html.registration-embedded body.registration-redesign .form-field input[readonly],
+  html.registration-embedded[data-theme=dark] body.registration-redesign .form-field input[readonly] {
+    background-color: color-mix(in srgb, var(--tone) 8%, var(--rg-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, var(--rg-line)); color: var(--rg-text);
+  }
+  /* errors: a pink ring and a short line under the field */
+  html.registration-embedded body.registration-redesign .form-field :is(input, select, textarea).invalid,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .form-field :is(input, select, textarea).invalid {
+    background-color: color-mix(in srgb, var(--rg-pink) 7%, var(--rg-surface)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--rg-pink) 70%, transparent);
+  }
+  html.registration-embedded body.registration-redesign .field-error,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .field-error {
+    display: flex; align-items: center; gap: 5px; margin: 0; font-size: 11.5px; font-weight: 650; line-height: 1.3; color: var(--rg-pink);
+  }
+  html.registration-embedded body.registration-redesign .field-error:empty { display: none; }
+  html.registration-embedded body.registration-redesign .field-error::before { content: "!"; display: grid; place-items: center; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--rg-pink); color: var(--rg-glyph); font-size: 10px; font-weight: 900; }
+
+  /* Gender: two choice pills with a custom radio */
+  html.registration-embedded body.registration-redesign .radio-row label,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .radio-row label {
+    height: 48px; gap: 10px; border: 0; border-radius: 14px; background: var(--rg-soft); box-shadow: inset 0 0 0 1px var(--rg-line); color: var(--rg-text); font-size: 15px; font-weight: 700;
+    transition: background-color .15s ease, box-shadow .15s ease;
+  }
+  html.registration-embedded body.registration-redesign .radio-row label:has(input:checked),
+  html.registration-embedded[data-theme=dark] body.registration-redesign .radio-row label:has(input:checked) {
+    background: color-mix(in srgb, var(--tone) 12%, var(--rg-surface)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 60%, transparent); color: var(--rg-ink);
+  }
+  html.registration-embedded body.registration-redesign .radio-row input[type="radio"],
+  html.registration-embedded[data-theme=dark] body.registration-redesign .radio-row input[type="radio"] {
+    appearance: none; -webkit-appearance: none; display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin: 0; border: 0; border-radius: 50%;
+    background: var(--rg-surface); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rg-muted) 50%, transparent); cursor: pointer;
+  }
+  html.registration-embedded body.registration-redesign .radio-row input[type="radio"]:checked { box-shadow: inset 0 0 0 2px var(--tone); }
+  html.registration-embedded body.registration-redesign .radio-row input[type="radio"]:checked::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #4f6bff, #8a5cf6); }
+  html.registration-embedded[data-theme=dark] body.registration-redesign .radio-row input[type="radio"]:checked::before { background: var(--tone); }
+  html.registration-embedded body.registration-redesign .radio-row input[type="radio"]:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+
+  /* Password strength */
+  html.registration-embedded body.registration-redesign .password-strength,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .password-strength {
+    margin: 0 0 14px; padding: 12px 14px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--tone) 7%, var(--rg-surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 20%, var(--rg-line));
+  }
+
+  /* ----- Documents: one compact row each — icon, name + file types, then Upload; a chosen file shows under it ----- */
+  html.registration-embedded body.registration-redesign .document-grid { gap: 1px; margin: -14px -16px -16px; overflow: hidden; background: color-mix(in srgb, var(--tone) 12%, var(--rg-line)); }
+  html.registration-embedded body.registration-redesign .document-card,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .document-card {
+    --dt: var(--rg-muted); --di: var(--rg-ic-file);
+    position: relative; grid-template-columns: 36px minmax(0, 1fr) auto; grid-template-areas: "icon title zone" "actions actions actions";
+    align-items: center; gap: 0 12px; padding: 12px 14px 12px 16px; border: 0; border-radius: 0; background: var(--rg-surface); box-shadow: none;
+  }
+  html.registration-embedded body.registration-redesign .document-card:has(.document-actions:not([hidden])) { --dt: var(--rg-green); --di: var(--rg-ic-file-ok); }
+  html.registration-embedded body.registration-redesign .document-card::before {
+    content: ""; grid-area: icon; width: 36px; height: 36px; border-radius: 12px;
+    background: color-mix(in srgb, var(--dt) 13%, var(--rg-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dt) 24%, transparent);
+  }
+  html.registration-embedded body.registration-redesign .document-card::after {
+    content: ""; position: absolute; left: 25px; top: 21px; width: 18px; height: 18px; background: var(--dt);
+    -webkit-mask: var(--di) center / contain no-repeat; mask: var(--di) center / contain no-repeat;
+  }
+  html.registration-embedded body.registration-redesign .document-card-title { grid-area: title; display: grid; gap: 1px; min-width: 0; }
+  html.registration-embedded body.registration-redesign .document-card-title .document-emoji { display: none; }
+  html.registration-embedded body.registration-redesign .document-card-title p { font-size: 14px; font-weight: 750; }
+  html.registration-embedded body.registration-redesign .document-card-title span { font-size: 11.5px; font-weight: 600; }
+  html.registration-embedded body.registration-redesign .upload-zone,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .upload-zone {
+    grid-area: zone; width: auto; min-height: 36px; height: 36px; gap: 6px; padding: 0 12px; border: 0; border-radius: 12px;
+    background: color-mix(in srgb, var(--tone) 14%, transparent); color: color-mix(in srgb, var(--tone) 85%, var(--rg-ink)); font-size: 12.5px; font-weight: 750; cursor: pointer;
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign .upload-zone { color: var(--tone); }
+  html.registration-embedded body.registration-redesign .upload-zone > span { font-size: 0; }
+  html.registration-embedded body.registration-redesign .upload-zone > span::after { content: "Upload"; font-size: 12.5px; }
+  html.registration-embedded body.registration-redesign .upload-zone[hidden] { display: none; }
+  html.registration-embedded body.registration-redesign .document-actions:not([hidden]) {
+    grid-area: actions; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 0; padding: 8px 8px 8px 10px;
+    border-radius: 12px; background: color-mix(in srgb, var(--rg-green) 9%, var(--rg-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rg-green) 25%, transparent);
+  }
+  html.registration-embedded body.registration-redesign .document-actions .document-preview { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  html.registration-embedded body.registration-redesign .document-actions .document-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: var(--rg-ink); }
+  html.registration-embedded body.registration-redesign .document-actions > div:last-child { display: flex; gap: 6px; flex: none; }
+  html.registration-embedded body.registration-redesign .document-actions .document-button {
+    height: 30px; min-height: 0; margin: 0; padding: 0 10px; border: 0; border-radius: 10px; box-shadow: none; font-size: 12px; font-weight: 750;
+    background: var(--rg-surface); color: var(--rg-text);
+  }
+  html.registration-embedded body.registration-redesign .document-actions .document-button[data-remove] { background: color-mix(in srgb, var(--rg-pink) 13%, transparent); color: var(--rg-pink); }
+
+  /* ----- Review: summary cards (label left, value right), Edit as a pill in the header ----- */
+  html.registration-embedded body.registration-redesign #registrationReview { padding: 0; }
+  html.registration-embedded body.registration-redesign #registrationReview > section,
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationReview > section {
+    --tone: var(--rg-brand);
+    margin: 0 0 12px; padding: 0; overflow: hidden; border: 0; border-radius: 22px; background: var(--rg-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, var(--rg-line)), 0 14px 26px -24px var(--tone);
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationReview > section { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, var(--rg-line)); }
+  html.registration-embedded body.registration-redesign #registrationReview > section:nth-of-type(2) { --tone: var(--rg-amber); }
+  html.registration-embedded body.registration-redesign #registrationReview > section:nth-of-type(3) { --tone: var(--rg-teal); }
+  html.registration-embedded body.registration-redesign #registrationReview h3,
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationReview h3 {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 12px 14px 12px 16px;
+    border-bottom: 1px solid color-mix(in srgb, var(--tone) 18%, var(--rg-line));
+    background: linear-gradient(115deg, color-mix(in srgb, var(--tone) 16%, var(--rg-surface)) 0%, color-mix(in srgb, var(--tone) 4%, var(--rg-surface)) 75%);
+    font-size: 15px; font-weight: 800; color: var(--rg-ink);
+  }
+  html.registration-embedded body.registration-redesign #registrationReview .wizard-edit,
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationReview .wizard-edit {
+    height: 30px; min-height: 0; margin: 0; padding: 0 12px; border: 0; border-radius: 999px; box-shadow: none; font-size: 12px; font-weight: 750;
+    background: color-mix(in srgb, var(--tone) 16%, transparent); color: color-mix(in srgb, var(--tone) 85%, var(--rg-ink));
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationReview .wizard-edit { color: var(--tone); }
+  html.registration-embedded body.registration-redesign #registrationReview dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin: 0; background: color-mix(in srgb, var(--tone) 10%, var(--rg-line)); }
+  html.registration-embedded body.registration-redesign #registrationReview dl > div {
+    display: grid; grid-template-columns: minmax(96px, 42%) minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 10px 16px; background: var(--rg-surface);
+  }
+  html.registration-embedded body.registration-redesign #registrationReview dt { font-size: 12.5px; font-weight: 600; color: var(--rg-muted); }
+  html.registration-embedded body.registration-redesign #registrationReview dd { margin: 0; text-align: right; font-size: 14px; font-weight: 700; color: var(--rg-ink); overflow-wrap: anywhere; }
+  /* Attachments: its title and lines form one card */
+  html.registration-embedded body.registration-redesign #registrationReview > h3 {
+    --tone: var(--rg-violet); margin: 0; border-radius: 22px 22px 0 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, var(--rg-line));
+  }
+  html.registration-embedded body.registration-redesign #registrationReview > p {
+    --tone: var(--rg-violet); margin: 0; padding: 11px 16px; background: var(--rg-surface); font-size: 13.5px; font-weight: 650; color: var(--rg-text);
+    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--tone) 22%, var(--rg-line)), inset -1px 0 0 color-mix(in srgb, var(--tone) 22%, var(--rg-line)), inset 0 1px 0 color-mix(in srgb, var(--tone) 10%, var(--rg-line));
+  }
+  html.registration-embedded body.registration-redesign #registrationReview > p::first-letter { text-transform: uppercase; }
+  html.registration-embedded body.registration-redesign #registrationReview > p:last-child {
+    border-radius: 0 0 22px 22px;
+    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--tone) 22%, var(--rg-line)), inset -1px 0 0 color-mix(in srgb, var(--tone) 22%, var(--rg-line)), inset 0 -1px 0 color-mix(in srgb, var(--tone) 22%, var(--rg-line)), inset 0 1px 0 color-mix(in srgb, var(--tone) 10%, var(--rg-line));
+  }
+
+  /* ----- Footer: no step line (the stepper shows it); Back + Continue ----- */
+  html.registration-embedded body.registration-redesign .wizard-footer > span { display: none; }
+  html.registration-embedded body.registration-redesign .wizard-footer { padding-top: 12px; }
+  html.registration-embedded body.registration-redesign .wizard-footer :is(.btn, a.btn) { height: 50px; min-height: 50px; border-radius: 15px; font-size: 15px; font-weight: 750; }
+  html.registration-embedded body.registration-redesign .wizard-footer .btn-secondary,
+  html.registration-embedded[data-theme=dark] body.registration-redesign .wizard-footer .btn-secondary { border: 0; background: var(--rg-soft); box-shadow: inset 0 0 0 1px var(--rg-line); color: var(--rg-text); }
+  html.registration-embedded body.registration-redesign .wizard-footer #wizardNext { box-shadow: 0 10px 22px -12px #6b4fd6; }
+  html.registration-embedded[data-theme=dark] body.registration-redesign .wizard-footer #wizardNext { box-shadow: none; }
+  html.registration-embedded body.registration-redesign .wizard-footer :is(.btn, a.btn):active { transform: scale(.97); }
+  html.registration-embedded body.registration-redesign #registrationAccordion { padding-bottom: 108px; }
+}
+@media (max-width: 370px) {
+  html.registration-embedded body.registration-redesign #registrationAccordion { padding-inline: 12px; }
+  html.registration-embedded body.registration-redesign .accordion-panel { padding-inline: 14px; }
+  html.registration-embedded body.registration-redesign .document-grid { margin-inline: -14px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html.registration-embedded body.registration-redesign .registration-steps::after,
+  html.registration-embedded body.registration-redesign .registration-steps button > span:first-child { transition: none; }
+}
+
+/* Fixes for the refresh above: the dropdown arrow (an older rule's background shorthand wiped it), the custom radio's size,
+   room for the password eye / username check, one block for Review, and the dark theme's label colours
+   (theme.css paints every label and group title at id-level specificity, so these go through #registrationAccordion) */
+@media (max-width: 700px) {
+  html.registration-embedded body.registration-redesign .form-field select:not([multiple]):not([size]),
+  html.registration-embedded body.registration-redesign .form-field select:not([multiple]):not([size]):focus {
+    background-image: var(--rg-chevron); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px;
+  }
+  html.registration-embedded body.registration-redesign .form-field select:not([multiple]):not([size]) { background-color: var(--rg-soft); }
+  html.registration-embedded body.registration-redesign .form-field select:not([multiple]):not([size]):focus { background-color: var(--rg-surface); }
+  html.registration-embedded body.registration-redesign .form-field select.invalid { background-image: var(--rg-chevron) !important; background-repeat: no-repeat !important; background-position: right 14px center !important; background-size: 16px !important; }
+  html.registration-embedded body.registration-redesign .form-field select:has(option[value=""]:checked) { color: var(--rg-muted) !important; -webkit-text-fill-color: var(--rg-muted); }
+
+  html.registration-embedded body.registration-redesign .radio-row input[type="radio"],
+  html.registration-embedded[data-theme=dark] body.registration-redesign .radio-row input[type="radio"] { box-sizing: border-box; min-width: 0; min-height: 0; padding: 0; }
+
+  html.registration-embedded body.registration-redesign .input-with-action input { padding-right: 46px !important; }
+  html.registration-embedded body.registration-redesign .input-with-icon input { padding-right: 42px !important; }
+
+  html.registration-embedded body.registration-redesign #registrationReview:not([hidden]) { display: block; }
+
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion .form-field > span { color: var(--rg-muted); }
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion .form-field:focus-within > span { color: var(--tone); }
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion .wizard-group-title { color: var(--tone); }
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion #registrationReview dt { color: var(--rg-muted); }
+}
+
+/* Dark theme: theme.css paints every input and select with an !important background and text colour (at id-level
+   specificity), which hid the dropdown arrow and the placeholder-grey of an unpicked select; these win back those two */
+@media (max-width: 700px) {
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion .form-field select {
+    background-image: var(--rg-chevron) !important; background-repeat: no-repeat !important; background-position: right 14px center !important; background-size: 16px !important;
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion .form-field select:has(option[value=""]:checked) { color: var(--rg-muted) !important; -webkit-text-fill-color: var(--rg-muted); }
+}
+
+/* Long numbers never get cut off: Government IDs one per row; on narrow phones Employee ID and Username get full rows too */
+@media (max-width: 700px) {
+  html.registration-embedded body.registration-redesign .accordion-item[data-section="benefits"] .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 370px) {
+  html.registration-embedded body.registration-redesign .form-grid:has(#employeeId) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ===== Dark theme colour fixes (phones, admin's sheet). theme.css paints .app-shell a darker navy over the whole sheet
+   (hiding the header's gradient wash and leaving the cards lighter than the page), forces every input to the card's own
+   colour (so the boxes vanish), and gives gender pills, document rows and review cards a lighter blue at id-level
+   specificity. These put the sheet back on one surface with soft, visible input boxes. ===== */
+@media (max-width: 700px) {
+  html.registration-embedded[data-theme=dark] body.registration-redesign .app-shell { background: transparent; }
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion .form-field :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea) {
+    background-color: var(--rg-soft) !important; box-shadow: inset 0 0 0 1px #33435c;
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion .form-field :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea):focus {
+    background-color: var(--rg-surface) !important; box-shadow: inset 0 0 0 2px var(--tone), 0 0 0 4px color-mix(in srgb, var(--tone) 16%, transparent);
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion .form-field input[readonly] {
+    background-color: color-mix(in srgb, var(--tone) 9%, var(--rg-surface)) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 24%, var(--rg-line));
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion .form-field :is(input, select, textarea).invalid {
+    background-color: color-mix(in srgb, var(--rg-pink) 9%, var(--rg-surface)) !important; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--rg-pink) 70%, transparent);
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion .radio-row label { background: var(--rg-soft); box-shadow: inset 0 0 0 1px #33435c; color: var(--rg-text); }
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion .radio-row label:has(input:checked) {
+    background: color-mix(in srgb, var(--tone) 14%, var(--rg-surface)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 60%, transparent); color: var(--rg-ink);
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion .document-card,
+  html.registration-embedded[data-theme=dark] body.registration-redesign #registrationAccordion #registrationReview > section { background: var(--rg-surface); color: var(--rg-text); }
+}
+
+/* An administrator account has 3 steps, no Documents (2026-11-03): three dots on the track, the line between them */
+@media (max-width: 700px) {
+  html.registration-embedded body.registration-redesign .registration-steps:has([data-wizard-step="documents"][hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html.registration-embedded body.registration-redesign .registration-steps:has([data-wizard-step="documents"][hidden])::before { left: 16.667%; right: 16.667%; }
+  html.registration-embedded body.registration-redesign .registration-steps:has([data-wizard-step="documents"][hidden])::after { left: 16.667%; }
+  html.registration-embedded body.registration-redesign .registration-steps:has([data-wizard-step="documents"][hidden]):has([data-wizard-step="account"][aria-current="step"])::after { width: 33.333%; }
+  html.registration-embedded body.registration-redesign .registration-steps:has([data-wizard-step="documents"][hidden]):has([data-wizard-step="review"][aria-current="step"])::after { width: 66.667%; }
+}
+
+/* ===== Phones: the Add Employee sheet's header - the title and the four steps - on the Payroll title card's background
+   (owner 2026-11-09, a picture of the Payroll title card and one of this header: "make the same background on the 1st photo
+   on the 2nd photo"). The title card's colours (the "Pay setup background"), run left to right so the title and the step
+   bar - two pieces one above the other - meet without a seam; its white circle in the title's corner. White title; the
+   steps in white: a see-through track that fills white, see-through circles, the step being filled in a white disc, a
+   finished step a see-through disc with a white check. The sheet's grab bar and x: employees-sheet-heads-phone.css. ===== */
+@media (max-width: 700px) {
+  html.registration-embedded body.registration-redesign:not(#_), html.registration-embedded[data-theme=dark] body.registration-redesign:not(#_) { background: var(--rg-surface); }
+  html.registration-embedded body.registration-redesign .reg-header:not(#_) { background: radial-gradient(circle at 100% 0, #ffffff24 0 64px, transparent 65px), linear-gradient(90deg, #4a5ee4 0%, #6a4fdf 55%, #9a4fcd 100%); }
+  html.registration-embedded[data-theme=dark] body.registration-redesign .reg-header:not(#_) { background: radial-gradient(circle at 100% 0, #ffffff1a 0 64px, transparent 65px), linear-gradient(90deg, #303f9a 0%, #47379c 55%, #67318a 100%); }
+  html.registration-embedded body.registration-redesign .registration-steps:not(#_) { background: linear-gradient(90deg, #4a5ee4 0%, #6a4fdf 55%, #9a4fcd 100%); border-bottom-color: transparent; }
+  html.registration-embedded[data-theme=dark] body.registration-redesign .registration-steps:not(#_) { background: linear-gradient(90deg, #303f9a 0%, #47379c 55%, #67318a 100%); border-bottom-color: transparent; }
+  html.registration-embedded body.registration-redesign .reg-header h1:not(#_), html.registration-embedded[data-theme=dark] body.registration-redesign .reg-header h1:not(#_) { color: #fff; }
+  /* (the track and its fill) */
+  html.registration-embedded body.registration-redesign .registration-steps:not(#_)::before { background: #ffffff38; }
+  html.registration-embedded body.registration-redesign .registration-steps:not(#_)::after { background: #ffffffd9; }
+  /* (the circles: to come, being filled in, finished) */
+  html.registration-embedded body.registration-redesign .registration-steps:not(#_) button > span:first-child, html.registration-embedded[data-theme=dark] body.registration-redesign .registration-steps:not(#_) button > span:first-child {
+    background: #2f2a7a4d; box-shadow: inset 0 0 0 2px #ffffff59; color: #ffffffd9;
+  }
+  html.registration-embedded body.registration-redesign .registration-steps:not(#_) button[aria-current="step"] > span:first-child, html.registration-embedded[data-theme=dark] body.registration-redesign .registration-steps:not(#_) button[aria-current="step"] > span:first-child {
+    background: #fff; color: #5b45d6; box-shadow: 0 0 0 4px #ffffff38, 0 8px 16px -8px #12093c99;
+  }
+  html.registration-embedded[data-theme=dark] body.registration-redesign .registration-steps:not(#_) button[aria-current="step"] > span:first-child { color: #47379c; }
+  html.registration-embedded body.registration-redesign .registration-steps:not(#_) button:has(~ button[aria-current="step"]) > span:first-child, html.registration-embedded[data-theme=dark] body.registration-redesign .registration-steps:not(#_) button:has(~ button[aria-current="step"]) > span:first-child {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 16px no-repeat, #808eec; color: transparent; box-shadow: none;
+  }
+  /* (solid - see-through let the white track run across its check; white 30% over the title card's left colour) */
+  html.registration-embedded[data-theme=dark] body.registration-redesign .registration-steps:not(#_) button:has(~ button[aria-current="step"]) > span:first-child { background-color: #6e79b8; }
+  /* (the step names) */
+  html.registration-embedded body.registration-redesign .registration-steps:not(#_) .registration-step-copy strong { color: #ffffffb8; }
+  html.registration-embedded body.registration-redesign .registration-steps:not(#_) button:has(~ button[aria-current="step"]) .registration-step-copy strong { color: #ffffffe6; }
+  html.registration-embedded body.registration-redesign .registration-steps:not(#_) button[aria-current="step"] .registration-step-copy strong { color: #fff; }
+}
+
+/* ===== Phones: the Add Employee sheet in navy + teal, part 1 of 2 (owner 2026-12-07, a picture of the sheet: "this one
+   also overhaul the design of this"; chose "Navy bars + teal", as the Edit employee window):
+   - its header navy (in place of the violet and its white circle), the title white, the 3D blocks on the right with
+     their teal boxes floating; the header and the step bar run left to right in one navy, so they meet without a seam;
+   - the steps on the navy: the line fills teal as you go; the step being filled in a teal circle with a soft teal glow,
+     a finished one a teal circle with a white check, the ones to come navy circles with a light ring; their names white
+     (the ones to come light grey-blue);
+   - Continue (and Create account on the last step) a teal button; Back as before.
+   Part 2: the section cards, the boxes, the documents and Review. Only in the admin's sheet; computers keep theirs. ===== */
+@media (max-width: 700px) {
+  /* ----- the header: navy, the blocks on the right ----- */
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .reg-header,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .reg-header {
+    --rb-w: clamp(64px, 21.4vw, 80px); --rb: right 18px center / var(--rb-w) auto no-repeat;
+    position: relative; isolation: isolate; overflow: hidden; min-height: calc(var(--rb-w) * .854 + 28px); padding: 28px calc(var(--rb-w) + 34px) 18px 18px;
+    background: var(--ph-blocks) var(--rb), linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+  }
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .reg-header { background: var(--ph-blocks) var(--rb), linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .reg-header::before,
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .reg-header::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ph-teal-a) var(--rb); pointer-events: none;
+  }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .reg-header::after { background-image: var(--ph-teal-b); }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .reg-header h1,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .reg-header h1 { color: #fff; }
+
+  /* ----- the steps on the navy ----- */
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .registration-steps { background: linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); border-bottom-color: transparent; }
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .registration-steps { background: linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); border-bottom-color: transparent; }
+  /* (the line, and how far it has filled) */
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .registration-steps::before { background: #ffffff29; }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .registration-steps::after { background: linear-gradient(90deg, #14b8a6, #5eead4); }
+  /* (the circles - solid, so the line doesn't run across them: to come, being filled in, finished) */
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .registration-steps button > span:first-child,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .registration-steps button > span:first-child { background: #1a2f5c; box-shadow: inset 0 0 0 2px #ffffff45; color: #dbe5f5; }
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .registration-steps button > span:first-child { background: #142748; }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .registration-steps button[aria-current="step"] > span:first-child,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .registration-steps button[aria-current="step"] > span:first-child {
+    background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; box-shadow: 0 0 0 4px #14b8a63d, 0 8px 16px -8px #14b8a6, inset 0 1px 0 #ffffff2e;
+  }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .registration-steps button:has(~ button[aria-current="step"]) > span:first-child,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .registration-steps button:has(~ button[aria-current="step"]) > span:first-child {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 16px no-repeat, #0d9488; color: transparent; box-shadow: none;
+  }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .registration-steps button:focus-visible { outline: 2px solid #5eead4; outline-offset: 3px; border-radius: 10px; }
+  /* (the step names) */
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .registration-steps .registration-step-copy strong { color: #b9c7dd; }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .registration-steps button:has(~ button[aria-current="step"]) .registration-step-copy strong { color: #dbe5f5; }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .registration-steps button[aria-current="step"] .registration-step-copy strong { color: #fff; }
+
+  /* ----- Continue / Create account: teal ----- */
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .wizard-footer #wizardNext,
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .wizard-footer #wizardNext:is(:hover, :focus, :active),
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .wizard-footer #wizardNext,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .wizard-footer #wizardNext:is(:hover, :focus, :active) {
+    border: 0; background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; box-shadow: 0 10px 22px -12px #0f766e, inset 0 1px 0 #ffffff2e;
+  }
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .wizard-footer #wizardNext,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .wizard-footer #wizardNext:is(:hover, :focus, :active) { box-shadow: inset 0 1px 0 #ffffff2e; }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .wizard-footer #wizardNext:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .wizard-footer #wizardNext:focus-visible { outline-color: #5eead4; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .reg-header::before { animation: rg-float 1.8s ease-in-out .5s infinite alternate both; }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .reg-header::after { animation: rg-float 2.1s ease-in-out 1.1s infinite alternate both; }
+  @keyframes rg-float { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+}
+
+/* ===== Phones: the Add Employee sheet in navy + teal, part 2 of 2 (owner 2026-12-07, "Yes, do part 2"; chose "Navy bars +
+   teal", as the Edit employee window):
+   - each section (Personal Information, Government IDs, Documents, Account) a white card with a navy title bar: the title
+     white, its icon teal on a see-through tile - one colour for all, no more violet, amber or green;
+   - the boxes as before, with a teal ring and a teal label on the one being typed in (a mistake still pink); "Contact
+     details" / "Emergency contact" in teal; the chosen Gender teal with a teal dot;
+   - documents: thin grey lines between them, Upload teal, a chosen file teal with a check;
+   - Review: each summary a white card with a navy title bar and its Edit as a see-through pill; Attachments the same.
+   (Part 1: the header, the steps, Continue.) Only in the admin's sheet; computers keep theirs. ===== */
+@media (max-width: 700px) {
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) { --rg-green: #0f766e; }
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) { --rg-green: #5eead4; }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) :is(.accordion-item, #registrationReview > section, #registrationReview > h3, #registrationReview > p) { --tone: #0d9488; }
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) :is(.accordion-item, #registrationReview > section, #registrationReview > h3, #registrationReview > p) { --tone: #2dd4bf; }
+
+  /* ----- each section and each Review summary: a white card ----- */
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) :is(.accordion-item, #registrationReview > section),
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) :is(.accordion-item, #registrationReview > section) {
+    overflow: hidden; border: 1px solid var(--rg-line); border-radius: 20px; background: var(--rg-surface);
+    box-shadow: 0 1px 2px #1018280a, 0 14px 30px -22px #1e2a5a59;
+  }
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) :is(.accordion-item, #registrationReview > section) { box-shadow: none; }
+
+  /* its title: a navy bar, the words white, the icon teal on a see-through tile */
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) :is(.accordion-header, #registrationReview h3),
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) :is(.accordion-header, #registrationReview h3) { border: 0; background: radial-gradient(70% 120% at 0% 100%, #14b8a638 0%, transparent 62%), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); color: #fff; }
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) :is(.accordion-header, #registrationReview h3) { background: radial-gradient(70% 120% at 0% 100%, #2dd4bf1f 0%, transparent 62%), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .accordion-header,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .accordion-header { padding: 11px 14px 11px 12px; }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .accordion-title strong,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .accordion-title strong { font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: #fff; }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .accordion-title .section-icon,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .accordion-title .section-icon {
+    width: 34px; height: 34px; border-radius: 11px; background: #ffffff1a; box-shadow: inset 0 0 0 1px #ffffff2e; color: #5eead4; font-size: 16px;
+  }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .accordion-title .section-icon i,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .accordion-title .section-icon i { color: inherit; }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) #registrationReview h3,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) #registrationReview h3 { padding: 11px 12px 11px 16px; font-size: 15px; color: #fff; }
+  /* (Review's Edit: a see-through pill on the bar) */
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) #registrationReview .wizard-edit,
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) #registrationReview .wizard-edit:is(:hover, :focus, :active),
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) #registrationReview .wizard-edit,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) #registrationReview .wizard-edit:is(:hover, :focus, :active) { border: 0; background: #ffffff1f; color: #99f6e4; box-shadow: inset 0 0 0 1px #ffffff33; }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) #registrationReview .wizard-edit:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* ----- the boxes: the chosen Gender's dot teal ----- */
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .radio-row input[type="radio"]:checked::before { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+
+  /* ----- documents and Review's lines: thin grey lines between them ----- */
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) :is(.document-grid, #registrationReview dl) { background: var(--rg-line); }
+
+  /* ----- Review's Attachments: a navy bar, then its lines, as one card ----- */
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) #registrationReview > h3,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) #registrationReview > h3 { margin: 0; border-radius: 20px 20px 0 0; box-shadow: none; }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) #registrationReview > p,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) #registrationReview > p {
+    box-shadow: inset 1px 0 0 var(--rg-line), inset -1px 0 0 var(--rg-line), inset 0 1px 0 var(--rg-line);
+  }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) #registrationReview > p:last-child,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) #registrationReview > p:last-child {
+    border-radius: 0 0 20px 20px; box-shadow: inset 1px 0 0 var(--rg-line), inset -1px 0 0 var(--rg-line), inset 0 -1px 0 var(--rg-line), inset 0 1px 0 var(--rg-line);
+  }
+}
+@media (max-width: 370px) {
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .accordion-title strong,
+  html.registration-embedded[data-theme=dark]:root body.registration-redesign:not(#_):not(#_) .accordion-title strong { font-size: 14.5px; }
+  html.registration-embedded:root body.registration-redesign:not(#_):not(#_) .accordion-title { gap: 10px; }
+}

@@ -1,0 +1,96 @@
+/* ===== A day's window: the empty photo boxes say WHY there is no photo (owner 2026-11-10, a picture of a Leave Without Pay
+   day's window with two "No photo" boxes: "can you do when on leave or holiday add on the picture leave or holiday it
+   dipends on the information on it"). On a leave day the boxes read "On Leave" / "Leave Without Pay" with a sun, in the
+   leave colour; on a holiday "Holiday" with its name and a flag, in the holiday colour. Any other day keeps "No photo".
+   The employee's window on computers (attendance-day-web.js: .ad-photo.is-empty[data-why]) and the admin's day window
+   on computers and phones (admin-employees.html: .pa-attendance-photo-empty[data-why]). ===== */
+:root {
+  --dpr-sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+  --dpr-flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E");
+}
+
+/* ----- the employee's day window (computers; [data-detail-status] as attendance-day-web.css, which is loaded after this) ----- */
+html:root body.employee-attendance-page #attendanceDetailModal[data-detail-status] .ad-photo.is-empty[data-why]:not(#_) {
+  --dpr: #2f6fd0; border-color: color-mix(in srgb, var(--dpr) 45%, transparent); background: color-mix(in srgb, var(--dpr) 9%, transparent); color: var(--dpr); padding: 0 8px; text-align: center;
+}
+html:root body.employee-attendance-page #attendanceDetailModal[data-detail-status] .ad-photo.is-empty[data-why="holiday"]:not(#_) { --dpr: #b45309; }
+html[data-theme=dark]:root body.employee-attendance-page #attendanceDetailModal[data-detail-status] .ad-photo.is-empty[data-why]:not(#_) { --dpr: #9dbaf0; }
+html[data-theme=dark]:root body.employee-attendance-page #attendanceDetailModal[data-detail-status] .ad-photo.is-empty[data-why="holiday"]:not(#_) { --dpr: #fcd34d; }
+html:root body.employee-attendance-page #attendanceDetailModal[data-detail-status] .ad-photo.is-empty[data-why]:not(#_) svg { display: none; }
+html:root body.employee-attendance-page #attendanceDetailModal[data-detail-status] .ad-photo.is-empty[data-why]:not(#_)::before {
+  content: ''; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--dpr-sun) center / contain no-repeat; mask: var(--dpr-sun) center / contain no-repeat;
+}
+html:root body.employee-attendance-page #attendanceDetailModal[data-detail-status] .ad-photo.is-empty[data-why="holiday"]:not(#_)::before { -webkit-mask-image: var(--dpr-flag); mask-image: var(--dpr-flag); }
+html:root body.employee-attendance-page #attendanceDetailModal[data-detail-status] .ad-photo.is-empty[data-why]:not(#_) small { font-size: 12px; font-weight: 800; line-height: 1.2; color: inherit; }
+html:root body.employee-attendance-page #attendanceDetailModal[data-detail-status] .ad-photo.is-empty[data-why]:not(#_) small em { display: block; margin-top: 2px; font-style: normal; font-size: 10.5px; font-weight: 650; opacity: .85; }
+
+/* ----- the admin's day window (computers and phones) ----- */
+html:root body.admin-employees-page #paAttendancePhotoModal .pa-attendance-photo-empty[data-why]:not(#_) {
+  --dpr: #2f6fd0; border-color: color-mix(in srgb, var(--dpr) 45%, transparent); background: color-mix(in srgb, var(--dpr) 8%, var(--ew-soft, var(--em-soft, transparent)));
+  color: var(--dpr); font-weight: 800; text-align: center; line-height: 1.25;
+}
+html:root body.admin-employees-page #paAttendancePhotoModal .pa-attendance-photo-empty[data-why="holiday"]:not(#_) { --dpr: #b45309; }
+html[data-theme=dark]:root body.admin-employees-page #paAttendancePhotoModal .pa-attendance-photo-empty[data-why]:not(#_) { --dpr: #9dbaf0; }
+html[data-theme=dark]:root body.admin-employees-page #paAttendancePhotoModal .pa-attendance-photo-empty[data-why="holiday"]:not(#_) { --dpr: #fcd34d; }
+html:root body.admin-employees-page #paAttendancePhotoModal .pa-attendance-photo-empty[data-why]:not(#_)::before {
+  background: currentColor; -webkit-mask: var(--dpr-sun) center / contain no-repeat; mask: var(--dpr-sun) center / contain no-repeat;
+}
+html:root body.admin-employees-page #paAttendancePhotoModal .pa-attendance-photo-empty[data-why="holiday"]:not(#_)::before { -webkit-mask-image: var(--dpr-flag); mask-image: var(--dpr-flag); }
+html:root body.admin-employees-page #paAttendancePhotoModal .pa-attendance-photo-empty[data-why]:not(#_) small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 650; opacity: .85; }
+
+/* ----- a leave day or a holiday with nothing recorded: ONE line instead of the two photo boxes (owner 2026-11-10, a picture
+   of the employee's holiday window: "can you do like this one"; chose "Leave days like this") - the employee's window
+   (attendance-day-web.js, its .ad-foot) and the admin's (admin-employees.html, .pa-day-line, here) ----- */
+html:root body.admin-employees-page #paAttendancePhotoModal .pa-day-line:not(#_) {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 14px 16px; border-radius: 14px;
+  background: var(--ew-soft, var(--em-soft, #f4f6fb)); box-shadow: inset 0 0 0 1px var(--ew-line, var(--em-line, #e3e8f0));
+}
+html:root body.admin-employees-page #paAttendancePhotoModal .pa-day-line:not(#_) span { font-size: 13.5px; font-weight: 700; color: var(--ew-text, var(--em-text, #475569)); }
+html:root body.admin-employees-page #paAttendancePhotoModal .pa-day-line:not(#_) strong { font-size: 14px; font-weight: 800; color: var(--ew-ink, var(--em-ink, #0f172a)); text-align: right; }
+/* (phones: the Time In / Time Out strip above the cards is empty too on such a day - only the line shows) */
+html:root body.admin-employees-page #paAttendancePhotoModal[data-one-line] .pa-photo-summary:not(#_) { display: none; }
+
+/* ===== The day's one line as a STATUS CARD (owner 2026-11-10, a picture of "Saturday · Not paid · Absent Fri, Nov 6 · not
+   approved": "can you redesign this part make it more modern and professional look of it"; chose "Status card"). Saturdays,
+   leave days and holidays, in the employee's window (attendance-day-web.js) and the admin's (admin-employees.html): a
+   coloured bar on the left, an icon tile, the kind of day small, the result big in its colour, the reason under it.
+   Colours: paid green, leave blue, leave without pay slate, holiday gold (a Saturday not paid, red, and one waiting for
+   approval, amber, went with the Monday / Friday rule on 2026-12-09). ===== */
+html:root body .day-card:not(#_) {
+  --dc: #2f6fd0; --dc-surface: var(--ad-surface, var(--ew-surface, var(--em-surface, #fff)));
+  position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 14px;
+  margin: 0; padding: 14px 18px 14px 20px; border-radius: 16px; overflow: hidden; box-sizing: border-box;
+  background: color-mix(in srgb, var(--dc) 7%, var(--dc-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dc) 24%, transparent), 0 10px 24px -20px var(--dc);
+}
+html:root body .day-card:not(#_)::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--dc); }
+html:root body .day-card[data-tone="paid"]:not(#_) { --dc: #0f9f6e; }
+html:root body .day-card[data-tone="leave"]:not(#_) { --dc: #2f6fd0; }
+html:root body .day-card[data-tone="lwop"]:not(#_) { --dc: #55657d; }
+html:root body .day-card[data-tone="holiday"]:not(#_) { --dc: #b7791f; }
+/* an ordinary Saturday: "No work", grey (owner 2026-11-10, "only no work") */
+html:root body .day-card[data-tone="rest"]:not(#_) { --dc: #64748b; }
+html[data-theme=dark]:root body .day-card[data-tone="paid"]:not(#_) { --dc: #4fd1a0; }
+html[data-theme=dark]:root body .day-card[data-tone="leave"]:not(#_) { --dc: #8fb4f2; }
+html[data-theme=dark]:root body .day-card[data-tone="lwop"]:not(#_) { --dc: #b8c4d6; }
+html[data-theme=dark]:root body .day-card[data-tone="holiday"]:not(#_) { --dc: #f6c453; }
+html[data-theme=dark]:root body .day-card[data-tone="rest"]:not(#_) { --dc: #a3b1c6; }
+html:root body .day-card:not(#_) .day-card-ico {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px;
+  background: color-mix(in srgb, var(--dc) 15%, transparent); color: var(--dc); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dc) 22%, transparent);
+}
+html:root body .day-card:not(#_) .day-card-ico svg { width: 23px; height: 23px; }
+html:root body .day-card:not(#_) .day-card-text { display: grid; gap: 2px; min-width: 0; }
+html:root body .day-card:not(#_) .day-card-text small {
+  font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; line-height: 1.2;
+  color: var(--ad-muted, var(--ew-muted, var(--em-muted, #64748b)));
+}
+html:root body .day-card:not(#_) .day-card-text b { font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; color: var(--dc); overflow-wrap: anywhere; }
+html:root body .day-card:not(#_) .day-card-text em {
+  font-style: normal; font-size: 12.5px; font-weight: 600; line-height: 1.4;
+  color: var(--ad-text, var(--ew-text, var(--em-text, #475569)));
+}
+
+/* (the employee's window on PHONES, attendance-day-phone.js: the same card in the phone window's colours) */
+html:root body #attendanceDetailModal .adp .day-card:not(#_) { --dc-surface: var(--adp-surface, #fff); }
+html:root body #attendanceDetailModal .adp .day-card:not(#_) .day-card-text small { color: var(--adp-muted, #64748b); }
+html:root body #attendanceDetailModal .adp .day-card:not(#_) .day-card-text em { color: var(--adp-ink, #1e293b); opacity: .8; }

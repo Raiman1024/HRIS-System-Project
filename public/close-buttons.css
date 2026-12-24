@@ -1,0 +1,68 @@
+/* ===== The x that closes a window: one and the same everywhere =====
+   Owner asked 2026-10-16: "make the x button the same in all module", and chose the common one - a light rounded
+   square, 36 x 36, with the same x drawn in it; rose when pointed at; it presses in when clicked (no spin; the windows
+   that spun theirs - notifications, announcements, Pay setup, the Employees page - press in too). On HR's and the
+   employees' pages, on computers and phones. Back buttons are separate.
+   Each window still decides WHERE its x sits (its own CSS); how the x looks is decided here only. The :not(#_) parts
+   weigh as two IDs, so these rules win over each page's own x styles (one ID at most). A x that a phone hides (its
+   sheet is pulled down to close) stays hidden: those rules are !important, or set display, which is left to the page. */
+html body button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x) { display: grid; }
+html body button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x):not(#_):not(#_) {
+  box-sizing: border-box; flex: none; place-items: center; align-items: center; justify-content: center; width: 36px; height: 36px; min-width: 0; min-height: 0; padding: 0;
+  border: 1px solid #e5e9f2; border-radius: 10px; outline: 0; background: #f8fafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 16px 16px no-repeat; color: #64748b; box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+  font-size: 0; font-weight: 400; line-height: 1; letter-spacing: 0; text-indent: 0; cursor: pointer; transform: none; animation: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .1s ease;
+}
+/* the x itself: the same in every window (some had the letter x, some a picture, in different sizes), drawn as the
+   button's background picture, centred (2026-10-16: drawn as a piece inside the button, it was pushed up in windows
+   where the button's own hidden letter still took up height) */
+html body button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x):not(#_):not(#_) > * { display: none; }
+html body button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x):not(#_):not(#_)::before, html body button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x):not(#_):not(#_)::after { content: none; }
+html body button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x):not(#_):not(#_):hover { background: #fff1f2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ef233c' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 16px 16px no-repeat; color: #ef233c; border-color: #fecdd3; box-shadow: 0 6px 14px rgba(220, 38, 38, .14); transform: none; }
+/* pressed - and, for a window that closes a moment later, pressed until it has closed */
+html body button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x):not(#_):not(#_):is(:active, .is-spinning, .is-spun, .is-clicked) { background: #fff1f2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ef233c' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 16px 16px no-repeat; color: #ef233c; border-color: #fecdd3; box-shadow: none; transform: scale(.92); }
+html body button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x):not(#_):not(#_):focus-visible { outline: 2px solid #ef6376; outline-offset: 2px; }
+html[data-theme=dark] body button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x):not(#_):not(#_) { background: #25344a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bfd0e8' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 16px 16px no-repeat; color: #bfd0e8; border-color: #3b4e68; box-shadow: none; }
+html[data-theme=dark] body button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x):not(#_):not(#_):hover { background: #462c39 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffacb7' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 16px 16px no-repeat; color: #ffacb7; border-color: #885060; box-shadow: 0 6px 14px #090e1833; }
+html[data-theme=dark] body button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x):not(#_):not(#_):is(:active, .is-spinning, .is-spun, .is-clicked) { background: #462c39 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffacb7' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 16px 16px no-repeat; color: #ffacb7; border-color: #885060; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { html body button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x):not(#_):not(#_) { transition: none; } }
+
+/* ---- Where it sits: the same corner in every window (owner asked 2026-10-16, with a picture of a x on a coloured
+   header: "fix the x button position on all module") - 20px inside the window's top and right edges, on computers.
+   (Before, it sat anywhere from 16 to 55px down and 19 to 29px in, depending on the window.) The header beside it keeps
+   76px free on its right (20 + the x's 36 + 20), so a title, a label or a button next to it never runs under it.
+   grid-area: auto, so a header laid out as a grid places it against its corner, not in a cell. Phones keep their own
+   places (their sheets mostly close by pulling down). ---- */
+@media (min-width: 701px) {
+  html body button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x):not(#_):not(#_) { position: absolute; top: 20px; right: 20px; bottom: auto; left: auto; margin: 0; float: none; grid-area: auto; z-index: 3; }
+  html:root body :is(.pst-head, .payroll-sig-dialog > header, .ep-doc-bar, .ot-dialog-head, .leave-dialog-head, .payroll-manage-head, .payslip-editor-head, .payroll-dates-head, .psa-head, .modal-header, .ld-head, .pa-ot-head):has(> button:is(.response-close, .leave-dialog-close, .modal-close, .employee-create-close, .pa-view-close:not(.pa-view-back), .pa-ot-close, .ld-close, .ot-dialog-close, .ep-doc-close, .psa-close, .ph-close, .pst-x)):not(#_):not(#_) { padding-right: 76px; }
+}
+
+/* ---- Phones: the last five windows with a x lose it and are slid down to close, as every other sheet is (owner,
+   2026-12-21: "removed all the x button on the mobile version, to close it only slide down"; then "Yes, all five"): the
+   notice from the bell, a picture full size, a Time In / Time Out photo, the Employees page's incident report and the
+   Overview calendar's day. .slides-down is set by the code that makes the slide work (attachSheetSwipe in app.js; the two
+   picture windows set it themselves), so a window without it keeps its x. The x stays for screen readers. ---- */
+@media (max-width: 700px) {
+  html:root body :is(dialog.notice-preview, dialog.overview-day-dialog, dialog.emp-incident-dialog, dialog.photo-viewer, dialog.adp-viewer).slides-down button:is(.modal-close, .leave-dialog-close):not(#_):not(#_):not(#_):not(#_) {
+    position: absolute !important; top: 0; right: 0; width: 1px !important; height: 1px !important; margin: 0 !important; padding: 0 !important;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0 !important; opacity: 0;
+  }
+  /* the handle that says "slide me", as on the other sheets */
+  html:root body :is(dialog.notice-preview, dialog.overview-day-dialog, dialog.emp-incident-dialog, dialog.photo-viewer, dialog.adp-viewer).slides-down:not(#_)::after {
+    content: ''; position: absolute; z-index: 4; top: 9px; left: 50%; width: 40px; height: 4px; transform: translateX(-50%);
+    border-radius: 4px; background: #94a3b8; opacity: .7; pointer-events: none;
+  }
+  html:root body dialog:is(.photo-viewer, .adp-viewer).slides-down:not(#_)::after { top: calc(12px + env(safe-area-inset-top)); background: #fff; }
+  html:root body dialog.adp-viewer.slides-down { touch-action: none; }
+  /* the two that floated in the middle of the screen rise from its foot, so there is somewhere to slide them to */
+  html:root body dialog.leave-request-dialog:is(.overview-day-dialog, .emp-incident-dialog).slides-down:not(#_) {
+    width: 100%; max-width: 100%; max-height: 90dvh; margin: auto 0 0; border-width: 1px 0 0; border-radius: 24px 24px 0 0; overscroll-behavior: contain;
+  }
+  html:root body dialog:is(.overview-day-dialog, .emp-incident-dialog, .notice-preview).slides-down:not(#_) :is(.leave-dialog-head, .notice-preview-head) {
+    padding-top: 28px; padding-right: 18px; touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  html:root body dialog.overview-day-dialog.slides-down:not(#_) .leave-dialog-head { grid-template-columns: 54px minmax(0, 1fr); }
+  html:root body dialog.overview-day-dialog.slides-down:not(#_) .overview-day-list { padding-bottom: calc(20px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+}

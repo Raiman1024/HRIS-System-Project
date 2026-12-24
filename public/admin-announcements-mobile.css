@@ -1,0 +1,735 @@
+/* Admin Announcements, phones: laid out like the employee Announcements page (employee-announcements.css +
+   announcements-agenda.css) — a compact "Announcements" card, then the month card and every day of the
+   month as a date tile beside its cards (announcement-calendar.js draws the agenda on phones). An empty day or
+   "Add another" opens the new-announcement form for that date; a card opens the admin sheet (admin-announcement-sheet.css).
+   Desktop keeps the month grid. */
+@media (max-width: 700px) {
+  html body.admin-announcements-page {
+    --aa-ink: #0f1e3d; --aa-muted: #5b6b84; --aa-border: #dde5f0; --aa-surface: #fff; --aa-soft: #f4f7fb;
+    --aa-post: #0d9488; --aa-event: #1f8fbd; --aa-brand: #0f766e; --aa-grad: linear-gradient(115deg, #1e40af, #0d9488); --aa-holiday: #d92d20;
+    --aa-outline: #dde5f0; --aa-week-line: linear-gradient(90deg, #0d948880, #dde5f0 45%, transparent);
+  }
+  html[data-theme=dark] body.admin-announcements-page {
+    --aa-ink: #e2e8f4; --aa-muted: #8fa3c0; --aa-border: #1c2e52; --aa-surface: #0f1d3a; --aa-soft: #13244a;
+    --aa-post: #2dd4bf; --aa-event: #6cc6ea; --aa-brand: #5eead4; --aa-grad: linear-gradient(115deg, #1d4ed8, #0f766e); --aa-holiday: #f87171;
+    /* (the days' outlines and the week line a shade brighter than --aa-border: on the panel's #13244a that one hardly
+       showed - owner, 2026-12-03: "the line is not showing") */
+    --aa-outline: #2b4470; --aa-week-line: linear-gradient(90deg, #2dd4bf80, #2b4470 45%, transparent);
+  }
+
+  /* ----- Page: 14px gutters, like the employee page ----- */
+  html body.admin-announcements-page .app-shell { overflow-x: clip; overflow-y: visible; }
+  html body.admin-announcements-page .app-shell > .main-content { padding-left: 14px; padding-right: 14px; padding-bottom: 14px; }
+  html body.admin-announcements-page .app-shell .dashboard.page-shell { padding-left: 0; padding-right: 0; padding-bottom: 0; }
+
+  /* ----- Title card: just "Announcements" ----- */
+  html body.admin-announcements-page .announcement-page-heading {
+    display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; max-width: none; box-sizing: border-box; margin: 18px 0 0 !important; padding: 20px 24px !important; border-radius: 20px;
+  }
+  html body.admin-announcements-page .announcement-page-heading > div { min-width: 0; }
+  html body.admin-announcements-page .announcement-page-heading :is(.eyebrow, p) { display: none; }
+  html body.admin-announcements-page .announcement-page-heading h2 {
+    margin: 0; font-size: 25px; font-weight: 700; line-height: 30px; letter-spacing: -.02em; overflow-wrap: anywhere;
+  }
+
+  /* ----- Calendar panel ----- */
+  html body.admin-announcements-page .announcement-calendar {
+    width: 100%; max-width: none; min-height: 0; box-sizing: border-box; margin: 18px 0 20px !important; padding: 14px !important; border-radius: 18px;
+  }
+  html body.admin-announcements-page .announcement-calendar-legend { display: none; }
+
+  /* ----- Month card, redesigned (owner, 2026-12-03, with a picture of this list: "redesign this make it more modern and
+     professional and have a impact when the user used it"): the navy banner of the page headings with its corner light,
+     the "Viewing month" box and arrows see-through on it (their sizes and colours: the section "the month bar as the
+     admin Payroll's" below), and under them the month's posts, events and holidays counted (announcement-calendar.js
+     drawSummary, phones only; the summary, a <p>, is the card's third child, so the box is div:nth-child(2) here) ----- */
+  html body.admin-announcements-page .announcement-calendar-head {
+    position: relative; isolation: isolate; overflow: hidden; display: block; margin: 0 0 4px; padding: 14px; border: 0; border-radius: 22px;
+    background: radial-gradient(circle at 100% 0, #ffffff24 0 96px, transparent 97px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    box-shadow: 0 18px 34px -26px #0f1e3d;
+  }
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-head {
+    background: radial-gradient(circle at 100% 0, #ffffff1a 0 96px, transparent 97px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+    box-shadow: inset 0 0 0 1px #ffffff14;
+  }
+  html body.admin-announcements-page .announcement-calendar-head > div:first-child { display: none; }
+  html body.admin-announcements-page .announcement-calendar-head > div:nth-child(2) {
+    display: grid; align-items: center; width: 100%; margin: 0; border: 0;
+  }
+  html body.admin-announcements-page #announcementMonth { min-width: 0; overflow: hidden; white-space: nowrap; background: none; }
+  html body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext),
+  html body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext):is(:hover, :focus) {
+    display: grid; place-items: center; min-width: 0; min-height: 0; margin: 0; box-sizing: border-box; border: 0;
+    -webkit-tap-highlight-color: transparent; transition: transform .15s ease;
+  }
+  html body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext):active { transform: scale(.92); }
+  html body.admin-announcements-page :is(#announcementPrev, #announcementNext):focus:not(:focus-visible) { outline: none; }
+  html body.admin-announcements-page :is(#announcementPrev, #announcementNext):focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+  /* the month's counts, as small chips with a dot in each kind's colour ("Nothing posted this month" when there is none) */
+  html body.admin-announcements-page .aa-month-summary { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px 0 2px; }
+  html body.admin-announcements-page .aa-month-summary span {
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 9px; border-radius: 999px;
+    background: #ffffff17; box-shadow: inset 0 0 0 1px #ffffff1a; color: #e6fffa; font-size: 12px; font-weight: 750; line-height: 1.3; letter-spacing: .01em; white-space: nowrap;
+  }
+  html body.admin-announcements-page .aa-month-summary span::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #ffffff80; }
+  html body.admin-announcements-page .aa-month-summary .is-post::before { background: #2dd4bf; box-shadow: 0 0 0 3px #2dd4bf33; }
+  html body.admin-announcements-page .aa-month-summary .is-event::before { background: #60a5fa; box-shadow: 0 0 0 3px #60a5fa33; }
+  html body.admin-announcements-page .aa-month-summary .is-holiday::before { background: #f87171; box-shadow: 0 0 0 3px #f8717133; }
+
+  /* ----- The days: a column of date tiles, week by week (announcement-calendar.js: an .aa-week label over each week,
+     Monday to Sunday: owner, 2026-12-03, "start the week on monday"; the month grid on computers keeps Sunday). Empty days slim and quiet with a small "+ Add", weekends dashed, past days
+     faded, today in teal with a glow; announcements teal, company events blue, holidays rose (a card each) ----- */
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda { display: block; margin: 0; gap: 0; }
+  html body.admin-announcements-page .aa-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  html body.admin-announcements-page .aa-week {
+    display: flex; align-items: center; gap: 6px; margin: 12px 2px 0; padding: 0; white-space: nowrap;
+    font-size: 10.5px; font-weight: 800; letter-spacing: .1em; line-height: 1.4; text-transform: uppercase; color: var(--aa-muted);
+  }
+  html body.admin-announcements-page .aa-week strong { font-weight: 800; color: var(--aa-brand); }
+  html body.admin-announcements-page .aa-week::after { content: ''; flex: 1; height: 2px; margin-left: 4px; border-radius: 2px; background: var(--aa-week-line); }
+  html body.admin-announcements-page .aa-list > .aa-week:first-child { margin-top: 10px; }
+  html body.admin-announcements-page .aa-row {
+    --tone: var(--aa-post);
+    display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: stretch; margin: 0; padding: 0;
+  }
+  html body.admin-announcements-page .aa-row:has(.aa-event.is-event):not(:has(.aa-event:not(.is-event))) { --tone: var(--aa-event); }
+  html body.admin-announcements-page .aa-row.has-holiday:not(.has-posts) { --tone: var(--aa-holiday); }
+  html body.admin-announcements-page .aa-when {
+    display: grid; align-content: center; justify-items: center; gap: 1px; min-height: 48px; padding: 5px 0; box-sizing: border-box;
+    border-radius: 14px; background: var(--aa-surface); box-shadow: inset 0 0 0 1px var(--aa-outline);
+  }
+  html body.admin-announcements-page .aa-when span { font-size: 10px; font-weight: 800; letter-spacing: .08em; line-height: 1.3; text-transform: uppercase; color: var(--aa-muted); }
+  html body.admin-announcements-page .aa-when strong { font-size: 18px; font-weight: 800; line-height: 1.1; letter-spacing: -.03em; color: var(--aa-ink); font-variant-numeric: tabular-nums; }
+  /* a day with something on it: its tile in that colour */
+  html body.admin-announcements-page .aa-row:is(.has-posts, .has-holiday) .aa-when {
+    background: color-mix(in srgb, var(--tone) 14%, var(--aa-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 40%, transparent);
+  }
+  html body.admin-announcements-page .aa-row:is(.has-posts, .has-holiday) .aa-when span { color: var(--tone); }
+  html body.admin-announcements-page .aa-row.is-weekend.is-empty .aa-when { background: transparent; }
+  /* past days: faded, nothing to add on them (a new announcement is dated today or later) */
+  html body.admin-announcements-page .aa-row.is-past.is-empty { opacity: .5; }
+  html body.admin-announcements-page .aa-row.is-past .aa-when strong { color: var(--aa-muted); }
+  /* today: the teal tile with a soft ring ("TODAY" over the date: announcement-calendar.js) */
+  html body.admin-announcements-page .aa-row.is-today .aa-when,
+  html body.admin-announcements-page .aa-row.is-today:is(.has-posts, .has-holiday) .aa-when {
+    background: linear-gradient(150deg, #14b8a6, #0d9488 60%, #0f766e); box-shadow: 0 0 0 4px #2dd4bf2e, 0 10px 20px -10px #0d9488;
+  }
+  html body.admin-announcements-page .aa-row.is-today .aa-when span,
+  html body.admin-announcements-page .aa-row.is-today:is(.has-posts, .has-holiday) .aa-when span { color: #ccfbf1; }
+  html body.admin-announcements-page .aa-row.is-today .aa-when strong { color: #fff; }
+  html body.admin-announcements-page .aa-events { display: grid; gap: 6px; min-width: 0; align-content: center; }
+
+  /* announcements and company events: a card with its coloured icon, title and first line, and an arrow */
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda .aa-event,
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda .aa-event:is(:hover, :focus) {
+    --bar: var(--aa-post);
+    position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 11px;
+    width: 100%; min-width: 0; min-height: 56px; height: auto; margin: 0; padding: 10px 12px; overflow: hidden; box-sizing: border-box;
+    border: 0; border-radius: 16px; text-align: left; color: var(--aa-ink); font: inherit; cursor: pointer; transform: none;
+    background: linear-gradient(110deg, color-mix(in srgb, var(--bar) 13%, var(--aa-surface)) 0%, var(--aa-surface) 72%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bar) 32%, var(--aa-border)), 0 12px 22px -20px var(--bar);
+    -webkit-tap-highlight-color: transparent; transition: transform .15s ease, box-shadow .2s ease;
+  }
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda .aa-event.is-event { --bar: var(--aa-event); }
+  html body.admin-announcements-page .aa-event::before { content: none; }
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda .aa-event:active { transform: scale(.985); }
+  html body.admin-announcements-page .aa-event:focus:not(:focus-visible) { outline: none; }
+  html body.admin-announcements-page .aa-event:focus-visible { outline: 2px solid var(--bar); outline-offset: 2px; }
+  html body.admin-announcements-page .aa-icon {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
+    background: var(--bar); color: #fff; box-shadow: 0 6px 14px -8px var(--bar);
+  }
+  html[data-theme=dark] body.admin-announcements-page .aa-icon { color: #0a1834; }
+  html body.admin-announcements-page .aa-icon svg { width: 18px; height: 18px; }
+  html body.admin-announcements-page .aa-text { display: grid; gap: 2px; min-width: 0; }
+  html body.admin-announcements-page .aa-event strong {
+    font-size: 14.5px; font-weight: 750; line-height: 1.3; letter-spacing: -.01em; color: var(--aa-ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html[data-theme=dark] body.admin-announcements-page .aa-event strong { color: #fff; }
+  html body.admin-announcements-page .aa-sub {
+    font-size: 12.5px; font-weight: 500; line-height: 1.4; color: var(--aa-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html body.admin-announcements-page .aa-chevron { font-size: 22px; line-height: 1; color: var(--bar); }
+
+  /* holidays: a rose card with a flag, the holiday's name and its kind; a moved one amber, where it went */
+  html body.admin-announcements-page .aa-holiday {
+    --bar: var(--aa-holiday);
+    display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 11px; min-height: 56px; margin: 0; padding: 10px 12px; box-sizing: border-box;
+    border-radius: 16px; background: #fff1f0; box-shadow: inset 0 0 0 1px #fecdca; cursor: default;
+  }
+  html[data-theme=dark] body.admin-announcements-page .aa-holiday { background: #2a1520; box-shadow: inset 0 0 0 1px #f0525240; }
+  html body.admin-announcements-page .aa-holiday strong { font-size: 14.5px; font-weight: 750; line-height: 1.3; letter-spacing: -.01em; color: #912018; overflow-wrap: anywhere; }
+  html[data-theme=dark] body.admin-announcements-page .aa-holiday strong { color: #ffd5d0; }
+  html body.admin-announcements-page .aa-holiday .aa-sub { white-space: normal; color: #b42318; }
+  html[data-theme=dark] body.admin-announcements-page .aa-holiday .aa-sub { color: #ffb4ab; }
+  html body.admin-announcements-page .aa-holiday.is-moved { --bar: #d97706; background: #fdf2d6; box-shadow: inset 0 0 0 1px #f5d48a; }
+  html[data-theme=dark] body.admin-announcements-page .aa-holiday.is-moved { --bar: #fbbf24; background: #f5a62321; box-shadow: inset 0 0 0 1px #f5a62340; }
+  html body.admin-announcements-page .aa-holiday.is-moved strong { color: #7a4a00; }
+  html[data-theme=dark] body.admin-announcements-page .aa-holiday.is-moved strong { color: #fde68a; }
+  html body.admin-announcements-page .aa-holiday.is-moved .aa-sub { color: #8a5a00; }
+  html[data-theme=dark] body.admin-announcements-page .aa-holiday.is-moved .aa-sub { color: #f5c56b; }
+
+  /* Empty days: a slim line, "+ Add" at its end (a tap anywhere on it starts an announcement for that day) */
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda .aa-note,
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda .aa-note:is(:hover, :focus) {
+    display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; height: auto; margin: 0; padding: 0 7px 0 14px; box-sizing: border-box;
+    border: 1px solid var(--aa-outline); border-radius: 14px; background: transparent; box-shadow: none; transform: none;
+    font: inherit; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--aa-muted); text-align: left;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+  }
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda .aa-row.is-weekend .aa-note { border-style: dashed; }
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda .aa-row.is-today .aa-note { border-color: color-mix(in srgb, #14b8a6 50%, var(--aa-outline)); color: var(--aa-ink); }
+  html body.admin-announcements-page .aa-note.aa-add::after {
+    content: '+ Add'; flex: none; padding: 6px 11px; border-radius: 999px;
+    background: color-mix(in srgb, var(--aa-brand) 14%, transparent); color: var(--aa-brand); font-size: 12px; font-weight: 800; line-height: 1.2; letter-spacing: .01em;
+  }
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda .aa-note.aa-add:active {
+    border-color: color-mix(in srgb, var(--aa-brand) 45%, transparent); background: color-mix(in srgb, var(--aa-brand) 6%, transparent); transform: scale(.985);
+  }
+  html body.admin-announcements-page .aa-note.aa-add:focus:not(:focus-visible) { outline: none; }
+  html body.admin-announcements-page .aa-note.aa-add:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda .aa-note:not(.aa-add) { cursor: default; }
+
+  /* A day's date tile stays just under the pinned top bar while its cards scroll past; busy days say how many posts */
+  html body.admin-announcements-page .aa-row.has-posts .aa-when { align-self: start; position: sticky; top: calc(var(--aa-sticky-top, 76px) + env(safe-area-inset-top)); z-index: 1; }
+  html body.admin-announcements-page .aa-when em {
+    margin-top: 4px; padding: 1px 6px; border-radius: 999px; font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: .02em; white-space: nowrap;
+    background: color-mix(in srgb, var(--tone) 18%, transparent); color: var(--tone);
+  }
+  html body.admin-announcements-page .aa-row.is-today .aa-when em { background: #ffffff33; color: #fff; }
+  /* Add another announcement on this day */
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda .aa-add-more,
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda .aa-add-more:is(:hover, :focus) {
+    display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 38px; height: auto; margin: 0; padding: 0 12px; box-sizing: border-box;
+    border: 1px dashed color-mix(in srgb, var(--tone) 40%, transparent); border-radius: 12px; background: transparent; box-shadow: none; transform: none;
+    font: inherit; font-size: 12.5px; font-weight: 800; line-height: 1; color: var(--tone);
+    cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, transform .15s ease;
+  }
+  html body.admin-announcements-page .aa-add-more::before { content: '+'; font-size: 16px; font-weight: 700; line-height: 1; }
+  html body.admin-announcements-page .announcement-calendar-grid.announcement-mobile-agenda .aa-add-more:active { background: color-mix(in srgb, var(--tone) 8%, transparent); transform: scale(.985); }
+  html body.admin-announcements-page .aa-add-more:focus:not(:focus-visible) { outline: none; }
+  html body.admin-announcements-page .aa-add-more:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+}
+/* today's tile glows once as the list appears (the month card and the days rise in: announcement-calendar.js openAgenda) */
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html body.admin-announcements-page .aa-row.is-today .aa-when { animation: aa-today-glow 1.6s cubic-bezier(.2, .8, .2, 1) .55s both; }
+  @keyframes aa-today-glow {
+    0% { box-shadow: 0 0 0 0 #2dd4bf99, 0 10px 20px -10px #0d9488; }
+    60% { box-shadow: 0 0 0 12px #2dd4bf00, 0 10px 20px -10px #0d9488; }
+    100% { box-shadow: 0 0 0 4px #2dd4bf2e, 0 10px 20px -10px #0d9488; }
+  }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html body.admin-announcements-page :is(.aa-event, .aa-note, .aa-add-more, #announcementPrev, #announcementNext) { transition: none; }
+}
+/* Narrow phones: the month title shrinks a little so the year stays fully visible */
+@media (max-width: 380px) {
+  html body.admin-announcements-page #announcementMonth { gap: 5px; }
+  html body.admin-announcements-page #announcementMonth .aa-month-name { font-size: 23px; }
+  html body.admin-announcements-page #announcementMonth .aa-year { font-size: 16px; }
+}
+
+/* ===== Phones: the new-announcement form, redesigned — a gradient header (icon, title, date + audience chips), clean
+   48px fields, the attachment as a tap-to-add card (a file chip once chosen), the poll as a switch with its choices in
+   a card, a preview styled like what employees will read, and Publish pinned at the bottom. The date field and the
+   audience card are hidden (the chips say the same; the date is picked from the calendar). ===== */
+.compose-chips { display: none; }
+@media (max-width: 700px) {
+  html body.admin-announcements-page .announcement-compose-dialog {
+    --cs-ink: #0f1e3d; --cs-text: #3d4b63; --cs-muted: #5b6b84; --cs-border: #dde5f0; --cs-surface: #fff; --cs-soft: #f4f7fb;
+    --cs-brand: #0f766e; --cs-grad: linear-gradient(115deg, #1e40af, #0d9488); --cs-track: #d6dce8; --cs-rose: #c23a5c;
+    background: var(--cs-surface); color: var(--cs-ink);
+  }
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog {
+    --cs-ink: #eef3ff; --cs-text: #d3deee; --cs-muted: #8fa3c0; --cs-border: #1c2e52; --cs-surface: #0f1d3a; --cs-soft: #13244a;
+    --cs-brand: #5eead4; --cs-grad: linear-gradient(115deg, #1d4ed8, #0f766e); --cs-track: #22385f; --cs-rose: #ff8fa8;
+    background: var(--cs-surface);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog .announcement-composer {
+    /* as tall as its content, up to 92% of the screen; the fields scroll inside when they need more. While the sheet
+       eases between Next and Edit it fills the sheet, so Publish stays pinned to the bottom */
+    display: flex; flex-direction: column; height: 100%; max-height: 92dvh; background: var(--cs-surface);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-audience { display: none; }
+
+  /* ----- Header ----- */
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer-heading,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .announcement-composer-heading {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 0 12px; order: 1; flex: none;
+    margin: 0; padding: 30px 18px 16px; border: 0; border-bottom: 1px solid var(--cs-border);
+    background: radial-gradient(at 100% 0, #d5f3ee 0, transparent 55%), linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #fff0f6 100%);
+  }
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .announcement-composer-heading {
+    background: radial-gradient(at 100% 0, #0f3346 0, transparent 55%), linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-compose-icon,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .announcement-compose-icon {
+    display: grid; place-items: center; width: 44px; height: 44px; margin: 0; border: 0; border-radius: 14px;
+    background: var(--cs-grad); color: #fff; box-shadow: 0 8px 18px -10px #0f766e;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-compose-icon svg { width: 20px; height: 20px; }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer-heading h3,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .announcement-composer-heading h3 {
+    margin: 0; font-size: 21px; font-weight: 800; line-height: 1.2; letter-spacing: -.025em; color: var(--cs-ink);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer-heading p,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .announcement-composer-heading p {
+    margin: 3px 0 0; font-size: 13.5px; line-height: 1.35; color: var(--cs-muted);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .compose-chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  html body.admin-announcements-page .announcement-compose-dialog .compose-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 9px; border-radius: 999px;
+    background: #ffffffa6; box-shadow: inset 0 0 0 1px #0d94881f; color: var(--cs-text); font-size: 12.5px; font-weight: 650; line-height: 1.3;
+  }
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .compose-chip { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff14; }
+  html body.admin-announcements-page .announcement-compose-dialog .compose-chip::before { content: ''; flex: none; width: 14px; height: 14px; background: var(--cs-brand); }
+  html body.admin-announcements-page .announcement-compose-dialog .compose-chip.is-date::before {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .compose-chip.is-audience::before {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* ----- Scroll area + fields ----- */
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog .announcement-compose-layout {
+    order: 2; flex: 1 1 auto; height: auto; min-height: 0; overflow-y: auto; padding: 18px 18px 24px; background: var(--cs-surface); scrollbar-width: none; overscroll-behavior: contain;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog .announcement-compose-layout #announcementForm { display: flex; flex-direction: column; gap: 18px; }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .form-field { display: grid; gap: 8px; margin: 0; font-size: 13px; }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .form-field:has(#announcementDate) { display: none; }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .form-field > span,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog #announcementForm .form-field > span {
+    font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--cs-ink);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm :is(input[type=text], textarea),
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog #announcementForm :is(input[type=text], textarea) {
+    width: 100%; box-sizing: border-box; margin: 0; border: 1.5px solid var(--cs-border); border-radius: 14px; outline: none; box-shadow: none;
+    background: var(--cs-soft); color: var(--cs-ink); font: inherit; font-size: 16px; font-weight: 500;
+    transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm input[type=text] { height: 50px; padding: 0 14px; }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm textarea { height: 150px; min-height: 150px; padding: 13px 14px; line-height: 1.55; resize: none; }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm :is(input[type=text], textarea)::placeholder { color: var(--cs-muted); opacity: .75; }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm :is(input[type=text], textarea):focus,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog #announcementForm :is(input[type=text], textarea):focus {
+    outline: none; border-color: color-mix(in srgb, #0d9488 65%, transparent); background: var(--cs-surface);
+    box-shadow: 0 0 0 4px color-mix(in srgb, #0d9488 16%, transparent);
+  }
+
+  /* ----- Attachment: a tap-to-add card; once chosen, a file chip with Remove ----- */
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .form-field:has(#announcementAttachment) {
+    position: relative; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 2px 12px;
+    padding: 14px; border: 1.5px dashed color-mix(in srgb, #0d9488 35%, var(--cs-border)); border-radius: 16px;
+    background: color-mix(in srgb, #0d9488 5%, var(--cs-surface)); cursor: pointer; transition: background-color .15s ease, border-color .15s ease;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .form-field:has(#announcementAttachment)::before {
+    content: ''; grid-column: 1; grid-row: 1 / span 2; width: 42px; height: 42px; border-radius: 13px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5'/%3E%3C/svg%3E") center / 19px 19px no-repeat, var(--cs-grad);
+    box-shadow: 0 6px 14px -8px #0f766e;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .form-field:has(#announcementAttachment) > span { grid-column: 2; grid-row: 1; font-size: 14.5px; }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .form-field:has(#announcementAttachment) > small { grid-column: 2; grid-row: 2; font-size: 12.5px; line-height: 1.35; color: var(--cs-muted); }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm #announcementAttachment {
+    position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .form-field:has(#announcementAttachment):active {
+    background: color-mix(in srgb, #0d9488 11%, var(--cs-surface)); border-color: color-mix(in srgb, #0d9488 55%, transparent);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .form-field:has(#announcementAttachment:focus-visible) { outline: 2px solid #14b8a6; outline-offset: 2px; }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .compose-attachment-preview:not([hidden]),
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog #announcementForm .compose-attachment-preview:not([hidden]) {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 1px 12px; margin: -8px 0 0; padding: 12px;
+    border: 1px solid color-mix(in srgb, #0d9488 28%, var(--cs-border)); border-radius: 16px; background: color-mix(in srgb, #0d9488 8%, var(--cs-surface));
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .compose-attachment-preview:not([hidden])::before {
+    content: ''; grid-column: 1; grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a63e8' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E") center / 20px 20px no-repeat, color-mix(in srgb, #0d9488 16%, var(--cs-surface));
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .compose-attachment-preview strong {
+    grid-column: 2; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--cs-ink);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .compose-attachment-preview small { grid-column: 2; grid-row: 2; font-size: 12px; color: var(--cs-muted); }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .compose-attachment-preview button,
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .compose-attachment-preview button:is(:hover, :focus, :active) {
+    grid-column: 3; grid-row: 1 / span 2; width: auto; height: 34px; min-height: 0; margin: 0; padding: 0 12px; border: 0; border-radius: 10px;
+    background: color-mix(in srgb, #e0456b 12%, var(--cs-surface)); color: var(--cs-rose); box-shadow: none; transform: none;
+    font-size: 0; font-weight: 750; cursor: pointer;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .compose-attachment-preview button::before { content: 'Remove'; content: 'Remove' / ''; font-size: 12.5px; }
+  /* the "wrong file" message */
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .compose-attachment-preview:not([hidden]):not(:has(strong)) {
+    display: block; padding: 10px 14px; border-color: color-mix(in srgb, #e0456b 30%, transparent); background: color-mix(in srgb, #e0456b 8%, var(--cs-surface));
+    font-size: 13px; font-weight: 600; color: var(--cs-rose);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .compose-attachment-preview:not(:has(strong))::before { content: none; }
+
+  /* ----- Poll: a switch row, then the choices in a card ----- */
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .announcement-poll-toggle,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog #announcementForm .announcement-poll-toggle {
+    display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 0; padding: 14px;
+    border: 1.5px solid var(--cs-border); border-radius: 16px; background: var(--cs-surface); box-shadow: none; cursor: pointer;
+    transition: border-color .2s ease, background-color .2s ease;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .announcement-poll-toggle:has(input:checked) {
+    border-color: color-mix(in srgb, #0d9488 45%, transparent); background: color-mix(in srgb, #0d9488 6%, var(--cs-surface));
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .announcement-poll-toggle::before {
+    content: ''; grid-column: 1; grid-row: 1; width: 42px; height: 42px; border-radius: 13px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 20V11M12 20V5M18 20v-6'/%3E%3C/svg%3E") center / 19px 19px no-repeat, var(--cs-grad);
+    box-shadow: 0 6px 14px -8px #0f766e;
+  }
+  /* "Runs several days" (2026-11-12): the same row and switch, with a calendar */
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .announcement-poll-toggle.announcement-days-toggle::before {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / 19px 19px no-repeat, var(--cs-grad);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .announcement-poll-toggle > span {
+    grid-column: 2; grid-row: 1; display: grid; gap: 2px; min-width: 0; font-size: 15px; font-weight: 750; line-height: 1.3; color: var(--cs-ink);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .announcement-poll-toggle small { display: block; font-size: 12.5px; font-weight: 500; line-height: 1.4; color: var(--cs-muted); }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm input:is(#announcementPollEnable, #announcementMultiDay),
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog #announcementForm input:is(#announcementPollEnable, #announcementMultiDay) {
+    grid-column: 3; grid-row: 1; position: relative; display: block; appearance: none; -webkit-appearance: none;
+    width: 48px; min-width: 48px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 999px;
+    background: var(--cs-track) !important; cursor: pointer; transition: background-color .2s ease;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm input:is(#announcementPollEnable, #announcementMultiDay):checked { background: #0d9488 !important; }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm input:is(#announcementPollEnable, #announcementMultiDay)::before,
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm input:is(#announcementPollEnable, #announcementMultiDay):checked::before {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px #0f172a40; transform: none; transition: transform .2s cubic-bezier(.2, .8, .2, 1);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm input:is(#announcementPollEnable, #announcementMultiDay):checked::before { transform: translateX(20px); }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm input:is(#announcementPollEnable, #announcementMultiDay):focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm #announcementPollFields:not([hidden]),
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog #announcementForm #announcementPollFields:not([hidden]) {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: -8px 0 0; padding: 14px;
+    border: 1px solid var(--cs-border); border-radius: 16px; background: var(--cs-soft);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm #announcementPollFields .form-field { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm #announcementPollFields .form-field > span { grid-column: 1 / -1; grid-row: 1; font-size: 12px; color: var(--cs-muted); }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm #announcementPollFields .form-field > input { grid-column: 1 / -1; grid-row: 2; height: 46px; background: var(--cs-surface); }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm #announcementPollFields .poll-extra-choice > input { grid-column: 1; }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm #announcementPollFields .poll-remove-choice,
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm #announcementPollFields .poll-remove-choice:is(:hover, :focus, :active) {
+    grid-column: 2; grid-row: 2; position: relative; display: block; width: 46px; height: 46px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 13px; line-height: 0;
+    background: color-mix(in srgb, #e0456b 11%, var(--cs-surface)); color: var(--cs-rose); box-shadow: none; transform: none; font-size: 0; cursor: pointer;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm #announcementPollFields .poll-remove-choice::before {
+    content: ''; position: absolute; inset: 0; width: 18px; height: 18px; margin: auto; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M8 6V4h8v2'/%3E%3Cpath d='M19 6l-1 14H6L5 6'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M8 6V4h8v2'/%3E%3Cpath d='M19 6l-1 14H6L5 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .poll-add-choice,
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .poll-add-choice:is(:hover, :focus, :active),
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog #announcementForm .poll-add-choice {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 44px; min-height: 0; margin: 0; padding: 0 14px;
+    border: 1.5px dashed color-mix(in srgb, #0d9488 40%, transparent); border-radius: 13px; background: transparent; box-shadow: none; transform: none;
+    color: var(--cs-brand); font-size: 0; cursor: pointer;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .poll-add-choice::before { content: '+ Add another choice'; content: '+ Add another choice' / ''; font-size: 13.5px; font-weight: 700; }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm .poll-add-choice:active { background: color-mix(in srgb, #0d9488 8%, transparent); }
+
+  /* ----- Preview: how employees will see it ----- */
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-live-preview,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .announcement-live-preview {
+    position: static; margin: 26px 0 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-label {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding-top: 18px; border-top: 1px solid var(--cs-border);
+    font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--cs-muted);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-label span { display: none; }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-live-preview article,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .announcement-live-preview article {
+    border: 1px solid var(--cs-border); border-radius: 20px; background: var(--cs-surface); box-shadow: 0 10px 24px -20px #0f1e3d80;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-live-preview article header,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .announcement-live-preview article header {
+    padding: 16px 16px 14px; border-bottom: 1px solid var(--cs-border);
+    background: radial-gradient(at 100% 0, #d5f3ee 0, transparent 55%), linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #fff0f6 100%);
+  }
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .announcement-live-preview article header {
+    background: radial-gradient(at 100% 0, #0f3346 0, transparent 55%), linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-live-preview header small {
+    display: inline-flex; padding: 3px 9px; border-radius: 999px; background: var(--cs-grad); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .12em;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-live-preview header h3,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .announcement-live-preview header h3 {
+    margin: 10px 0 6px; font-size: 20px; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; color: var(--cs-ink); overflow-wrap: anywhere;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-live-preview header p { margin: 0; font-size: 12px; font-weight: 600; color: var(--cs-muted); }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-body { display: grid; gap: 10px; padding: 14px 16px 16px; }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-date { font-size: 12px; font-weight: 600; color: var(--cs-muted); }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-message { margin: 0; font-size: 15px; line-height: 1.6; color: var(--cs-text); }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-file:empty,
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-poll:empty { display: none; }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-file img { border-radius: 12px; }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-poll { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; border: 1px solid var(--cs-border); border-radius: 14px; background: var(--cs-soft); }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-poll > :not(span) { flex-basis: 100%; margin: 0 0 2px; font-size: 13.5px; font-weight: 750; color: var(--cs-ink); }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-poll span,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .live-preview-poll span {
+    margin: 0; padding: 7px 12px; border-radius: 999px; background: var(--cs-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, #0d9488 30%, var(--cs-border));
+    color: var(--cs-brand); font-size: 12.5px; font-weight: 650;
+  }
+
+  /* ----- Status + Publish pinned at the bottom ----- */
+  html body.admin-announcements-page .announcement-compose-dialog #announcementMessage { order: 3; flex: none; margin: 0; padding: 10px 16px 0; font-size: 13px; font-weight: 600; color: var(--cs-brand); background: var(--cs-surface); }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementMessage:empty { display: none; }
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog .announcement-composer > .announcement-publish-footer,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog .announcement-composer > .announcement-publish-footer {
+    order: 4; flex: none; min-height: 0; margin: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--cs-border); background: var(--cs-surface);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer > .announcement-publish-footer button[type=submit],
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer > .announcement-publish-footer button[type=submit]:is(:hover, :focus, :active) {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 52px; margin: 0; padding: 0 18px; border: 0; border-radius: 16px;
+    background: var(--cs-grad); color: #fff; font-size: 15.5px; font-weight: 750; box-shadow: 0 10px 22px -12px #0f766e; transform: none;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer > .announcement-publish-footer button[type=submit]::before {
+    content: ''; width: 17px; height: 17px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 2 11 13'/%3E%3Cpath d='M22 2 15 22l-4-9-9-4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer > .announcement-publish-footer button[type=submit]:active { transform: scale(.98); }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer > .announcement-publish-footer button[type=submit]:disabled { opacity: .65; transform: none; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html body.admin-announcements-page .announcement-compose-dialog :is(input, textarea, .form-field, .announcement-poll-toggle) { transition: none; }
+  html body.admin-announcements-page .announcement-compose-dialog #announcementForm input:is(#announcementPollEnable, #announcementMultiDay)::before { transition: none; }
+}
+
+/* ===== Phones: the preview is a review step — Publish first shows only the preview (with a note), then Edit goes back
+   to the form and Publish sends it (announcement-calendar.js). Desktop keeps the side-by-side live preview. ===== */
+:is(.compose-edit, .compose-review-note) { display: none; }
+@media (max-width: 700px) {
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer:not(.is-reviewing) .announcement-live-preview { display: none; }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer.is-reviewing #announcementForm { display: none; }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer.is-reviewing .announcement-live-preview { margin: 0; }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer.is-reviewing .live-preview-label { display: none; }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer.is-reviewing .compose-review-note {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 12px 14px; border-radius: 14px;
+    background: color-mix(in srgb, #0d9488 9%, var(--cs-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, #0d9488 22%, transparent);
+    font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--cs-text);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .compose-review-note::before {
+    content: ''; flex: none; width: 18px; height: 18px; background: var(--cs-brand);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  /* Footer while reviewing: Edit beside Publish */
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog .announcement-composer.is-reviewing > .announcement-publish-footer {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer.is-reviewing .compose-edit,
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer.is-reviewing .compose-edit:is(:hover, :focus, :active) {
+    display: flex; align-items: center; justify-content: center; gap: 7px; width: auto; height: 52px; margin: 0; padding: 0 18px;
+    border: 1.5px solid var(--cs-border); border-radius: 16px; background: var(--cs-soft); box-shadow: none; transform: none;
+    color: var(--cs-ink); font: inherit; font-size: 15px; font-weight: 750; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .compose-edit::before {
+    content: ''; width: 16px; height: 16px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer.is-reviewing .compose-edit:active { transform: scale(.97); }
+  html body.admin-announcements-page .announcement-compose-dialog .compose-edit:focus:not(:focus-visible) { outline: none; }
+}
+
+/* Phones: on the form the button reads "Next" with an arrow; on the preview it is "Publish announcement" with the send icon */
+@media (max-width: 700px) {
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer:not(.is-reviewing) > .announcement-publish-footer button[type=submit]::before { display: none; }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer:not(.is-reviewing) > .announcement-publish-footer button[type=submit]::after {
+    content: ''; width: 18px; height: 18px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m13 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m13 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
+/* ===== Phones: the preview on the review step, styled like the employee's announcement sheet — a gradient header
+   (badge, title, audience + date chips), readable text, the attachment as a full-width image with a file bar
+   (name, type, size, Open) and the poll as a card with full-width choices. ===== */
+@media (max-width: 700px) {
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .announcement-live-preview article,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .is-reviewing .announcement-live-preview article {
+    overflow: hidden; border: 1px solid var(--cs-border); border-radius: 22px; background: var(--cs-surface); box-shadow: 0 16px 32px -26px #0f1e3db3;
+  }
+  /* Header */
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .announcement-live-preview article header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 18px 18px 16px;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .announcement-live-preview header small:not(.live-preview-date) { margin-right: 100%; padding: 4px 10px; font-size: 10px; }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .announcement-live-preview header h3,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .is-reviewing .announcement-live-preview header h3 {
+    flex-basis: 100%; margin: 6px 0 4px; font-size: 23px; line-height: 1.2; letter-spacing: -.025em;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .announcement-live-preview header :is(p, .live-preview-date) {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%; box-sizing: border-box; margin: 0; padding: 5px 10px; border-radius: 12px;
+    background: #ffffffa6; box-shadow: inset 0 0 0 1px #0d94881f; color: var(--cs-text); font-size: 12px; font-weight: 600; line-height: 1.35; letter-spacing: 0; text-transform: none;
+  }
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .is-reviewing .announcement-live-preview header :is(p, .live-preview-date) {
+    background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff14;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .announcement-live-preview header p::before {
+    content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--cs-grad);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .announcement-live-preview header .live-preview-date::before {
+    content: ''; flex: none; width: 13px; height: 13px; background: var(--cs-brand);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  /* Body */
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-body { gap: 14px; padding: 16px 18px 18px; }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-message { font-size: 15.5px; line-height: 1.65; }
+
+  /* Attachment: image on top, file bar below */
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-file:not(:empty) {
+    display: grid; gap: 0; overflow: hidden; border: 1px solid var(--cs-border); border-radius: 16px; background: var(--cs-soft);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-file img {
+    display: block; width: 100%; height: auto; max-height: 240px; object-fit: cover; border-radius: 0; background: color-mix(in srgb, var(--cs-ink) 6%, transparent);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-file a {
+    display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 10px 10px 12px;
+    color: var(--cs-ink); font-size: 13.5px; font-weight: 650; text-decoration: none; -webkit-tap-highlight-color: transparent;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-file img + a { border-top: 1px solid var(--cs-border); }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-file a:active { background: color-mix(in srgb, #0d9488 8%, transparent); }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-file .lpf-icon {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: color-mix(in srgb, #0d9488 14%, var(--cs-surface));
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-file .lpf-icon::before {
+    content: ''; width: 18px; height: 18px; background: var(--cs-brand);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-file a.is-pdf .lpf-icon::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E");
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-file .lpf-text { display: grid; gap: 1px; min-width: 0; }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-file .lpf-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 700; color: var(--cs-ink); }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-file .lpf-text small { font-size: 12px; font-weight: 500; color: var(--cs-muted); }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-file .lpf-open {
+    display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px; border-radius: 999px;
+    background: color-mix(in srgb, #0d9488 13%, transparent); color: var(--cs-brand); font-size: 12.5px; font-weight: 750;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .live-preview-file .lpf-open::after {
+    content: ''; width: 11px; height: 11px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8 7h9v9'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8 7h9v9'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* Poll: a card with an icon, then each choice as a full-width row */
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-poll:not(:empty),
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-poll:not(:empty) {
+    display: grid; gap: 8px; padding: 14px; border: 1px solid var(--cs-border); border-radius: 18px;
+    background: linear-gradient(160deg, color-mix(in srgb, #0d9488 8%, var(--cs-surface)), var(--cs-surface) 70%);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-poll > h4 {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 15px; font-weight: 750; letter-spacing: -.01em; color: var(--cs-ink);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-poll > h4::before {
+    content: ''; flex: none; width: 30px; height: 30px; border-radius: 10px; box-shadow: 0 6px 14px -8px #0f766e;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 20V11M12 20V5M18 20v-6'/%3E%3C/svg%3E") center / 16px 16px no-repeat, var(--cs-grad);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-poll > span,
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-poll > span {
+    display: flex; align-items: center; gap: 10px; min-height: 46px; margin: 0; padding: 0 14px; box-sizing: border-box;
+    border-radius: 14px; background: var(--cs-surface); box-shadow: inset 0 0 0 1px var(--cs-border);
+    color: var(--cs-ink); font-size: 14.5px; font-weight: 650; overflow-wrap: anywhere;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog .is-reviewing .live-preview-poll > span::before {
+    content: ''; flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid color-mix(in srgb, #0d9488 45%, var(--cs-border));
+  }
+}
+
+/* Phones, review step: no "Company updates · All employees & administrators" chip in the preview (the header already says Everyone) */
+@media (max-width: 700px) {
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer.is-reviewing .announcement-live-preview article header p:not(.live-preview-date) { display: none; }
+}
+
+/* Phones, review step: an image attachment shows just the image (no file bar under it); a PDF keeps its bar so it still shows */
+@media (max-width: 700px) {
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer.is-reviewing .live-preview-file img + a { display: none; }
+}
+
+/* ===== Phones: the month bar as the admin Payroll's "Viewing month" switch (2026-10-28) =====
+   Owner, with a picture of Payroll's: "change the month like this one in the announcement in the admin". The arrows as
+   44px squares at both ends, "VIEWING MONTH" over the month and year in the middle, in a see-through rounded box on the
+   month card's gradient (admin-payroll.css .payroll-month-switch, its colours and sizes). The arrows work as before.
+   Since 2026-12-03 the month card is navy (see the month card above): the box, the arrows and the words see-through and
+   white on it, in both modes, and the month a little bigger. */
+@media (max-width: 700px) {
+  html body.admin-announcements-page {
+    --aa-ms-ink: #fff; --aa-ms-muted: #99f6e4; --aa-ms-line: #ffffff26; --aa-ms-surface: #ffffff1a; --aa-ms-brand: #5eead4;
+  }
+  html body.admin-announcements-page .announcement-calendar-head > div:nth-child(2) {
+    grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; box-sizing: border-box; padding: 6px; border-radius: 18px;
+    background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff1f;
+  }
+  html body.admin-announcements-page .announcement-calendar-head #announcementPrev { grid-column: 1; }
+  html body.admin-announcements-page .announcement-calendar-head #announcementMonth { grid-column: 2; display: block; padding: 4px 6px; text-align: center; }
+  html body.admin-announcements-page .announcement-calendar-head #announcementNext { grid-column: 3; }
+  html body.admin-announcements-page .announcement-calendar-head #announcementMonth::before {
+    content: 'Viewing month'; display: block; margin: 0 0 1px; color: var(--aa-ms-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase;
+  }
+  html body.admin-announcements-page .announcement-calendar-head #announcementMonth :is(.aa-month-name, .aa-year),
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-head #announcementMonth :is(.aa-month-name, .aa-year) {
+    color: var(--aa-ms-ink); font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3;
+  }
+  html body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext),
+  html body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext):is(:hover, :focus),
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext),
+  html[data-theme=dark] body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext):is(:hover, :focus) {
+    position: relative; width: 44px; height: 44px; padding: 0; border-radius: 13px; font-size: 0; color: var(--aa-ms-brand);
+    background: var(--aa-ms-surface); box-shadow: inset 0 0 0 1px var(--aa-ms-line);
+  }
+  /* (the chevron drawn in the middle; the ‹ › characters stay for the markup, at no size) */
+  html body.admin-announcements-page .announcement-calendar-head :is(#announcementPrev, #announcementNext)::before {
+    content: ''; position: absolute; inset: 0; width: 18px; height: 18px; margin: auto; background: currentColor;
+  }
+  html body.admin-announcements-page .announcement-calendar-head #announcementPrev::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html body.admin-announcements-page .announcement-calendar-head #announcementNext::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+}
+
+/* ===== Phones: the new / edit announcement form's header in the Pay setup window's background (2026-10-28) =====
+   Owner, with a picture of Pay setup's header: "can you do on the window header on the announcement in the admin the background is the same on the photo". Its gradient
+   and corner circle, white words, the icon on a see-through white tile, the chips see-through white - as on computers
+   (page-hero.css) and the announcement's own window on phones (admin-announcement-cover-phone.css). (:not(#_): over
+   admin-announcement-sheet.css, loaded later) */
+@media (max-width: 700px) {
+  html body.admin-announcements-page:not(#_) .announcement-compose-dialog .announcement-composer-heading,
+  html[data-theme=dark] body.admin-announcements-page:not(#_) .announcement-compose-dialog .announcement-composer-heading { border-bottom-color: transparent; color: #fff; background: radial-gradient(circle at 100% 0, #ffffff24 0 110px, transparent 111px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html[data-theme=dark] body.admin-announcements-page:not(#_) .announcement-compose-dialog .announcement-composer-heading { background: radial-gradient(circle at 100% 0, #ffffff1a 0 110px, transparent 111px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html body.admin-announcements-page:not(#_) .announcement-compose-dialog .announcement-composer-heading :is(h3, p),
+  html[data-theme=dark] body.admin-announcements-page:not(#_) .announcement-compose-dialog .announcement-composer-heading :is(h3, p) { color: #fff; }
+  html body.admin-announcements-page:not(#_) .announcement-compose-dialog .announcement-composer-heading .announcement-compose-icon,
+  html[data-theme=dark] body.admin-announcements-page:not(#_) .announcement-compose-dialog .announcement-composer-heading .announcement-compose-icon {
+    background: #ffffff26; color: #fff; box-shadow: inset 0 0 0 1px #ffffff40, 0 10px 20px -14px #0c2240;
+  }
+  html body.admin-announcements-page:not(#_) .announcement-compose-dialog .announcement-composer-heading .compose-chip,
+  html[data-theme=dark] body.admin-announcements-page:not(#_) .announcement-compose-dialog .announcement-composer-heading .compose-chip { background: #ffffff24; box-shadow: none; color: #fff; }
+  html body.admin-announcements-page:not(#_) .announcement-compose-dialog .announcement-composer-heading .compose-chip::before { background: #fff; }
+  /* the grab handle, white on the colour */
+  html body.admin-announcements-page:not(#_) .announcement-compose-dialog.leave-request-dialog::before,
+  html[data-theme=dark] body.admin-announcements-page:not(#_) .announcement-compose-dialog.leave-request-dialog::before { z-index: 6; background: #fff; opacity: .6; }
+}
+
+/* ===== Phones: the "Announcements" title card in the Pay setup window's background too (2026-10-28) =====
+   Owner, with a picture of the card after the windows' headers got it: "also that one too". Pay setup's gradient and
+   corner circle (admin-payroll.css #paySetupDialog .pst-head), white title; its border and the faint ring go. (:not(#_):
+   over announcement-composer.css's own colours.) Computers keep their banner (page-hero.css). */
+@media (max-width: 700px) {
+  html body.admin-announcements-page:not(#_) .announcement-page-heading,
+  html[data-theme=dark] body.admin-announcements-page:not(#_) .announcement-page-heading { border-color: transparent; background: radial-gradient(circle at 100% 0, #ffffff24 0 110px, transparent 111px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html[data-theme=dark] body.admin-announcements-page:not(#_) .announcement-page-heading { background: radial-gradient(circle at 100% 0, #ffffff1a 0 110px, transparent 111px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html body.admin-announcements-page:not(#_) .announcement-page-heading::after { content: none; }
+  html body.admin-announcements-page:not(#_) .announcement-page-heading h2,
+  html[data-theme=dark] body.admin-announcements-page:not(#_) .announcement-page-heading h2 { color: #fff; }
+}

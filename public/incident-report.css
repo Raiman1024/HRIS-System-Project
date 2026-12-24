@@ -1,0 +1,362 @@
+/* Incident Report page: a gradient heading card, a "New report" form (icon inputs, live character count,
+   tap-to-attach evidence with a file chip, gradient submit), and "My reports" as status-coloured cards.
+   Phones stack everything; wider screens put the form and the list side by side. */
+body.incident-page {
+  --ir-ink: #0f1e3d; --ir-text: #3d4b63; --ir-muted: #64748b; --ir-border: #dde5f0; --ir-surface: #fff; --ir-soft: #f4f7fb;
+  --ir-brand: #0f766e; --ir-grad: linear-gradient(115deg, #2563eb, #0d9488);
+  --ir-hero: linear-gradient(120deg, #e4edff, #d5f3ee 60%, #fdebf3);
+}
+html[data-theme=dark] body.incident-page {
+  --ir-ink: #eef3ff; --ir-text: #c9d6ea; --ir-muted: #8fa3c0; --ir-border: #1c2e52; --ir-surface: #0f1d3a; --ir-soft: #13244a;
+  --ir-brand: #2dd4bf; --ir-grad: linear-gradient(115deg, #1d4ed8, #0f766e);
+  --ir-hero: linear-gradient(120deg, #22385f, #22385f 60%, #22385f);
+}
+
+/* ----- Heading card ----- */
+body.incident-page .ir-hero {
+  display: flex; align-items: center; gap: 16px; margin: 24px 0 18px; padding: 24px 26px; border-radius: 22px;
+  background: var(--ir-hero); box-shadow: inset 0 0 0 1px color-mix(in srgb, #0d9488 16%, transparent);
+}
+body.incident-page .ir-hero-icon {
+  display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 17px;
+  background: linear-gradient(140deg, #f5728c, #e0553a); color: #fff; box-shadow: 0 10px 22px -10px #e0553a;
+}
+body.incident-page .ir-hero-icon svg { width: 26px; height: 26px; }
+body.incident-page .ir-hero h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); font-weight: 800; letter-spacing: -.035em; line-height: 1.15; color: var(--ir-ink); }
+body.incident-page .ir-hero p { margin: 5px 0 0; font-size: 14px; line-height: 1.5; color: var(--ir-text); }
+
+/* ----- Layout ----- */
+body.incident-page .ir-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+body.incident-page .ir-card {
+  min-width: 0; padding: 22px; border: 1px solid var(--ir-border); border-radius: 22px; background: var(--ir-surface);
+  box-shadow: 0 1px 2px #0f1e3d0a, 0 12px 30px -22px #1c2e5255;
+}
+html[data-theme=dark] body.incident-page .ir-card { box-shadow: none; }
+
+/* ----- Form ----- */
+body.incident-page .ir-card-head { margin-bottom: 18px; }
+body.incident-page .ir-badge {
+  display: inline-flex; padding: 4px 10px; border-radius: 999px; background: var(--ir-grad); color: #fff;
+  font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; box-shadow: 0 6px 14px -8px #0f766e;
+}
+body.incident-page .ir-card-head h2 { margin: 12px 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -.025em; color: var(--ir-ink); }
+body.incident-page .ir-card-head p { margin: 0; font-size: 13.5px; color: var(--ir-muted); }
+body.incident-page .ir-form { display: grid; gap: 16px; }
+body.incident-page .ir-field { display: grid; gap: 8px; margin: 0; }
+body.incident-page .ir-field[hidden] { display: none; } /* (the Specify box of "Other", 2026-11-03) */
+body.incident-page .ir-label {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ir-muted);
+}
+body.incident-page .ir-label em { font-style: normal; font-weight: 700; letter-spacing: .02em; text-transform: none; font-size: 11.5px; opacity: .8; }
+body.incident-page .ir-counter { font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+body.incident-page .ir-input-wrap { position: relative; display: block; }
+body.incident-page .ir-input-wrap svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--ir-brand); pointer-events: none; }
+body.incident-page .ir-form :is(input[type=text], textarea) {
+  width: 100%; box-sizing: border-box; margin: 0; padding: 13px 15px; border: 1.5px solid var(--ir-border); border-radius: 15px;
+  background: var(--ir-soft); color: var(--ir-ink); font: inherit; font-size: 16px; line-height: 1.5; box-shadow: none;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+body.incident-page .ir-input-wrap input[type=text] { padding-left: 42px; }
+body.incident-page .ir-form textarea { min-height: 130px; resize: vertical; }
+body.incident-page .ir-form :is(input[type=text], textarea)::placeholder { color: var(--ir-muted); opacity: .75; }
+body.incident-page .ir-form :is(input[type=text], textarea):focus {
+  outline: none; border-color: color-mix(in srgb, #0d9488 65%, transparent); background: var(--ir-surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, #0d9488 14%, transparent);
+}
+
+/* Evidence: dashed drop area, then a file chip once something is picked */
+body.incident-page .ir-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
+body.incident-page .ir-drop {
+  display: flex; align-items: center; gap: 14px; margin: 0; padding: 14px 16px; border: 1.5px dashed color-mix(in srgb, #0d9488 40%, var(--ir-border));
+  border-radius: 16px; background: color-mix(in srgb, #0d9488 5%, var(--ir-surface)); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color .2s ease, border-color .2s ease, transform .15s ease;
+}
+body.incident-page .ir-drop:hover { background: color-mix(in srgb, #0d9488 10%, var(--ir-surface)); }
+body.incident-page .ir-drop:active { transform: scale(.99); }
+body.incident-page .ir-drop[hidden] { display: none; }
+body.incident-page .ir-file-input:focus-visible + .ir-files, body.incident-page .ir-field:has(.ir-file-input:focus-visible) .ir-drop { outline: 2px solid #0d9488; outline-offset: 2px; }
+body.incident-page .ir-drop-icon {
+  display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--ir-grad); color: #fff;
+  box-shadow: 0 8px 16px -10px #0f766e;
+}
+body.incident-page .ir-drop-icon svg { width: 20px; height: 20px; }
+body.incident-page .ir-drop-text { display: grid; gap: 2px; min-width: 0; }
+body.incident-page .ir-drop-text strong { font-size: 14px; font-weight: 700; color: var(--ir-ink); }
+body.incident-page .ir-drop-text small { font-size: 12px; color: var(--ir-muted); }
+body.incident-page .ir-file {
+  display: grid; grid-template-columns: 38px minmax(0, 1fr) 32px; align-items: center; gap: 12px; padding: 10px 10px 10px 12px;
+  border: 1px solid color-mix(in srgb, #1f9d7c 35%, var(--ir-border)); border-radius: 16px; background: color-mix(in srgb, #1f9d7c 8%, var(--ir-surface));
+}
+body.incident-page .ir-file[hidden] { display: none; }
+/* Evidence, up to 5 files (2026-11-03, app.js): one chip each, stacked; a note when a file cannot be added */
+body.incident-page .ir-files { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+body.incident-page .ir-files[hidden], body.incident-page .ir-file-note[hidden] { display: none; }
+body.incident-page .ir-file-note { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.45; color: #b42318; }
+html[data-theme=dark] body.incident-page .ir-file-note { color: #fca5a5; }
+body.incident-page .ir-file-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #1f9d7c; color: #fff; }
+html[data-theme=dark] body.incident-page .ir-file-icon { background: #6cd6b6; color: #10231f; }
+body.incident-page .ir-file-icon svg { width: 18px; height: 18px; }
+body.incident-page .ir-file-text { display: grid; gap: 1px; min-width: 0; }
+body.incident-page .ir-file-text strong { font-size: 13.5px; font-weight: 700; color: var(--ir-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.incident-page .ir-file-text small { font-size: 11.5px; color: var(--ir-muted); }
+body.incident-page .ir-file-remove {
+  display: grid; place-items: center; width: 32px; height: 32px; min-width: 0; margin: 0; padding: 0 0 2px; border: 0; border-radius: 10px;
+  background: color-mix(in srgb, var(--ir-muted) 14%, transparent); color: var(--ir-text); font-size: 20px; line-height: 1; box-shadow: none; cursor: pointer;
+}
+
+/* Submit */
+body.incident-page .ir-submit {
+  display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 52px; margin: 4px 0 0;
+  border: 0; border-radius: 16px; background: var(--ir-grad); color: #fff; font: inherit; font-size: 15px; font-weight: 750;
+  box-shadow: 0 12px 24px -14px #0f766e; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease, filter .2s ease;
+}
+body.incident-page .ir-submit svg { width: 18px; height: 18px; }
+body.incident-page .ir-submit:hover { filter: brightness(1.06); }
+body.incident-page .ir-submit:active { transform: scale(.98); }
+body.incident-page .ir-message:empty { display: none; }
+body.incident-page .ir-message {
+  margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+  background: color-mix(in srgb, #1f9d7c 12%, transparent); color: color-mix(in srgb, #1f9d7c 80%, var(--ir-ink));
+}
+
+/* ----- My reports ----- */
+body.incident-page .ir-list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+body.incident-page .ir-list-head h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--ir-ink); }
+body.incident-page .ir-count {
+  padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: color-mix(in srgb, #0d9488 12%, var(--ir-surface)); color: var(--ir-brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, #0d9488 22%, transparent);
+}
+body.incident-page .ir-list { display: grid; gap: 12px; color: var(--ir-muted); font-size: 13px; }
+body.incident-page .ir-report {
+  --tone: #d99a1e;
+  position: relative; overflow: hidden; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start;
+  padding: 14px 14px 14px 18px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--ir-border));
+  background: linear-gradient(115deg, color-mix(in srgb, var(--tone) 12%, var(--ir-surface)), color-mix(in srgb, var(--tone) 3%, var(--ir-surface)) 60%, var(--ir-surface));
+}
+body.incident-page .ir-report[data-tone="approved"] { --tone: #1f9d7c; }
+body.incident-page .ir-report[data-tone="rejected"] { --tone: #d45c78; }
+html[data-theme=dark] body.incident-page .ir-report { --tone: #f0c56a; }
+html[data-theme=dark] body.incident-page .ir-report[data-tone="approved"] { --tone: #6cd6b6; }
+html[data-theme=dark] body.incident-page .ir-report[data-tone="rejected"] { --tone: #ef94ae; }
+body.incident-page .ir-report::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tone); }
+body.incident-page .ir-report-icon {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 18%, var(--ir-surface)); color: var(--tone); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 24%, transparent);
+}
+body.incident-page .ir-report-icon svg { width: 22px; height: 22px; }
+body.incident-page .ir-report-body { display: grid; gap: 7px; min-width: 0; }
+body.incident-page .ir-report-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+body.incident-page .ir-report-top strong { min-width: 0; margin-top: 1px; font-size: 15.5px; font-weight: 750; line-height: 1.3; letter-spacing: -.01em; color: var(--ir-ink); overflow-wrap: anywhere; }
+body.incident-page .ir-status {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 750;
+  background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--tone);
+}
+body.incident-page .ir-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+body.incident-page .ir-report[data-tone="pending"] .ir-status::before { animation: irPulse 1.6s ease-in-out infinite; }
+body.incident-page .ir-report-date { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ir-muted); }
+body.incident-page .ir-report-date svg { width: 13px; height: 13px; color: var(--tone); }
+body.incident-page .ir-report-desc {
+  margin: 2px 0 0; padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, var(--tone) 6%, var(--ir-soft));
+  font-size: 13.5px; line-height: 1.5; color: var(--ir-text); overflow-wrap: anywhere;
+}
+/* The clamp sits on the inner span so the box's padding doesn't reveal a sliver of a 4th line */
+body.incident-page .ir-report-desc > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+body.incident-page .ir-report-file { font-size: 12px; font-weight: 600; color: var(--ir-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.incident-page .ir-empty { display: grid; justify-items: center; gap: 6px; padding: 30px 16px; border: 1.5px dashed var(--ir-border); border-radius: 18px; background: var(--ir-soft); text-align: center; }
+body.incident-page .ir-empty span { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px; border-radius: 14px; background: var(--ir-grad); color: #fff; font-size: 20px; }
+body.incident-page .ir-empty strong { font-size: 14.5px; color: var(--ir-ink); }
+body.incident-page .ir-empty p { margin: 0; font-size: 12.5px; color: var(--ir-muted); }
+@keyframes irPulse { 50% { opacity: .35; } }
+
+/* ----- Phones ----- */
+@media (max-width: 900px) {
+  body.incident-page .ir-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+@media (max-width: 700px) {
+  html body.incident-page .main-content { padding: 0; }
+  html body.incident-page .dashboard.page-shell { padding: 0 16px 28px; box-sizing: border-box; width: 100%; }
+  body.incident-page .ir-hero { margin: 16px 0 14px; padding: 20px 18px; gap: 14px; border-radius: 22px; }
+  body.incident-page .ir-hero-icon { width: 46px; height: 46px; border-radius: 15px; }
+  body.incident-page .ir-hero-icon svg { width: 23px; height: 23px; }
+  body.incident-page .ir-hero h1 { font-size: 26px; }
+  body.incident-page .ir-hero p { font-size: 13px; }
+  body.incident-page .ir-card { padding: 18px 16px; border-radius: 22px; }
+  body.incident-page .ir-card-head h2 { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.incident-page :is(.ir-drop, .ir-submit, .ir-form input, .ir-form textarea) { transition: none; }
+  body.incident-page .ir-report[data-tone="pending"] .ir-status::before { animation: none; }
+}
+
+/* Wider screens: breathing room from the sidebar and the window edge */
+@media (min-width: 701px) {
+  body.incident-page :is(.ir-hero, .ir-layout) { margin-left: 28px; margin-right: 28px; }
+  body.incident-page .ir-layout { margin-bottom: 32px; }
+}
+
+/* ===== Phones: "New report" / "My reports" switch — one section at a time, like Leave Requests ===== */
+body.incident-page .ir-switch { display: none; }
+@media (max-width: 700px) {
+  body.incident-page .ir-switch {
+    position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+    margin: 0 0 14px; padding: 5px; border-radius: 18px;
+    background: linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #eef5ff 100%); box-shadow: inset 0 0 0 1px #dff3f0;
+  }
+  html[data-theme=dark] body.incident-page .ir-switch {
+    background: linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%); box-shadow: inset 0 0 0 1px #ffffff12;
+  }
+  /* (at the speed of the Leave | Overtime | Incidents tabs since 2026-10-27, owner: "can you do like the speed of the animation like on the leave, overtime, incidents") */
+  body.incident-page .ir-switch-glider {
+    position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 13px; opacity: 0;
+    background: var(--ir-grad); box-shadow: 0 8px 18px -10px #0f766e; pointer-events: none;
+    transition: transform .22s cubic-bezier(.22, .61, .36, 1), width .22s cubic-bezier(.22, .61, .36, 1);
+  }
+  body.incident-page .ir-switch-glider.is-placed { opacity: 1; }
+  body.incident-page .ir-switch button {
+    display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 46px; margin: 0; padding: 0 8px;
+    border: 0; border-radius: 13px; background: transparent; box-shadow: none; font: inherit; font-size: 13.5px; font-weight: 700;
+    color: var(--ir-muted); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .18s ease, transform .15s ease;
+  }
+  body.incident-page .ir-switch button svg { width: 16px; height: 16px; flex: none; }
+  body.incident-page .ir-switch button[aria-pressed="true"] { color: #fff; }
+  body.incident-page .ir-switch:not(:has(.ir-switch-glider.is-placed)) button[aria-pressed="true"] { background: var(--ir-grad); }
+  body.incident-page .ir-switch button:active { transform: scale(.96); }
+  body.incident-page .ir-switch button:focus:not(:focus-visible) { outline: none; }
+  body.incident-page .ir-switch-count {
+    min-width: 18px; padding: 1px 6px; box-sizing: border-box; border-radius: 999px; text-align: center; font-size: 11px; font-weight: 800;
+    background: color-mix(in srgb, var(--ir-muted) 18%, transparent); color: var(--ir-muted);
+  }
+  body.incident-page .ir-switch button[aria-pressed="true"] .ir-switch-count { background: #ffffff33; color: #fff; }
+  body.incident-page .ir-switch-count[hidden] { display: none; }
+
+  /* Only the chosen section shows */
+  body.incident-page [data-ir-panel].ir-inactive { display: none; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  body.incident-page :is(.ir-switch-glider, .ir-switch button) { transition: none; }
+}
+
+/* Phones: the heading card carries only the title (like the other modules) */
+@media (max-width: 700px) {
+  body.incident-page .ir-hero :is(.ir-hero-icon, p) { display: none; }
+  body.incident-page .ir-hero { padding: 22px 20px; }
+  body.incident-page .ir-hero h1 { font-size: 28px; }
+}
+
+/* Phones: the switch matches the Leave Requests one exactly (flat bar, plain labels, same gradient) */
+@media (max-width: 700px) {
+  body.incident-page .ir-switch,
+  html[data-theme=dark] body.incident-page .ir-switch {
+    gap: 6px; margin: 0 0 18px; padding: 5px; border: 1px solid #dce3f0; border-radius: 14px; background: #edf1f9; box-shadow: none;
+  }
+  html[data-theme=dark] body.incident-page .ir-switch { background: #13244a; border-color: #34507e; }
+  body.incident-page .ir-switch-glider { top: 5px; bottom: 5px; border-radius: 10px; background: linear-gradient(110deg, #2563eb, #0d9488); box-shadow: none; }
+  body.incident-page .ir-switch button {
+    min-height: 44px; padding: 12px 8px; border-radius: 10px; font-size: 13px; font-weight: 650; line-height: 20px; color: #62748c;
+  }
+  html[data-theme=dark] body.incident-page .ir-switch button { color: #c5d2e6; }
+  body.incident-page .ir-switch button[aria-pressed="true"],
+  html[data-theme=dark] body.incident-page .ir-switch button[aria-pressed="true"] { color: #fff; }
+  body.incident-page .ir-switch:not(:has(.ir-switch-glider.is-placed)) button[aria-pressed="true"] { background: linear-gradient(110deg, #2563eb, #0d9488); }
+  body.incident-page .ir-switch button:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+}
+
+/* ===== My reports: Submitted / Resolved / Dismissed tabs — the same switcher as Leave history
+   (the coloured highlight slides to the chosen tab: amber, green, rose) ===== */
+body.incident-page .ir-tabs {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+  margin: 0 0 14px; padding: 5px; border-radius: 18px;
+  background: linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #eef5ff 100%); box-shadow: inset 0 0 0 1px #dff3f0;
+  --g1: #f6b84a; --g2: #e08c22;
+}
+body.incident-page .ir-tabs[hidden] { display: none; }
+html[data-theme=dark] body.incident-page .ir-tabs {
+  background: linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%); box-shadow: inset 0 0 0 1px #ffffff12;
+}
+body.incident-page .ir-tabs[data-active="approved"] { --g1: #2cc08a; --g2: #13936c; }
+body.incident-page .ir-tabs[data-active="rejected"] { --g1: #f5728c; --g2: #d6456a; }
+body.incident-page .ir-tab-glider {
+  position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 13px; opacity: 0;
+  background: linear-gradient(135deg, var(--g1), var(--g2)); box-shadow: 0 8px 18px -10px var(--g2); pointer-events: none;
+  transition: transform .38s cubic-bezier(.3, 1.2, .45, 1), width .38s cubic-bezier(.3, 1.2, .45, 1), background .3s ease;
+}
+body.incident-page .ir-tab-glider.is-placed { opacity: 1; }
+body.incident-page .ir-tab {
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; margin: 0; padding: 0 4px;
+  border: 0; border-radius: 13px; background: transparent; box-shadow: none; transform: none;
+  font: inherit; font-size: 12.5px; font-weight: 700; color: var(--ir-muted); white-space: nowrap; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: color .25s ease, transform .15s ease;
+}
+body.incident-page .ir-tab:focus:not(:focus-visible) { outline: none; }
+body.incident-page .ir-tab:active { transform: scale(.96); }
+body.incident-page .ir-tab-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #e0a02e; }
+body.incident-page .ir-tab-approved .ir-tab-dot { background: #1fa77f; }
+body.incident-page .ir-tab-rejected .ir-tab-dot { background: #dc5577; }
+body.incident-page .ir-tab-count {
+  min-width: 18px; padding: 1px 6px; box-sizing: border-box; border-radius: 999px; text-align: center;
+  background: color-mix(in srgb, var(--ir-muted) 16%, transparent); color: var(--ir-muted); font-size: 11px; font-weight: 800;
+}
+body.incident-page .ir-tab[aria-selected="true"] { color: #fff; }
+body.incident-page .ir-tabs:not(:has(.ir-tab-glider.is-placed)) .ir-tab[aria-selected="true"] { background: linear-gradient(135deg, var(--g1), var(--g2)); }
+body.incident-page .ir-tab[aria-selected="true"] .ir-tab-dot { background: #fff; }
+body.incident-page .ir-tab[aria-selected="true"] .ir-tab-count { background: #ffffff33; color: #fff; }
+@media (max-width: 370px) {
+  body.incident-page .ir-tab { gap: 4px; font-size: 11.5px; }
+  body.incident-page .ir-tab-dot { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.incident-page :is(.ir-tab-glider, .ir-tab) { transition: none; }
+}
+
+/* My reports status tabs: the same flat switch as "New request / Leave history" — plain labels,
+   one blue→purple fill on the selected tab (no dots, counts or status colours) */
+body.incident-page .ir-tabs,
+html[data-theme=dark] body.incident-page .ir-tabs {
+  gap: 6px; margin: 0 0 16px; padding: 5px; border: 1px solid #dce3f0; border-radius: 14px; background: #edf1f9; box-shadow: none;
+}
+html[data-theme=dark] body.incident-page .ir-tabs { background: #13244a; border-color: #34507e; }
+body.incident-page .ir-tabs .ir-tab-glider,
+body.incident-page .ir-tabs:is([data-active="approved"], [data-active="rejected"]) .ir-tab-glider {
+  top: 5px; bottom: 5px; border-radius: 10px; background: linear-gradient(110deg, #2563eb, #0d9488); box-shadow: none;
+}
+body.incident-page .ir-tabs .ir-tab {
+  min-height: 44px; padding: 12px 4px; border-radius: 10px; font-size: 13px; font-weight: 650; line-height: 20px; color: #62748c;
+}
+html[data-theme=dark] body.incident-page .ir-tabs .ir-tab { color: #c5d2e6; }
+body.incident-page .ir-tabs .ir-tab[aria-selected="true"],
+html[data-theme=dark] body.incident-page .ir-tabs .ir-tab[aria-selected="true"] { color: #fff; }
+body.incident-page .ir-tabs:not(:has(.ir-tab-glider.is-placed)) .ir-tab[aria-selected="true"] { background: linear-gradient(110deg, #2563eb, #0d9488); }
+body.incident-page .ir-tabs :is(.ir-tab-dot, .ir-tab-count) { display: none; }
+body.incident-page .ir-tabs .ir-tab:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+
+/* Cards slide in sideways when switching tabs: never let that widen the page */
+body.incident-page .ir-list { overflow-x: clip; }
+
+/* No shield icon in the heading card (all screen sizes) */
+body.incident-page .ir-hero .ir-hero-icon { display: none; }
+
+/* The admin's note on a resolved / dismissed report */
+body.incident-page .ir-report-note {
+  display: grid; gap: 3px; padding: 9px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--tone) 28%, transparent);
+  background: color-mix(in srgb, var(--tone) 9%, var(--ir-surface));
+}
+body.incident-page .ir-report-note span { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--tone); }
+body.incident-page .ir-report-note p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ir-ink); overflow-wrap: anywhere; white-space: pre-line; }
+
+/* Phones: no report-count pill next to "My reports" */
+@media (max-width: 700px) { body.incident-page .ir-count { display: none !important; } }
+
+/* Phones: no "My reports" title above the list (owner 2026-10-27, with a picture of it: "removed this"); it stays for
+   screen readers - the section is named by it - and the list's head takes no room, so the status tabs open the card */
+@media (max-width: 700px) {
+  body.incident-page .ir-list-card .ir-list-head { margin: 0; }
+  body.incident-page .ir-list-card .ir-list-head h2 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+}
+
+/* Phones: My reports straight on the page like Leave history (owner 2026-10-27, with a picture of Leave history's list:
+   "can you do the design as well on the my overtime the same on the picture including the my reports in the incidents") -
+   no box around the status tabs and the cards */
+@media (max-width: 700px) {
+  html:root body.incident-page .ir-list-card:not(#_) { padding: 4px 0 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+}

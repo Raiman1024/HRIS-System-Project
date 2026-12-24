@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="/auth-guard.js?v=same-person-1"></script>
+    <title>HRIS</title><link rel="icon" type="image/png" href="/favicon.png?v=teal-1" /><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=teal-1" />
+    <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme.js?v=instant-switch-1"></script><link rel="stylesheet" href="/theme.css?v=look-3" />
+  <link rel="stylesheet" href="/close-buttons.css" />
+<link rel="stylesheet" href="/employee-mobile-header.css?v=look-3" /><link rel="stylesheet" href="/incident-report.css?v=look-1" /><link rel="stylesheet" href="/filings-tabs.css?v=look-1" /><link rel="expect" href="#filingsEnd" blocking="render" /><script src="/filings-motion.js?v=3"></script><link rel="stylesheet" href="/incident-report-web.css?v=look-1" /><link rel="stylesheet" href="/request-files.css?v=no-satpay-1" /><link rel="stylesheet" href="/topbar.css?v=no-box-1" /><link rel="stylesheet" href="/employee-page-head.css?v=heads-4" /><link rel="stylesheet" href="/notification-panel-web.css?v=no-satpay-1" /><link rel="stylesheet" href="/profile-menu-web.css?v=look-4" /><link rel="stylesheet" href="/incident-submit-motion.css?v=3" /><link rel="stylesheet" href="/filings-form-phone.css?v=look-1" /><link rel="stylesheet" href="/filings-cards-phone.css?v=look-1" /><link rel="stylesheet" href="/incident-detail.css?v=look-1" /><link rel="stylesheet" href="/page-switch.css?v=2" /><script src="/page-switch.js?v=2"></script>
+<link rel="stylesheet" href="/filing-forms-web.css?v=4" /><!-- (computers: the forms as Leave's, owner 2026-12-21) -->
+<link rel="stylesheet" href="/filing-forms-phone.css?v=3" /><!-- (phones: the forms and lists, owner 2026-12-21) -->
+<link rel="stylesheet" href="/filing-details-phone.css?v=1" /><!-- (phones: a filing's details, owner 2026-12-22) -->
+<link rel="stylesheet" href="/filings-history-web.css?v=4" />
+<link rel="stylesheet" href="/filing-details-web.css?v=2" /><!-- (computers: a filing's details in navy, owner 2026-12-22) --><!-- (computers: the histories in navy, owner 2026-12-22) -->
+<link rel="stylesheet" href="/side-menu-phone.css?v=3" /><!-- (phones: the side menu, owner 2026-12-22) --><link rel="stylesheet" href="/side-menu-web.css?v=2" /><!-- (computers: the side menu, owner 2026-12-22) -->
+<link rel="stylesheet" href="/account-sheets-phone.css?v=menu-straight-1" /><!-- (phones: the account sheets in navy + white cards, owner 2026-12-09) -->
+</head>
+  <body class="employee-mobile-header incident-page">
+    <div class="app-shell">
+      <aside class="sidebar workspace-sidebar">
+        <div class="brand">
+          <a href="/employee-dashboard.html" class="brand-link" aria-label="Go to dashboard">
+            <img src="/logo.png?v=teal-1" alt="HRIS logo" class="sidebar-logo" />
+          </a>
+        </div>
+        <nav><div class="sidebar-section-label">WORKSPACE</div>
+          <a href="/employee-dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <path d="M3 12l9-9 9 9" />
+              <path d="M4 10v10h16V10" />
+            </svg>
+            Dashboard
+          </a>
+          <a href="/employee-attendance.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 8v4l3 2" />
+            </svg>
+            Attendance
+          </a>
+          <a href="/employee-payroll.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="M2 10h20" />
+              <path d="M6 14h4" />
+            </svg>
+            Payroll
+          </a>
+          <a href="/announcements.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <path d="M4 5h16" />
+              <path d="M4 10h10" />
+              <path d="M4 15h16" />
+              <path d="M4 20h8" />
+            </svg>
+            Announcements
+          </a>
+          <a href="/leave-requests.html" class="active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4" />
+              <path d="M8 2v4" />
+              <path d="M3 10h18" />
+            </svg>
+            Filings
+          </a>
+        </nav>
+      </aside>
+      <main class="main-content">
+        <div class="dashboard page-shell">
+          <div class="topbar">
+            <div class="topbar-header-row">
+              <div class="topbar-left-actions">
+                <button id="sidebarToggle" class="icon-button icon-button-compact" type="button" aria-label="Toggle sidebar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 17h16" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="topbar-user topbar-user-compact">
+                <div class="topbar-meta">
+                  <div class="topbar-pill topbar-pill-outline">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4" />
+                        <path d="M8 2v4" />
+                        <path d="M3 10h18" />
+                      </svg>
+                      Today
+                    </span>
+                    <strong id="currentDate">Loading...</strong>
+                  </div>
+                  <div class="topbar-pill-divider" aria-hidden="true"></div>
+                  <div class="topbar-pill topbar-pill-outline topbar-pill-clock">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                      Time
+                    </span>
+                    <strong id="liveClock">00:00:00</strong>
+                  </div>
+                </div>
+                <div class="notification-menu-wrapper">
+                  <button id="notificationToggle" class="icon-button" type="button" aria-label="Open notifications" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span class="notification-dot is-hidden"></span>
+                  </button>
+                  <div id="notificationDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Notifications</div>
+                  </div>
+                </div>
+                <div class="profile-menu-wrapper">
+                  <button id="profileMenuToggle" class="avatar avatar-user" type="button" aria-label="Open profile menu" aria-haspopup="true" aria-expanded="false"></button>
+                  <div id="profileDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Profile Menu</div>
+                    <a href="/employee-profile.html">Change profile picture</a>
+                    <a href="/login.html">Logout</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section class="filings-head" aria-labelledby="filingsTitle" data-replaces=".ir-hero"><div class="filings-title"><h1 id="filingsTitle">Filings</h1></div><nav class="filings-tabs" aria-label="Filings sections"><a href="/leave-requests.html" data-filings="leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="filings-long">Leave</span><span class="filings-short">Leave</span><b hidden></b></a><a href="/employee-overtime.html" data-filings="overtime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span class="filings-long">Overtime</span><span class="filings-short">Overtime</span><b hidden></b></a><a href="/employee-leaves.html" data-filings="incident" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z"/><path d="M12 8v5M12 16h.01"/></svg><span class="filings-long">Incident reports</span><span class="filings-short">Incidents</span><b hidden></b></a></nav></section>
+<section class="ir-hero">
+            <span class="ir-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg></span>
+            <div>
+              <h1>Incident Report</h1>
+            </div>
+          </section>
+
+          <nav class="ir-switch" aria-label="Incident report sections">
+            <span class="ir-switch-glider" aria-hidden="true"></span>
+            <button type="button" data-ir-tab="report" aria-pressed="true">New report</button>
+            <button type="button" data-ir-tab="reports" aria-pressed="false">My reports<b class="filings-switch-count" hidden></b></button>
+          </nav>
+
+          <section class="ir-kpis" id="incidentKpis" aria-label="Your reports by status" data-web></section>
+
+          <div class="ir-layout">
+            <section class="ir-card ir-form-card" id="incident-report" data-ir-panel="report" aria-labelledby="incidentFormTitle">
+              <header class="ir-card-head">
+                <span class="ir-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z"/><path d="M12 8v5M12 16h.01"/></svg></span>
+                <span class="ir-badge">New report</span>
+                <h2 id="incidentFormTitle"><span data-web>What happened?</span><span data-phone>New report</span></h2>
+                <p>Choose a category and describe what happened.</p><button type="button" class="ir-part-btn" data-ir-go="reports" data-web><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>My reports</span><b hidden></b></button>
+              </header>
+              <form id="incidentForm" class="ir-form">
+                <label class="ir-field">
+                  <span class="ir-label"><span data-web>When did it happen?</span><span data-phone>Date and time</span></span>
+                  <span class="ir-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <input type="datetime-local" id="incidentWhen" required />
+                  </span>
+                </label>
+                <label class="ir-field">
+                  <span class="ir-label"><span data-web>What kind of incident?</span><span data-phone>Category</span></span>
+                  <span class="ir-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+                    <select id="incidentCategory" required>
+                      <option value="">Choose a category</option>
+                      <option value="Accident — vehicular or on person">Accident — vehicular or on person</option>
+                      <option value="Damage to property">Damage to property</option>
+                      <option value="Loss of property">Loss of property</option>
+                      <option value="Theft">Theft</option>
+                      <option value="Acts of aggression / violence">Acts of aggression / violence</option>
+                      <option value="Harassment">Harassment</option>
+                      <option value="Misconduct">Misconduct</option>
+                      <option value="Other">Other (please specify)</option>
+                    </select>
+                  </span>
+                </label>
+                <label class="ir-field" id="incidentOtherField" hidden>
+                  <span class="ir-label">Specify</span>
+                  <span class="ir-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                    <input type="text" id="incidentOther" maxlength="80" placeholder="For example: broken aircon" autocomplete="off" />
+                  </span>
+                </label>
+                <label class="ir-field">
+                  <span class="ir-label"><span data-web>What happened?</span><span data-phone>Description</span> <small class="ir-counter" id="incidentDescCount" aria-live="off">0 characters</small></span>
+                  <textarea id="incidentDescription" placeholder="What happened, where, and what you saw." rows="5" required></textarea>
+                </label>
+                <label class="ir-field">
+                  <span class="ir-label"><span data-web>People and files</span><span data-phone>Parties involved</span> <em>Optional</em></span>
+                  <span class="ir-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+                    <input type="text" id="incidentParties" maxlength="500" placeholder="Names of the people involved" />
+                  </span>
+                </label>
+                <div class="ir-field">
+                  <span class="ir-label">Evidence <em>Optional</em></span>
+                  <label class="ir-drop" for="incidentEvidence">
+                    <span class="ir-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
+                    <span class="ir-drop-text"><strong>Tap to attach photos or files</strong><small>Photo (JPG, PNG), PDF, Word or text · up to 5 files, 5 MB each</small></span>
+                  </label>
+                  <input type="file" id="incidentEvidence" class="ir-file-input" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.txt,image/jpeg,image/png,image/webp,application/pdf" />
+                  <ul class="ir-files" id="incidentFileList" aria-label="Files to attach" hidden></ul>
+                  <p class="ir-file-note" id="incidentFileNote" role="status" hidden></p>
+                </div>
+                <button type="submit" class="ir-submit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+                  Submit report
+                </button>
+              </form>
+              <p class="message ir-message" id="incidentMessage" role="status"></p>
+            </section>
+
+            <section class="ir-card ir-list-card" data-ir-panel="reports" aria-labelledby="incidentListTitle">
+              <header class="ir-list-head">
+                <span class="ir-card-icon" aria-hidden="true" data-web><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span><h2 id="incidentListTitle">My reports</h2>
+                <span class="ir-count" id="incidentCount" hidden></span><button type="button" class="ir-part-btn" data-ir-go="report" data-web><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New report</span></button>
+              </header>
+              <div class="ir-tabs" id="incidentTabs" role="tablist" aria-label="Filter reports by status" hidden></div>
+              <div class="ir-thead" aria-hidden="true" data-web><span>Report</span><span class="ir-th-wide">What happened</span><span class="ir-th-wide">Parties involved</span><span>Date &amp; time</span><span>Status</span></div>
+              <div id="myIncidentReports" class="ir-list">Loading your reports…</div>
+            </section>
+          </div>
+
+          <script>
+            // Phones: "New report" / "My reports" switch, one section at a time (like Leave Requests); the highlight slides
+            (() => {
+              const nav = document.querySelector('.ir-switch');
+              if (!nav) return;
+              const buttons = [...nav.querySelectorAll('[data-ir-tab]')];
+              const panels = [...document.querySelectorAll('[data-ir-panel]')];
+              const glider = nav.querySelector('.ir-switch-glider');
+              const phone = matchMedia('(max-width: 700px)');
+              const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+              let selected = new URLSearchParams(location.search).get('tab') === 'reports' ? 'reports' : 'report';
+              const placeGlider = (animate) => {
+                const active = buttons.find((b) => b.dataset.irTab === selected);
+                if (!active || !active.offsetWidth) return;
+                glider.style.transition = animate && !reduced() ? '' : 'none';
+                glider.style.width = active.offsetWidth + 'px';
+                glider.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+                glider.classList.add('is-placed');
+              };
+              const render = (animate) => {
+                panels.forEach((panel) => {
+                  const inactive = panel.dataset.irPanel !== selected;
+                  panel.classList.toggle('ir-inactive', phone.matches && inactive);
+                  panel.classList.toggle('ir-part-off', !phone.matches && inactive);
+                  panel.inert = inactive;
+                });
+                buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.irTab === selected)));
+                placeGlider(animate);
+              };
+              const select = (tab, animate = true) => {
+                if (tab === selected) return;
+                const direction = tab === 'reports' ? 1 : -1;
+                selected = tab;
+                render(animate);
+                const url = new URL(location.href);
+                if (tab === 'reports') url.searchParams.set('tab', 'reports'); else url.searchParams.delete('tab');
+                history.replaceState(null, '', url);
+                const panel = panels.find((p) => p.dataset.irPanel === tab);
+                if (panel && phone.matches && animate && !reduced()) {
+                  panel.animate([{ opacity: 0, transform: 'translateX(' + direction * 24 + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.22, .61, .36, 1)' });
+                } else if (panel && animate && !reduced()) {
+                  panel.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 180 });
+                }
+              };
+              buttons.forEach((b) => b.addEventListener('click', () => select(b.dataset.irTab)));
+              // Computers (2026-10-21): one section at a time too, like Leave - "My reports" in the form's heading, "New report"
+              // in the list's; a status card (incident-report-web.js) opens the list
+              document.querySelectorAll('[data-ir-go]').forEach((b) => b.addEventListener('click', () => {
+                select(b.dataset.irGo);
+                panels.find((p) => p.dataset.irPanel === b.dataset.irGo)?.querySelector('[data-ir-go]')?.focus({ preventScroll: true });
+              }));
+              document.addEventListener('ir-part', (event) => select(event.detail));
+              phone.addEventListener('change', () => render(false));
+              addEventListener('resize', () => placeGlider(false));
+              // After a report is sent (the form resets only on success), show it in My reports
+              document.getElementById('incidentForm').addEventListener('reset', () => { if (phone.matches) setTimeout(() => select('reports'), 350); });
+              render(false);
+              requestAnimationFrame(() => placeGlider(false));
+            })();
+
+            // Live character count (the evidence files, up to 5, are app.js's since 2026-11-03)
+            (() => {
+              const form = document.getElementById('incidentForm');
+              const text = document.getElementById('incidentDescription');
+              const count = document.getElementById('incidentDescCount');
+              const syncCount = () => { const n = text.value.trim().length; count.textContent = n + (n === 1 ? ' character' : ' characters'); };
+              text.addEventListener('input', syncCount);
+              form.addEventListener('reset', () => setTimeout(syncCount, 0));
+            })();
+          </script>
+
+        </div>
+      </main>
+    </div>
+
+    <script src="/request-files.js?v=no-satpay-1"></script>
+    <script src="/app.js?v=slide-down-1"></script>
+    <script src="/filings-tabs.js?v=steady-1"></script>
+    <script src="/incident-report-web.js?v=8"></script>
+    <script src="/incident-submit-motion.js?v=2"></script><script src="/filing-forms-web.js?v=3"></script>
+  <template id="filingsEnd"></template></body>
+</html>

@@ -1,0 +1,206 @@
+/* Attendance → Time In / Out, wider screens (≥ 701px), redesigned:
+   · the Time In / Time Out switch in the same flat style as the other section switches
+   · a big camera card: a 3-step stepper, a wide preview (16:10) with a LIVE badge and framing corners, a tall capture button
+   · the side card: employee details as compact tiles, today's photo at a tidy size with the time shown large, a tip callout
+   Phones keep their own layout. */
+@media (min-width: 701px) {
+  html body.attendance-capture-page {
+    --ac-ink: #0f1e3d; --ac-text: #3d4b63; --ac-muted: #64748b; --ac-border: #dde5f0; --ac-surface: #fff; --ac-soft: #f4f7fb;
+    --ac-grad: linear-gradient(110deg, #2563eb, #0d9488);
+  }
+  html[data-theme=dark] body.attendance-capture-page {
+    --ac-ink: #eef3ff; --ac-text: #c9d6ea; --ac-muted: #8fa3c0; --ac-border: #1c2e52; --ac-surface: #0f1d3a; --ac-soft: #13244a;
+  }
+
+  /* ----- Time In / Time Out switch ----- */
+  html body.attendance-capture-page .time-mode-switch,
+  html[data-theme=dark] body.attendance-capture-page .time-mode-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(100%, 440px); margin-bottom: 18px; padding: 5px; box-sizing: border-box;
+    border: 1px solid #dce3f0; border-radius: 14px; background: #edf1f9; box-shadow: none;
+  }
+  html[data-theme=dark] body.attendance-capture-page .time-mode-switch { background: #13244a; border-color: #34507e; }
+  html body.attendance-capture-page .time-mode-switch button,
+  html[data-theme=dark] body.attendance-capture-page .time-mode-switch button {
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 10px;
+    border: 0; border-radius: 10px; background: transparent; box-shadow: none; font-size: 13.5px; font-weight: 650; color: #62748c;
+    transition: background-color .2s ease, color .2s ease;
+  }
+  html[data-theme=dark] body.attendance-capture-page .time-mode-switch button { color: #c5d2e6; }
+  html body.attendance-capture-page .time-mode-switch button[aria-pressed="true"],
+  html[data-theme=dark] body.attendance-capture-page .time-mode-switch button[aria-pressed="true"] { background: var(--ac-grad); color: #fff; }
+  html body.attendance-capture-page .time-mode-switch .time-mode-icon {
+    display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 800;
+    background: color-mix(in srgb, currentColor 14%, transparent); color: inherit;
+  }
+
+  /* ----- Two cards, same height ----- */
+  html body.attendance-capture-page .capture-layout {
+    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr); gap: 20px; align-items: stretch;
+  }
+  html body.attendance-capture-page .capture-layout > .left-column { display: flex; flex-direction: column; min-width: 0; }
+  html body.attendance-capture-page .capture-layout > .left-column > .page-card,
+  html body.attendance-capture-page .capture-layout > .hero-profile,
+  html[data-theme=dark] body.attendance-capture-page .capture-layout > .left-column > .page-card,
+  html[data-theme=dark] body.attendance-capture-page .capture-layout > .hero-profile {
+    flex: 1; display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 26px 28px; box-sizing: border-box;
+    border: 1px solid var(--ac-border); border-radius: 24px; background: var(--ac-surface); box-shadow: 0 1px 2px #0f1e3d0a, 0 16px 34px -26px #1c2e5266;
+  }
+  html[data-theme=dark] body.attendance-capture-page .capture-layout > :is(.left-column > .page-card, .hero-profile) { box-shadow: none; }
+
+  /* ----- Camera card ----- */
+  html body.attendance-capture-page #captureCardTitle { font-size: 22px; font-weight: 800; letter-spacing: -.025em; color: var(--ac-ink); }
+  html body.attendance-capture-page #captureCardHint { font-size: 13.5px; color: var(--ac-muted); }
+  html body.attendance-capture-page .left-column .page-card-header { margin-bottom: 18px !important; padding: 0; border: 0; }
+  /* Stepper: three evenly spaced steps joined by a line */
+  html body.attendance-capture-page .capture-guide {
+    position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; padding: 0;
+  }
+  html body.attendance-capture-page .capture-guide span,
+  html[data-theme=dark] body.attendance-capture-page .capture-guide span {
+    display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border: 1px solid var(--ac-border); border-radius: 14px;
+    background: var(--ac-soft); font-size: 12.5px; font-weight: 650; color: var(--ac-text); text-align: left;
+  }
+  html body.attendance-capture-page .capture-guide b,
+  html[data-theme=dark] body.attendance-capture-page .capture-guide b {
+    display: grid; place-items: center; flex: none; width: 28px; height: 28px; border: 0; border-radius: 9px;
+    background: var(--ac-grad); color: #fff; font-size: 11px; font-weight: 800;
+  }
+  /* Preview: wide, rounded, with framing corners and a LIVE badge */
+  html body.attendance-capture-page #attendanceTimeForm { display: flex; flex-direction: column; flex: 1; gap: 16px; }
+  html body.attendance-capture-page .camera-shell,
+  html[data-theme=dark] body.attendance-capture-page .camera-shell {
+    display: block; margin: 0; padding: 0; border: 0; border-radius: 20px; background: none; box-shadow: none;
+  }
+  html body.attendance-capture-page:not(.phone-camera-mode) .camera-shell-preview,
+  html[data-theme=dark] body.attendance-capture-page:not(.phone-camera-mode) .camera-shell-preview {
+    position: relative; height: auto; aspect-ratio: 16 / 10; max-height: 62vh; overflow: hidden; border: 0; border-radius: 20px;
+    background: radial-gradient(circle at 50% 40%, #1a3358, #061226 75%); box-shadow: inset 0 0 0 1px #ffffff14, 0 18px 36px -24px #061226;
+  }
+  html body.attendance-capture-page:not(.phone-camera-mode) .camera-shell-preview video { width: 100%; height: 100%; object-fit: cover; }
+  /* Four framing corners, drawn as one overlay */
+  html body.attendance-capture-page:not(.phone-camera-mode) .camera-shell-preview::after {
+    --c: #ffffffcc;
+    content: ''; position: absolute; z-index: 1; inset: 18px; pointer-events: none;
+    background:
+      linear-gradient(var(--c), var(--c)) left top / 40px 3px, linear-gradient(var(--c), var(--c)) left top / 3px 40px,
+      linear-gradient(var(--c), var(--c)) right top / 40px 3px, linear-gradient(var(--c), var(--c)) right top / 3px 40px,
+      linear-gradient(var(--c), var(--c)) left bottom / 40px 3px, linear-gradient(var(--c), var(--c)) left bottom / 3px 40px,
+      linear-gradient(var(--c), var(--c)) right bottom / 40px 3px, linear-gradient(var(--c), var(--c)) right bottom / 3px 40px;
+    background-repeat: no-repeat;
+  }
+  html body.attendance-capture-page .camera-shell-preview .capture-frame-label { z-index: 2; }
+  html body.attendance-capture-page .capture-frame-label,
+  html[data-theme=dark] body.attendance-capture-page .capture-frame-label {
+    top: 30px; left: 30px; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 0; border-radius: 999px;
+    background: #061226b3; color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .12em;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  html body.attendance-capture-page .capture-frame-label::before {
+    content: ''; width: 8px; height: 8px; border-radius: 50%; background: #ff5a6e; box-shadow: 0 0 0 3px #ff5a6e40; animation: acLive 1.6s ease-in-out infinite;
+  }
+  /* Capture button */
+  html body.attendance-capture-page #attendanceTimeForm > .hero-actions { margin: auto 0 0; padding: 0; }
+  html body.attendance-capture-page #capturePhotoBtn,
+  html[data-theme=dark] body.attendance-capture-page #capturePhotoBtn {
+    width: 100%; min-height: 54px; border: 0; border-radius: 16px; background: var(--ac-grad); color: #fff; font-size: 15.5px; font-weight: 750;
+    box-shadow: 0 14px 26px -16px #0f766e; transition: transform .15s ease, filter .2s ease;
+  }
+  html body.attendance-capture-page #capturePhotoBtn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  html body.attendance-capture-page #capturePhotoBtn:active { transform: scale(.99); }
+
+  /* ----- Side card: employee ----- */
+  html body.attendance-capture-page .capture-layout > .hero-profile { gap: 18px; }
+  html body.attendance-capture-page .capture-layout > .hero-profile .hero-profile-top { margin: 0; padding: 18px 20px; border-radius: 18px; }
+  html body.attendance-capture-page .capture-layout > .hero-profile .hero-profile-top h3 { margin-top: 4px; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  html body.attendance-capture-page .capture-layout > .hero-profile .hero-profile-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; border: 0;
+  }
+  html body.attendance-capture-page .capture-layout > .hero-profile .hero-profile-separator { display: none; }
+  html body.attendance-capture-page .capture-layout > .hero-profile .hero-profile-item,
+  html[data-theme=dark] body.attendance-capture-page .capture-layout > .hero-profile .hero-profile-item {
+    display: grid; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--ac-border); border-radius: 14px;
+    background: var(--ac-soft); text-align: left;
+  }
+  html body.attendance-capture-page .capture-layout > .hero-profile .hero-profile-item span { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ac-muted); }
+  html body.attendance-capture-page .capture-layout > .hero-profile .hero-profile-item strong { font-size: 14.5px; font-weight: 750; color: var(--ac-ink); overflow-wrap: anywhere; }
+
+  /* ----- Side card: today's attendance ----- */
+  html body.attendance-capture-page .time-history-card,
+  html[data-theme=dark] body.attendance-capture-page .time-history-card {
+    display: flex; flex-direction: column; flex: 1; margin: 0; padding: 18px 0 0; border: 0; border-top: 1px solid var(--ac-border);
+    border-radius: 0; background: none; box-shadow: none;
+  }
+  html body.attendance-capture-page .time-history-card .page-card-header { margin-bottom: 12px !important; }
+  html body.attendance-capture-page .time-history-card h3 { font-size: 17px; font-weight: 800; color: var(--ac-ink); }
+  html body.attendance-capture-page .time-history-photo-card,
+  html[data-theme=dark] body.attendance-capture-page .time-history-photo-card {
+    --tc: #1f9d7c;
+    display: grid; gap: 10px; padding: 12px; border: 1px solid color-mix(in srgb, var(--tc) 28%, var(--ac-border)); border-top-width: 1px;
+    border-radius: 18px; background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 9%, var(--ac-surface)), var(--ac-surface) 70%);
+  }
+  html body.attendance-capture-page .time-history-photo-card[data-capture="out"] { --tc: #0d9488; }
+  html[data-theme=dark] body.attendance-capture-page .time-history-photo-card { --tc: #5fd3ad; }
+  html[data-theme=dark] body.attendance-capture-page .time-history-photo-card[data-capture="out"] { --tc: #14b8a6; }
+  html body.attendance-capture-page .time-history-photo-title { margin: 0 2px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--tc); }
+  /* The photo at a tidy size (it used to show at full natural height) */
+  html body.attendance-capture-page .time-history-photo-grid .time-history-photo-card img,
+  html body.attendance-capture-page .time-history-photo-grid[data-capture-view] .time-history-photo-card img {
+    width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: 260px; object-fit: cover; object-position: center 25%; border-radius: 14px; background: #061226;
+  }
+  html body.attendance-capture-page .time-history-photo-empty,
+  html[data-theme=dark] body.attendance-capture-page .time-history-photo-empty {
+    height: auto; min-height: 130px; border: 1.5px dashed color-mix(in srgb, var(--tc) 35%, var(--ac-border)); border-radius: 14px;
+    background: color-mix(in srgb, var(--tc) 5%, var(--ac-soft)); color: var(--ac-muted); font-size: 12.5px; font-weight: 600;
+  }
+  html body.attendance-capture-page .time-history-photo-time,
+  html[data-theme=dark] body.attendance-capture-page .time-history-photo-time {
+    justify-content: space-between; margin: 0 2px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--ac-ink);
+  }
+  html body.attendance-capture-page .time-history-photo-date {
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0;
+    background: color-mix(in srgb, var(--tc) 14%, transparent); color: var(--tc);
+  }
+  /* Tip */
+  html body.attendance-capture-page .capture-tip,
+  html[data-theme=dark] body.attendance-capture-page .capture-tip {
+    margin-top: auto; padding: 14px 16px 14px 48px; position: relative; border: 1px solid color-mix(in srgb, #0d9488 22%, var(--ac-border));
+    border-radius: 16px; background: color-mix(in srgb, #0d9488 7%, var(--ac-surface));
+  }
+  html body.attendance-capture-page .time-history-card > .capture-tip { margin-top: 16px; }
+  html body.attendance-capture-page .capture-tip::before {
+    content: ''; position: absolute; left: 14px; top: 14px; width: 22px; height: 22px; border-radius: 7px; background: var(--ac-grad) center / 14px no-repeat;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4'/%3E%3Cpath d='M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'/%3E%3C/svg%3E"), var(--ac-grad);
+  }
+  html body.attendance-capture-page .capture-tip strong { font-size: 13px; color: var(--ac-ink); }
+  html body.attendance-capture-page .capture-tip p { margin-top: 3px; font-size: 12.5px; line-height: 1.55; color: var(--ac-muted); }
+}
+@keyframes acLive { 50% { opacity: .35; } }
+/* Narrower windows: stack the two cards */
+@media (min-width: 701px) and (max-width: 999px), (min-width: 1081px) and (max-width: 1199px) {
+  html body.attendance-capture-page .capture-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.attendance-capture-page .capture-frame-label::before { animation: none; }
+  html body.attendance-capture-page #capturePhotoBtn { transition: none; }
+}
+
+/* The preview grows to fill the camera card (no empty band above the capture button when the side card is taller) */
+@media (min-width: 1000px) and (max-width: 1080px), (min-width: 1200px) {
+  html body.attendance-capture-page:not(.phone-camera-mode) #attendanceTimeForm > .camera-shell { display: flex; flex-direction: column; align-items: stretch; flex: 1 1 auto; min-height: 0; }
+  html body.attendance-capture-page:not(.phone-camera-mode) .camera-shell-preview,
+  html[data-theme=dark] body.attendance-capture-page:not(.phone-camera-mode) .camera-shell-preview {
+    flex: 1 1 auto; aspect-ratio: auto; height: auto; min-height: 340px; max-height: none;
+  }
+  html body.attendance-capture-page #attendanceTimeForm > .hero-actions { margin-top: 0; }
+}
+
+/* Employee detail tiles: label and value share one left edge in every tile */
+@media (min-width: 701px) {
+  html body.attendance-capture-page .capture-layout > .hero-profile .hero-profile-item,
+  html[data-theme=dark] body.attendance-capture-page .capture-layout > .hero-profile .hero-profile-item {
+    grid-template-columns: minmax(0, 1fr); place-content: center stretch; justify-items: start; align-items: start; text-align: left; padding: 14px 16px;
+  }
+  html body.attendance-capture-page .capture-layout > .hero-profile .hero-profile-item > :is(span, strong) {
+    display: block; width: 100%; margin: 0; text-align: left; justify-self: stretch;
+  }
+}

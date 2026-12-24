@@ -1,0 +1,360 @@
+/* The employee's sign-in announcements window on the Dashboard (app.js showLoginAnnouncements), fixed - owner 2026-10-28,
+   after pictures of it: "apply it but only on the employee not on the admin" (the window is the employee's only).
+   - the window is a column: the header (and its x) stays put, only the list and the chosen announcement scroll inside it.
+     The list could be a little taller than the window, and choosing a lower item scrolled the whole window, x and all;
+     overflow: clip lets nothing scroll it now.
+   - the chosen announcement's poll and Acknowledge (as in its own window), and "Acknowledged" in the list
+   theme.css draws the rest of the window. Light and dark; phones keep the list above the announcement. */
+html:root body .leave-request-dialog.login-announcements-dialog[open]:not(#_) { display: flex; flex-direction: column; overflow: clip; }
+html:root body .login-announcements-dialog:not(#_) > .leave-dialog-head { flex: none; }
+html:root body .login-announcements-dialog:not(#_) > .login-announcements-split { flex: 1 1 auto; min-height: 0; max-height: none; }
+
+/* the poll */
+html:root body .login-announcements-dialog .login-announcement-preview .announcement-poll-vote:not(#_) { margin: 0 0 16px; }
+html:root body .login-announcements-dialog .login-announcement-preview .announcement-poll-choice:not(#_) { width: auto; }
+
+/* Acknowledge: a line and the button; once done, a green tick and when (no Undo since 2026-11-09) */
+html:root body .login-announcements-dialog .announcement-ack:not(#_) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 0 0 16px;
+  padding: 13px 15px; border: 1px solid #cfe7e3; border-radius: 12px; background: #ecf8f6;
+}
+html:root body .login-announcements-dialog .announcement-ack:not(#_) :is(.announcement-ack-text, .announcement-ack-done) {
+  margin: 0; flex: 1 1 220px; font-size: 13px; font-weight: 550; line-height: 1.5; color: #5b6b84; white-space: normal; display: block; -webkit-line-clamp: none;
+}
+html:root body .login-announcements-dialog .announcement-ack:not(#_) .announcement-ack-done { display: flex; align-items: center; gap: 9px; color: #17663f; font-weight: 650; }
+html:root body .login-announcements-dialog .announcement-ack:not(#_) .announcement-ack-done:focus { outline: none; } /* (focus lands here once acknowledged; not a button) */
+html:root body .login-announcements-dialog .announcement-ack:not(#_) .announcement-ack-check {
+  display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #16a34a; color: #fff; font-size: 12px; font-weight: 800;
+}
+html:root body .login-announcements-dialog .announcement-ack:not(#_) .announcement-ack-button {
+  flex: none; width: auto; margin: 0; padding: 10px 18px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+html:root body .login-announcements-dialog .announcement-ack:not(#_) .announcement-ack-button { border: 0; background: linear-gradient(110deg, #6371c8, #0f766e); color: #fff; box-shadow: 0 8px 18px -12px #0f766e; }
+html:root body .login-announcements-dialog .announcement-ack:not(#_) .announcement-ack-button:hover { filter: brightness(1.06); }
+html:root body .login-announcements-dialog .announcement-ack:not(#_) .announcement-ack-button:disabled { opacity: .6; cursor: default; }
+html:root body .login-announcements-dialog .announcement-ack[data-state=done]:not(#_) { border-color: #bfe3cc; background: #effaf3; }
+html:root body .login-announcements-dialog .announcement-ack[data-state=changed]:not(#_) { border-color: #f1cf8a; background: #fff7e6; }
+html:root body .login-announcements-dialog .announcement-ack:not(#_) .announcement-ack-status { flex: 1 0 100%; margin: 0; font-size: 12px; color: #c2410c; }
+html:root body .login-announcements-dialog .announcement-ack:not(#_) .announcement-ack-status:empty { display: none; }
+/* (with Acknowledge the main step, "Read full announcement" steps back to an outline) */
+html:root body .login-announcements-dialog .announcement-ack ~ .login-announcement-read:not(#_) { margin-top: 0; background: none; border: 1px solid #2dd4bf; color: #0f766e; }
+html:root body .login-announcements-dialog .announcement-ack ~ .login-announcement-read:not(#_):hover { background: #dff7f3; }
+
+/* the list: "Acknowledged" on the ones done */
+html:root body .login-announcements-dialog .login-announcement-select:not(#_) .login-announcement-acked { font-size: 10.5px; font-weight: 700; color: #17803f; }
+
+html[data-theme=dark]:root body .login-announcements-dialog .announcement-ack:not(#_) { border-color: #2b4470; background: #1c2e52; }
+html[data-theme=dark]:root body .login-announcements-dialog .announcement-ack:not(#_) :is(.announcement-ack-text, .announcement-ack-done) { color: #c3cfe0; }
+html[data-theme=dark]:root body .login-announcements-dialog .announcement-ack:not(#_) .announcement-ack-done { color: #86efac; }
+html[data-theme=dark]:root body .login-announcements-dialog .announcement-ack[data-state=done]:not(#_) { border-color: #285e3f; background: #17352a; }
+html[data-theme=dark]:root body .login-announcements-dialog .announcement-ack[data-state=changed]:not(#_) { border-color: #6b5121; background: #33270f; }
+html[data-theme=dark]:root body .login-announcements-dialog .announcement-ack:not(#_) .announcement-ack-status { color: #fdba74; }
+html[data-theme=dark]:root body .login-announcements-dialog .announcement-ack ~ .login-announcement-read:not(#_) { border-color: #2b4470; color: #2dd4bf; }
+html[data-theme=dark]:root body .login-announcements-dialog .announcement-ack ~ .login-announcement-read:not(#_):hover { background: #12306a; }
+html[data-theme=dark]:root body .login-announcements-dialog .login-announcement-select:not(#_) .login-announcement-acked { color: #86efac; }
+
+/* ===== Phones: one announcement at a time (owner 2026-10-28, chose "One at a time") =====
+   A sheet from the bottom: the title row; "Today · 1 of 6" with a bar for each (green = acknowledged); the card - the
+   banners' gradient cover with the type and day as a chip and the title large and white, then the whole message, picture,
+   poll and "Read full announcement"; pinned at the foot Back / Acknowledge / Next (the last one: Done). app.js builds the
+   parts; the list stays hidden and holds the order. Computers: the cover is no box, the phone's parts are not shown. */
+html:root body .login-announcements-dialog .login-announcement-cover:not(#_) { display: contents; }
+html:root body .login-announcements-dialog:not(#_) > :is(.login-announcements-progress, .login-announcements-nav) { display: none; }
+@media (max-width: 700px) {
+  html:root body .leave-request-dialog.login-announcements-dialog[open]:not(#_):not(#_) {
+    inset: auto 0 0 0; margin: 0; width: 100%; max-width: 100%; height: min(86dvh, 760px); max-height: none;
+    border: 0; border-radius: 26px 26px 0 0; background: #fff; box-shadow: 0 -18px 50px #06122640;
+  }
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 18px 10px; border: 0; background: none;
+  }
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head small { font-size: 10.5px; letter-spacing: .16em; color: #0d9488; }
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head h3 { margin: 4px 0 0; font-size: 24px; line-height: 1.2; letter-spacing: -.6px; }
+  /* (no x on phones: the sheet slides down to close - owner 2026-10-28; the x stays for screen readers and keyboards, and
+     Esc and the last one's Done close it too. A handle at the top shows it can be pulled) */
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head .leave-dialog-close {
+    position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  html:root body .leave-request-dialog.login-announcements-dialog[open]:not(#_):not(#_)::before {
+    content: ""; position: absolute; top: 9px; left: 50%; z-index: 1; width: 44px; height: 5px; margin-left: -22px; border-radius: 999px; background: #5eead4;
+  }
+  html[data-theme=dark]:root body .leave-request-dialog.login-announcements-dialog[open]:not(#_):not(#_)::before { background: #4a5570; }
+  /* (the title row and the "1 of 6" line are where it is pulled: the browser does not pan there) */
+  html:root body .login-announcements-dialog:not(#_):not(#_) > :is(.leave-dialog-head, .login-announcements-progress) { touch-action: none; }
+
+  /* "Today · 1 of 6" and the bars */
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .login-announcements-progress { display: block; flex: none; padding: 0 18px 14px; }
+  html:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  html:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-group {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 11px; border-radius: 999px;
+    background: #d5f3ee; color: #0f766e; font-size: 12px; font-weight: 750;
+  }
+  html:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-count { flex: none; color: #6b7b93; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  html:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-bars { display: flex; gap: 4px; margin-top: 10px; }
+  html:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-bars i { flex: 1 1 0; min-width: 6px; height: 4px; border-radius: 999px; background: #cfe7e3; transition: background .2s; }
+  html:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-bars i[data-seen] { background: #2dd4bf; }
+  html:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-bars i[data-acked] { background: #34c06a; }
+  html:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-bars i[data-on] { background: linear-gradient(90deg, #6371c8, #0f766e); }
+
+  /* (a swipe sideways is the window's own - Back / Next: the browser must not take it as "go back a page"; it did in the
+     test, and the sign-in page sent the employee on to the Dashboard without the window. Nor is a slide down the page's
+     pull to refresh.) */
+  html:has(dialog.login-announcements-dialog[open]) { overscroll-behavior: none; }
+  html:has(dialog.login-announcements-dialog[open]) body { overscroll-behavior: none; }
+  /* the card: it scrolls, the title row and the foot stay */
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .login-announcements-split {
+    display: block; flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 0 18px 20px; border: 0; scrollbar-width: none;
+  }
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .login-announcements-split::-webkit-scrollbar { display: none; }
+  html:root body .login-announcements-dialog .login-announcements-split:not(#_):not(#_) > .login-announcements-list { display: none; }
+  html:root body .login-announcements-dialog .login-announcements-split:not(#_):not(#_) > .login-announcement-preview { padding: 0; overflow: visible; }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-cover {
+    /* (the chip at the top, the title right under it, the card only as tall as they are - as on computers; owner 2026-11-09:
+       "Do phones too". Before, they sat at the foot of a 172px card) */
+    position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 12px; min-height: 0;
+    padding: 18px 18px 22px; border-radius: 22px; background: linear-gradient(135deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    box-shadow: 0 20px 36px -24px #0f766e;
+  }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-cover::before {
+    content: ""; position: absolute; top: -70px; right: -60px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, #ffffff3d 0%, #ffffff00 70%); pointer-events: none;
+  }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-cover small {
+    position: relative; display: inline-block; margin: 0; padding: 6px 11px; border: 1px solid #ffffff3d; border-radius: 999px; background: #ffffff26; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.3;
+  }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-cover h3 {
+    position: relative; margin: 0; color: #fff; font-size: 26px; font-weight: 800; line-height: 1.22; letter-spacing: -.6px; overflow-wrap: anywhere;
+  }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-excerpt {
+    display: block; -webkit-line-clamp: none; overflow: visible; margin: 18px 2px 0; color: #2b4470; font-size: 16px; line-height: 1.65;
+  }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-attachment { margin: 16px 0 0; }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .announcement-poll-vote { margin: 18px 0 0; }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-read {
+    display: inline-flex; align-items: center; margin: 16px 2px 0; padding: 0; border: 0; background: none; box-shadow: none; color: #0f766e; font-size: 14px; font-weight: 750;
+  }
+
+  /* the foot: Back / Acknowledge / Next */
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .login-announcements-nav {
+    display: grid; flex: none; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 10px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #d5f3ee; background: #fff;
+  }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step {
+    display: grid; place-items: center; width: 48px; height: 48px; margin: 0; padding: 0; border: 1px solid #cfe7e3; border-radius: 50%; background: #fff; color: #0f766e; box-shadow: none; cursor: pointer;
+  }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step svg { width: 20px; height: 20px; }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step:disabled { opacity: .35; cursor: default; }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step[data-step=done] { border-color: #bfe3cc; background: #effaf3; color: #16803f; }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-ack { min-width: 0; }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 48px; margin: 0; padding: 0; border: 0; background: none;
+  }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack-text {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack-button {
+    flex: 1 1 auto; width: 100%; height: 48px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-weight: 750;
+  }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack[data-state=done] { padding: 0 14px; border: 1px solid #bfe3cc; border-radius: 14px; background: #effaf3; }
+  /* (done: "✓ Acknowledged" in the middle - the line with its day and time wrapped to three lines in the foot; screen
+     readers still read it whole) */
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack-done { flex: 1 1 0; justify-content: center; min-width: 0; gap: 8px; font-size: 0; line-height: 1.3; }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack-done::after { content: "Acknowledged"; font-size: 14px; font-weight: 750; }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack-check { font-size: 12px; }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack-status { flex: 1 0 100%; }
+
+  html[data-theme=dark]:root body .leave-request-dialog.login-announcements-dialog[open]:not(#_):not(#_) { background: #13244a; box-shadow: 0 -18px 50px #00000066; }
+  html[data-theme=dark]:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head small { color: #14b8a6; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-group { background: #12306a; color: #cfe7e3; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-count { color: #8fa3c0; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-bars i { background: #22385f; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-bars i[data-seen] { background: #0f766e; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-bars i[data-acked] { background: #34c06a; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-bars i[data-on] { background: linear-gradient(90deg, #7c8ae0, #0d9488); }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-cover { background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 55%, #14b8a6 100%); box-shadow: none; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-excerpt { color: #d6e0ee; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-read { color: #2dd4bf; }
+  html[data-theme=dark]:root body .login-announcements-dialog:not(#_):not(#_) > .login-announcements-nav { border-color: #22385f; background: #13244a; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step { border-color: #2b4470; background: #1c2e52; color: #2dd4bf; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step[data-step=done] { border-color: #285e3f; background: #17352a; color: #86efac; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack[data-state=done] { border-color: #285e3f; background: #17352a; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body .login-announcements-dialog .login-announcements-progress:not(#_) .lap-bars i { transition: none; }
+}
+
+/* ===== Computers: "Cover + side list" (owner 2026-10-28, with a picture of the window: "redesign this pop up on the web
+   version ... modern and professional and easy to understand and make it a impact"). The title row says what is in it;
+   the list column has a date tile, the kind as a badge and a green tick once acknowledged; the announcement opens with
+   the banners' gradient cover (the phones' card) and its whole message, picture and poll; pinned under it "1 of 5",
+   Back / Next, "Read full announcement" and Acknowledge. The window keeps one size whatever is chosen. ===== */
+html:root body .login-announcements-dialog:not(#_) .login-announcements-summary { display: none; }
+@media (min-width: 701px) {
+  html:root body .leave-request-dialog.login-announcements-dialog[open]:not(#_):not(#_) {
+    display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+    width: min(1080px, calc(100vw - 48px)); height: min(720px, calc(100dvh - 48px)); max-width: none; max-height: none; padding: 0;
+    border: 1px solid #cfe7e3; border-radius: 24px; background: #fff; box-shadow: 0 34px 90px -24px #13244a66;
+  }
+  /* the title row */
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 20px 24px 20px 28px; border-bottom: 1px solid #d5f3ee; background: #fff;
+  }
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head > div { margin-right: auto; }
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head small { font-size: 10.5px; letter-spacing: .16em; color: #0d9488; }
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head h3 { margin: 4px 0 0; font-size: 26px; line-height: 1.2; letter-spacing: -.6px; }
+  html:root body .login-announcements-dialog:not(#_):not(#_) .login-announcements-summary {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #d5f3ee; color: #0f766e; font-size: 13px; font-weight: 700; white-space: nowrap;
+  }
+  html:root body .login-announcements-dialog:not(#_):not(#_) .login-announcements-summary::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #6371c8, #2dd4bf); }
+
+  /* the list column */
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .login-announcements-split { display: contents; }
+  html:root body .login-announcements-dialog .login-announcements-split:not(#_):not(#_) > .login-announcements-list {
+    grid-column: 1; grid-row: 2 / 4; display: grid; align-content: start; gap: 18px; min-height: 0; max-height: none; overflow-y: auto; padding: 18px 14px 18px 16px;
+    border: 0; border-right: 1px solid #d5f3ee; background: #ecf8f6; scrollbar-width: thin;
+  }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) > p { display: none; }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcements-group { gap: 6px; }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcements-group h4 { margin: 0 0 2px 10px; color: #0d9488; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcements-group > p { margin: 0 0 0 10px; color: #8b97aa; font-size: 12px; }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcement-select {
+    position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; column-gap: 12px; row-gap: 5px;
+    width: 100%; padding: 10px 12px; border: 1px solid transparent; border-radius: 14px; background: none; box-shadow: none; color: inherit; text-align: left; cursor: pointer;
+    transition: background .15s, border-color .15s, box-shadow .15s;
+  }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcement-select:hover { background: #fff; border-color: #cfe7e3; }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcement-select[aria-pressed=true] { background: #fff; border-color: #cfe7e3; box-shadow: 0 10px 22px -16px #0f766e; }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcement-select[aria-pressed=true]::before {
+    content: ""; position: absolute; left: -1px; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: linear-gradient(180deg, #6371c8, #2dd4bf);
+  }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .las-tile {
+    grid-row: 1 / 3; display: grid; grid-template-rows: 17px 1fr; width: 46px; height: 50px; overflow: hidden; border: 1px solid #cfe7e3; border-radius: 11px; background: #fff; text-align: center;
+  }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .las-tile b { background: linear-gradient(110deg, #6371c8, #0f766e); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; line-height: 17px; }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .las-tile i { display: grid; place-items: center; color: #1c2e52; font-size: 19px; font-style: normal; font-weight: 800; }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcement-select strong {
+    grid-column: 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #1c2e52; font-size: 14px; font-weight: 700; line-height: 1.35;
+  }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcement-select small { display: none; }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .las-kind {
+    grid-column: 2; justify-self: start; padding: 2px 9px; border-radius: 999px; background: #e8f0fe; color: #3b5fc0; font-size: 11px; font-style: normal; font-weight: 700; line-height: 1.5;
+  }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .las-kind[data-kind=event] { background: #e8f0fe; color: #1d4ed8; }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcement-acked {
+    grid-column: 3; grid-row: 1 / 3; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #16a34a; font-size: 0;
+  }
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcement-acked::before { content: "✓"; color: #fff; font-size: 12px; font-weight: 800; }
+
+  /* the announcement */
+  html:root body .login-announcements-dialog .login-announcements-split:not(#_):not(#_) > .login-announcement-preview {
+    grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; padding: 26px 32px 28px; scrollbar-width: thin;
+  }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-cover {
+    /* (the chip at the top, the title right under it, and the card only as tall as they are - owner 2026-11-09, a picture of
+       the chip and title in the middle of a tall card: "can you make it the event on the top and the title to much space on
+       it"; before, 2026-10-28, they sat in the middle of a 200px card) */
+    position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 12px; min-height: 0;
+    padding: 22px 28px 26px; border-radius: 22px; background: linear-gradient(135deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); box-shadow: 0 22px 40px -28px #0f766e;
+  }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-cover::before {
+    content: ""; position: absolute; top: -90px; right: -70px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, #ffffff3d 0%, #ffffff00 70%); pointer-events: none;
+  }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-cover small {
+    position: relative; display: inline-block; margin: 0; padding: 6px 12px; border: 1px solid #ffffff3d; border-radius: 999px; background: #ffffff26; color: #fff; font-size: 12.5px; font-weight: 700; line-height: 1.3;
+  }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-cover h3 {
+    position: relative; margin: 0; color: #fff; font-size: 32px; font-weight: 800; line-height: 1.18; letter-spacing: -.8px; overflow-wrap: anywhere;
+  }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-excerpt {
+    display: block; -webkit-line-clamp: none; overflow: visible; margin: 22px 2px 0; color: #2b4470; font-size: 16px; line-height: 1.75;
+  }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-attachment { margin: 20px 0 0; }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .announcement-poll-vote { margin: 20px 0 0; }
+  html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-read { display: none; }
+
+  /* the bar under it: 1 of 5 ‹ ›  ·  Read full announcement  [Acknowledge] */
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .login-announcements-nav {
+    position: relative; grid-column: 2; grid-row: 3; display: flex; align-items: center; gap: 10px; padding: 14px 24px 14px 32px; border-top: 1px solid #d5f3ee; background: #fff;
+  }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-count { order: 0; margin-right: 4px; color: #6b7b93; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step {
+    order: 1; display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin: 0; padding: 0; border: 1px solid #cfe7e3; border-radius: 50%; background: #fff; color: #0f766e; box-shadow: none; cursor: pointer;
+  }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step:last-child { order: 2; }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step:hover:not(:disabled) { background: #dff7f3; }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step svg { width: 18px; height: 18px; }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step:disabled { opacity: .35; cursor: default; }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step[data-step=done] { border-color: #bfe3cc; background: #effaf3; color: #16803f; }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-read {
+    order: 3; margin-left: auto; padding: 11px 16px; border: 1px solid #cfe7e3; border-radius: 12px; color: #0f766e; font-size: 13.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-read:hover { background: #dff7f3; }
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-ack { order: 4; min-width: 0; }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; background: none; }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack-button { height: 44px; padding: 0 24px; border-radius: 12px; font-size: 14px; font-weight: 750; }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack[data-state=done] { box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid #bfe3cc; border-radius: 12px; background: #effaf3; }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack-done { flex: none; gap: 8px; font-size: 0; }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack-done::after { content: "Acknowledged"; font-size: 14px; font-weight: 750; }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack-check { font-size: 12px; }
+  html:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack-status { position: absolute; right: 24px; bottom: calc(100% + 6px); }
+
+  html[data-theme=dark]:root body .leave-request-dialog.login-announcements-dialog[open]:not(#_):not(#_) { border-color: #22385f; background: #13244a; box-shadow: 0 34px 90px -24px #000000aa; }
+  html[data-theme=dark]:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head { border-color: #22385f; background: #13244a; }
+  html[data-theme=dark]:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head small { color: #14b8a6; }
+  html[data-theme=dark]:root body .login-announcements-dialog:not(#_):not(#_) .login-announcements-summary { background: #12306a; color: #cfe7e3; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-split:not(#_):not(#_) > .login-announcements-list { border-color: #22385f; background: #0f1d3a; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcement-select:hover { background: #1c2e52; border-color: #22385f; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcement-select[aria-pressed=true] { background: #1c2e52; border-color: #0f766e; box-shadow: none; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .las-tile { border-color: #2b4470; background: #1c2e52; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .las-tile b { background: linear-gradient(110deg, #1d4ed8, #0f766e); }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) :is(.las-tile i, .login-announcement-select strong) { color: #e6edf7; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .las-kind { background: #1a3358; color: #9cc0fb; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .las-kind[data-kind=event] { background: #13284f; color: #93c5fd; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-cover { background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 55%, #14b8a6 100%); box-shadow: none; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-excerpt { color: #d6e0ee; }
+  html[data-theme=dark]:root body .login-announcements-dialog:not(#_):not(#_) > .login-announcements-nav { border-color: #22385f; background: #13244a; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-count { color: #8fa3c0; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step { border-color: #2b4470; background: #1c2e52; color: #2dd4bf; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step:hover:not(:disabled) { background: #22385f; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-step[data-step=done] { border-color: #285e3f; background: #17352a; color: #86efac; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-read { border-color: #2b4470; color: #2dd4bf; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-nav:not(#_) .lan-read:hover { background: #12306a; }
+  html[data-theme=dark]:root body .login-announcements-dialog .login-announcements-nav .lan-ack:not(#_) .announcement-ack[data-state=done] { border-color: #285e3f; background: #17352a; }
+}
+/* (phones: the foot's "1 of 5" and "Read full announcement" are the card's - they have their own) */
+@media (max-width: 700px) {
+  html:root body .login-announcements-dialog .login-announcements-nav:not(#_) :is(.lan-count, .lan-read) { display: none; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body .login-announcements-dialog .login-announcements-list:not(#_):not(#_) .login-announcement-select { transition: none; }
+}
+
+/* ===== The title row in the page banner's colours, the cover in the payday card's (2026-10-28) =====
+   Owner, with three pictures (the Announcements banner, this window's cover, the Payroll page's "Next payday" card): "on
+   the pop up in the header window can you add the background just like on the 1st photo and for the 2nd photo the
+   background of the 3rd photo is what i want". Computers and phones, light and dark. */
+html:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head {
+  border-bottom-color: transparent; color: #fff;
+  background: radial-gradient(circle at 100% 0%, #ffffff2e 0 110px, transparent 111px), radial-gradient(120% 140% at 0% 100%, #ffffff14, transparent 55%),
+    linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+}
+html[data-theme=dark]:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head {
+  border-bottom-color: transparent;
+  background: radial-gradient(circle at 100% 0%, #ffffff24 0 110px, transparent 111px), radial-gradient(120% 140% at 0% 100%, #ffffff10, transparent 55%),
+    linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+}
+:is(html:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head, html[data-theme=dark]:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head) small { color: #ffffffcc; }
+:is(html:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head, html[data-theme=dark]:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head) h3 { color: #fff; }
+/* (computers: the chip of what is in it, see-through white) */
+:is(html, html[data-theme=dark]):root body .login-announcements-dialog:not(#_):not(#_) .login-announcements-summary { background: #ffffff26; color: #fff; box-shadow: inset 0 0 0 1px #ffffff40; }
+:is(html, html[data-theme=dark]):root body .login-announcements-dialog:not(#_):not(#_) .login-announcements-summary::before { background: #fff; }
+/* (phones: the handle white on the gradient, a little more room under the title) */
+@media (max-width: 700px) {
+  :is(html, html[data-theme=dark]):root body .leave-request-dialog.login-announcements-dialog[open]:not(#_):not(#_)::before { background: #ffffff8c; }
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .leave-dialog-head { padding: 24px 18px 20px; }
+  html:root body .login-announcements-dialog:not(#_):not(#_) > .login-announcements-progress { padding-top: 14px; }
+}
+/* the cover: the payday card's gradient, no light circle */
+html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-cover { background: linear-gradient(135deg, #24308a 0%, #0f766e 58%, #0f766e 100%); box-shadow: 0 18px 32px -24px #0f766e; }
+html[data-theme=dark]:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-cover { background: linear-gradient(135deg, #1c2566 0%, #0f766e 58%, #0f766e 100%); box-shadow: none; }
+html:root body .login-announcements-dialog .login-announcement-preview:not(#_):not(#_) .login-announcement-cover::before { content: none; display: none; }

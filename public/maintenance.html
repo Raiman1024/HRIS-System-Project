@@ -1,0 +1,1855 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HRIS</title><link rel="icon" type="image/png" href="/favicon.png?v=teal-1" /><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=teal-1" />
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151e32;color:#eef3ff;font-family:Arial,sans-serif}main{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 18px 28px}.scene{width:min(1400px,100%);height:clamp(300px,65vh,760px);position:relative;touch-action:pan-y}.scene canvas{display:block;width:100%;height:100%}.copy{text-align:center;max-width:540px;margin-top:-10px}.eyebrow{font-size:11px;letter-spacing:.22em;color:#ffb168;text-transform:uppercase}h1{font-size:clamp(26px,3vw,40px);letter-spacing:-.035em;margin:14px 0}p{font-size:15px;line-height:1.65;color:#bdc9df;margin:10px 0}#load-state{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#bdc9df;padding:30px}#load-state[hidden]{display:none}.hint{font-size:11px;color:#8e9eb9;margin-top:12px}@media(max-width:600px){main{padding:8px 8px 24px}.scene{height:360px}.copy{padding:0 12px;margin-top:0}}
+/* The HRIS's part of the page (maintenance.js): the admin's message, "Back by", Time In / Time Out and its camera window */
+[hidden]{display:none!important}
+/* the buttons: the look the design gave them (its later versions have no buttons of their own) */
+button{background:#24314b;border:1px solid #425473;color:#e7efff;padding:10px 16px;border-radius:8px;cursor:pointer;font:12px Arial,sans-serif}
+button:hover{background:#30415f}
+button:focus-visible{outline:2px solid #ffb168;outline-offset:4px}
+.admin-note{max-width:540px;margin:14px auto 0;padding:12px 16px;border:1px solid #425473;border-radius:10px;background:#1c2740;color:#e7efff;font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.back-by{margin:10px 0 0;color:#ffb168;font-size:14px;font-weight:700}
+.time-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:18px}
+.time-actions button{padding:12px 22px;border-radius:10px;font-size:14px;font-weight:700}
+.time-actions button.primary{background:#ff852e;border-color:#ff852e;color:#1b1206}
+.time-actions button.primary:hover{background:#ff9a52;border-color:#ff9a52}
+.time-note,.who-note{margin:10px 0 0;color:#9fb0cc;font-size:13px}
+.who-note a{color:#ffb168;font-weight:700}
+dialog.time-dialog{width:min(440px,calc(100vw - 32px));max-width:none;margin:auto;padding:0;border:1px solid #33435f;border-radius:16px;background:#1a2438;color:#eef3ff;box-shadow:0 24px 60px #0008}
+dialog.time-dialog::backdrop{background:#0b1220b3;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.time-card{display:grid;gap:12px;padding:20px}
+.time-card h2{margin:0;font-size:18px;letter-spacing:-.01em}
+.time-frame{position:relative;overflow:hidden;aspect-ratio:4/3;border-radius:12px;background:#0d1626}
+.time-frame video,.time-frame img{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.time-frame img{transform:none}
+.time-status{min-height:20px;margin:0;color:#bdc9df;font-size:13px;line-height:1.5}
+.time-status.is-error{color:#ff9f8a}
+.secure-page-link{display:inline-block;margin:0;color:#ffb36b;font-size:13px;font-weight:700}
+.time-buttons{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.time-buttons button{padding:10px 16px;font-size:13px}
+.time-buttons button.primary{background:#ff852e;border-color:#ff852e;color:#1b1206;font-weight:700}
+.time-buttons button:disabled{opacity:.55;cursor:default}
+#load-state.still-logo svg{width:min(430px,88vw);height:auto}
+@media(max-width:600px){.time-actions button{flex:1 1 140px}}
+@media(prefers-reduced-motion:no-preference){dialog.time-dialog[open]{animation:timeIn .16s ease-out}@keyframes timeIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}}
+.admin-back{display:grid;justify-items:center;gap:10px;margin-top:12px}
+.admin-back p{margin:0;color:#9fb0cc;font-size:13px}
+.admin-back a{padding:10px 18px;border:1px solid #425473;border-radius:10px;background:#24314b;color:#e7efff;font-size:14px;font-weight:700;text-decoration:none}
+.admin-back a:hover{background:#30415f}
+.admin-back a:focus-visible{outline:2px solid #ffb168;outline-offset:4px}
+.logout-corner{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:5;padding:7px 14px;border-radius:8px;background:#1c2740e6;color:#c9d6ee;font-size:12px;font-weight:600}
+.logout-corner:hover{background:#30415f;color:#fff}
+.logout-corner:disabled{opacity:.6;cursor:default}
+@media(max-width:700px){main{padding-bottom:64px}.logout-corner{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}}
+.time-notice{margin:0;padding:10px 12px;border:1px solid #6b4a22;border-radius:10px;background:#2e2414;color:#ffd6a8;font-size:13px;line-height:1.5}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js?v=0.170.0","three/addons/loaders/SVGLoader.js":"/vendor/three/SVGLoader.js?v=0.170.0","three/addons/controls/OrbitControls.js":"/vendor/three/OrbitControls.js?v=0.170.0"}}</script>
+</head>
+<body><main>
+<div class="scene" id="scene" role="img" aria-label="Two workers: one strolls about with his coffee and grooves to his radio, the other walks the site on his phone, texting, taking calls and snapping photos of the logo. Both flinch at every jolt. A power surge makes the coffee drinker freeze, drop his mug and run to a safe corner, where he watches and ducks when something lands nearby, while the other drops his phone, sprints and makes a flying dive, covering his head on the floor until it is safe, then pushes himself up, stretches his back and goes back for his phone. The surge also knocks the HRIS letters crooked. A second jolt knocks the two strips under them loose and shakes the S off, and it falls flat on the floor. A crane lifts the S back, a roller machine straightens the strips, and a welding head powers them up and straightens the letters."><div id="load-state">Building the 3D worksite…</div></div>
+<section class="copy"><div class="eyebrow">Maintenance in progress</div><h1>MAINTENANCE</h1><p>Automated repairs are in progress.<br>We’ll be back soon. Thank you for your patience.</p><p class="admin-note" id="maintenanceNote" hidden></p>
+<p class="back-by" id="maintenanceBackBy" hidden></p>
+<div class="time-actions" id="timeActions" hidden><button type="button" data-time="Time In">Time In</button><button type="button" data-time="Time Out">Time Out</button></div>
+<p class="time-note" id="timeNote" hidden></p>
+<p class="who-note" id="signInNote" hidden><a href="/login.html">Sign in</a> to record your Time In or Time Out.</p>
+<div class="admin-back" id="adminNote" hidden><p>You’re seeing what employees see.</p><a href="/admin-dashboard.html">Back to dashboard</a></div>
+<button type="button" class="logout-corner" id="logoutButton" hidden>Log out</button>
+<dialog class="time-dialog" id="timeDialog" aria-labelledby="timeTitle">
+<div class="time-card">
+<h2 id="timeTitle">Time In</h2>
+<p class="time-notice" id="timeNotice" role="status" hidden></p>
+<div class="time-frame"><video id="timeVideo" playsinline muted autoplay></video><img id="timeShot" alt="Your photo" hidden></div>
+<p class="time-status" id="timeStatus" role="status"></p>
+<div class="time-buttons"><button type="button" id="timeCancel">Cancel</button><button type="button" id="timeRetake" hidden>Retake</button><button type="button" class="primary" id="timeTake">Take photo</button><button type="button" class="primary" id="timeSave" hidden>Save</button></div>
+</div>
+</dialog><p class="hint">Drag to look around the worksite. Tap the logo to set off a power surge, a worker to say hi, or the radio for music.</p></section>
+</main>
+<script id="logo-source" type="application/json">"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"70 14 260 136\" role=\"img\" aria-labelledby=\"hris-logo-title\">\n  <title id=\"hris-logo-title\">HRIS</title>\n  <!-- Clean vector shapes: the four letters, then the two stripes. No bitmap images or external assets. -->\n  <g fill=\"#ffffff\" fill-rule=\"evenodd\" aria-hidden=\"true\">\n    <!-- H -->\n    <path transform=\"translate(88.8 30) scale(.8)\" d=\"M0 0H24V38H52V0H76V100H52V62H24V100H0Z\"/>\n    <!-- R -->\n    <path transform=\"translate(157.6 30) scale(.8)\" d=\"M0 0H58A18 18 0 0 1 76 18V42A18 18 0 0 1 58 60L76 100H52L34 60H24V100H0ZM24 22V38H46A6 6 0 0 0 52 32V28A6 6 0 0 0 46 22Z\"/>\n    <!-- I -->\n    <path transform=\"translate(226.4 30) scale(.8)\" d=\"M0 0H24V100H0Z\"/>\n    <!-- S -->\n    <path transform=\"translate(253.6 30) scale(.8)\" d=\"M18 0H72V22H24V39H54A18 18 0 0 1 72 57V82A18 18 0 0 1 54 100H0V78H48V61H18A18 18 0 0 1 0 43V18A18 18 0 0 1 18 0Z\"/>\n  </g>\n  <rect x=\"87\" y=\"117.7\" width=\"226\" height=\"5.6\" rx=\"2.8\" fill=\"#2dd4bf\"/>\n  <rect x=\"87\" y=\"128.2\" width=\"226\" height=\"5.6\" rx=\"2.8\" fill=\"#3b82f6\"/>\n</svg>"</script>
+<script type="module">
+const loading = document.getElementById('load-state');
+try {
+const THREE = await import('three');
+const {SVGLoader} = await import('three/addons/loaders/SVGLoader.js');
+const {OrbitControls} = await import('three/addons/controls/OrbitControls.js');
+const host=document.getElementById('scene');
+const scene=new THREE.Scene();
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+const lightDevice=matchMedia('(max-width: 700px)').matches||(navigator.deviceMemory&&navigator.deviceMemory<=4);
+renderer.setPixelRatio(Math.min(devicePixelRatio,lightDevice?1.5:2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+host.appendChild(renderer.domElement);
+// Near plane at 20 (nothing comes closer than ~500): a tiny near plane wastes depth precision and makes close surfaces flicker.
+const camera=new THREE.PerspectiveCamera(35,1,20,2000);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enablePan=false;controls.enableZoom=false;controls.enableDamping=true;
+controls.minAzimuthAngle=-.42;controls.maxAzimuthAngle=.42;controls.minPolarAngle=1.12;controls.maxPolarAngle=1.55;
+camera.position.set(0,55,730);controls.target.set(-35,-25,0);controls.update();
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+scene.add(new THREE.HemisphereLight(0xc3d9ff,0x1c2337,2.4));
+// The shadow box is aimed a little left of centre, so it takes in the whole floor.
+const key=new THREE.DirectionalLight(0xfff0db,3.4);key.position.set(-210,290,290);key.target.position.set(-40,-110,20);scene.add(key.target);key.castShadow=true;key.shadow.mapSize.set(lightDevice?1024:2048,lightDevice?1024:2048);Object.assign(key.shadow.camera,{left:-430,right:430,top:280,bottom:-280,near:1,far:1000});key.shadow.normalBias=.6;scene.add(key);
+const rim=new THREE.DirectionalLight(0x7277ff,3);rim.position.set(220,80,-130);scene.add(rim);
+function material(color,roughness=.38,metalness=.12){return new THREE.MeshStandardMaterial({color,roughness,metalness});}
+const orange=material(0xff852e),blue=material(0x5147ce),white=material(0xeef3ff),steel=material(0x7285a4,.3,.65),navy=material(0x24334f),dark=material(0x111a2b),yellow=material(0xffc347),chrome=material(0xdfe7f5,.18,.85);
+// The logo's stripes (navy and teal logo, 2026-12-03), in the brighter tones the logo has on dark grounds.
+const stripeTeal=material(0x2dd4bf),stripeBlue=material(0x3b82f6);
+function mesh(geo,mat,parent=scene){const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function box(w,h,d,mat,x,y,z,parent=scene){const m=mesh(new THREE.BoxGeometry(w,h,d),mat,parent);m.position.set(x,y,z);return m;}
+function ball(r,mat,x,y,z,parent=scene){const m=mesh(new THREE.SphereGeometry(r,20,14),mat,parent);m.position.set(x,y,z);return m;}
+function beam(a,b,r,mat,parent=scene){const av=new THREE.Vector3(...a),bv=new THREE.Vector3(...b),diff=bv.clone().sub(av);const m=mesh(new THREE.CylinderGeometry(r,r,diff.length(),10),mat,parent);m.position.copy(av).add(bv).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),diff.normalize());return m;}
+function rod(r,mat){return mesh(new THREE.CylinderGeometry(r,r,1,12),mat);}
+const UP=new THREE.Vector3(0,1,0),AXIS_X=new THREE.Vector3(1,0,0),AXIS_Z=new THREE.Vector3(0,0,1);
+function moveLink(link,a,b){
+ const delta=b.clone().sub(a);link.position.copy(a).add(b).multiplyScalar(.5);
+ link.scale.y=Math.max(.001,delta.length());
+ link.quaternion.setFromUnitVectors(UP,delta.normalize());
+}
+const clamp01=n=>Math.max(0,Math.min(1,n));
+const smooth=n=>{n=clamp01(n);return n*n*n*(n*(n*6-15)+10);};
+const wrapAngle=a=>a-2*Math.PI*Math.round(a/(2*Math.PI));
+
+// PHYSICS-BEGIN
+// Rigid-body maths for the falling S. Pure maths, no drawing, so it can be checked outside the page.
+// Units are scene units; gravity is tuned so the motion reads well on screen.
+const WORLD={g:260,floor:-125,wall:-345,dt:1/240};
+// How much a hit on a corner turns the falling letter (per unit mass, k^2: the value its fall was tuned with).
+const TURN_K2=812;
+function contact(b,rx,ry,nx,ny,e,mu){
+ // One contact point r (from the centre) with normal n: a bounce impulse, then Coulomb friction
+ // capped at mu times it. Friction at the edge turns sliding into spin.
+ let vx=b.vx-b.w*ry,vy=b.vy+b.w*rx;
+ const vn=vx*nx+vy*ny;
+ if(vn>=0)return 0;
+ const rn=rx*ny-ry*nx,jn=-(1+(vn<-30?e:0))*vn/(1+rn*rn/TURN_K2);
+ b.vx+=jn*nx;b.vy+=jn*ny;b.w+=rn*jn/TURN_K2;
+ const tx=-ny,ty=nx;vx=b.vx-b.w*ry;vy=b.vy+b.w*rx;
+ const rt=rx*ty-ry*tx,limit=mu*jn,jt=Math.max(-limit,Math.min(limit,-(vx*tx+vy*ty)/(1+rt*rt/TURN_K2)));
+ b.vx+=jt*tx;b.vy+=jt*ty;b.w+=rt*jt/TURN_K2;
+ return -vn;
+}
+// PHYSICS-END
+
+// Solid extruded letters, built from the clean SVG paths.
+const svg=JSON.parse(document.getElementById('logo-source').textContent);
+const parsed=new SVGLoader().parse(svg);
+const logo=new THREE.Group();logo.position.set(-215,65,0);logo.scale.y=-1;scene.add(logo);
+// The wordmark stands straight. The surge leaves each letter crooked (the layout below: H, R, I, S),
+// and the welder snaps each one back upright as it passes underneath.
+const CROOKED=[{angle:-14,dy:3},{angle:9,dy:-4},{angle:22,dy:0},{angle:-10,dy:-9}];
+const STRAIGHT={angle:0,dz:0,dy:0,sx:1,sy:1};
+const letters=[];
+for(const path of parsed.paths){
+  // The first four paths are the letters (the stripes after them are built as the strips below).
+  if(letters.length>=CROOKED.length)break;
+  const holder=new THREE.Group();logo.add(holder);
+  for(const shape of SVGLoader.createShapes(path)){
+    const geo=new THREE.ExtrudeGeometry(shape,{depth:12,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:1.1,bevelThickness:1.1,curveSegments:20});
+    mesh(geo,white,holder);
+  }
+  // Local pivots let every letter follow the supplied drawing independently.
+  // Geometry is in SVG coordinates; use local geometry bounds for the pivot.
+  const local=new THREE.Box3();
+  holder.children.forEach(m=>{m.geometry.computeBoundingBox();local.union(m.geometry.boundingBox);});
+  const c=local.getCenter(new THREE.Vector3());
+  // Centred on its depth too, so a letter that falls can tip over its middle.
+  holder.children.forEach(m=>m.geometry.translate(-c.x,-c.y,-6));
+  holder.position.set(c.x,c.y,6);
+  const L=CROOKED[letters.length];
+  letters.push({holder,x:c.x-215,y:c.y,foot:65-local.max.y,half:{x:(local.max.x-local.min.x)/2,y:(local.max.y-local.min.y)/2},
+   crooked:{angle:L.angle,dz:0,dy:L.dy,sx:L.sx||1,sy:L.sy||1},now:{...STRAIGHT},vel:{angle:0,dz:0,dy:0,sx:0,sy:0},goal:STRAIGHT,wait:-1,fixed:true});
+}
+// The S is the letter that comes off.
+const letterR=letters[letters.length-1];
+// Crooked letters must not cut into each other or into the strips below them. Their tilted outlines
+// (full outlines, at the furthest the spring can swing them, plus a small gap) are checked, and letters are put on
+// layers a letter's depth apart: a letter that would reach a strip goes behind them, and neighbours that would
+// overlap go on different layers, so one passes cleanly in front of the other. The layout itself stays as drawn.
+// (Outlines are in the drawing's units: x as in the SVG, y pointing down.)
+function crookedCorners(l,out){
+ const a=-l.crooked.angle*1.12*Math.PI/180,c=Math.cos(a),s=Math.sin(a),hx=l.half.x*l.crooked.sx+.8,hy=l.half.y*l.crooked.sy+.8,cx=l.x+215,cy=l.y+l.crooked.dy*(l.crooked.dy>0?1.12:1);
+ for(let i=0;i<4;i++){const u=i===1||i===2?1:-1,v=i>1?1:-1;out[i][0]=cx+c*u*hx-s*v*hy;out[i][1]=cy+s*u*hx+c*v*hy;}
+ return out;
+}
+function outlinesOverlap(A,B){
+ // Separating-axis test for two convex quadrilaterals.
+ for(const P of [A,B])for(let i=0;i<4;i++){
+  const nx=P[i][1]-P[(i+1)%4][1],ny=P[(i+1)%4][0]-P[i][0];let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
+  for(const [x,y] of A){const p=x*nx+y*ny;a0=Math.min(a0,p);a1=Math.max(a1,p);}
+  for(const [x,y] of B){const p=x*nx+y*ny;b0=Math.min(b0,p);b1=Math.max(b1,p);}
+  if(a1<b0||b1<a0)return false;
+ }
+ return true;
+}
+// The band the two straight strips fill (teal top at y -52.7 down to the blue bottom at -68.8, x -128 to 98, with a
+// little margin), in drawing units.
+const STRIP_BAND=[[85,117.1],[315,117.1],[315,134],[85,134]];
+const LAYERS=[0,-15,-30];
+{
+ // From the S leftwards, so the S stays in front and falls forward away from the I.
+ const here=[[0,0],[0,0],[0,0],[0,0]],next=[[0,0],[0,0],[0,0],[0,0]];
+ for(let i=letters.length-1;i>=0;i--){
+  const l=letters[i],r=letters[i+1];crookedCorners(l,here);
+  const behind=outlinesOverlap(here,STRIP_BAND),touchesNext=!!r&&outlinesOverlap(here,crookedCorners(r,next));
+  l.crooked.dz=LAYERS.find(z=>!(behind&&z===0)&&!(touchesNext&&z===r.crooked.dz));
+ }
+}
+// Brand strips: straight bars under the wordmark, as in the logo. The second jolt knocks their right ends loose and
+// they drop away under the I, clear of the S; the straightener irons them back, then the welder powers them.
+// Each strip is a row of points on damped springs, so it whips and wobbles instead of jumping.
+const fills=[];
+const weldingCurves=[];
+const strips=[];
+const STRIP_POINTS=9;
+// Where the strips start and end: under the H and under the S.
+const STRIP={x0:-128,x1:98};
+const STRIP_SHAPES=[
+ // Just below the letters (their bevelled bottoms are at -46.1). The bent shape is no longer than the straight one
+ // (a sagging strip does not stretch), and even when the loose ends swing back they stay left of the S, so it falls clear.
+ {mat:stripeTeal,straight:[[STRIP.x0,-55.5,13],[STRIP.x1,-55.5,13]],bent:[[STRIP.x0,-55.5,13],[-50,-56,13],[-5,-61,13],[11,-76,13],[15,-95,13]]},
+ {mat:stripeBlue,straight:[[STRIP.x0,-66,14],[STRIP.x1,-66,14]],bent:[[STRIP.x0,-66,14],[-55,-67.5,14],[-10,-76,14],[6,-92,14],[10,-108,14]]}];
+function resample(points,n){const c=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));return Array.from({length:n},(_,i)=>c.getPointAt(i/(n-1)));}
+for(const shape of STRIP_SHAPES){
+ const S=resample(shape.straight,STRIP_POINTS),B=resample(shape.bent,STRIP_POINTS),P=S.map(p=>p.clone());
+ const curve=new THREE.CatmullRomCurve3(P);
+ weldingCurves.push(curve);
+ const geo=new THREE.TubeGeometry(curve,100,2.8,10,false);
+ const base=mesh(geo.clone(),navy);base.frustumCulled=false;
+ const energized=shape.mat.clone();energized.emissive.copy(energized.color);energized.emissiveIntensity=.25;
+ const m=mesh(geo,energized);m.position.z=.4;m.frustumCulled=false;fills.push(m);
+ strips.push({S,B,P,V:S.map(()=>new THREE.Vector3()),curve,base,fill:m,wait:S.map(()=>-1),bent:S.map(()=>false),dirty:false});
+}
+const stripPull=new THREE.Vector3();
+function sagStrips(){strips.forEach((s,j)=>{for(let i=1;i<STRIP_POINTS;i++)s.wait[i]=(STRIP_POINTS-1-i)*.035+j*.06;});}
+function stepStrips(dt){
+ for(const s of strips){
+  let motion=0;
+  for(let i=1;i<STRIP_POINTS;i++){
+   if(s.wait[i]>=0){s.wait[i]-=dt;if(s.wait[i]<0)s.bent[i]=true;}
+   // Loose: soft and springy, so it whips down (damped enough that the ends neither swing back under the falling S nor
+   // dip into the floor). Held by the rollers: stiff and well damped.
+   const k=s.bent[i]?22:140,c=s.bent[i]?4.5:12;
+   stripPull.copy(s.bent[i]?s.B[i]:s.S[i]).sub(s.P[i]).multiplyScalar(k).addScaledVector(s.V[i],-c);
+   s.V[i].addScaledVector(stripPull,dt);s.P[i].addScaledVector(s.V[i],dt);motion+=s.V[i].lengthSq();
+  }
+  if(motion>1e-6)s.dirty=true;
+ }
+}
+function rebuildStrip(s){
+ // Same vertex count every time, so the new shape is copied into the existing buffers.
+ s.curve.needsUpdate=true;
+ const g=new THREE.TubeGeometry(s.curve,100,2.8,10,false);
+ for(const target of [s.base.geometry,s.fill.geometry]){
+  target.attributes.position.array.set(g.attributes.position.array);target.attributes.normal.array.set(g.attributes.normal.array);
+  target.attributes.position.needsUpdate=true;target.attributes.normal.needsUpdate=true;
+ }
+ g.dispose();
+}
+
+// Wide worksite base, with room for both workers' patches of floor.
+box(730,8,280,material(0x26344f,.6),-30,-129,20);
+box(742,3,292,material(0x10192a,.7),-30,-135,20);
+// A striped bumper marks the left edge of the floor.
+box(8,10,50,yellow,WORLD.wall-4,-120,0);
+for(const z of [-16,0,16])box(8.4,10.4,6,dark,WORLD.wall-4,-120,z);
+function cone(x,z){const c=mesh(new THREE.ConeGeometry(5,17,20),orange);c.position.set(x,-116,z);box(15,2,15,dark,x,-124,z);const band=mesh(new THREE.CylinderGeometry(2.6,3.6,3,20),white);band.position.set(x,-115,z);}
+// The left cone stands in front of the second worker's patch of floor, where his dive and his body lying flat can't
+// reach it.
+cone(-290,84);cone(201,48);
+// The toolbox stands in front of the word, clear of where the S lands.
+box(26,13,15,blue,-60,-118,42);beam([-66,-111,42],[-66,-106,42],1,steel);beam([-66,-106,42],[-54,-106,42],1,steel);beam([-54,-106,42],[-54,-111,42],1,steel);
+
+// ---------- Moving parts: speed and acceleration limits ----------
+function approach(pos,vel,target,maxSpeed,accel,gain,dt){
+ // Drive toward a target with a speed limit, an acceleration limit and a braking curve: no teleporting, no overshoot.
+ const err=target-pos,want=Math.sign(err)*Math.min(maxSpeed,Math.sqrt(1.6*accel*Math.abs(err)),Math.abs(err)*gain);
+ return vel+Math.max(-accel*dt,Math.min(accel*dt,want-vel));
+}
+// The crane magnet's light: reaching for the letter, or holding it.
+const LED={reach:new THREE.Color(0xffb168),hold:new THREE.Color(0x49e08a)};
+
+// ---------- Repair cycle ----------
+// A power surge on the strips knocks the letters crooked. A moment later a second jolt knocks the strips' right ends
+// loose, and once they have dropped clear the S comes off and falls. The crane puts the S back; once it hangs clear in
+// front of the sign, the straightener irons the strips straight and the welder follows its rollers, powering the
+// strips and snapping each letter upright as it passes.
+const HOLD_TIME=3,GLITCH_LEAD=.75,JOLT_AT=.6,DROP_AFTER=.45,WELD_LAG=30,WELD_TIME=3.5;
+// The crane's steps in which the S hangs clear in front of the sign (or is back in place), so the straightener can pass.
+const S_CLEAR=['steady','settle','place','unhook','away','set'];
+const sim={state:'hold',t:0,readyT:0,events:[],glitch:0,repair:1,drainFrom:1,strong:.7,jolted:false,ironing:false};
+// Points on the sign: its middle (what the workers watch), where the surge hits, where the strips come loose, and
+// where the welder finishes.
+const logoAt=new THREE.Vector3(-15,-5,6),surgeAt=new THREE.Vector3(-15,-60,17),joltAt=new THREE.Vector3(5,-60,17),seatAt=new THREE.Vector3(STRIP.x1,-60,17);
+const qTilt=new THREE.Quaternion(),qSpin=new THREE.Quaternion(),qWobble=new THREE.Quaternion();
+function setState(state){sim.state=state;sim.t=0;}
+function knock(strong){
+ // The surge (a tap gives it a harder jolt).
+ sim.strong=strong?1:.7;sim.jolted=false;sim.ironing=false;sim.drainFrom=sim.repair;setState('surge');breakLetters();startle();
+ sim.events.push({type:'surge',strength:sim.strong});
+}
+function poke(){if(sim.state==='hold')knock(true);}
+function finish(){
+ sim.repair=1;
+ for(const l of letters)if(!l.fixed&&!(l===letterR&&rLift.out))fixLetter(l);
+ sim.events.push({type:'seat'});setState('hold');sim.readyT=0;
+}
+function step(dt){
+ sim.t+=dt;sim.glitch=0;
+ if(sim.state==='hold'){
+  // The next surge waits until the crane and the straightener are home and the workers have been calm for a bit.
+  // The flicker that warns of it counts down the last moments.
+  const ready=rLift.state==='set'&&st.mode==='park'&&workers.every(m=>m.calm.includes(m.state)&&(!m.ready||m.ready(m)));
+  sim.readyT=ready?sim.readyT+dt:0;
+  const remaining=Math.max(HOLD_TIME-sim.t,2.5+GLITCH_LEAD-sim.readyT);
+  if(ready){sim.glitch=clamp01(1-remaining/GLITCH_LEAD);if(remaining<=0)knock(false);}
+ }
+ else if(sim.state==='surge'){
+  // The strips lose power; then the second jolt: their ends drop, and the S comes off once they are clear of it.
+  sim.repair=Math.max(.025,sim.drainFrom*(1-smooth(sim.t/.5)));
+  if(!sim.jolted&&sim.t>=JOLT_AT){sim.jolted=true;sagStrips();sim.events.push({type:'jolt',strength:sim.strong});}
+  if(sim.t>=JOLT_AT+DROP_AFTER){if(rLift.state==='set'&&!rLift.out)dropR();setState('mend');}
+ }
+ else if(sim.state==='mend'){
+  // The straightener waits until the S is off the floor and clear of its track.
+  if(!sim.ironing&&st.mode==='park'&&S_CLEAR.includes(rLift.state)){sim.ironing=true;st.mode='wait';st.t=0;}
+  // The welder follows a little behind the rollers.
+  if(st.mode==='pass')sim.repair=Math.max(sim.repair,clamp01((st.x-WELD_LAG-STRIP.x0)/(STRIP.x1-STRIP.x0)));
+  else if(sim.ironing&&(st.mode==='home'||st.mode==='park'))setState('weld');
+ }
+ else if(sim.state==='weld'){
+  // The last stretch, once the rollers have pulled back out of the welder's way.
+  sim.repair=Math.min(1,sim.repair+dt/WELD_TIME);
+  if(sim.repair>=1)finish();
+ }
+ // Each crooked letter snaps back upright as the welder passes under it.
+ if(sim.state==='mend'||sim.state==='weld'){
+  weldingCurves[1].getPointAt(Math.max(.025,sim.repair-.035),weldAt);
+  for(const l of letters)if(!l.fixed&&l.wait<0&&!(l===letterR&&rLift.out)&&l.x<=weldAt.x)fixLetter(l);
+ }
+ stepLetters(dt);stepStrips(dt);stepStraightener(dt);stepR(dt);stepCrane(dt);stepWorkers(dt);
+}
+const weldAt=new THREE.Vector3();
+
+// ---------- Wordmark letters: straight, knocked crooked by the surge, snapped back by the welder ----------
+function breakLetters(){letters.forEach((l,i)=>{if(l===letterR&&rLift.out)return;l.wait=.08+i*.06;l.fixed=false;});}
+function fixLetter(l){l.fixed=true;l.wait=-1;l.goal=STRAIGHT;l.vel.dy-=25;sim.events.push({type:'fix',x:l.x,y:l.foot});}
+const isUpright=l=>Math.abs(l.now.angle)<1&&Math.abs(l.now.dy)<.3&&Math.abs(l.now.sx-1)<.01&&Math.abs(l.now.sy-1)<.01;
+function stepLetters(dt){
+ for(const l of letters){
+  if(l===letterR&&rLift.out)continue;
+  if(l.wait>=0){l.wait-=dt;if(l.wait<0)l.goal=l.crooked;}
+  // Order matters so a letter never turns while it is level with a neighbour: knocked loose, it first moves back to
+  // its layer and tilts only once its neighbours are on theirs too; snapped straight, it first straightens and comes
+  // forward again only once its neighbours stand straight as well.
+  const crooked=l.goal!==STRAIGHT,i=letters.indexOf(l),near=[letters[i-1],letters[i+1]].filter(n=>n&&!(n===letterR&&rLift.out));
+  const layered=n=>Math.abs(n.now.dz-n.crooked.dz)<.6;
+  const shape=crooked&&!(layered(l)&&near.every(layered))?STRAIGHT:l.goal;
+  const depth=crooked||!(isUpright(l)&&near.every(isUpright))?l.crooked.dz:0;
+  for(const key in l.now){
+   // Depth moves on a stiff, critically damped spring; the tilt on a softer one when knocked (it settles without
+   // swinging past into a neighbour) and a firm, well damped one when snapped back (no bounce down into the strip).
+   const target=key==='dz'?depth:shape[key],k=key==='dz'?220:crooked?55:160,c=key==='dz'?30:crooked?8.5:17;
+   l.vel[key]+=(k*(target-l.now[key])-c*l.vel[key])*dt;l.now[key]+=l.vel[key]*dt;
+  }
+ }
+}
+function drawLetters(){
+ for(const l of letters){
+  if(l===letterR&&rLift.out)continue;
+  l.holder.rotation.z=-l.now.angle*Math.PI/180;l.holder.position.y=l.y+l.now.dy;l.holder.position.z=6+l.now.dz;l.holder.scale.set(l.now.sx,l.now.sy,1);
+ }
+}
+
+// ---------- The loose S and the crane that puts it back ----------
+// The second jolt shakes the S off. It falls as a rigid slab (seen from the side: tipping over and bouncing on its
+// corners). The crane's magnet takes it near its top, so as the hook rises the letter pivots up on its bottom edge,
+// then hangs and swings like a real pendulum until it is steady over its slot.
+// (The letter's measured half sizes already include its bevel. In the names below, R stands for the loose letter.)
+const R_DIM={hx:letterR.half.x,hy:letterR.half.y,hz:7.1};R_DIM.ha=R_DIM.hy-4;
+// Its lengths as a pendulum hung from the magnet, front to back and side to side: (k^2 + a^2) / a for a slab hung a
+// above its middle.
+R_DIM.swingZ=((R_DIM.hy**2+R_DIM.hz**2)/3+R_DIM.ha**2)/R_DIM.ha;R_DIM.swingX=((R_DIM.hy**2+R_DIM.hx**2)/3+R_DIM.ha**2)/R_DIM.ha;
+// Where the bottom edge of the lifted S ends up: far enough in front that the standing letter clears the word and the strips.
+const R_STAND_Z=24;
+// The S is brought in at its own height in front of the wordmark (front), steadied there, then slid back into its slot.
+// The crane stands right of the S, high enough to lift it clear of the word and close enough to reach where it lands.
+const CRANE={x:150,z:40,top:48,jib:110,idle:{psi:-2.5,r:50,cable:10},front:34};
+box(26,6,26,dark,CRANE.x,WORLD.floor+3,CRANE.z);
+box(6,CRANE.top-WORLD.floor,6,steel,CRANE.x,(CRANE.top+WORLD.floor)/2,CRANE.z);
+const craneHead=new THREE.Group();craneHead.position.set(CRANE.x,CRANE.top,CRANE.z);scene.add(craneHead);
+box(12,7,12,navy,0,3,0,craneHead);box(CRANE.jib,4,4,yellow,CRANE.jib/2+4,6,0,craneHead);box(34,4,4,yellow,-17,6,0,craneHead);box(12,10,10,dark,-30,2,0,craneHead);
+const trolley=box(9,3,7,steel,0,2.5,0,craneHead);
+const cable=rod(.5,dark);
+const magnetLed=new THREE.MeshStandardMaterial({color:0xffb168,emissive:0xffb168,emissiveIntensity:1.2});
+const magnet=new THREE.Group();scene.add(magnet);
+mesh(new THREE.CylinderGeometry(5,5,3,20),dark,magnet);mesh(new THREE.CylinderGeometry(5.3,5.3,.8,20),magnetLed,magnet);
+const crane={psi:CRANE.idle.psi,psiV:0,r:CRANE.idle.r,rV:0,cable:CRANE.idle.cable,cableV:0,aim:{...CRANE.idle},hook:new THREE.Vector3(),vel:new THREE.Vector3(),acc:new THREE.Vector3()};
+function craneHook(out){return out.set(CRANE.x+Math.cos(crane.psi)*crane.r,CRANE.top+1-crane.cable,CRANE.z+Math.sin(crane.psi)*crane.r);}
+craneHook(crane.hook);
+function aimCrane(p){crane.aim.psi=crane.psi+wrapAngle(Math.atan2(p.z-CRANE.z,p.x-CRANE.x)-crane.psi);crane.aim.r=Math.hypot(p.x-CRANE.x,p.z-CRANE.z);crane.aim.cable=Math.max(4,CRANE.top+1-p.y);}
+function craneTo(p){aimCrane(p);crane.psi=crane.aim.psi;crane.r=crane.aim.r;crane.cable=crane.aim.cable;crane.psiV=crane.rV=crane.cableV=0;}
+function craneThere(){return Math.abs(crane.aim.psi-crane.psi)<.01&&Math.abs(crane.aim.r-crane.r)<.6&&Math.abs(crane.aim.cable-crane.cable)<.6&&Math.abs(crane.psiV)<.04&&Math.abs(crane.rV)<3&&Math.abs(crane.cableV)<3;}
+const hookWas=new THREE.Vector3(),velWas=new THREE.Vector3();
+function stepCrane(dt){
+ // Slew, trolley and hoist each have their own speed and acceleration limits, like a real crane.
+ crane.psiV=approach(crane.psi,crane.psiV,crane.aim.psi,1.3,2.6,5,dt);crane.psi+=crane.psiV*dt;
+ crane.rV=approach(crane.r,crane.rV,crane.aim.r,110,220,6,dt);crane.r+=crane.rV*dt;
+ crane.cableV=approach(crane.cable,crane.cableV,crane.aim.cable,120,240,6,dt);crane.cable+=crane.cableV*dt;
+ hookWas.copy(crane.hook);velWas.copy(crane.vel);craneHook(crane.hook);
+ crane.vel.copy(crane.hook).sub(hookWas).divideScalar(dt);crane.acc.copy(crane.vel).sub(velWas).divideScalar(dt);
+}
+const rRig=new THREE.Group();scene.add(rRig);const rFlip=new THREE.Group();rFlip.scale.y=-1;rRig.add(rFlip);
+const rLift={state:'set',out:false,t:0,still:0,body:null,phi:0,theta:0,sigma:1,hang:0,al:0,alV:0,be:0,beV:0,free:false,zp:0,from:null};
+const rQuat=new THREE.Quaternion(),rAttach=new THREE.Vector3(),rLocal=new THREE.Vector3(),rNormal=new THREE.Vector3(),rTmp=new THREE.Vector3(),rCable=new THREE.Vector3();
+const HELD=['grab','raise','hoist','carry','steady','settle','place'];
+function setR(state){rLift.state=state;rLift.t=0;}
+function rPose(theta,phi){qTilt.setFromAxisAngle(AXIS_X,theta);qSpin.setFromAxisAngle(AXIS_Z,phi);rQuat.copy(qTilt).multiply(qSpin);rRig.quaternion.copy(rQuat);}
+function rAttachLocal(){return rLocal.set(0,R_DIM.ha,-rLift.sigma*R_DIM.hz);}
+function rAttachPoint(){return rAttach.copy(rAttachLocal()).applyQuaternion(rQuat).add(rRig.position);}
+function rSlotCentre(out){return out.set(letterR.x,65-letterR.y,6);}
+function rSlotPivot(out){qTilt.setFromAxisAngle(AXIS_X,rLift.hang);return rSlotCentre(out).add(rAttachLocal().applyQuaternion(qTilt));}
+function dropR(){
+ const l=letterR,phi=l.now.angle*Math.PI/180;
+ // The logo is drawn mirrored (SVG y points down), so its rotation reads the other way round in the world.
+ rRig.position.set(l.x,65-(l.y+l.now.dy),6+l.now.dz);rFlip.add(l.holder);l.holder.position.set(0,0,0);l.holder.rotation.set(0,0,0);l.holder.scale.set(1,1,1);
+ rLift.out=true;rLift.phi=phi;rLift.theta=0;rPose(0,phi);
+ rLift.body={x:rRig.position.z,y:rRig.position.y,vx:26,vy:30,a:0,w:-1.5,hy:Math.abs(Math.cos(phi))*R_DIM.hy+Math.abs(Math.sin(phi))*R_DIM.hx,hz:R_DIM.hz};
+ rLift.still=0;setR('falling');sim.events.push({type:'fix',x:l.x,y:l.foot});
+}
+function reinstallR(){
+ const l=letterR;logo.add(l.holder);l.holder.position.set(l.x+215,l.y,6);
+ Object.assign(l.now,STRAIGHT);for(const k in l.vel)l.vel[k]=0;l.goal=STRAIGHT;l.fixed=true;l.wait=-1;rLift.out=false;
+ sim.events.push({type:'fix',x:l.x,y:l.foot});
+}
+function stepSlab(b,dt){
+ // The contact maths above, applied to the four corners of the letter seen side-on.
+ b.vy-=WORLD.g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt;
+ const c=Math.cos(b.a),s=Math.sin(b.a),touching=[];let deepest=0,hit=0;
+ for(const bz of [-b.hz,b.hz])for(const by of [-b.hy,b.hy]){const rx=c*bz-s*by,ry=s*bz+c*by,pen=WORLD.floor-(b.y+ry);if(pen>0){touching.push([rx,ry]);deepest=Math.max(deepest,pen);}}
+ if(deepest>0){b.y+=deepest;for(const [rx,ry] of touching)hit=Math.max(hit,contact(b,rx,ry,0,1,.25,.5));b.w*=Math.exp(-2.5*dt);}
+ return hit;
+}
+function stepR(dt){
+ const L=rLift;L.t+=dt;
+ if(L.state==='set')return;
+ if(L.state==='falling'){
+  const b=L.body,hit=stepSlab(b,dt);
+  L.theta=-b.a;rPose(L.theta,L.phi);rRig.position.set(letterR.x,b.y,b.x);
+  if(hit>40)sim.events.push({type:'thud',x:letterR.x,z:b.x,strength:Math.min(1,hit/220)});
+  L.still=Math.hypot(b.vx,b.vy)<4&&Math.abs(b.w)<.3?L.still+dt:0;
+  if(L.still>.3||L.t>6){
+   L.sigma=Math.sin(L.theta)>=0?1:-1;L.hang=L.sigma*Math.atan2(R_DIM.hz,R_DIM.ha);
+   setR('fetch');aimCrane(rTmp.copy(rAttachPoint()).setY(rAttach.y+40));
+  }
+ }
+ else if(L.state==='fetch'){if(craneThere()){setR('lower');aimCrane(rAttachPoint());}}
+ else if(L.state==='lower'){if(craneThere())setR('grab');}
+ else if(L.state==='grab'){
+  if(L.t>.35){L.from={theta:L.theta};L.zp0=rRig.position.z-(L.body.hy*Math.sin(L.theta)-L.sigma*R_DIM.hz*Math.cos(L.theta));setR('raise');}
+ }
+ else if(L.state==='raise'){
+  // Lifting the top end: the bottom edge stays on the floor and the letter pivots up on it.
+  const u=smooth(L.t/1.4),th=L.from.theta+(L.hang-L.from.theta)*u,hy=L.body.hy,hz=R_DIM.hz;
+  // The cable pulls a little toward the front as well as up, so the bottom edge drags forward on the floor and the
+  // letter stands up clear of the word instead of inside it.
+  L.zp=L.zp0+(Math.max(L.zp0,R_STAND_Z)-L.zp0)*u;
+  rRig.position.set(letterR.x,WORLD.floor+hy*Math.cos(th)+hz*Math.abs(Math.sin(th)),L.zp+hy*Math.sin(th)-L.sigma*hz*Math.cos(th));
+  L.theta=th;rPose(th,L.phi);craneTo(rAttachPoint());
+  if(L.t>=1.4){
+   // Hoist straight up, while the trolley moves over the letter's own spot: it fell crooked, so the magnet is off to one
+   // side, and hanging straight from there would swing the letter sideways into the strips' ends.
+   L.al=0;L.alV=0;L.be=L.phi;L.beV=0;L.free=false;setR('hoist');
+   const z=rAttachPoint().z;rSlotPivot(rTmp).z=z;aimCrane(rTmp);
+  }
+ }
+ else if(L.state==='place'){
+  const u=smooth(L.t/.5);rSlotCentre(rTmp);rRig.position.lerpVectors(L.from.pos,rTmp,u);
+  L.theta=L.from.theta*(1-u);rPose(L.theta,L.from.phi*(1-u));craneTo(rAttachPoint());
+  if(L.t>=.5){reinstallR();setR('unhook');aimCrane(rTmp.copy(crane.hook).setY(crane.hook.y+30));}
+ }
+ else if(L.state==='unhook'){if(craneThere()){setR('away');crane.aim.psi=crane.psi+wrapAngle(CRANE.idle.psi-crane.psi);crane.aim.r=CRANE.idle.r;crane.aim.cable=CRANE.idle.cable;}}
+ else if(L.state==='away'){if(craneThere())setR('set');}
+ else{
+  // Hanging: two damped pendulums (front-back and side to side) driven by the hook's acceleration.
+  // Side to side it starts from the crooked angle it fell with, so it swings itself straight.
+  const A=crane.acc,ge=WORLD.g+A.y;
+  if(!L.free)L.free=crane.hook.y-R_DIM.ha-R_DIM.hy>WORLD.floor+4;
+  if(L.free){
+   L.alV+=(-(ge/R_DIM.swingZ)*Math.sin(L.al)+(A.z/R_DIM.swingZ)*Math.cos(L.al)-1.6*L.alV)*dt;L.al+=L.alV*dt;
+   L.beV+=(-(ge/R_DIM.swingX)*Math.sin(L.be)-(A.x/R_DIM.swingX)*Math.cos(L.be)-1.6*L.beV)*dt;L.be+=L.beV*dt;
+  }
+  L.theta=L.hang+L.al;rPose(L.theta,L.be);
+  rRig.position.copy(crane.hook).sub(rAttachLocal().applyQuaternion(rQuat));
+  const calm=Math.abs(L.al)+Math.abs(L.be)<.08&&Math.abs(L.alV)+Math.abs(L.beV)<.15;
+  if(L.state==='hoist'&&craneThere()){setR('carry');rSlotPivot(rTmp).z+=CRANE.front;aimCrane(rTmp);}
+  else if(L.state==='carry'&&craneThere())setR('steady');
+  else if(L.state==='steady'&&(calm||L.t>1.6)){setR('settle');aimCrane(rSlotPivot(rTmp));}
+  else if(L.state==='settle'&&craneThere()){L.from={pos:rRig.position.clone(),theta:L.theta,phi:L.be};setR('place');}
+ }
+}
+function drawCrane(){
+ craneHead.rotation.y=-crane.psi;trolley.position.x=crane.r;
+ const held=HELD.includes(rLift.state);
+ if(held){rAttachPoint();rNormal.set(0,0,-rLift.sigma).applyQuaternion(rQuat);magnet.position.copy(rAttach).addScaledVector(rNormal,1.5);magnet.quaternion.setFromUnitVectors(UP,rNormal);}
+ else{rNormal.copy(UP);magnet.position.copy(crane.hook);magnet.position.y+=1.5;magnet.quaternion.identity();}
+ rCable.set(CRANE.x+Math.cos(crane.psi)*crane.r,CRANE.top+1,CRANE.z+Math.sin(crane.psi)*crane.r);
+ moveLink(cable,rCable,magnet.position.clone().addScaledVector(rNormal,1.5));
+ const led=held?LED.hold:LED.reach;magnetLed.color.copy(led);magnetLed.emissive.copy(led);
+}
+
+// ---------- The straightener: a roller carriage that irons the bent strips straight before the welder powers them ----------
+// It irons from just right of the welder waiting at the strips' left end (the strips hardly bend that far left) to just
+// past their right end. Pulled back, its head and rollers pass under and behind the S while it hangs in front of the sign.
+const STR={park:250,lane:95,from:-102,to:101,engaged:21,retracted:60,headY:-60.75};
+const st={x:STR.park,v:0,target:STR.park,head:STR.retracted,headV:0,headTarget:STR.retracted,mode:'park',t:0};
+const stBase=new THREE.Group();scene.add(stBase);
+box(30,7,22,navy,0,0,0,stBase);box(30.4,1.4,22.4,yellow,0,-2,0,stBase);
+const stWheels=[];
+for(const dx of [-10,10])for(const dz of [-12,12]){
+ const g=new THREE.Group();scene.add(g);const tyre=mesh(new THREE.CylinderGeometry(4,4,3,16),dark,g);tyre.rotation.x=Math.PI/2;
+ box(5.6,1.2,3.4,steel,0,0,0,g);stWheels.push({g,dx,dz});
+}
+const stMast=rod(2.2,steel),stBoom=rod(1.8,yellow);
+const stHead=new THREE.Group();scene.add(stHead);
+box(6,24,6,dark,0,0,0,stHead);
+// Two rollers per strip, one above and one below, reaching back from the head over the strips.
+for(const y of [-55.5,-66])for(const d of [-4.2,4.2]){const r=mesh(new THREE.CylinderGeometry(1.6,1.6,12,12),chrome,stHead);r.rotation.x=Math.PI/2;r.position.set(0,y-STR.headY+d,-7);}
+function stepStraightener(dt){
+ st.t+=dt;
+ st.v=approach(st.x,st.v,st.target,st.mode==='pass'?90:220,260,6,dt);st.x+=st.v*dt;
+ st.headV=approach(st.head,st.headV,st.headTarget,70,220,8,dt);st.head+=st.headV*dt;
+ const there=Math.abs(st.target-st.x)<.5&&Math.abs(st.v)<2,headThere=Math.abs(st.headTarget-st.head)<.3&&Math.abs(st.headV)<1;
+ if(st.mode==='wait'&&st.t>.5){st.mode='go';st.target=STR.from;}
+ else if(st.mode==='go'&&there){st.mode='engage';st.headTarget=STR.engaged;}
+ else if(st.mode==='engage'&&headThere){st.mode='pass';st.target=STR.to;}
+ else if(st.mode==='pass'){
+  // Every point the rollers have passed is held straight again.
+  for(const s of strips)for(let i=1;i<STRIP_POINTS;i++)if(s.S[i].x<=st.x+3){s.bent[i]=false;s.wait[i]=-1;}
+  if(there){st.mode='release';st.headTarget=STR.retracted;}
+ }
+ else if(st.mode==='release'&&headThere){st.mode='home';st.target=STR.park;}
+ else if(st.mode==='home'&&there)st.mode='park';
+}
+const stTop=new THREE.Vector3(),stFoot=new THREE.Vector3(),stEnd=new THREE.Vector3();
+function drawStraightener(){
+ stBase.position.set(st.x,WORLD.floor+8,STR.lane);
+ for(const w of stWheels){w.g.position.set(st.x+w.dx,WORLD.floor+4,STR.lane+w.dz);w.g.rotation.z=-st.x/4;}
+ stFoot.set(st.x,WORLD.floor+11,STR.lane-8);stTop.set(st.x,STR.headY,STR.lane-8);moveLink(stMast,stFoot,stTop);
+ stHead.position.set(st.x,STR.headY,st.head);stEnd.set(st.x,STR.headY,st.head+3);moveLink(stBoom,stTop,stEnd);
+}
+
+// ---------- Workers: one body and one set of reflexes, each worker with his own routine ----------
+// Every jolt in the scene reaches every worker, weaker with distance: a startle reflex (flinch, shoulders up, knees dip,
+// blink), a sway from the shock through the floor (with a step to catch himself), a turn of the head toward it and a hop
+// of the hard hat. On top of that each follows his own routine: the coffee guy freezes, runs to a safe corner, watches and
+// ducks; the action hero sprints, dives and covers his head on the ground. Both relax once the logo is whole again.
+const pants=material(0x2b3a57,.75,0),shirt=material(0x2c3d60,.7,0),reflect=material(0xfff3b8,.25,.3),boots=material(0x3b2a1f,.6,.05),
+ gloves=material(0xc9a46c,.8,0),wood=material(0x9a6a3c,.75),browMat=material(0x3a2618,.8,0),eyeWhite=material(0xf4f1ec,.4,0);
+// Bodies are built at a base size and scaled by S. In body units the hip joint is 24.2 above the floor standing, and a
+// body is about 6 wide each side of its centre (BODY, in world units).
+const S=1.35,STAND=24.2,BODY=6;
+// Arm lengths in body units (upper arm, forearm to the wrist, wrist to the middle of the glove).
+const REACH={upper:8,fore:7.2,palm:.9};
+const POSE={hipY:STAND,pelvisX:0,pelvisY:0,pelvisZ:0,spineX:0,spineY:0,spineZ:0,headX:0,headY:0,headZ:0,
+ shLx:0,shLz:.1,elL:-.2,shRx:0,shRz:-.1,elR:-.2,hpLx:0,hpLz:.03,knL:.05,anL:-.05,hpRx:0,hpRz:-.03,knR:.05,anR:-.05,mouth:.25,eyes:1,brow:0,worry:0};
+const workers=[];
+function taper(top,bottom,length,mat,parent){const m=mesh(new THREE.CylinderGeometry(top,bottom,length,14),mat,parent);m.position.y=-length/2;return m;}
+function bubbleTexture(text,size){
+ const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+ g.fillStyle='#ffffff';g.beginPath();g.arc(64,56,46,0,Math.PI*2);g.fill();g.beginPath();g.moveTo(52,96);g.lineTo(64,122);g.lineTo(76,96);g.fill();
+ g.fillStyle='#ff7a1a';g.font=`bold ${size}px Arial`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,64,58);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function makeWorker(o){
+ // o: where he starts, his colours, the floor area he keeps to, the boxes he walks round, his speech bubbles,
+ // his routine, and which of his states count as calm.
+ const m={x:o.x,z:o.z,heading:o.heading,speed:0,phase:0,state:o.state,t:0,clock:o.clock||0,blink:2.5,shuffle:0,stepSign:1,say:null,
+  goal:{x:o.x,z:o.z},area:o.area,boxes:o.boxes,routine:o.routine,calm:o.calm,ready:o.ready,onSurge:o.onSurge,onShock:o.onShock||(()=>{}),waveReq:false,
+  pose:{...POSE},want:{...POSE},ikWant:{L:0,R:0},ikW:{L:0,R:0},elbowsOut:0,elbowsOutWant:0,ikTarget:{L:new THREE.Vector3(),R:new THREE.Vector3()},bubbles:{},limbs:{},
+  react:{startle:0,startleV:0,leanX:0,leanXV:0,leanZ:0,leanZV:0,look:new THREE.Vector3(),lookT:0,hat:0,hatV:0,tilt:0,tiltV:0}};
+ const skin=material(o.skin,.55,0),vest=material(o.vest,.5,.05),hatMat=material(o.hat,.45,.05);
+ const root=m.root=new THREE.Group();root.scale.setScalar(S);scene.add(root);
+ const pelvis=m.pelvis=new THREE.Group();root.add(pelvis);
+ ball(1,pants,0,0,0,pelvis).scale.set(4.3,2.8,3);
+ const spine=m.spine=new THREE.Group();spine.position.y=1.2;pelvis.add(spine);
+ // A turned torso (wider chest, narrower waist), flattened front to back, wearing the safety vest.
+ mesh(new THREE.LatheGeometry([[0,0],[3.7,.2],[4,2],[4.2,5],[4.8,9],[5.1,11.4],[4.7,12.8],[3.2,13.9],[1.4,14.4],[0,14.5]].map(([x,y])=>new THREE.Vector2(x,y)),28),vest,spine).scale.z=.66;
+ for(const [y,r] of [[5,4.25],[9,4.85]]){const band=mesh(new THREE.TorusGeometry(r,.28,8,36),reflect,spine);band.rotation.x=Math.PI/2;band.position.y=y;band.scale.y=.66;}
+ mesh(new THREE.CylinderGeometry(1.15,1.3,2.6,14),skin,spine).position.y=14.9;
+ const head=m.head=new THREE.Group();head.position.y=16.2;head.rotation.order='YXZ';spine.add(head);
+ ball(3.25,skin,0,3.3,0,head).scale.set(.95,1.1,1.02);
+ ball(.5,skin,0,3,3.25,head).scale.set(.7,.9,1);
+ for(const s of [1,-1])ball(.75,skin,s*3.05,3.3,.1,head).scale.set(.45,1,.75);
+ m.eyes=[1,-1].map(s=>{const g=new THREE.Group();g.position.set(s*1.1,3.85,2.75);head.add(g);ball(.5,eyeWhite,0,0,0,g);ball(.26,dark,0,0,.42,g);return g;});
+ m.brows=[1,-1].map(s=>{const g=new THREE.Group();g.position.set(s*1.1,4.75,2.95);head.add(g);box(1.3,.28,.35,browMat,0,0,0,g);return {g,s};});
+ m.mouth=ball(.62,dark,0,1.75,2.95,head);
+ // The hard hat is its own piece so it can hop on his head when something jolts him.
+ const hat=m.hat=new THREE.Group();head.add(hat);
+ const dome=mesh(new THREE.SphereGeometry(3.7,24,12,0,Math.PI*2,0,Math.PI/2),hatMat,hat);dome.position.y=4.6;dome.scale.set(1.02,.92,1.1);
+ const brim=mesh(new THREE.CylinderGeometry(4.4,4.4,.3,28),hatMat,hat);brim.position.set(0,4.55,.45);brim.scale.z=1.12;
+ box(.7,.55,6.6,hatMat,0,7.95,0,hat);
+ for(const [key,s] of [['L',1],['R',-1]]){
+  const sh=new THREE.Group();sh.position.set(s*5,12.4,0);spine.add(sh);ball(1.75,shirt,0,0,0,sh);taper(1.45,1.15,REACH.upper,shirt,sh);
+  const el=new THREE.Group();el.position.y=-REACH.upper;sh.add(el);ball(1.12,skin,0,0,0,el);taper(1.1,.85,REACH.fore,skin,el);
+  // Work gloves.
+  const hand=new THREE.Group();hand.position.y=-REACH.fore;el.add(hand);ball(1,gloves,0,-.9,0,hand).scale.set(.95,1.3,.65);ball(.42,gloves,0,-.5,.6,hand);
+  const hp=new THREE.Group();hp.position.set(s*2.1,-.8,0);pelvis.add(hp);ball(2,pants,0,0,0,hp);taper(1.95,1.5,10.8,pants,hp);
+  const kn=new THREE.Group();kn.position.y=-10.8;hp.add(kn);ball(1.5,pants,0,0,0,kn);taper(1.45,1.05,10.6,pants,kn);
+  const an=new THREE.Group();an.position.y=-10.6;kn.add(an);
+  const boot=mesh(new THREE.CapsuleGeometry(1.1,3,6,12),boots,an);boot.rotation.x=Math.PI/2;boot.position.set(0,-.95,.9);boot.scale.set(1.25,1,.95);
+  box(2.7,.45,5.6,dark,0,-1.75,.9,an);
+  m.limbs[key]={sh,el,hand,hp,kn,an};
+ }
+ for(const [key,text] of Object.entries(o.bubbles)){
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTexture(text,text.length<2?80:text.length<4?48:30),transparent:true,depthWrite:false}));
+  s.scale.setScalar(0);scene.add(s);m.bubbles[key]={s,size:0,v:0};
+ }
+ workers.push(m);return m;
+}
+// Calm returns once the logo itself is whole again (the machines may still be driving home).
+const calmNow=()=>sim.state==='hold'&&!rLift.out&&(st.mode==='home'||st.mode==='park');
+function act(m,state){m.state=state;m.t=0;}
+function popBubble(b,on,dt){b.v+=(220*((on?11*S:0)-b.size)-15*b.v)*dt;b.size+=b.v*dt;}
+// The surge reaches everyone at once; every jolt reaches each worker by distance.
+function startle(){for(const m of workers)m.onSurge(m);}
+function hear(at,strength){for(const m of workers)hearOne(m,at,strength);}
+function hearOne(m,at,strength){
+ const dx=m.x-at.x,dz=m.z-at.z,d=Math.hypot(dx,dz)||1,I=Math.min(1.2,strength*170/(170+d)),r=m.react;
+ if(I<.03)return;
+ r.startleV+=I*14;r.hatV+=I*26;r.tiltV+=(Math.random()-.5)*I*7;
+ // The shock through the floor sways him away from it, in his own front/back and side directions.
+ const fx=dx/d,fz=dz/d,c=Math.cos(m.heading),s=Math.sin(m.heading);
+ r.leanXV+=(fx*s+fz*c)*I*3.6;r.leanZV+=(fx*c-fz*s)*I*3.6;
+ r.look.copy(at);r.lookT=Math.max(r.lookT,.8+I);
+ m.onShock(m,I);
+}
+// Boxes on the floor (like the coffee worker's crate) that a worker keeps his body out of: b = centre x/z and half sizes.
+function outsideBox(b,p,need){
+ // Moves a floor point to at least `need` from the box's sides.
+ const ox=p.x-b.x,oz=p.z-b.z,nx=Math.max(-b.hx,Math.min(b.hx,ox)),nz=Math.max(-b.hz,Math.min(b.hz,oz)),dx=ox-nx,dz=oz-nz,d=Math.hypot(dx,dz);
+ if(d>=need)return p;
+ if(d<1e-6){
+  // The point is over the box itself: out through the nearest side.
+  if(b.hx-Math.abs(ox)<b.hz-Math.abs(oz))p.x=b.x+(Math.sign(ox)||1)*(b.hx+need);else p.z=b.z+(Math.sign(oz)||1)*(b.hz+need);
+  return p;
+ }
+ p.x=b.x+nx+dx/d*need;p.z=b.z+nz+dz/d*need;return p;
+}
+function outsideBoxes(m,p,margin){for(const b of m.boxes)outsideBox(b,p,BODY+margin);return p;}
+function pathHitsBox(b,x0,z0,x1,z1){
+ // Does the straight line from here to there pass through the box (widened by a body)?
+ const hx=b.hx+BODY+1,hz=b.hz+BODY+1,dx=x1-x0,dz=z1-z0;let t0=0,t1=1;
+ if(Math.abs(dx)<1e-9){if(Math.abs(x0-b.x)>hx)return false;}
+ else{let a=(b.x-hx-x0)/dx,c=(b.x+hx-x0)/dx;if(a>c)[a,c]=[c,a];t0=Math.max(t0,a);t1=Math.min(t1,c);}
+ if(Math.abs(dz)<1e-9){if(Math.abs(z0-b.z)>hz)return false;}
+ else{let a=(b.z-hz-z0)/dz,c=(b.z+hz-z0)/dz;if(a>c)[a,c]=[c,a];t0=Math.max(t0,a);t1=Math.min(t1,c);}
+ return t0<=t1;
+}
+function steer(m,tx,tz){
+ // Head for the target, but if a box is in the way, aim past its corner on the side he is already on,
+ // so he walks round it instead of into it.
+ const goal=Math.atan2(tx-m.x,tz-m.z);
+ for(const b of m.boxes){
+  // (A target right beside the box: once he is on that side of the box, straight for it rather than circling the box
+  // for ever.)
+  const dx=tx-b.x,dz=tz-b.z,beside=Math.abs(dx)<b.hx+BODY+1&&Math.abs(dz)<b.hz+BODY+1;
+  const onItsSide=beside&&(Math.abs(dx)-b.hx>Math.abs(dz)-b.hz?Math.sign(dx)*(m.x-b.x)>b.hx:Math.sign(dz)*(m.z-b.z)>b.hz);
+  if(onItsSide||!pathHitsBox(b,m.x,m.z,tx,tz)){if(m.round?.b===b)m.round=null;continue;}
+  const ox=b.x-m.x,oz=b.z-m.z,d=Math.hypot(ox,oz),r=Math.hypot(b.hx+BODY,b.hz+BODY)+2;
+  const toCentre=Math.atan2(ox,oz),clear=Math.asin(Math.min(1,r/Math.max(d,1e-3)));
+  if(m.round?.b!==b){
+   // ...unless that side is off his patch of floor (the box stands at its edge, so a corner he would pass on that
+   // side is outside it): then round the other side. Once picked, he keeps to that side until he is past the box,
+   // so he doesn't dither in front of it.
+   const A=m.area,hx=b.hx+BODY+1,hz=b.hz+BODY+1,blocked={'-1':false,'1':false};
+   for(const [cx,cz] of [[-hx,-hz],[hx,-hz],[-hx,hz],[hx,hz]]){
+    const x=b.x+cx,z=b.z+cz;
+    if(x<A.x0||x>A.x1||z<A.z0||z>A.z1)blocked[ox*(z-m.z)-oz*(x-m.x)>0?-1:1]=true;
+   }
+   let side=wrapAngle(toCentre-goal)>0?-1:1;if(blocked[side]&&!blocked[-side])side=-side;
+   m.round={b,side};
+  }
+  return toCentre+m.round.side*clear;
+ }
+ return goal;
+}
+function walkTo(m,tx,tz,top,dt,turnRate=6){
+ // Turn toward the target, ease the speed up or down, and advance the stride by the distance covered.
+ const dx=tx-m.x,dz=tz-m.z,dist=Math.hypot(dx,dz),off=wrapAngle(steer(m,tx,tz)-m.heading);
+ m.heading+=Math.max(-turnRate*dt,Math.min(turnRate*dt,off));
+ const target=dist<.8?0:Math.min(top,dist*3)*Math.max(0,Math.cos(off));
+ m.speed+=Math.max(-200*dt,Math.min(200*dt,target-m.speed));
+ m.x+=Math.sin(m.heading)*m.speed*dt;m.z+=Math.cos(m.heading)*m.speed*dt;
+ m.phase+=m.speed*dt*(top>60?.085:.12);
+ avoid(m);return dist;
+}
+function avoid(m){
+ const A=m.area;m.x=Math.max(A.x0,Math.min(A.x1,m.x));m.z=Math.max(A.z0,Math.min(A.z1,m.z));
+ outsideBoxes(m,m,0);
+}
+function turnTo(m,h,dt,rate=3){const off=wrapAngle(h-m.heading),turn=Math.max(-rate*dt,Math.min(rate*dt,off));m.heading+=turn;m.shuffle=Math.max(m.shuffle,Math.min(1,Math.abs(off)*2));return Math.abs(off);}
+const facing=(m,p)=>Math.atan2(p.x-m.x,p.z-m.z);
+function feet(w){w.anL=-(w.hpLx+w.knL);w.anR=-(w.hpRx+w.knR);}
+function standPose(m,w){
+ // Relaxed standing: breathing, a little weight shift.
+ Object.assign(w,{spineX:.02*Math.sin(m.clock*1.6),pelvisZ:.025*Math.sin(m.clock*.6),shLz:.12,shRz:-.12,elL:-.25,elR:-.25});feet(w);
+}
+function gait(m,w,run){
+ // Hips swing, knees fold on the forward swing, feet roll off the toes, pelvis bobs and twists,
+ // shoulders counter-twist and the arms swing against the legs.
+ const p=m.phase,s=Math.sin(p),c=Math.cos(p),ah=run?.85:.42,ak=run?1.5:.85,blend=Math.min(1,m.speed/(run?40:12));
+ w.hpLx=-ah*s*blend;w.hpRx=ah*s*blend;
+ w.knL=.08+ak*Math.pow(Math.max(0,c),1.3)*blend;w.knR=.08+ak*Math.pow(Math.max(0,-c),1.3)*blend;
+ feet(w);w.anL+=.3*Math.max(0,-s)*blend;w.anR+=.3*Math.max(0,s)*blend;
+ w.hipY=run?STAND-1.6+1.8*Math.abs(s)*blend:STAND-.2-.9*s*s*blend;
+ w.pelvisY=.1*s*blend;w.spineY=-.18*s*blend;w.pelvisZ=.04*c*blend;w.spineX=run?.3:.04;
+ if(run){w.shLx=.95*s;w.shRx=-.95*s;w.elL=-1.45-.2*s;w.elR=-1.45+.2*s;w.shLz=.15;w.shRz=-.15;}
+ else{w.shLx=.4*s*blend;w.shRx=-.4*s*blend;w.elL=-.2-.35*Math.max(0,-s)*blend;w.elR=-.2-.35*Math.max(0,s)*blend;w.shLz=.12;w.shRz=-.12;}
+}
+function lookAtPoint(m,w,at,amount){
+ const rel=Math.max(-1.3,Math.min(1.3,wrapAngle(Math.atan2(at.x-m.x,at.z-m.z)-m.heading))),d=Math.hypot(at.x-m.x,at.z-m.z);
+ w.headY+=rel*.72*amount;w.spineY+=rel*.25*amount;
+ w.headX+=Math.max(-.45,Math.min(.35,-Math.atan2(at.y-(WORLD.floor+40*S),d)))*amount;
+}
+function dangerFocus(out){return rLift.out?out.copy(rRig.position):out.copy(surgeAt);}
+function waveAt(m,w,free,dt){
+ // Turns to the viewer and waves with a free hand: "Hi!"
+ m.speed=Math.max(0,m.speed-150*dt);turnTo(m,Math.atan2(camera.position.x-m.x,camera.position.z-m.z),dt,4);
+ w['sh'+free+'z']=(free==='L'?1:-1)*2.7;w['sh'+free+'x']=-.25;w['el'+free]=-.55+.45*Math.sin(m.t*11);
+ Object.assign(w,{headX:-.12,mouth:.35,brow:.35});m.say='hi';
+}
+const lookSpot=new THREE.Vector3(),footAt=new THREE.Vector3(),handAt=new THREE.Vector3();
+function stepWorker(m,dt){
+ m.t+=dt;m.clock+=dt;
+ const w=Object.assign(m.want,POSE);m.ikWant.L=0;m.ikWant.R=0;m.elbowsOutWant=0;m.say=null;
+ const style=m.routine(m,w,dt)||{},reflexes=style.reflexes??1,r=m.react;
+ // Reflex layer: the flinch, the sway and the turn toward the last jolt, added on top of whatever he is doing.
+ r.startleV+=(-60*r.startle-10*r.startleV)*dt;r.startle+=r.startleV*dt;
+ r.leanXV+=(-40*r.leanX-4*r.leanXV)*dt;r.leanX+=r.leanXV*dt;
+ r.leanZV+=(-40*r.leanZ-4*r.leanZV)*dt;r.leanZ+=r.leanZV*dt;
+ if(Math.abs(r.leanX)>.2&&m.speed<5&&!style.grounded){
+  // A big sway: he takes a quick step to catch himself.
+  const push=(Math.abs(r.leanX)-.2)*70*dt*Math.sign(r.leanX);m.x+=Math.sin(m.heading)*push;m.z+=Math.cos(m.heading)*push;avoid(m);m.shuffle=1;
+ }
+ m.shuffle=Math.max(0,m.shuffle-2.5*dt);
+ if(m.shuffle>0&&m.speed<5&&!style.grounded){m.phase+=dt*14;const s=Math.sin(m.phase)*m.shuffle;w.hpLx-=.3*s;w.hpRx+=.3*s;w.knL+=.4*Math.max(0,s);w.knR+=.4*Math.max(0,-s);feet(w);}
+ const s=Math.max(0,r.startle)*reflexes,flail=Math.min(1,Math.hypot(r.leanXV,r.leanZV)*.5)*reflexes;
+ w.hipY-=2.4*s;w.knL+=.55*s;w.knR+=.55*s;w.hpLx-=.28*s;w.hpRx-=.28*s;w.anL-=.27*s;w.anR-=.27*s;
+ w.spineX+=.18*s+r.leanX*.9*reflexes;w.headX+=.22*s;w.spineZ+=r.leanZ*.6*reflexes;w.pelvisZ+=r.leanZ*.4*reflexes;
+ w.shLz+=.25*s+1.3*flail;w.shRz-=.25*s+1.3*flail;w.shLx-=.55*s;w.shRx-=.55*s;w.elL-=1.1*s+.35*flail;w.elR-=1.1*s+.35*flail;
+ w.eyes=Math.max(.12,w.eyes-1.1*s);w.brow+=.45*s;w.mouth+=.35*s;
+ if(r.lookT>0){r.lookT-=dt;if(!style.noLook)lookAtPoint(m,w,r.look,Math.min(1,r.lookT));}
+ // The hard hat hops with each jolt, drops back and wobbles.
+ r.hatV-=420*dt;r.hat+=r.hatV*dt;if(r.hat<0){r.hat=0;r.hatV=r.hatV<-8?-r.hatV*.3:0;}
+ r.tiltV+=(-90*r.tilt-7*r.tiltV)*dt;r.tilt+=r.tiltV*dt;
+ // Blinks.
+ m.blink-=dt;if(m.blink<0)m.blink=2+Math.random()*3;if(m.blink<.12)w.eyes*=.1;
+ const rate=style.rate||10;
+ for(const k in m.pose)m.pose[k]+=(w[k]-m.pose[k])*(1-Math.exp(-rate*dt));
+ if(style.snap)for(const k of style.snap)m.pose[k]=w[k];
+ for(const k of ['L','R'])m.ikW[k]+=(m.ikWant[k]-m.ikW[k])*(1-Math.exp(-7*dt));
+ m.elbowsOut+=(m.elbowsOutWant-m.elbowsOut)*(1-Math.exp(-6*dt));
+ for(const key in m.bubbles)popBubble(m.bubbles[key],m.say===key,dt);
+}
+const ikT=new THREE.Vector3(),ikDir=new THREE.Vector3(),ikUpper=new THREE.Vector3(),ikFold=new THREE.Vector3(),ikSide=new THREE.Vector3(),ikPole=new THREE.Vector3(),ikAxis=new THREE.Vector3(),ikBasis=new THREE.Matrix4(),ikQ=new THREE.Quaternion();
+const unit=v=>Math.max(-1,Math.min(1,v));
+function armIK(m,key,target,weight){
+ // Two-bone reach. The elbow angle comes from the distance to the target (law of cosines); the upper arm turns
+ // toward the target with the elbow pointing out, back and down (with elbowsOut, out to the side instead, as with
+ // hands behind the head); the forearm folds the rest of the way.
+ const L=m.limbs[key],side=key==='L'?1:-1,L1=REACH.upper,L2=REACH.fore+REACH.palm,o=m.elbowsOut;
+ ikT.copy(target);m.spine.worldToLocal(ikT);ikT.sub(L.sh.position);
+ const d=Math.min(L1+L2-.05,Math.max(Math.abs(L1-L2)+.05,ikT.length()));ikDir.copy(ikT).normalize();
+ const bend=Math.PI-Math.acos(unit((L1*L1+L2*L2-d*d)/(2*L1*L2))),lift=Math.acos(unit((L1*L1+d*d-L2*L2)/(2*L1*d)));
+ ikPole.set(side*(.6+1.4*o),-.4*(1-o),-1+.75*o).normalize();ikAxis.crossVectors(ikDir,ikPole);
+ if(ikAxis.lengthSq()<1e-8)ikAxis.set(1,0,0);ikAxis.normalize();
+ ikUpper.copy(ikDir).applyAxisAngle(ikAxis,lift);
+ // The forearm folds away from the elbow's side, toward the target.
+ ikFold.copy(ikPole).negate().addScaledVector(ikUpper,ikUpper.dot(ikPole)).normalize();
+ ikUpper.negate();ikSide.crossVectors(ikUpper,ikFold);
+ ikBasis.makeBasis(ikSide,ikUpper,ikFold);ikQ.setFromRotationMatrix(ikBasis);
+ L.sh.quaternion.slerp(ikQ,weight);L.el.rotation.x+=(-bend-L.el.rotation.x)*weight;
+}
+const workerAt=new THREE.Vector3();
+function drawWorker(m){
+ const p=m.pose;
+ m.root.position.set(m.x,WORLD.floor,m.z);m.root.rotation.y=m.heading;
+ m.pelvis.position.y=p.hipY;m.pelvis.rotation.set(p.pelvisX,p.pelvisY,p.pelvisZ);
+ m.spine.rotation.set(p.spineX,p.spineY,p.spineZ);m.head.rotation.set(p.headX,p.headY,p.headZ);
+ for(const k of ['L','R']){
+  const L=m.limbs[k];L.sh.rotation.set(p['sh'+k+'x'],0,p['sh'+k+'z']);L.el.rotation.x=p['el'+k];
+  L.hp.rotation.set(p['hp'+k+'x'],0,p['hp'+k+'z']);L.kn.rotation.x=p['kn'+k];L.an.rotation.x=p['an'+k];
+ }
+ // Arms that are reaching for something bend to put the hand on it.
+ m.root.updateMatrixWorld(true);
+ for(const k of ['L','R'])if(m.ikW[k]>.002)armIK(m,k,m.ikTarget[k],m.ikW[k]);
+ for(const e of m.eyes)e.scale.y=Math.max(.08,p.eyes);
+ for(const b of m.brows){b.g.position.y=4.75+.45*p.brow;b.g.rotation.z=-b.s*.35*p.worry;}
+ m.mouth.scale.set(1.1,.2+.9*p.mouth,.45);
+ m.hat.position.y=m.react.hat;m.hat.rotation.set(m.react.tilt*.5,0,m.react.tilt);
+ m.head.getWorldPosition(workerAt);
+ for(const key in m.bubbles){const b=m.bubbles[key];b.s.position.copy(workerAt);b.s.position.y+=13*S;b.s.scale.setScalar(Math.max(0,b.size));}
+}
+function stepWorkers(dt){for(const m of workers)stepWorker(m,dt);stepCoffeeProps(coffee,dt);stepHeroProps(hero,dt);}
+function drawWorkers(){for(const m of workers)drawWorker(m);drawCoffeeProps(coffee);drawHeroProps(hero);}
+
+// ---------- The coffee guy: strolls past his crate with a mug, refills from a thermos, grooves to his radio ----------
+const COFFEE={area:{x0:12,x1:150,z0:114,z1:152},crate:{x:30,z:128},patrol:[[66,120],[146,120],[146,152],[66,152]],safe:[[16,152],[148,152]]};
+const CRATE_HALF={x:7.5*S,z:6*S};
+// His break spot: a crate with a radio and a thermos of coffee on it.
+box(15*S,12*S,12*S,wood,COFFEE.crate.x,WORLD.floor+6*S,COFFEE.crate.z);
+box(15.2*S,1.2*S,12.2*S,material(0x7a5230,.8),COFFEE.crate.x,WORLD.floor+8*S,COFFEE.crate.z);
+const radioAt=new THREE.Vector3(COFFEE.crate.x-2.5*S,WORLD.floor+14.6*S,COFFEE.crate.z+1*S);
+const radio=box(8*S,5.2*S,3.6*S,dark,radioAt.x,radioAt.y,radioAt.z);
+let radioOn=true;
+const speaker=mesh(new THREE.CylinderGeometry(1.5*S,1.5*S,.4*S,16),steel);speaker.rotation.x=Math.PI/2;speaker.position.set(radioAt.x-1.6*S,radioAt.y,radioAt.z+1.9*S);
+beam([radioAt.x+2.5*S,radioAt.y+2.6*S,radioAt.z],[radioAt.x+4.5*S,radioAt.y+9*S,radioAt.z-S],.25*S,steel);
+const thermos=new THREE.Group();thermos.scale.setScalar(S);scene.add(thermos);
+mesh(new THREE.CylinderGeometry(1.1,1.1,4.4,16),material(0x2f6b4f,.35,.3),thermos).position.y=2.2;
+mesh(new THREE.CylinderGeometry(1.13,1.13,.6,16),steel,thermos).position.y=1;
+mesh(new THREE.CylinderGeometry(.85,.95,.9,16),dark,thermos).position.y=4.85;
+const thermosHome=new THREE.Vector3(COFFEE.crate.x+5.5*S,WORLD.floor+12*S,COFFEE.crate.z+2*S);thermos.position.copy(thermosHome);
+// Where he stands to pour: beside the crate, a body's width from it, facing the thermos.
+const REFILL={x:COFFEE.crate.x+7.5*S+BODY+1.5,z:COFFEE.crate.z+2*S};
+const pourStream=rod(.4*S,material(0x5a3418,.15));pourStream.visible=false;pourStream.castShadow=false;
+const mug=new THREE.Group();mug.scale.setScalar(S);scene.add(mug);
+mesh(new THREE.CylinderGeometry(1.25,1.1,2.8,14),white,mug);
+// The coffee's surface sits at the real level: full at the rim, gone when the mug is empty.
+const coffeeTop=mesh(new THREE.CylinderGeometry(1.1,1.1,.2,14),material(0x4a2a14,.4),mug);coffeeTop.position.y=1.3;
+const mugHandle=mesh(new THREE.TorusGeometry(.75,.22,6,12,Math.PI),white,mug);mugHandle.position.set(1.25,0,0);mugHandle.rotation.z=-Math.PI/2;
+const mugBody={p:new THREE.Vector3(),v:new THREE.Vector3(),spin:new THREE.Vector3(),q:new THREE.Quaternion()};
+// Spilled coffee: a few drops that splash out, and a puddle that spreads, then dries up once he has his mug back.
+const puddleMat=new THREE.MeshStandardMaterial({color:0x3f2412,roughness:.15,transparent:true,opacity:.85,polygonOffset:true,polygonOffsetFactor:-2});
+const puddle=new THREE.Mesh(new THREE.CircleGeometry(1,28),puddleMat);puddle.rotation.x=-Math.PI/2;puddle.visible=false;puddle.receiveShadow=true;scene.add(puddle);
+const dropMat=new THREE.MeshStandardMaterial({color:0x4a2a14,roughness:.2});
+const drops=Array.from({length:12},()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.55*S,6,4),dropMat);m.visible=false;scene.add(m);return {m,v:new THREE.Vector3()};});
+const spill={on:false,size:0,target:0,dry:1};
+function noteTexture(){
+ const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+ g.fillStyle='#ffd27a';g.font='bold 52px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('♪',32,34);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const noteMap=noteTexture();
+const notes=Array.from({length:6},()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:noteMap,transparent:true,depthWrite:false,opacity:0}));s.scale.setScalar(5*S);scene.add(s);return {s,age:9,life:1.8,side:1};});
+let noteNext=0;
+// Steam off fresh coffee: soft wisps that rise, spread and fade, and blow away from him when he blows on it.
+const steamMap=glowTexture([[0,'rgba(240,244,250,.75)'],[.5,'rgba(225,232,242,.3)'],[1,'rgba(220,228,240,0)']]);
+const steam=Array.from({length:8},()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:steamMap,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);return {s,age:9,life:1.6,v:new THREE.Vector3()};});
+let steamNext=0;
+// Where his hand takes hold of the thermos, measured up from its base; how far ahead of his feet his hand reaches
+// the floor when he squats and leans.
+const THERMOS_GRIP=3.4,thermosGrip=new THREE.Vector3(),PICKUP_REACH=15,mugTurn=new THREE.Euler();
+const coffee=makeWorker({x:COFFEE.patrol[3][0],z:COFFEE.patrol[3][1],heading:Math.PI,state:'stroll',skin:0xe6ad86,vest:0xff8a2e,hat:0xffc347,
+ area:COFFEE.area,boxes:[{x:COFFEE.crate.x,z:COFFEE.crate.z,hx:CRATE_HALF.x,hz:CRATE_HALF.z}],
+ bubbles:{alarm:'!',question:'?',phew:'phew',nice:'Nice!',hi:'Hi!',empty:'Empty!',music:'♪'},
+ routine:coffeeRoutine,calm:['stroll','notice','wave','groove'],onSurge:coffeeSurge,
+ // The next surge waits until he has had a proper calm spell: at least two of his corner moves since the last one.
+ ready:m=>m.calmMoves>=2,
+ onShock:(m,I)=>{if(I>.45&&(m.state==='watch'||m.state==='flee'))act(m,'cover');}});
+Object.assign(coffee,{wp:0,pause:0,pauses:0,calmMoves:0,sip:0,mugHeld:true,fill:1,fresh:0,blowing:0,thermosHeld:false,pouring:false,pourTilt:0,pourStep:'reach',grabT:0,noteT:0,steamT:0});
+function coffeeSurge(m){
+ // The surge: he freezes, and the coffee slips out of his hand.
+ if(['freeze','flee','watch','cover'].includes(m.state))return;
+ act(m,'freeze');m.thermosHeld=false;m.pouring=false;m.blowing=0;m.calmMoves=0;
+ if(m.mugHeld){
+  m.mugHeld=false;mugBody.p.copy(mug.position);mugBody.q.copy(mug.quaternion);
+  mugBody.v.set(Math.sin(m.heading)*12+(Math.random()-.5)*10,28,Math.cos(m.heading)*12+(Math.random()-.5)*10);mugBody.spin.set(7,2,5);
+ }
+}
+function holdMug(m,w){
+ // Mug held in front of him; every few seconds a sip, but only while there is coffee in it (and not while it is too hot).
+ m.sip=0;
+ if(!m.mugHeld)return;
+ if(m.fill>.05&&m.fresh<=0){const u=m.clock%6.5;m.sip=smooth((u-4.6)/.4)*smooth((6.1-u)/.4);}
+ w.shRx=-.3-.85*m.sip;w.shRz=-.12+.1*m.sip;w.elR=-1.45-.8*m.sip;w.headX-=.25*m.sip;
+}
+const beatOf=m=>Math.sin(m.clock*Math.PI*3.2);
+function coffeeRoutine(m,w,dt){
+ const s=m.state;
+ if(s==='stroll'){
+  // A slow patrol past his break spot. At each corner, in turn: a little groove to the radio (when it is on), a look
+  // at the logo with a sip, and a wave at whoever is watching. Each one done counts toward his calm spell.
+  const [gx,gz]=COFFEE.patrol[m.wp];
+  if(m.pause>0){
+   m.pause-=dt;m.speed=Math.max(0,m.speed-120*dt);standPose(m,w);lookSpot.copy(logoAt);lookAtPoint(m,w,lookSpot,.8);
+   if(m.pause<=0)m.calmMoves++;
+  }
+  else{
+   if(walkTo(m,gx,gz,26,dt,2.5)<2){
+    m.wp=(m.wp+1)%COFFEE.patrol.length;
+    const moves=radioOn?['groove','look','wave']:['look','wave'],move=moves[m.pauses++%moves.length];
+    if(move==='groove')act(m,'groove');else if(move==='wave')m.waveReq=true;else m.pause=2.4;
+   }
+   gait(m,w,false);
+  }
+  holdMug(m,w);w.mouth=.2;
+  if(m.waveReq){m.waveReq=false;act(m,'wave');}
+  // Drank it all: off to the thermos for a refill.
+  else if(m.mugHeld&&m.fill<=.05&&m.pause<=0&&m.state==='stroll')act(m,'refill');
+  if(sim.glitch>0)act(m,'notice');
+ }
+ else if(s==='wave'){
+  standPose(m,w);holdMug(m,w);waveAt(m,w,m.mugHeld?'L':'R',dt);
+  if(m.t>1.9){m.calmMoves++;act(m,'stroll');}
+  if(sim.glitch>0)act(m,'notice');
+ }
+ else if(s==='groove'){
+  // Grooves to the radio on its beat: bounces at the knees, sways his hips, nods, snaps his free fingers.
+  m.speed=0;turnTo(m,Math.atan2(camera.position.x-m.x,camera.position.z-m.z),dt,3);standPose(m,w);holdMug(m,w);
+  const b=beatOf(m),half=Math.sin(m.clock*Math.PI*1.6),bounce=Math.abs(b);
+  Object.assign(w,{hipY:STAND-1.6+1.1*bounce,knL:.35-.25*bounce,knR:.35-.25*bounce,hpLx:-.18+.12*bounce,hpRx:-.18+.12*bounce,
+   pelvisZ:.13*half,spineZ:-.09*half,spineY:.12*half,headX:.12*Math.max(0,b)-.05,headZ:.08*half,
+   shLx:-.75,shLz:.45+.1*b,elL:-1.55+.3*Math.max(0,b),mouth:.32,brow:.25});
+  w.hpLx-=.25*Math.max(0,half);w.hpRx-=.25*Math.max(0,-half);feet(w);
+  m.say=m.t>.3&&m.t<2.9?'music':null;
+  if(m.t>3.4||!radioOn){m.calmMoves++;act(m,'stroll');}
+  if(sim.glitch>0)act(m,'notice');
+ }
+ else if(s==='notice'){
+  // The strips flicker: he stops and looks over, eyebrows up.
+  m.speed=Math.max(0,m.speed-150*dt);m.phase+=m.speed*dt*.12;standPose(m,w);holdMug(m,w);
+  lookSpot.set(-15,-60,13);lookAtPoint(m,w,lookSpot,1);w.brow=.6;w.headZ=.12;w.mouth=.4;m.say='question';
+ }
+ else if(s==='freeze'){
+  // A moment frozen in shock, hands half up, eyes wide.
+  m.speed=0;standPose(m,w);Object.assign(w,{shLx:-.5,shLz:.3,elL:-1.05,shRx:-.5,shRz:-.3,elR:-1.05,spineX:-.08,eyes:1.5,brow:1,mouth:.85});
+  dangerFocus(lookSpot);lookAtPoint(m,w,lookSpot,1);m.say='alarm';
+  if(m.t>.6){
+   // Then he runs for the front corner farthest from the danger.
+   const [a,b]=COFFEE.safe,da=Math.hypot(a[0]-lookSpot.x,a[1]-lookSpot.z),db=Math.hypot(b[0]-lookSpot.x,b[1]-lookSpot.z);
+   [m.goal.x,m.goal.z]=da>db?a:b;act(m,'flee');
+  }
+ }
+ else if(s==='flee'){
+  const d=walkTo(m,m.goal.x,m.goal.z,85,dt,7);gait(m,w,true);Object.assign(w,{eyes:1.4,brow:1,worry:.8,mouth:.9});
+  if(m.t<1)m.say='alarm';
+  runningDust(m);
+  // Glances back over his shoulder now and then.
+  if(m.t%1.3>.9){dangerFocus(lookSpot);lookAtPoint(m,w,lookSpot,1);}
+  if(d<3&&m.speed<20)act(m,'watch');
+  return {rate:14};
+ }
+ else if(s==='watch'){
+  // Keeps his eyes on the repair: hands at his chin, then on his hard hat, shifting from foot to foot.
+  m.speed=0;dangerFocus(lookSpot);turnTo(m,facing(m,lookSpot),dt,2);standPose(m,w);
+  if(m.clock%5.2>2.6)Object.assign(w,{shLx:-1,shLz:2.2,elL:-2.1,shRx:-1,shRz:-2.2,elR:-2.1});
+  else Object.assign(w,{shLx:-1.25,shLz:-.1,elL:-2.25,shRx:-1.25,shRz:.1,elR:-2.25});
+  Object.assign(w,{hipY:STAND-.8,pelvisZ:.07*Math.sin(m.clock*1.3),spineZ:-.04*Math.sin(m.clock*1.3),brow:.7,worry:1,mouth:.55,eyes:1.2});
+  lookAtPoint(m,w,lookSpot,1);
+  if(calmNow())act(m,'relief');
+ }
+ else if(s==='cover'){
+  // Something landed close: crouch, arms over the head, eyes shut.
+  m.speed=Math.max(0,m.speed-300*dt);
+  Object.assign(w,{hipY:15.6,hpLx:-1.4,hpRx:-1.4,knL:1.9,knR:1.9,spineX:.55,headX:.45,shLx:-2.5,shLz:.45,elL:-1.7,shRx:-2.5,shRz:-.45,elR:-1.7,eyes:.15,brow:.3,worry:1,mouth:.3});feet(w);
+  if(m.t>1.2)act(m,'watch');
+  return {rate:16,reflexes:.3,noLook:true};
+ }
+ else if(s==='relief'){
+  // Phew: wipes his brow, lets out a breath, shoulders drop.
+  standPose(m,w);Object.assign(w,{shRz:-1.1,shRx:-1.9,elR:-1.9+.25*Math.sin(m.t*12),headX:.12,spineX:.14*smooth(m.t/1.2),mouth:.5,brow:.2,eyes:.8});m.say='phew';
+  if(m.t>1.6)act(m,'cheer');
+ }
+ else if(s==='cheer'){
+  // Then a round of applause for the machines: "Nice!"
+  standPose(m,w);const c=.5+.5*Math.sin(m.t*16);
+  Object.assign(w,{shLx:-1.15,shRx:-1.15,elL:-1.25,elR:-1.25,shLz:-.1-.22*c,shRz:.1+.22*c,mouth:.55,brow:.45,eyes:1.05});
+  lookAtPoint(m,w,logoAt,.8);m.say='nice';
+  if(m.t>1.5)act(m,m.mugHeld?'stroll':'fetch');
+ }
+ else if(s==='fetch'){
+  const dx=mugBody.p.x-m.x,dz=mugBody.p.z-m.z,d=Math.hypot(dx,dz)||1;
+  // Stops a stride short of it: when he squats and leans, his shoulders end up about 15 ahead of his feet.
+  lookSpot.set(mugBody.p.x-dx/d*PICKUP_REACH,0,mugBody.p.z-dz/d*PICKUP_REACH);outsideBoxes(m,lookSpot,.5);
+  if(walkTo(m,lookSpot.x,lookSpot.z,26,dt,4)<1.5&&m.speed<3)act(m,'pickup');
+  gait(m,w,false);lookAtPoint(m,w,mugBody.p,.6);
+ }
+ else if(s==='pickup'){
+  // Squats, reaches for the mug with his right hand, and only has it once his hand gets there.
+  turnTo(m,facing(m,mugBody.p),dt,4);
+  if(!m.mugHeld||m.t-m.grabT<.35)Object.assign(w,{hipY:10,spineX:1.25,hpLx:-1.45,hpRx:-1.4,hpLz:.18,hpRz:-.18,knL:2.45,knR:2.4,shLx:-.4,elL:-.8,headX:.1});
+  feet(w);
+  if(!m.mugHeld){
+   m.ikWant.R=1;m.ikTarget.R.copy(mugBody.p);m.ikTarget.R.y+=.8*S;
+   m.limbs.R.hand.getWorldPosition(handAt);
+   if(m.t>.5&&handAt.distanceTo(mugBody.p)<3.4*S){m.mugHeld=true;m.grabT=m.t;}
+   else if(m.t>1){
+    // Not quite in reach: shuffle so his shoulder is over the mug (forward or back, whichever it needs).
+    m.limbs.R.sh.getWorldPosition(footAt);
+    const fx=Math.sin(m.heading),fz=Math.cos(m.heading),along=(mugBody.p.x-footAt.x)*fx+(mugBody.p.z-footAt.z)*fz;
+    if(Math.abs(along)>1.5){const step=Math.sign(along)*8*dt;m.x+=fx*step;m.z+=fz*step;avoid(m);m.shuffle=.6;}
+   }
+  }
+  if(m.mugHeld&&m.t-m.grabT>.8){
+   // Back to the patrol from the nearest corner, unless the mug came back empty.
+   let best=0,bd=1e9;COFFEE.patrol.forEach(([x,z],i)=>{const d=Math.hypot(x-m.x,z-m.z);if(d<bd){bd=d;best=i;}});m.wp=best;
+   act(m,m.fill<=.05?'peek':'stroll');
+  }
+ }
+ else if(s==='peek'){
+  // He looks into the mug... empty. A shrug.
+  m.speed=0;standPose(m,w);
+  if(m.t<.9)Object.assign(w,{shRx:-1.25,shRz:-.2,elR:-2.05,headX:.35,headZ:.12,brow:.5});
+  else{Object.assign(w,{shRx:-.6,shRz:-.45,elR:-1.5,shLx:-.5,shLz:.55,elL:-1.4,headZ:-.15,brow:.6,worry:.7,mouth:.3});m.say='empty';}
+  if(m.t>2)act(m,'refill');
+ }
+ else if(s==='refill'){
+  // Off to the thermos on his crate.
+  if(walkTo(m,REFILL.x,REFILL.z,26,dt,4)<1.5&&m.speed<3){m.pourStep='reach';act(m,'pour');}
+  gait(m,w,false);holdMug(m,w);
+ }
+ else if(s==='pour'){
+  // Holds the mug out in his right hand. The left hand reaches for the thermos and only lifts it once it is there,
+  // pours, then carries it back to the crate and lets go when it is down.
+  m.speed=0;const step=m.pourStep;
+  turnTo(m,facing(m,thermosHome),dt,4);standPose(m,w);
+  Object.assign(w,{shRx:-.7,shRz:.1,elR:-1.25,headX:.38});
+  thermosGrip.copy(thermosHome);thermosGrip.y+=THERMOS_GRIP*S;m.limbs.L.hand.getWorldPosition(handAt);
+  if(step==='reach'||step==='putback'){
+   Object.assign(w,{spineX:.8,hipY:STAND-5,hpLx:-.45,hpRx:-.45,knL:.75,knR:.75,headX:.45});feet(w);
+   m.ikWant.L=1;m.ikTarget.L.copy(thermosGrip);
+   if(m.t>.35&&handAt.distanceTo(thermosGrip)<2.6*S){
+    if(step==='reach'){m.thermosHeld=true;m.pourStep='lift';}else{m.thermosHeld=false;m.pourStep='done';}
+    m.t=0;
+   }
+   else if(m.t>1.6){
+    // Can't quite reach: a small step toward the crate.
+    const dx=thermosGrip.x-m.x,dz=thermosGrip.z-m.z,d=Math.hypot(dx,dz);
+    m.x+=dx/d*6*dt;m.z+=dz/d*6*dt;avoid(m);m.shuffle=.6;
+   }
+  }
+  else if(step==='lift'||step==='pour'){
+   Object.assign(w,{shLx:-1.2,shLz:-.65,elL:-.95});
+   if(step==='lift'&&m.t>.45){m.pourStep='pour';m.t=0;}
+   if(step==='pour'){m.pouring=true;m.fill=Math.min(1,m.fill+dt/1.4);if(m.t>1.5){m.pouring=false;m.pourStep='putback';m.t=0;m.fresh=7;}}
+  }
+  else if(step==='done'&&m.t>.4)act(m,'blow');
+ }
+ else if(s==='blow'){
+  // Fresh and hot: he holds the mug up and blows across it before the first sip.
+  m.speed=0;standPose(m,w);
+  Object.assign(w,{shRx:-1.05,shRz:-.15,elR:-2.05,headX:.22,mouth:.12+.5*Math.max(0,Math.sin(m.t*5)),brow:.2});
+  m.blowing=Math.max(0,Math.sin(m.t*5));
+  if(m.t>2.2){m.blowing=0;m.fresh=Math.min(m.fresh,2.5);act(m,'stroll');}
+ }
+}
+function runningDust(m){
+ // A puff of dust each time a foot comes down while he is running.
+ const footfall=Math.sign(Math.sin(m.phase));
+ if(footfall!==m.stepSign&&m.speed>40){m.stepSign=footfall;m.limbs[footfall>0?'L':'R'].an.getWorldPosition(footAt);puff(footAt.x,footAt.z,.22,2,2);}
+}
+function stepCoffeeProps(m,dt){
+ // Each sip takes a bit of coffee (about four sips to a mug); fresh coffee cools for a while.
+ if(m.mugHeld&&m.sip>.5)m.fill=Math.max(0,m.fill-.2*dt);
+ m.fresh=Math.max(0,m.fresh-dt);
+ m.pourTilt+=((m.pouring?1:0)-m.pourTilt)*(1-Math.exp(-6*dt));
+ // The mug: a little projectile that bounces, skids and rolls to a stop, and glances off the crate.
+ if(!m.mugHeld){
+  const b=mugBody,A=COFFEE.area;b.v.y-=WORLD.g*dt;b.p.addScaledVector(b.v,dt);
+  mugTurn.set(b.spin.x*dt,b.spin.y*dt,b.spin.z*dt);qWobble.setFromEuler(mugTurn);b.q.multiply(qWobble);
+  if(b.p.y<WORLD.floor+1.25*S){
+   // It only spills if there was coffee in it.
+   if(b.v.y<-15&&!spill.on&&m.fill>.1){spillCoffee(b.p,m.fill);m.fill=0;m.fresh=0;}
+   b.p.y=WORLD.floor+1.25*S;b.v.y=b.v.y<-15?-b.v.y*.35:0;b.v.x*=.75;b.v.z*=.75;b.spin.multiplyScalar(.6);
+  }
+  if(b.p.x<A.x0-4||b.p.x>A.x1+4){b.p.x=Math.max(A.x0-4,Math.min(A.x1+4,b.p.x));b.v.x*=-.5;}
+  if(b.p.z<A.z0-4||b.p.z>A.z1+4){b.p.z=Math.max(A.z0-4,Math.min(A.z1+4,b.p.z));b.v.z*=-.5;}
+  const px=b.p.x-COFFEE.crate.x,pz=b.p.z-COFFEE.crate.z,hx=CRATE_HALF.x+1.4*S,hz=CRATE_HALF.z+1.4*S;
+  if(Math.abs(px)<hx&&Math.abs(pz)<hz&&b.p.y<WORLD.floor+13.3*S){
+   if(hx-Math.abs(px)<hz-Math.abs(pz)){b.p.x=COFFEE.crate.x+Math.sign(px||1)*hx;b.v.x=Math.abs(b.v.x)*.5*Math.sign(px||1);}
+   else{b.p.z=COFFEE.crate.z+Math.sign(pz||1)*hz;b.v.z=Math.abs(b.v.z)*.5*Math.sign(pz||1);}
+  }
+ }
+ for(const d of drops)if(d.m.visible){d.v.y-=WORLD.g*dt;d.m.position.addScaledVector(d.v,dt);if(d.m.position.y<WORLD.floor+.3)d.m.visible=false;}
+ if(spill.on){
+  spill.size+=(spill.target-spill.size)*(1-Math.exp(-1.6*dt));
+  if(m.mugHeld)spill.dry-=dt/6;
+  puddleMat.opacity=.85*Math.max(0,spill.dry);puddle.scale.set(spill.size,spill.size*.72,1);
+  if(spill.dry<=0){spill.on=false;puddle.visible=false;}
+ }
+ // Steam off fresh coffee in his hand; it streams away from him while he blows on it.
+ m.steamT+=dt;
+ if(m.mugHeld&&m.fresh>0&&m.fill>.3&&m.steamT>.28){
+  m.steamT=0;const p=steam[steamNext];steamNext=(steamNext+1)%steam.length;
+  p.age=0;p.s.visible=true;p.s.position.copy(mug.position);p.s.position.y+=1.6*S;
+  p.v.set((Math.random()-.5)*3,7+Math.random()*3,(Math.random()-.5)*3);
+ }
+ for(const p of steam){
+  if(!p.s.visible)continue;p.age+=dt;const u=p.age/p.life;
+  if(u>=1){p.s.visible=false;continue;}
+  if(m.blowing)p.v.addScaledVector(lookSpot.set(Math.sin(m.heading),0,Math.cos(m.heading)),40*m.blowing*dt);
+  p.s.position.addScaledVector(p.v,dt);p.s.scale.setScalar((2.5+5*u)*S);p.s.material.opacity=.45*Math.sin(Math.PI*u)*Math.min(1,m.fresh/2);
+ }
+ // Music notes from the radio while all is calm; the speaker pumps to the beat.
+ m.noteT+=dt;speaker.scale.setScalar(radioOn?1+.2*Math.max(0,beatOf(m)):1);
+ if(radioOn&&['stroll','wave','groove'].includes(m.state)&&m.noteT>(m.state==='groove'?.45:.85)){m.noteT=0;const n=notes[noteNext];noteNext=(noteNext+1)%notes.length;n.age=0;n.side=Math.random()<.5?-1:1;}
+ for(const n of notes){
+  n.age+=dt;const u=n.age/n.life;
+  n.s.material.opacity=u<1?Math.sin(Math.PI*Math.min(1,u))*.9:0;
+  n.s.position.set(radioAt.x-1.6*S+n.side*Math.sin(u*5)*2.5*S,radioAt.y+4*S+u*20*S,radioAt.z+2*S);
+ }
+}
+function spillCoffee(p,amount){
+ // A fuller mug makes a bigger puddle and more splash.
+ spill.on=true;spill.size=.5;spill.target=7*S*Math.sqrt(amount);spill.dry=1;puddle.visible=true;puddle.position.set(p.x,WORLD.floor+.15,p.z);puddle.rotation.z=Math.random()*Math.PI;
+ drops.forEach((d,i)=>{d.m.visible=i<Math.round(drops.length*amount);d.m.position.copy(p);d.v.set((Math.random()-.5)*60,25+Math.random()*35,(Math.random()-.5)*60);});
+}
+const thermosHand=new THREE.Vector3(),thermosDir=new THREE.Vector3(),thermosSpout=new THREE.Vector3(),mugTop=new THREE.Vector3(),DOWN_A_LITTLE=new THREE.Vector3(0,-.35,0);
+function drawCoffeeProps(m){
+ if(m.mugHeld){
+  // In his hand, upright, tipped toward his mouth when he sips.
+  m.limbs.R.hand.getWorldPosition(mug.position);mug.position.x+=Math.sin(m.heading)*.9*S;mug.position.z+=Math.cos(m.heading)*.9*S;mug.position.y+=S;
+  qTilt.setFromAxisAngle(UP,m.heading);qSpin.setFromAxisAngle(AXIS_X,-1.1*m.sip);mug.quaternion.copy(qTilt).multiply(qSpin);
+  mugBody.q.copy(mug.quaternion);
+ }else{mug.position.copy(mugBody.p);mug.quaternion.copy(mugBody.q);}
+ coffeeTop.visible=m.fill>.03;coffeeTop.position.y=-1.2+2.5*m.fill;
+ // The thermos: standing on the crate, or held in his left hand by its grip, tipped toward the mug while he pours.
+ mugTop.copy(mug.position);mugTop.y+=1.4*S;
+ if(m.thermosHeld){
+  m.limbs.L.hand.getWorldPosition(thermosHand);
+  thermosDir.copy(mugTop).sub(thermosHand).normalize().add(DOWN_A_LITTLE).normalize().lerp(UP,1-m.pourTilt).normalize();
+  thermos.quaternion.setFromUnitVectors(UP,thermosDir);thermos.position.copy(thermosHand).addScaledVector(thermosDir,-THERMOS_GRIP*S);
+ }else{thermos.position.copy(thermosHome);thermos.quaternion.identity();thermosDir.copy(UP);}
+ pourStream.visible=m.pouring&&m.pourTilt>.6;
+ if(pourStream.visible){thermosSpout.copy(thermos.position).addScaledVector(thermosDir,5.3*S);moveLink(pourStream,thermosSpout,mugTop);}
+}
+
+// ---------- The action hero: on his phone around the site; when the logo breaks he drops it, sprints, dives and covers up ----------
+// His patch of floor has nothing standing on it, so wherever he dives he lands clear.
+const HERO={area:{x0:-330,x1:-165,z0:118,z1:150}};
+// Lying flat, his hip joint sits this high (body units): his chest rests on the floor.
+const PRONE=3.8;
+const hero=makeWorker({x:-200,z:140,heading:-Math.PI/2,state:'inspect',clock:3.7,skin:0xb98058,vest:0xc6ef3a,hat:0xf3f4f6,
+ area:HERO.area,boxes:[],
+ bubbles:{alarm:'!',question:'?',hi:'Hi!',cool:'Cool!',oof:'Oof!',phew:'Phew!'},
+ routine:heroRoutine,calm:['inspect','notice','wave'],onSurge:heroSurge,
+ // A big jolt while he is still running: he dives right away.
+ onShock:(m,I)=>{if(I>.5&&m.state==='sprint')heroLaunch(m);}});
+Object.assign(hero,{pause:1.5,task:'text',tasks:0,flashed:false,flash:0,phoneHeld:true,screenOn:true,grabT:0,shift:0,
+ dive:{vx:0,vz:0,h:0,vh:0},plant:{L:new THREE.Vector3(),R:new THREE.Vector3()}});
+// His phone: in his right hand while he texts, takes a call or snaps a photo; a little projectile once he drops it.
+const phone=new THREE.Group();phone.scale.setScalar(S);scene.add(phone);
+box(2.2,4.4,.4,dark,0,0,0,phone);
+const phoneScreen=mesh(new THREE.PlaneGeometry(1.9,3.9),new THREE.MeshBasicMaterial({color:0x8fd3ff}),phone);phoneScreen.position.z=.21;phoneScreen.castShadow=false;
+const phoneBody={p:new THREE.Vector3(),v:new THREE.Vector3(),spin:new THREE.Vector3(),q:new THREE.Quaternion(),flat:new THREE.Quaternion(),still:false};
+const cameraFlash=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture([[0,'rgba(255,255,255,1)'],[.3,'rgba(255,255,240,.6)'],[1,'rgba(255,255,240,0)']]),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+cameraFlash.scale.setScalar(0);scene.add(cameraFlash);
+const phoneSpot=new THREE.Vector3(),phoneAxis=new THREE.Vector3(),phoneHold=new THREE.Quaternion();
+function heroSurge(m){
+ // The surge: he freezes and the phone slips out of his hand, its screen gone dark.
+ if(!m.calm.includes(m.state))return;
+ act(m,'freeze');
+ if(m.phoneHeld){
+  const b=phoneBody;m.phoneHeld=false;m.screenOn=false;b.still=false;b.p.copy(phone.position);b.q.copy(phone.quaternion);
+  b.v.set(Math.sin(m.heading)*10+(Math.random()-.5)*12,22,Math.cos(m.heading)*10+(Math.random()-.5)*12);b.spin.set(9,4,6);
+ }
+}
+function pickInspectSpot(m){
+ const A=m.area;
+ for(let i=0;i<8;i++){m.goal.x=A.x0+20+Math.random()*(A.x1-A.x0-30);m.goal.z=A.z0+Math.random()*(A.z1-A.z0);if(Math.hypot(m.goal.x-m.x,m.goal.z-m.z)>35)break;}
+ outsideBoxes(m,m.goal,1);
+}
+function heroLaunch(m){
+ // Off the ground: forward at full sprint, a little up, body tipping flat.
+ const D=m.dive;D.vx=Math.sin(m.heading)*Math.max(m.speed,85);D.vz=Math.cos(m.heading)*Math.max(m.speed,85);D.h=0;D.vh=34;act(m,'dive');
+}
+function phonePose(m,w,oneHand){
+ // Where his hands go for what he is doing on the phone. The spots are on his own body, so they move with him.
+ const L=m.ikTarget.L,R=m.ikTarget.R;m.ikWant.R=1;m.ikWant.L=oneHand?0:1;
+ if(m.task==='call'){
+  // At his right ear, talking; his left hand on his hip.
+  m.spine.localToWorld(R.set(-4.3,18.8,1.2));m.spine.localToWorld(L.set(4.6,3,-1.2));
+  Object.assign(w,{headZ:.12,mouth:.2+.35*Math.abs(Math.sin(m.clock*9))});
+ }
+ else if(m.task==='photo'){
+  // Both hands out at eye level, framing the shot.
+  m.spine.localToWorld(R.set(-1.5,18.5,11.5));m.spine.localToWorld(L.set(1.5,18.5,11.5));w.headX=-.05;
+ }
+ else{
+  // Texting: the phone low in front of his chest, the other thumb tapping, head down.
+  m.spine.localToWorld(R.set(-.8,9.5,6.5));m.spine.localToWorld(L.set(1.4,9.2+.35*Math.max(0,Math.sin(m.clock*17)),6.2));w.headX=.45;
+ }
+}
+function goForPhone(m){
+ // Picks where to stand to pick the phone up: a stride from it, inside his area and clear of any box on it (the phone
+ // can lie at the very edge of his area), and of those spots the nearest to him.
+ const A=m.area,p=phoneBody.p;let best=Infinity;
+ for(let i=0;i<24;i++){
+  const a=i/24*Math.PI*2,x=p.x+Math.sin(a)*PICKUP_REACH,z=p.z+Math.cos(a)*PICKUP_REACH;
+  if(x<A.x0||x>A.x1||z<A.z0||z>A.z1)continue;
+  outsideBoxes(m,phoneAxis.set(x,0,z),1.5);if(phoneAxis.x!==x||phoneAxis.z!==z)continue;
+  const d=Math.hypot(x-m.x,z-m.z);if(d<best){best=d;phoneSpot.set(x,0,z);}
+ }
+ // Nowhere a full stride away: as close as his area allows (he shuffles the rest of the way when he squats).
+ if(best===Infinity){phoneSpot.set(Math.max(A.x0,Math.min(A.x1,p.x)),0,Math.max(A.z0,Math.min(A.z1,p.z)));outsideBoxes(m,phoneSpot,.5);}
+ act(m,'findphone');
+}
+// The top of the floor slab, which his hands must stay on.
+const DECK={x0:-392,x1:332,z0:-117,z1:156};
+function handsOnHead(m,left,right){
+ // Fingers laced over the back of his head, elbows out.
+ m.head.localToWorld(left.set(1.3,4.2,-3.6));m.head.localToWorld(right.set(-1.3,4.2,-3.6));
+}
+function keyframes(w,frames,t){
+ // Smoothly blends between whole poses set at given times (a key a frame leaves out is the standing pose).
+ let i=0;while(i<frames.length-1&&t>frames[i+1][0])i++;
+ const [t0,a]=frames[i],[t1,b]=frames[Math.min(i+1,frames.length-1)],u=t1>t0?smooth((t-t0)/(t1-t0)):1;
+ for(const k in POSE){const va=k in a?a[k]:POSE[k],vb=k in b?b[k]:POSE[k];w[k]=va+(vb-va)*u;}
+}
+const LYING={pelvisX:1.5,hipY:PRONE,spineX:-.05,headX:.15,shLx:-2.75,shLz:.6,shRx:-2.75,shRz:-.6,elL:-1.95,elR:-1.95,hpLx:.06,hpRx:.12,knL:.25,knR:.4,eyes:.2,worry:1,brow:.8};
+// Getting up takes effort: hands planted (they stay put on the floor), push up, onto all fours, one knee with a hand
+// pushing on it, up into a lunge on the front foot, a step forward with the back foot, and a stretch of the back.
+// His face strains on the way. Times in seconds; the leg angles keep each planted foot where it is.
+const GET_UP=[
+ [0,LYING],
+ [.6,{...LYING,headX:-.3,eyes:.9,worry:.6,brow:.4,mouth:.35}],
+ [1.4,{pelvisX:1.25,spineX:-.05,hipY:8.5,headX:-.35,hpLx:-.05,hpRx:-.05,knL:.05,knR:.05,shLx:-1.2,shLz:.15,shRx:-1.2,shRz:-.15,elL:-.3,elR:-.3,mouth:.6,eyes:.5,worry:.8,brow:.3}],
+ [2.2,{pelvisX:1.35,hipY:13,headX:-.3,hpLx:-1.35,hpRx:-1.35,knL:1.57,knR:1.57,shLx:-1.25,shLz:.15,shRx:-1.25,shRz:-.15,elL:-.4,elR:-.4,mouth:.45,eyes:.6,worry:.5}],
+ [3,{pelvisX:.3,spineX:.35,hipY:13.4,headX:.1,hpLx:-.15,knL:1.45,hpRx:-1.6,knR:2.04,shLx:-.35,shLz:.2,elL:-.5,shRx:-.6,elR:-.6,mouth:.5,eyes:.55,worry:.7}],
+ [3.8,{pelvisX:.2,spineX:.45,hipY:18.5,headX:.15,hpLx:.03,knL:.94,hpRx:-1.13,knR:1.46,shLx:-.4,shLz:.2,elL:-.5,shRx:-.7,elR:-.6,mouth:.65,eyes:.45,worry:.85}],
+ [4.6,{spineX:.04,hipY:STAND-.3,mouth:.4}],
+ [5.3,{pelvisX:.05,spineX:-.3,headX:-.3,mouth:.55,eyes:.35,brow:.2}],
+ [5.9,{}]];
+// How far his body moves over the floor on the way (from, to, distance forward), so his feet drag less: back as his
+// knees come under him (as far as his planted hands allow), forward over his front foot as the back foot steps up.
+const GET_UP_DRIFT=[[1.55,2.3,-6],[3.8,4.6,3*S]];
+function heroRoutine(m,w,dt){
+ const s=m.state;
+ if(s==='inspect'){
+  // Wanders the site on his phone: texting as he walks, and at each stop a call or a photo of the logo (with flash).
+  if(m.pause>0){
+   m.pause-=dt;m.speed=Math.max(0,m.speed-120*dt);standPose(m,w);phonePose(m,w);
+   if(m.task==='photo'){lookSpot.copy(logoAt);turnTo(m,facing(m,lookSpot),dt,3);if(m.pause<1.1&&!m.flashed){m.flashed=true;m.flash=1;}}
+   if(m.pause<=0){m.task='text';pickInspectSpot(m);}
+  }
+  else{
+   if(walkTo(m,m.goal.x,m.goal.z,20,dt,3)<2){m.task=m.tasks++%2?'call':'photo';m.pause=m.task==='call'?3.2:2.2;m.flashed=false;}
+   gait(m,w,false);phonePose(m,w);
+  }
+  if(m.waveReq){m.waveReq=false;m.task='text';act(m,'wave');}
+  if(sim.glitch>0){m.task='text';act(m,'notice');}
+ }
+ else if(s==='wave'){
+  standPose(m,w);phonePose(m,w,true);waveAt(m,w,'L',dt);
+  if(m.t>1.9)act(m,'inspect');
+  if(sim.glitch>0)act(m,'notice');
+ }
+ else if(s==='notice'){
+  // Looks up from his phone at the flicker.
+  m.speed=Math.max(0,m.speed-150*dt);m.phase+=m.speed*dt*.12;standPose(m,w);phonePose(m,w);
+  lookSpot.set(-15,-60,13);w.headX=0;lookAtPoint(m,w,lookSpot,1);w.brow=.6;w.headZ=-.1;w.mouth=.4;m.say='question';
+ }
+ else if(s==='freeze'){
+  // A split second of shock (the phone falls), then he picks his line: along the front of the site, away from the danger.
+  m.speed=0;standPose(m,w);Object.assign(w,{shLx:-.6,shLz:.25,elL:-1,shRx:-.6,shRz:-.25,elR:-1,eyes:1.5,brow:1,mouth:.8});
+  dangerFocus(lookSpot);lookAtPoint(m,w,lookSpot,1);m.say='alarm';
+  if(m.t>.35){
+   // He dives left unless his landing (a short run, the flight, and his body length beyond that) would leave the
+   // floor.
+   const left=m.x-38-64-35>-395;m.goal.x=m.x+(left?-38:38);
+   m.goal.z=Math.max(m.area.z0+4,Math.min(m.area.z1-6,m.z));
+   act(m,'sprint');
+  }
+ }
+ else if(s==='sprint'){
+  // A short flat-out run, then the launch.
+  const d=walkTo(m,m.goal.x,m.goal.z,105,dt,9);gait(m,w,true);Object.assign(w,{eyes:1.4,brow:1,worry:.6,mouth:.75,spineX:.42});
+  if(m.t<.6)m.say='alarm';
+  runningDust(m);
+  if(d<6||m.t>1.2)heroLaunch(m);
+  return {rate:14};
+ }
+ else if(s==='dive'){
+  // Airborne, flat out like an action star: arms reaching ahead, legs straight back, head up to see the landing.
+  const D=m.dive,g=WORLD.g/S;
+  m.x+=D.vx*dt;m.z+=D.vz*dt;m.speed=0;D.h+=D.vh*dt;D.vh-=g*dt;
+  const A=m.area;m.x=Math.max(A.x0,Math.min(A.x1,m.x));m.z=Math.max(A.z0,Math.min(A.z1,m.z));
+  const flat=Math.min(1,m.t/.35);
+  // The hips drop from standing height to lying height as the body tips flat, plus the arc of the jump.
+  Object.assign(w,{pelvisX:1.5*flat,hipY:STAND+(PRONE-STAND)*flat+Math.max(0,D.h),spineX:-.1,headX:-.65,
+   shLx:-2.95,shLz:.18,shRx:-2.95,shRz:-.18,elL:-.15,elR:-.15,hpLx:.18,hpRx:.25,knL:.15,knR:.3,eyes:1.2,brow:.9,mouth:.7});feet(w);
+  if(m.t>.25&&D.h<=0){
+   // Touchdown: a thump and a cloud of dust, then he slides on his front.
+   puff(m.x,m.z,.7,8,10);bump(.5);act(m,'slide');
+  }
+  return {rate:18,reflexes:0,snap:['hipY'],grounded:true,noLook:true};
+ }
+ else if(s==='slide'){
+  const D=m.dive,v=Math.hypot(D.vx,D.vz),nv=Math.max(0,v-260*dt),k=v>0?nv/v:0;D.vx*=k;D.vz*=k;
+  m.x+=D.vx*dt;m.z+=D.vz*dt;const A=m.area;m.x=Math.max(A.x0,Math.min(A.x1,m.x));m.z=Math.max(A.z0,Math.min(A.z1,m.z));
+  Object.assign(w,{pelvisX:1.5,hipY:PRONE,spineX:-.1,headX:-.5,shLx:-2.9,shLz:.2,shRx:-2.9,shRz:-.2,elL:-.4,elR:-.4,hpLx:.15,hpRx:.2,knL:.2,knR:.3});feet(w);
+  if(m.t%.12<dt&&nv>20)puff(m.x+Math.sin(m.heading)*20,m.z+Math.cos(m.heading)*20,.3,2,4);
+  if(nv<1)act(m,'prone');
+  return {rate:14,reflexes:.2,grounded:true,noLook:true};
+ }
+ else if(s==='prone'){
+  // Flat on the floor, hands over the back of his head. Every few seconds he lifts his head for a peek.
+  const peeking=m.clock%3.4>2.5;
+  Object.assign(w,LYING,{spineX:peeking?-.25:-.05,headX:peeking?-.75:.15,eyes:peeking?1.3:.2,mouth:.3});feet(w);
+  m.ikWant.L=m.ikWant.R=1;m.elbowsOutWant=1;handsOnHead(m,m.ikTarget.L,m.ikTarget.R);
+  if(calmNow()){
+   // Where his hands will push off: on the floor under his shoulders, a little out to the sides (and on the deck).
+   for(const [k,side] of [['L',1],['R',-1]]){
+    const p=m.plant[k];m.limbs[k].sh.getWorldPosition(p);
+    p.x+=Math.cos(m.heading)*side*2*S;p.z-=Math.sin(m.heading)*side*2*S;p.y=WORLD.floor+1.3*S;
+    p.x=Math.max(DECK.x0,Math.min(DECK.x1,p.x));p.z=Math.max(DECK.z0,Math.min(DECK.z1,p.z));
+   }
+   m.shift=0;act(m,'getup');
+  }
+  return {rate:8,reflexes:.25,grounded:true,noLook:!peeking};
+ }
+ else if(s==='getup'){
+  const t=m.t;keyframes(w,GET_UP,t);
+  // A foot that moves lifts and swings in an arc instead of dragging: the right one comes forward to kneel on, later the
+  // left one steps up beside it.
+  const liftR=t>2.2&&t<3?Math.sin(Math.PI*(t-2.2)/.8):0,liftL=t>3.8&&t<4.6?Math.sin(Math.PI*(t-3.8)/.8):0;
+  w.hpRx-=.5*liftR;w.knR+=1.1*liftR;w.hpLx-=.6*liftL;w.knL+=1.2*liftL;
+  // (Straightening the front leg while he steps would otherwise push that foot into the floor half way.)
+  w.hipY+=1.5*liftL;
+  // Feet: while he is down, the tops of his feet lie on the floor (toes pointing back along the shins); each foot goes
+  // flat on the floor as it steps forward to stand on.
+  for(const [k,from] of [['L',3.8],['R',2.2]]){
+   const shin=w.pelvisX+w['hp'+k+'x']+w['kn'+k],down=smooth(t/.8)*(1-smooth((t-from)/.8));
+   w['an'+k]=down*(shin+Math.PI/2)+(1-down)*(t<from?w.pelvisX:0)-shin;
+  }
+  let f=0;for(const [a,b,dist] of GET_UP_DRIFT)f+=dist*smooth((t-a)/(b-a));
+  m.x+=Math.sin(m.heading)*(f-m.shift);m.z+=Math.cos(m.heading)*(f-m.shift);m.shift=f;avoid(m);
+  // The hands: planted until he is on all fours, then the right one pushes on his raised knee, and at the end both go
+  // to his hips for the stretch.
+  if(t<2.3){
+   // From the back of his head down to the floor, in a little arc so they clear his shoulders.
+   const u=smooth(t/.7),arc=Math.sin(Math.PI*u)*3*S;m.ikWant.L=m.ikWant.R=1;m.elbowsOutWant=t<.3?1:0;handsOnHead(m,handAt,footAt);
+   m.ikTarget.L.lerpVectors(handAt,m.plant.L,u).y+=arc;m.ikTarget.R.lerpVectors(footAt,m.plant.R,u).y+=arc;
+  }
+  else if(t<3.9){m.ikWant.R=1;m.limbs.R.kn.getWorldPosition(m.ikTarget.R);m.ikTarget.R.y+=1.6*S;}
+  else if(t>4.9&&t<5.6){m.ikWant.L=m.ikWant.R=1;m.spine.localToWorld(m.ikTarget.L.set(4.6,3.5,-2.2));m.spine.localToWorld(m.ikTarget.R.set(-4.6,3.5,-2.2));}
+  if(t>.9&&t<2)m.say='oof';
+  if(t>6)act(m,'dust');
+  return {rate:7,grounded:t<4.6,noLook:t<3};
+ }
+ else if(s==='dust'){
+  // Pats the dust off his vest and trousers.
+  standPose(m,w);const pat=Math.sin(m.t*13);
+  Object.assign(w,{shRx:-.55-.35*pat,shRz:-.25,elR:-1.15,shLx:-.55+.35*pat,shLz:.25,elL:-1.15,spineX:.22,headX:.35,mouth:.3});
+  if(m.t%.6<dt)puff(m.x,m.z,.25,3,3);
+  if(m.t>1.4){if(m.phoneHeld)act(m,'cool');else goForPhone(m);}
+ }
+ else if(s==='findphone'){
+  // Where's my phone? Walks back to it and stops a stride short, so his hand can reach it when he squats.
+  if(walkTo(m,phoneSpot.x,phoneSpot.z,24,dt,4)<1.5&&m.speed<3)act(m,'grabphone');
+  gait(m,w,false);lookAtPoint(m,w,phoneBody.p,.7);
+  if(m.t<1.2)m.say='question';
+  if(m.t>12)goForPhone(m);
+ }
+ else if(s==='grabphone'){
+  // Squats and reaches; the phone is his once his hand gets to it.
+  turnTo(m,facing(m,phoneBody.p),dt,4);
+  if(!m.phoneHeld||m.t-m.grabT<.35)Object.assign(w,{hipY:10,spineX:1.25,hpLx:-1.45,hpRx:-1.4,hpLz:.18,hpRz:-.18,knL:2.45,knR:2.4,shLx:-.4,elL:-.8,headX:.1});
+  feet(w);
+  if(!m.phoneHeld){
+   m.ikWant.R=1;m.ikTarget.R.copy(phoneBody.p);m.ikTarget.R.y+=.6*S;
+   m.limbs.R.hand.getWorldPosition(handAt);
+   if(m.t>.5&&handAt.distanceTo(phoneBody.p)<3.4*S){m.phoneHeld=true;m.grabT=m.t;}
+   else if(m.t>1){
+    // Not quite in reach: shuffle so his shoulder is over the phone.
+    m.limbs.R.sh.getWorldPosition(footAt);
+    const fx=Math.sin(m.heading),fz=Math.cos(m.heading),along=(phoneBody.p.x-footAt.x)*fx+(phoneBody.p.z-footAt.z)*fz;
+    if(Math.abs(along)>1.5){const step=Math.sign(along)*8*dt;m.x+=fx*step;m.z+=fz*step;avoid(m);m.shuffle=.6;}
+   }
+   if(m.t>4)goForPhone(m);
+  }
+  if(m.phoneHeld&&m.t-m.grabT>.8){m.task='text';act(m,'checkphone');}
+ }
+ else if(s==='checkphone'){
+  // Holds it up and taps it... the screen comes back on. Phew.
+  m.speed=0;standPose(m,w);phonePose(m,w);
+  w.headX=.55;w.brow=.6;w.worry=.7*(1-smooth((m.t-.7)/.4));
+  if(m.t<.8)m.ikTarget.L.y+=.5*S*Math.max(0,Math.sin(m.t*24));
+  if(m.t>.8)m.screenOn=true;
+  if(m.t>1.1)m.say='phew';
+  if(m.t>2.3)act(m,'cool');
+ }
+ else if(s==='cool'){
+  // To the viewer: thumbs up with his free hand. "Cool!"
+  m.speed=0;turnTo(m,Math.atan2(camera.position.x-m.x,camera.position.z-m.z),dt,4);standPose(m,w);phonePose(m,w,true);
+  Object.assign(w,{shLx:-1.25,shLz:.3,elL:-1.35,headX:0,headZ:.1,mouth:.35,brow:.3});m.say='cool';
+  if(m.t>1.7){m.task='text';pickInspectSpot(m);m.pause=0;act(m,'inspect');}
+ }
+}
+function stepHeroProps(m,dt){
+ // The dropped phone: falls, bounces, skids to a stop, then settles flat (screen up or down, whichever it landed
+ // nearest).
+ if(!m.phoneHeld){
+  const b=phoneBody,A=m.area,low=WORLD.floor+.3*S;
+  if(!b.still){
+   b.v.y-=WORLD.g*dt;b.p.addScaledVector(b.v,dt);
+   mugTurn.set(b.spin.x*dt,b.spin.y*dt,b.spin.z*dt);qWobble.setFromEuler(mugTurn);b.q.multiply(qWobble);
+   if(b.p.y<=low){
+    b.p.y=low;
+    if(b.v.y<-15){b.v.y=-b.v.y*.3;b.v.x*=.7;b.v.z*=.7;b.spin.multiplyScalar(.5);}
+    else{
+     b.v.y=0;const h=Math.hypot(b.v.x,b.v.z),k=h>0?Math.max(0,h-180*dt)/h:0;b.v.x*=k;b.v.z*=k;b.spin.multiplyScalar(Math.exp(-8*dt));
+     if(h<1){
+      b.still=true;
+      const up=phoneAxis.set(0,0,1).applyQuaternion(b.q).y>=0;phoneAxis.set(0,1,0).applyQuaternion(b.q);
+      qTilt.setFromAxisAngle(UP,up?Math.atan2(-phoneAxis.x,-phoneAxis.z):Math.atan2(phoneAxis.x,phoneAxis.z));
+      qSpin.setFromAxisAngle(AXIS_X,up?-Math.PI/2:Math.PI/2);b.flat.copy(qTilt).multiply(qSpin);
+     }
+    }
+   }
+   // It stays on his patch of floor, so he can always walk to it.
+   if(b.p.x<A.x0||b.p.x>A.x1){b.p.x=Math.max(A.x0,Math.min(A.x1,b.p.x));b.v.x*=-.5;}
+   if(b.p.z<A.z0||b.p.z>A.z1){b.p.z=Math.max(A.z0,Math.min(A.z1,b.p.z));b.v.z*=-.5;}
+  }
+  else b.q.slerp(b.flat,1-Math.exp(-10*dt));
+ }
+ m.flash=Math.max(0,m.flash-dt*5);
+}
+function drawHeroProps(m){
+ if(m.phoneHeld){
+  // In his palm, the screen turned to his face: at his ear for a call, upright for a photo, tipped up for texting.
+  m.limbs.R.hand.localToWorld(phone.position.set(0,-1.1,.5));
+  qTilt.setFromAxisAngle(UP,m.heading+(m.task==='call'?Math.PI/2:Math.PI));
+  qSpin.setFromAxisAngle(AXIS_X,m.task==='text'?-.55:m.task==='call'?.15:0);
+  phoneHold.copy(qTilt).multiply(qSpin);phone.quaternion.slerp(phoneHold,.3);
+ }
+ else{phone.position.copy(phoneBody.p);phone.quaternion.copy(phoneBody.q);}
+ phoneScreen.material.color.setHex(m.screenOn?0x8fd3ff:0x18202c);
+ // The flash fires from the back of the phone, toward the logo.
+ cameraFlash.position.set(Math.sin(m.heading),0,Math.cos(m.heading)).multiplyScalar(1.5*S).add(phone.position);
+ cameraFlash.scale.setScalar(m.flash*16*S);
+}
+
+// ---------- Welding head, sparks and dust ----------
+const weldLight=new THREE.PointLight(0x9ceeff,0,170,2);scene.add(weldLight);
+const weldCore=mesh(new THREE.SphereGeometry(1.25,12,8),new THREE.MeshBasicMaterial({color:0xe5fcff}));weldCore.castShadow=false;
+const weldHead=new THREE.Group();scene.add(weldHead);
+box(9,7,10,navy,10,9,0,weldHead);
+beam([8,6,0],[0,0,0],1.5,steel,weldHead);
+box(3,3,4,orange,12,9,6,weldHead);
+function glowTexture(stops){
+ const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64);
+ for(const [at,color] of stops)g.addColorStop(at,color);ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
+ const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;return texture;
+}
+// Additive halo boosts welding brightness locally without flashing the whole page.
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture([[0,'rgba(235,255,255,1)'],[.12,'rgba(145,235,255,.9)'],[.4,'rgba(65,165,255,.3)'],[1,'rgba(35,105,255,0)']]),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+halo.scale.set(30,30,1);scene.add(halo);
+// Sparks are real particles: thrown from the arc, pulled down by gravity, slowed by air, bouncing and
+// skidding on the floor, and cooling from blue-white through yellow and orange to dull red.
+const SPARKS=280,sparkMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffffff,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false}),SPARKS);
+sparkMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);sparkMesh.frustumCulled=false;scene.add(sparkMesh);
+const sparks=Array.from({length:SPARKS},()=>({p:new THREE.Vector3(),v:new THREE.Vector3(),age:1,life:0}));
+let sparkNext=0,sparkDebt=0;
+const sparkM=new THREE.Matrix4(),sparkQ=new THREE.Quaternion(),sparkS=new THREE.Vector3(),sparkDir=new THREE.Vector3(),sparkColor=new THREE.Color(),hidden=new THREE.Matrix4().makeScale(0,0,0);
+const HEAT=[[0,new THREE.Color(.45,.06,.02)],[.3,new THREE.Color(1,.38,.08)],[.6,new THREE.Color(1,.75,.3)],[.85,new THREE.Color(1,.95,.82)],[1,new THREE.Color(.85,.97,1)]];
+function heatColor(h,out){
+ for(let i=1;i<HEAT.length;i++)if(h<=HEAT[i][0]){const [a,ca]=HEAT[i-1],[b,cb]=HEAT[i];return out.copy(ca).lerp(cb,(h-a)/(b-a));}
+ return out.copy(HEAT[HEAT.length-1][1]);
+}
+function emitSpark(origin,speed,up){
+ const s=sparks[sparkNext];sparkNext=(sparkNext+1)%SPARKS;
+ const theta=Math.random()*Math.PI*2,flat=Math.random();
+ s.p.copy(origin);s.v.set(Math.cos(theta)*flat,up+Math.random()*.9,Math.sin(theta)*flat*.6+.45).normalize().multiplyScalar(speed*(.45+Math.random()*.8));
+ s.age=0;s.life=.7+Math.random()*.9;
+}
+function updateSparks(dt){
+ for(let i=0;i<SPARKS;i++){
+  const s=sparks[i];
+  if(s.age>=s.life){sparkMesh.setMatrixAt(i,hidden);continue;}
+  s.age+=dt;s.v.y-=WORLD.g*dt;s.v.multiplyScalar(Math.exp(-.9*dt));s.p.addScaledVector(s.v,dt);
+  if(s.p.y<WORLD.floor+.4&&s.v.y<0){s.p.y=WORLD.floor+.4;s.v.y*=-.3;s.v.x*=.55;s.v.z*=.55;}
+  const heat=1-s.age/s.life,speed=s.v.length();
+  sparkDir.copy(s.v).divideScalar(speed||1);sparkQ.setFromUnitVectors(AXIS_Z,sparkDir);
+  sparkS.set(.42,.42,Math.max(.6,Math.min(4.2,speed*.03)));sparkM.compose(s.p,sparkQ,sparkS);
+  sparkMesh.setMatrixAt(i,sparkM);sparkMesh.setColorAt(i,heatColor(heat,sparkColor).multiplyScalar(.25+1.6*heat*heat));
+ }
+ sparkMesh.instanceMatrix.needsUpdate=true;if(sparkMesh.instanceColor)sparkMesh.instanceColor.needsUpdate=true;
+}
+// Dust puffs where the S hits the floor.
+const dustTexture=glowTexture([[0,'rgba(205,216,238,.85)'],[.5,'rgba(170,184,212,.35)'],[1,'rgba(150,165,195,0)']]);
+const dust=Array.from({length:40},()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dustTexture,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);return {s,v:new THREE.Vector3(),age:1,life:1,size:1,peak:0};});
+let dustNext=0;
+function puff(x,z,strength,count,spread){
+ for(let i=0;i<count;i++){
+  const d=dust[dustNext];dustNext=(dustNext+1)%dust.length;
+  const a=Math.random()*Math.PI*2,r=Math.random()*spread;
+  d.s.position.set(x+Math.cos(a)*r,WORLD.floor+3,z+Math.sin(a)*r*.7);
+  d.v.set(Math.cos(a)*(18+40*Math.random())*strength,5+10*Math.random(),Math.sin(a)*(12+26*Math.random())*strength);
+  d.age=0;d.life=.8+.6*Math.random();d.size=8+10*strength;d.peak=.32*Math.min(1,strength+.2);d.s.visible=true;
+ }
+}
+function updateDust(dt){
+ for(const d of dust){
+  if(!d.s.visible)continue;
+  d.age+=dt;const u=d.age/d.life;
+  if(u>=1){d.s.visible=false;continue;}
+  d.v.multiplyScalar(Math.exp(-2.8*dt));d.s.position.addScaledVector(d.v,dt);
+  d.s.scale.setScalar(d.size*(.6+1.5*u));d.s.material.opacity=d.peak*(1-u)*(1-u);
+ }
+}
+// Camera shake from heavy impacts; skipped for people who ask for reduced motion.
+let shake=0;const shakeOffset=new THREE.Vector3();
+function bump(amount){if(!reduceMotion)shake=Math.min(5,shake+amount);}
+const sparkOrigin=new THREE.Vector3();
+const heard=new THREE.Vector3();
+function handleEvents(){
+ // Each jolt shakes the camera and reaches the worker (hear), strongest where it happened.
+ for(const e of sim.events){
+  if(e.type==='surge'){for(let i=0;i<70*e.strength;i++)emitSpark(surgeAt,170,.5);bump(1.2*e.strength);hear(surgeAt,1.1*e.strength);}
+  else if(e.type==='jolt'){for(let i=0;i<40*e.strength;i++)emitSpark(joltAt,140,.5);bump(2.2*e.strength);hear(joltAt,1.1*e.strength);}
+  else if(e.type==='seat'){for(let i=0;i<24;i++)emitSpark(seatAt,90,.6);bump(.6);hear(seatAt,.6);}
+  else if(e.type==='fix'){sparkOrigin.set(e.x,e.y,14);for(let i=0;i<12;i++)emitSpark(sparkOrigin,70,.5);hear(sparkOrigin,.12);}
+  else if(e.type==='thud'){puff(e.x,e.z,e.strength,Math.round(4+6*e.strength),14);bump(1.6*e.strength);hear(heard.set(e.x,WORLD.floor,e.z),1.4*e.strength);}
+ }
+ sim.events.length=0;
+}
+const weldTip=new THREE.Vector3();let weldPower=0;
+function updateWelding(t,dt){
+ const progress=sim.repair>=1?1:Math.max(.025,sim.repair-.035);
+ weldingCurves[1].getPointAt(progress,weldTip);weldTip.z+=5;
+ weldCore.position.copy(weldTip);weldLight.position.copy(weldTip);weldHead.position.copy(weldTip);
+ // The arc runs while the logo is broken and idles once it is whole again.
+ const active=sim.state!=='hold';weldPower+=((active?1:0)-weldPower)*(1-Math.exp(-6*dt));
+ // Broad, smooth arc pulses rather than rapid on/off strobing.
+ const arc=.5+.5*Math.sin(t*2.2),power=(.8+1.6*arc*arc)*weldPower;
+ weldCore.scale.setScalar(.6+power*.45);weldLight.intensity=260*power;
+ halo.position.copy(weldTip);halo.position.z+=2;halo.scale.setScalar(14+power*10+8*weldPower);halo.material.opacity=.18+weldPower*(.32+arc*.35);
+ if(dt>0&&weldPower>.3){sparkDebt+=dt*(40+70*arc*arc)*weldPower;sparkOrigin.copy(weldTip);while(sparkDebt>=1){sparkDebt--;emitSpark(sparkOrigin,120,.35);}}
+ // Brief mechanical jitter affects only the strips: before the surge, and now and then while repairing.
+ const cycle=t%4.8,envelope=Math.max(Math.sin(sim.glitch*Math.PI)*1.4,active&&cycle>3.8&&cycle<4.35?Math.sin((cycle-3.8)/.55*Math.PI):0);
+ fills.forEach((m,i)=>{
+   m.position.x=Math.sin(t*37+i)*1.2*envelope;
+   m.position.y=Math.sin(t*29+i)*.65*envelope;
+   m.material.emissiveIntensity=.2+arc*.6*Math.max(.35,weldPower)+envelope*.4;
+   const amount=sim.repair>=1?1:Math.max(.025,sim.repair-i*.035);
+   m.geometry.setDrawRange(0,Math.floor(m.geometry.index.count*amount/3)*3);
+ });
+}
+
+// ---------- Tap the logo ----------
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let pressed=null;
+function over(e,object){const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);return raycaster.intersectObject(object,true).length>0;}
+const overLogo=e=>over(e,logo)||fills.some(m=>over(e,m));
+// (Not while he has the thermos in hand: he would have to drop it.)
+const canPoke=()=>!paused&&sim.state==='hold'&&rLift.state==='set'&&st.mode==='park'&&!coffee.thermosHeld;
+// A worker waves back when he is going about his calm routine (walking his patrol or inspecting).
+const greetable=m=>m.state==='stroll'||m.state==='inspect';
+function tapTarget(e){
+ // What a tap would do here: set off a surge, greet a worker, or switch the radio.
+ if(canPoke()&&overLogo(e))return {kind:'logo'};
+ if(!paused)for(const m of workers)if(greetable(m)&&over(e,m.root))return {kind:'worker',m};
+ if(!paused&&over(e,radio))return {kind:'radio'};
+ return null;
+}
+renderer.domElement.addEventListener('pointerdown',e=>{pressed={x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(!pressed)return;const moved=Math.hypot(e.clientX-pressed.x,e.clientY-pressed.y);pressed=null;if(moved>=6)return;
+ const target=tapTarget(e);
+ if(target?.kind==='logo')poke();else if(target?.kind==='worker')target.m.waveReq=true;else if(target?.kind==='radio')radioOn=!radioOn;
+});
+renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)renderer.domElement.style.cursor=tapTarget(e)?'pointer':'';});
+
+// People who ask their device for reduced motion get a still scene.
+let paused=reduceMotion;let cameraOpen=!!document.getElementById('timeDialog')?.open;document.addEventListener('maintenance-camera',(e)=>{cameraOpen=!!e.detail;});
+// After someone drags the view and lets go, the camera glides back to the normal view a few seconds later.
+let dragging=false,idle=0;
+const homeCamera=new THREE.Vector3(0,55,730),homeTarget=new THREE.Vector3(-35,-25,0);
+controls.addEventListener('start',()=>{dragging=true;});controls.addEventListener('end',()=>{dragging=false;idle=0;});
+function glideHome(dt){
+ if(dragging)return;idle+=dt;
+ if(idle>4){const k=1-Math.exp(-1.6*dt);camera.position.lerp(homeCamera,k);controls.target.lerp(homeTarget,k);}
+}
+let redraw=true;controls.addEventListener('change',()=>{redraw=true;});
+function resize(){redraw=true;const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1.35?THREE.MathUtils.radToDeg(2*Math.atan(360/(730*(w/h)))):35;camera.updateProjectionMatrix();}new ResizeObserver(resize).observe(host);resize();
+let time=0,last=performance.now(),acc=0;
+document.addEventListener('visibilitychange',()=>{last=performance.now();});
+function tick(dt){time+=dt;acc+=dt;while(acc>=WORLD.dt){step(WORLD.dt);acc-=WORLD.dt;}handleEvents();updateSparks(dt);updateDust(dt);}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;
+ const running=!paused&&!document.hidden&&!cameraOpen;
+ if(running)tick(dt);
+ drawLetters();drawCrane();drawStraightener();drawWorkers();
+ for(const s of strips)if(s.dirty){rebuildStrip(s);s.dirty=false;}
+ updateWelding(time,running?dt:0);
+ glideHome(dt);const moved=controls.update();
+ if(!running&&!moved&&!redraw)return;
+ redraw=false;
+ if(running)shake*=Math.exp(-7*dt);
+ shakeOffset.set(Math.sin(time*71.3),Math.sin(time*53.9+1.7),Math.sin(time*61.1+.4)).multiplyScalar(shake);
+ camera.position.add(shakeOffset);renderer.render(scene,camera);camera.position.sub(shakeOffset);
+}loading.hidden=true;requestAnimationFrame(animate);
+} catch(error) { loading.innerHTML=JSON.parse(document.getElementById('logo-source').textContent);loading.classList.add('still-logo');document.querySelector('.hint').hidden=true;console.error(error); }
+</script>
+<script>
+// The HRIS's part of the maintenance page (maintenance.js): what the admin wrote, Time In / Time Out for a signed-in
+// employee, and back to the system as soon as the admin turns maintenance off - the live connection says so at once,
+// and the page also asks once a minute and whenever it is looked at again. Runs even when the 3D scene cannot.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ask = (url, options = {}) => fetch(url, { cache: 'no-store', credentials: 'same-origin', ...options });
+  const manila = (options) => new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', ...options });
+  const clockOf = (value) => manila({ hour: 'numeric', minute: '2-digit' }).format(new Date(value));
+  const dayOf = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(date);
+  const clockNow = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+  // "Back by 3:30 PM" / "Back by tomorrow, 3:30 PM" / "Back by Friday, Oct 24, 3:30 PM" / "Back later today" ('' = none);
+  // "Back soon" once that moment has passed and it is still on (a time alone is the day it was turned on)
+  function backByText(state) {
+    let time = '', day = '';
+    const today = dayOf(new Date());
+    if (state.backBy || state.backByDate) {
+      const until = (state.backByDate || dayOf(state.since ? new Date(state.since) : new Date())) + ' ' + (state.backBy || '23:59');
+      if (until < today + ' ' + clockNow()) return 'Back soon';
+    }
+    if (state.backBy) { const [h, m] = state.backBy.split(':').map(Number); time = new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
+    if (state.backByDate && state.backByDate !== today) {
+      const [y, m, d] = state.backByDate.split('-').map(Number), date = new Date(Date.UTC(y, m - 1, d));
+      day = state.backByDate === dayOf(new Date(Date.now() + 86400000)) ? 'tomorrow'
+        : new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric', ...(String(y) !== today.slice(0, 4) ? { year: 'numeric' } : {}) }).format(date);
+    }
+    if (!time && !day) return state.backByDate ? 'Back later today' : '';
+    return 'Back by ' + [day, time].filter(Boolean).join(', ');
+  }
+  let user = null, leaving = false, leaveWhenClosed = false, holdUntil = 0;
+  // who is here (asked first: the way back depends on it)
+  const who = (async () => { try { const response = await ask('/api/whoami'); if (response.ok) user = (await response.json()).user || null; } catch {} })();
+
+  function show(state) {
+    $('maintenanceNote').textContent = state.message || '';
+    $('maintenanceNote').hidden = !state.message;
+    $('maintenanceBackBy').textContent = backByText(state);
+    $('maintenanceBackBy').hidden = !$('maintenanceBackBy').textContent;
+  }
+  function leave() {
+    if (leaving) return;
+    // an employee in the middle of a Time In / Out finishes it first (a save cut off by leaving the page can be lost):
+    // the page goes once the camera window is closed
+    if ($('timeDialog').open) {
+      leaveWhenClosed = true;
+      $('timeNotice').textContent = 'Maintenance is over. Finish your ' + $('timeTitle').textContent.toLowerCase() + ' here, then the system opens.';
+      $('timeNotice').hidden = false;
+      return;
+    }
+    const wait = holdUntil - Date.now(); // (just saved: "… saved at …" is read first)
+    if (wait > 0) { setTimeout(leave, wait); return; }
+    leaving = true;
+    location.replace(!user ? '/login.html' : user.role === 'admin' ? '/admin-dashboard.html' : '/employee-dashboard.html');
+  }
+  async function check() {
+    try {
+      const response = await ask('/api/maintenance');
+      if (!response.ok) return;
+      const state = await response.json();
+      if (state.on) { leaveWhenClosed = false; show(state); } else { await who; leave(); }
+    } catch { /* the server can not be reached just now: the page stays */ }
+  }
+
+  // ---- Time In / Time Out (the same photo as the Attendance page: front camera, at most 1600 pixels, JPEG) ----
+  const buttons = [...document.querySelectorAll('[data-time]')];
+  let timedInToday = null; // (null until today's records are known)
+  // Time Out with no Time In today (the owner's rule, as on the Attendance page): allowed; the employee is told, and the
+  // admin is told by the system
+  const NO_TIME_IN_NOTICE = 'You have no time in today. You can still time out — the admin will be told and will check this day.';
+  const NO_TIME_IN_DONE = 'Your time out is saved, but there is no time in today. The admin has been told and will check this day.';
+  async function refreshTimes() {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date());
+    let rows = [];
+    try { const response = await ask('/api/attendance-history?from=' + today + '&photos=0'); if (response.ok) rows = await response.json(); } catch {}
+    const ins = rows.filter((row) => row.attendance_type === 'Time In'), outs = rows.filter((row) => row.attendance_type === 'Time Out');
+    timedInToday = ins.length > 0;
+    const first = ins.length ? ins.reduce((a, b) => (new Date(a.timestamp) < new Date(b.timestamp) ? a : b)) : null;
+    const last = outs.length ? outs.reduce((a, b) => (new Date(a.timestamp) > new Date(b.timestamp) ? a : b)) : null;
+    // the next one follows the latest punch (someone who went out and came back in times out next)
+    const latest = [...ins, ...outs].sort((x, y) => new Date(x.timestamp) - new Date(y.timestamp)).pop();
+    const next = latest && latest.attendance_type === 'Time In' ? 'Time Out' : 'Time In';
+    buttons.forEach((button) => button.classList.toggle('primary', button.dataset.time === next));
+    const note = [first && 'Time In ' + clockOf(first.timestamp), last && 'Time Out ' + clockOf(last.timestamp)].filter(Boolean).join(' · ');
+    $('timeNote').textContent = note ? 'Today: ' + note : '';
+    $('timeNote').hidden = !note;
+  }
+
+  const dialog = $('timeDialog'), video = $('timeVideo'), shot = $('timeShot'), status = $('timeStatus');
+  const take = $('timeTake'), save = $('timeSave'), retake = $('timeRetake'), canvas = document.createElement('canvas');
+  let stream = null, kind = 'Time In', photo = '', saving = false;
+  const say = (text, error) => { status.textContent = text; status.classList.toggle('is-error', !!error); };
+  function stopCamera() { if (stream) stream.getTracks().forEach((track) => track.stop()); stream = null; video.srcObject = null; }
+  function step(showing) { // 'camera' | 'photo'
+    video.hidden = showing !== 'camera'; take.hidden = showing !== 'camera';
+    shot.hidden = showing !== 'photo'; save.hidden = showing !== 'photo'; retake.hidden = showing !== 'photo';
+  }
+  // What the browser said, in words the employee can act on
+  function cameraProblem(error) {
+    const name = error && error.name;
+    if (['NotAllowedError', 'PermissionDeniedError', 'SecurityError'].includes(name)) return 'The camera is blocked for this site. Tap the camera or lock icon next to the address, choose Allow for Camera, then press Try again.';
+    if (['NotFoundError', 'DevicesNotFoundError', 'OverconstrainedError'].includes(name)) return 'No camera was found on this device. Please use your phone to time in or out.';
+    if (['NotReadableError', 'TrackStartError', 'AbortError'].includes(name)) return 'Another app is using the camera (for example Teams, Zoom or the Camera app). Close it, then press Try again.';
+    return 'The camera could not be opened. Allow the camera for this site, then press Try again.';
+  }
+  // A phone on the plain address (http) gets no camera inside the page: the browser allows it only on the secure address
+  // (https-door.js, port 3443), as the Attendance page knows. The phone is taken there once, with its Time In / Out
+  // (?time=), and the camera opens by itself; back here within ten minutes (the warning was refused, or the address did
+  // not open) it gets a link instead, so it is never sent back and forth. (owner, 2026-10-27: phones could not time in
+  // during maintenance) A page on the usual web port (the office address, Apache's front door) goes to the same
+  // name on the usual https port, where the front door answers too (2026-10-29), as on the Attendance page.
+  const SECURE_TRIED_KEY = 'hr-maintenance-secure-tried';
+  const secureLink = document.createElement('a');
+  secureLink.className = 'secure-page-link'; secureLink.textContent = 'Open the secure page'; secureLink.hidden = true;
+  status.after(secureLink);
+  async function toSecurePage() {
+    if (location.protocol === 'https:') return false;
+    let door = null;
+    try { const response = await fetch('/api/secure-door', { cache: 'no-store', credentials: 'same-origin' }); if (response.ok) door = await response.json(); } catch {}
+    if (!door || !door.port) return false;
+    const target = 'https://' + location.hostname + (location.port ? ':' + door.port : '') + location.pathname + '?time=' + encodeURIComponent(kind);
+    let tried = 0; try { tried = Number(sessionStorage.getItem(SECURE_TRIED_KEY)) || 0; } catch {}
+    if (tried && Date.now() - tried < 600000) {
+      say('The secure page, where the camera works, did not open. Tap the link to try again. If your browser shows a warning, tap Advanced, then Proceed.', true);
+      secureLink.href = target; secureLink.hidden = false;
+      return true;
+    }
+    try { sessionStorage.setItem(SECURE_TRIED_KEY, String(Date.now())); } catch {}
+    say('Opening the secure page, where the camera works… If your browser shows a warning, tap Advanced, then Proceed.');
+    setTimeout(() => location.assign(target), 2500);
+    return true;
+  }
+  async function startCamera() {
+    take.disabled = true;
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+      if (await toSecurePage()) return;
+      say('The camera can’t be used in this browser at this address. Please use your phone to time in or out.', true); return;
+    }
+    try {
+      stopCamera();
+      const opened = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      if (!dialog.open) { opened.getTracks().forEach((track) => track.stop()); return; } // (closed while it was opening)
+      stream = opened;
+      video.srcObject = stream;
+      await video.play().catch(() => {});
+      take.textContent = 'Take photo'; take.disabled = false;
+      say('');
+    } catch (error) { say(cameraProblem(error), true); take.textContent = 'Try again'; take.disabled = false; }
+  }
+  function open(which) {
+    kind = which; photo = '';
+    $('timeTitle').textContent = which;
+    save.textContent = 'Save ' + which;
+    take.textContent = 'Take photo';
+    $('timeNotice').textContent = which === 'Time Out' && timedInToday === false ? NO_TIME_IN_NOTICE : '';
+    $('timeNotice').hidden = !$('timeNotice').textContent;
+    say(''); secureLink.hidden = true;
+    step('camera');
+    dialog.showModal();
+    document.dispatchEvent(new CustomEvent('maintenance-camera', { detail: true })); // (the 3D scene stands still meanwhile)
+    startCamera();
+  }
+  // one flat colour (a camera that stopped, or a covered lens) is not a photo
+  function blank() {
+    const probe = document.createElement('canvas'); probe.width = 32; probe.height = 24;
+    const context = probe.getContext('2d'); context.drawImage(canvas, 0, 0, 32, 24);
+    const pixels = context.getImageData(0, 0, 32, 24).data; let darkest = 255, lightest = 0;
+    for (let i = 0; i < pixels.length; i += 4) { const light = (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3; darkest = Math.min(darkest, light); lightest = Math.max(lightest, light); }
+    return lightest - darkest < 6;
+  }
+  // A picture can be taken once the preview shows a frame of the camera — its size alone arrives earlier
+  const hasFrame = () => !!stream && video.videoWidth > 0 && video.readyState >= 2;
+  async function waitForFrame(ms) {
+    const until = Date.now() + ms;
+    while (!hasFrame() && Date.now() < until) await new Promise((resolve) => setTimeout(resolve, 120));
+    return hasFrame();
+  }
+  function grab() {
+    const width = video.videoWidth, height = video.videoHeight;
+    const scale = Math.min(1, 1600 / Math.max(width, height));
+    canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    return blank() ? '' : canvas.toDataURL('image/jpeg', .9);
+  }
+  take.addEventListener('click', async () => {
+    if (!stream) { say(''); await startCamera(); return; } // ("Try again" after the camera could not be opened)
+    take.disabled = true;
+    try {
+      if (!(await waitForFrame(3000))) { say('The camera is still starting. Try again in a moment.', true); return; }
+      let taken = grab();
+      if (!taken) {
+        // a blank picture: open the camera again and try once more (as the Attendance page does)
+        say('One moment…');
+        await startCamera();
+        if (await waitForFrame(8000)) { await new Promise((resolve) => setTimeout(resolve, 500)); if (hasFrame()) taken = grab(); }
+      }
+      if (!taken) { say('The photo came out blank. Check that the camera isn’t covered, then try again.', true); return; }
+      photo = taken;
+      shot.src = photo;
+      step('photo');
+      say('Check your photo, then save your ' + kind.toLowerCase() + '.');
+    } finally { take.disabled = !stream; }
+  });
+  retake.addEventListener('click', () => { photo = ''; step('camera'); say(''); if (!stream) startCamera(); });
+  save.addEventListener('click', async () => {
+    if (saving || !photo) return;
+    // (the window can't be closed while it saves, so a save that fails is never hidden)
+    saving = true; save.disabled = true; retake.disabled = true; $('timeCancel').disabled = true;
+    const word = kind.toLowerCase(), noTimeIn = kind === 'Time Out' && timedInToday === false;
+    say('Saving your ' + word + '…');
+    try {
+      const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 60000);
+      let response;
+      try {
+        response = await fetch('/api/attendance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ type: kind, imageData: photo, timestamp: new Date().toISOString() }), signal: controller.signal });
+      } finally { clearTimeout(timer); }
+      const result = await response.json().catch(() => ({}));
+      if (response.status === 401) { say('Your sign-in has ended. Sign in again, then record your ' + word + '.', true); return; }
+      if (!response.ok) { say(result.message || 'Your ' + word + ' could not be saved. Please try again.', true); return; }
+      holdUntil = Date.now() + 3000;
+      dialog.close();
+      await refreshTimes();
+      $('timeNote').textContent = (result.alreadySaved ? result.message : noTimeIn ? NO_TIME_IN_DONE : kind + ' saved at ' + clockOf(new Date()) + '.') + ($('timeNote').textContent ? ' ' + $('timeNote').textContent : '');
+      $('timeNote').hidden = false;
+      if (leaveWhenClosed) leave(); // (maintenance ended meanwhile: once "saved" has been read, the system)
+    } catch {
+      say('Your ' + word + ' was not saved — the connection is slow or was lost. Your photo is kept: check your connection, then press Save again.', true);
+    } finally { saving = false; save.disabled = false; retake.disabled = false; $('timeCancel').disabled = false; }
+  });
+  $('timeCancel').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('cancel', (event) => { if (saving) event.preventDefault(); }); // (Esc while it saves)
+  dialog.addEventListener('close', () => {
+    stopCamera();
+    document.dispatchEvent(new CustomEvent('maintenance-camera', { detail: false })); // (the 3D scene moves again)
+    if (leaveWhenClosed && !saving) leave();
+  });
+  buttons.forEach((button) => button.addEventListener('click', () => open(button.dataset.time)));
+
+  // ---- Log out (the corner button): the same as the system's own Log out, then the sign-in page ----
+  $('logoutButton').addEventListener('click', async () => {
+    leaving = true; $('logoutButton').disabled = true;
+    try { localStorage.removeItem('hr-platform-current-user'); } catch {}
+    await Promise.race([fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {}), new Promise((done) => setTimeout(done, 3000))]);
+    location.replace('/login.html');
+  });
+
+  // ---- Who is here: an employee records Time In / Out; an admin sees what employees see; signed out: sign in ----
+  (async () => {
+    await who;
+    if (user && user.role !== 'admin') {
+      $('timeActions').hidden = false; $('logoutButton').hidden = false; refreshTimes();
+      // (arrived from the plain address for the camera: its Time In / Out opens by itself, once)
+      const asked = new URLSearchParams(location.search).get('time');
+      if (location.protocol === 'https:' && (asked === 'Time In' || asked === 'Time Out')) { history.replaceState(null, '', location.pathname); open(asked); }
+    }
+    else if (user) $('adminNote').hidden = false;
+    else $('signInNote').hidden = false;
+    if (user && 'EventSource' in window) {
+      const live = new EventSource('/api/notifications/events');
+      live.addEventListener('update', check);
+      live.addEventListener('expired', () => live.close());
+      window.addEventListener('pagehide', () => live.close());
+    }
+  })();
+  check();
+  setInterval(() => { if (!document.hidden) check(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();
+</script>
+</body></html>

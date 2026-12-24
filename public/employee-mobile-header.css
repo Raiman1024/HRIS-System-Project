@@ -1,0 +1,897 @@
+/* Shared mobile toolbar for employee and admin pages; desktop date/time remains available. */
+@media(max-width:700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-meta { display:none; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-header-row { display:grid; grid-template-columns:minmax(0,1fr) 40px 40px; align-items:center; gap:10px; padding:12px; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-user { display:contents; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-left-actions { grid-column:1; grid-row:1; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .notification-menu-wrapper { grid-column:2; grid-row:1; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .profile-menu-wrapper { grid-column:3; grid-row:1; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar :is(#sidebarToggle,#notificationToggle,#profileMenuToggle) { width:40px; height:40px; min-width:40px; box-sizing:border-box; padding:9px; margin:0; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileMenuToggle { padding:0; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .notification-dropdown { max-width:calc(100vw - 56px); }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown { right:-50px; }
+}
+
+
+/* ===== Phones: notifications as a bottom sheet ===== */
+.notification-sheet-backdrop[hidden] { display: none; }
+@media(max-width:700px) {
+  body.notification-sheet-open { overflow: hidden; }
+  .notification-sheet-backdrop {
+    position: fixed; inset: 0; z-index: 1990; background: rgba(6, 18, 38, .5);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: notifFade .22s ease both;
+  }
+  /* Side panel from the right edge — the same motion and dimming as the menu drawer on the left */
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown {
+    position: fixed; inset: 0 0 0 auto; top: 0; right: 0; bottom: 0; left: auto; z-index: 2000;
+    width: min(380px, 88vw); max-width: 88vw; height: 100vh; height: 100dvh; max-height: none; box-sizing: border-box; margin: 0; padding: 0;
+    display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 24px 0 0 24px; border-width: 0 0 0 1px; box-shadow: -18px 0 42px -16px rgba(6, 18, 38, .45);
+    animation: notifDrawerIn .32s cubic-bezier(.22,.61,.36,1) both; overscroll-behavior: contain;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown[hidden] { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head {
+    position: relative; flex: none; display: flex; align-items: center; gap: 10px;
+    padding: calc(18px + env(safe-area-inset-top)) 14px 16px 18px;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head > div { flex: 1 1 auto; min-width: 0; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head small { line-height: 1.4; }
+  /* Dim like the menu drawer; fade out together with the panel */
+  body.notification-sheet-open .notification-sheet-backdrop:has(~ #notificationDropdown:not([hidden])) {
+    background: rgba(5, 12, 26, .64); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  /* (an animation, not a transition: the entrance animation's fill would otherwise hold it at full opacity) */
+  .notification-sheet-backdrop.is-leaving { animation: notifFadeOut .26s ease both; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head strong { font-size: 18px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head small { font-size: 12px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-live { font-size: 11px; padding: 4px 9px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-note { flex: none; margin: 0 18px 8px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-list {
+    flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain;
+    padding: 4px 10px calc(12px + env(safe-area-inset-bottom));
+  }
+  /* Rows: icon | title, two-line preview, then time + category on one line */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-item {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 6px;
+    align-items: start; padding: 12px 10px; margin: 0; border-radius: 14px; border-bottom: 0;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-item + .notification-item { border-top: 1px solid #e8edf5; border-radius: 0; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-row-icon { grid-column: 1; grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-row-copy { grid-column: 2; grid-row: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-row-copy strong { font-size: 14px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-row-copy > span {
+    font-size: 13px; line-height: 1.45; white-space: normal;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-row-copy small { font-size: 11px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-category {
+    grid-column: 2; grid-row: 2; justify-self: start; margin: 0; padding: 3px 9px; font-size: 10.5px; border-radius: 999px;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-chevron { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-empty { padding: 28px 12px; text-align: center; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-item + .notification-item { border-top-color: #22385f; }
+}
+@keyframes notifSheetUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes notifDrawerIn { from { transform: translateX(100%); } to { transform: none; } }
+/* The close button and "See all" footer belong to the phone side panel only */
+@keyframes notifFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes notifFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@media(max-width:700px) and (prefers-reduced-motion: reduce) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown, .notification-sheet-backdrop { animation: none; }
+}
+
+/* Narrow phones: keep the avatar (and its ring) clear of the top bar edge */
+@media(max-width:700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-header-row { padding: 10px 14px; gap: 8px; grid-template-columns: minmax(0,1fr) 38px 38px; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar :is(#sidebarToggle,#notificationToggle,#profileMenuToggle) { width: 38px; height: 38px; min-width: 38px; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileMenuToggle { box-shadow: 0 0 0 2px #0d948814; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-header-row > * { min-width: 0; }
+}
+
+/* Phones: top header runs edge to edge, flush with the top of the screen */
+@media(max-width:700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .dashboard.page-shell { padding-top: 0; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar {
+    width: 100vw; max-width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
+    padding-top: 0; border-radius: 0;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-header-row {
+    border-radius: 0; border-left: 0; border-right: 0; border-top: 0;
+    padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right));
+  }
+}
+@media(max-width:700px) {
+  /* Header sits flush at the very top on every employee page */
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .main-content { padding-top: 0; }
+}
+
+/* Admin pages: the top-bar search becomes an icon that expands across the bar */
+@media(max-width:700px) {
+  body.app-mobile-header .app-shell .topbar .topbar-header-row { grid-template-columns: minmax(0,1fr) 38px 38px 38px; }
+  body.app-mobile-header .app-shell .topbar .topbar-center-actions { grid-column: 2; grid-row: 1; display: flex; justify-content: center; }
+  body.app-mobile-header .app-shell .topbar .notification-menu-wrapper { grid-column: 3; grid-row: 1; }
+  body.app-mobile-header .app-shell .topbar .profile-menu-wrapper { grid-column: 4; grid-row: 1; }
+  body.app-mobile-header .app-shell .topbar .topbar-search { width: 38px; }
+  body.app-mobile-header .app-shell .topbar .topbar-search-toggle { width: 38px; height: 38px; min-width: 38px; }
+  body.app-mobile-header .app-shell .topbar .topbar-search.is-expanded {
+    position: absolute; left: 14px; right: 14px; width: auto; z-index: 6;
+  }
+  body.app-mobile-header .app-shell .topbar .topbar-search.is-expanded input { width: 100%; }
+}
+/* Edge-to-edge leave toolbar with contained action buttons. */
+@media(max-width:700px) {
+  body.leave-workspace.employee-mobile-header .app-shell .topbar { width:100vw; max-width:100vw; min-width:0; margin-top:0; margin-left:calc(50% - 50vw)!important; margin-right:calc(50% - 50vw)!important; padding:0; border-radius:0; box-sizing:border-box; }
+  body.leave-workspace.employee-mobile-header .app-shell .topbar .topbar-header-row { width:100%; max-width:100%; min-width:0; box-sizing:border-box; grid-template-columns:minmax(0,1fr) 40px 40px; padding:12px 14px; gap:12px; }
+  body.leave-workspace.employee-mobile-header .app-shell .topbar :is(.notification-menu-wrapper,.profile-menu-wrapper) { width:40px; min-width:0; margin:0; justify-self:end; }
+  body.leave-workspace.employee-mobile-header .app-shell .topbar #profileMenuToggle { width:40px; height:40px; min-width:40px; padding:2px; border-radius:50%; overflow:hidden; box-sizing:border-box; }
+  body.leave-workspace.employee-mobile-header .app-shell .topbar #profileMenuToggle img { width:100%; height:100%; max-width:100%; border-radius:50%; object-fit:cover; display:block; }
+}
+@media(max-width:700px) {
+  body.employee-announcements-page.employee-mobile-header .app-shell .topbar .topbar-header-row { width:100%; min-width:0; box-sizing:border-box; }
+  body.employee-announcements-page.employee-mobile-header .app-shell .topbar .profile-menu-wrapper { width:38px; min-width:0; margin:0; justify-self:end; }
+  body.employee-announcements-page.employee-mobile-header .app-shell .topbar #profileMenuToggle { width:38px; height:38px; min-width:38px; padding:2px; border-radius:50%; overflow:hidden; box-sizing:border-box; }
+  body.employee-announcements-page.employee-mobile-header .app-shell .topbar #profileMenuToggle img { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
+}
+/* Match the circular mobile profile control on both capture pages. */
+@media(max-width:700px) {
+  body.attendance-capture-page.employee-mobile-header .app-shell .topbar .topbar-header-row { width:100%; min-width:0; box-sizing:border-box; }
+  body.attendance-capture-page.employee-mobile-header .app-shell .topbar .profile-menu-wrapper { width:38px; min-width:0; margin:0; justify-self:end; }
+  body.attendance-capture-page.employee-mobile-header .app-shell .topbar #profileMenuToggle { width:38px; height:38px; min-width:38px; padding:2px; border-radius:50%; overflow:hidden; box-sizing:border-box; }
+  body.attendance-capture-page.employee-mobile-header .app-shell .topbar #profileMenuToggle img { width:100%; height:100%; max-width:100%; border-radius:50%; object-fit:cover; display:block; }
+}
+/* Compact account menu for mobile toolbars. */
+@media(max-width:700px) {
+  body:is(.employee-mobile-header,.app-mobile-header) .app-shell .topbar #profileDropdown {
+    top:calc(100% + 12px); right:0; left:auto; width:280px;
+    max-width:calc(100vw - 32px); box-sizing:border-box;
+    padding:10px; border-radius:18px; overflow:hidden;
+    background:#fff; border:1px solid #dce3f0; box-shadow:0 16px 44px #101b3830;
+  }
+  body:is(.employee-mobile-header,.app-mobile-header) .topbar #profileDropdown .profile-theme-heading {
+    display:flex; align-items:center; gap:12px; padding:8px 8px 14px; margin:0 0 8px; border-bottom:1px solid #e3e8f2;
+  }
+  body:is(.employee-mobile-header,.app-mobile-header) .topbar #profileDropdown .notification-dropdown-title { font-size:14px; line-height:1.4; font-weight:700; color:#22385f; }
+  body:is(.employee-mobile-header,.app-mobile-header) .topbar #profileDropdown #themeToggle { width:36px; height:36px; flex:0 0 36px; border-radius:11px; box-shadow:none; }
+  body:is(.employee-mobile-header,.app-mobile-header) .topbar #profileDropdown a { display:flex; align-items:center; gap:10px; min-height:46px; box-sizing:border-box; margin:4px 0; padding:12px; border-radius:11px; font-size:13px; line-height:1.4; color:#59678a; }
+  body:is(.employee-mobile-header,.app-mobile-header) .topbar #profileDropdown a[href='/employee-profile.html'] { background:#dff7f3; color:#0f766e; }
+  body:is(.employee-mobile-header,.app-mobile-header) .topbar #profileDropdown a[href='/login.html'] { color:#b44664; background:#fff3f5; }
+  html[data-theme=dark] body:is(.employee-mobile-header,.app-mobile-header) .topbar #profileDropdown { background:#1c2e52; border-color:#34507e; box-shadow:0 16px 44px #060c2359; }
+  html[data-theme=dark] body:is(.employee-mobile-header,.app-mobile-header) .topbar #profileDropdown .profile-theme-heading { border-color:#2b4470; }
+  html[data-theme=dark] body:is(.employee-mobile-header,.app-mobile-header) .topbar #profileDropdown .notification-dropdown-title { color:#e2ebfb; }
+  html[data-theme=dark] body:is(.employee-mobile-header,.app-mobile-header) .topbar #profileDropdown a[href='/employee-profile.html'] { background:#1a3358; color:#2dd4bf; }
+  html[data-theme=dark] body:is(.employee-mobile-header,.app-mobile-header) .topbar #profileDropdown a[href='/login.html'] { background:#3c2b3d; color:#f3abc1; }
+}
+
+
+/* ===== Phones: profile menu as a bottom sheet ===== */
+@media(max-width:700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown {
+    position: fixed; inset: auto 0 0 0; top: auto; right: 0; left: 0; z-index: 2000;
+    width: 100%; max-width: 100%; box-sizing: border-box; margin: 0; padding: 0 14px calc(18px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 8px;
+    border-radius: 24px 24px 0 0; border-width: 1px 0 0; box-shadow: 0 -18px 40px -16px rgba(6, 18, 38, .45);
+    background: #fff; animation: notifSheetUp .3s cubic-bezier(.2,.8,.2,1) both; overscroll-behavior: contain;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown[hidden] { display: none; }
+  /* Account row: avatar, name, theme toggle */
+  body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown .profile-theme-heading {
+    position: relative; display: flex; align-items: center; gap: 12px;
+    padding: 30px 4px 16px; margin: 0 0 4px; border-bottom: 1px solid #e8edf5;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown .profile-theme-heading::before {
+    content: ''; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 44px; height: 5px; border-radius: 5px; background: #9aa9c2; opacity: .7;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown .notification-dropdown-title {
+    font-size: 17px; font-weight: 750; letter-spacing: -.01em;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown #themeToggle { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px; }
+  /* Menu rows */
+  body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown a {
+    display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; margin: 0;
+    border-radius: 14px; background: #f4f7fc; color: #2b4470; font-size: 15px; font-weight: 600;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown a::before {
+    content: ''; width: 20px; height: 20px; flex-shrink: 0; background: currentColor;
+    -webkit-mask: var(--row-icon) center / contain no-repeat; mask: var(--row-icon) center / contain no-repeat;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown a[href*="profile"] {
+    --row-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h3l2-2h8l2 2h3v12H3z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E");
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown a[href*="login"] {
+    --row-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5'/%3E%3Cpath d='M16 17l5-5-5-5M21 12H9'/%3E%3C/svg%3E");
+    background: #fdeef2; color: #b4435e;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown a:active { transform: scale(.99); }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown { background: #0f1d3a; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown .profile-theme-heading { border-color: #22385f; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown .profile-theme-heading::before { background: #6f809b; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown a { background: #1a3358; color: #d7e3f5; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown a[href*="login"] { background: #3d2b39; color: #f2a3b8; }
+}
+/* Account photo in the profile sheet */
+#profileDropdown .profile-sheet-avatar { display: none; }
+@media(max-width:700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown .profile-sheet-avatar {
+    display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px;
+    padding: 0; border-radius: 50%; overflow: hidden; font-size: 14px; cursor: default;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #profileDropdown .profile-sheet-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+}
+
+/* ===== Phones: profile picture dialogs as bottom sheets ===== */
+@media(max-width:700px) {
+  .photo-settings-dialog, .photo-crop-dialog {
+    position: fixed; inset: auto 0 0 0; top: auto; margin: 0; padding: 0;
+    width: 100%; max-width: 100%; max-height: 92dvh; box-sizing: border-box;
+    display: flex; flex-direction: column; overflow: hidden;
+    border-width: 1px 0 0; border-radius: 24px 24px 0 0; overscroll-behavior: contain;
+    animation: notifSheetUp .3s cubic-bezier(.2,.8,.2,1) both;
+  }
+  /* Compact header with grab handle */
+  .photo-settings-dialog .leave-dialog-head, .photo-crop-dialog .leave-dialog-head {
+    position: relative; flex: none; padding: 26px 16px 14px;
+  }
+  .photo-settings-dialog .leave-dialog-head::before, .photo-crop-dialog .leave-dialog-head::before {
+    content: ''; position: absolute; top: 9px; left: 50%; transform: translateX(-50%);
+    width: 44px; height: 5px; border-radius: 5px; background: #9aa9c2; opacity: .7;
+  }
+  .photo-settings-dialog .leave-dialog-head h3, .photo-crop-dialog .leave-dialog-head h3 { font-size: 20px; }
+  .photo-settings-dialog .leave-dialog-close, .photo-crop-dialog .leave-dialog-close { top: 22px; right: 14px; width: 34px; height: 34px; }
+  /* Scrollable middle */
+  .photo-settings-body, .photo-crop-dialog .crop-editor-host {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 18px 16px 6px; gap: 12px;
+  }
+  .photo-settings-preview { width: 124px; height: 124px; }
+  .photo-settings-picker { width: 100%; box-sizing: border-box; min-height: 48px; display: grid; place-items: center; border-radius: 14px; font-size: 15px; }
+  .photo-settings-body p { font-size: 13.5px; line-height: 1.5; }
+  .photo-crop-editor canvas { width: min(260px, 72vw); height: min(260px, 72vw); }
+  .photo-crop-editor label { max-width: none; }
+  /* Footer buttons pinned, full width, primary first */
+  .photo-settings-dialog .leave-dialog-footer, .photo-crop-dialog .leave-dialog-footer {
+    position: sticky; bottom: 0; flex: none; display: flex; flex-direction: column-reverse; gap: 10px;
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); margin: 0;
+    background: linear-gradient(to top, var(--sheet-foot, #fff) 82%, transparent);
+    border-top: 1px solid #e8edf5;
+  }
+  .photo-settings-dialog .leave-dialog-footer button, .photo-crop-dialog .leave-dialog-footer button {
+    width: 100%; min-height: 48px; border-radius: 14px; font-size: 15px;
+  }
+  html[data-theme=dark] :is(.photo-settings-dialog, .photo-crop-dialog) .leave-dialog-footer { --sheet-foot: #0f1d3a; border-top-color: #2b4470; }
+  html[data-theme=dark] :is(.photo-settings-dialog, .photo-crop-dialog) .leave-dialog-head::before { background: #6f809b; }
+}
+@media(max-width:700px) and (prefers-reduced-motion: reduce) {
+  .photo-settings-dialog, .photo-crop-dialog { animation: none; }
+}
+@media(max-width:700px) {
+  /* Beat the generic .leave-request-dialog sizing/footer rules */
+  html body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog) {
+    width: 100vw; max-width: 100vw; left: 0; right: 0; margin: 0;
+  }
+  html body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog) .leave-dialog-footer {
+    flex-direction: column-reverse; align-items: stretch; gap: 10px;
+  }
+  html body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog) .leave-dialog-footer button {
+    width: 100%; min-height: 48px; border-radius: 14px; font-size: 15px;
+  }
+}
+@media(max-width:700px) {
+  /* Cancel (and the grab handle) replace the close button on these sheets */
+  html body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog) .leave-dialog-close {
+    position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: 0 !important;
+    overflow: hidden; clip: rect(0 0 0 0); border: 0 !important; opacity: 0;
+  }
+  html body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog) .leave-dialog-head { padding-right: 16px; }
+}
+@media(max-width:700px) {
+  /* Swipe down (or the handle) replaces Cancel on the picture sheets */
+  html body dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog) .leave-dialog-footer :is(.photo-settings-cancel, .crop-cancel) { display: none; }
+}
+@media(max-width:700px) {
+  .photo-settings-dialog .leave-dialog-head,.photo-crop-dialog .leave-dialog-head { touch-action:none; user-select:none; cursor:grab; }
+  .photo-settings-dialog:not([open]),.photo-crop-dialog:not([open]) { display:none; }
+}
+
+/* ===== Phones: profile sheet redesign — a gradient profile card, then menu rows with an icon tile,
+   a short description and a chevron (same look as the calendar and leave cards) ===== */
+#profileDropdown :is(.profile-row-icon, .profile-row-text small, .profile-sheet-subtitle) { display: none; }
+#profileDropdown .profile-row-text strong { font: inherit; }
+@media (max-width: 700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown {
+    --ps-ink: #1a3358; --ps-muted: #6b7b92; --ps-surface: #fff; --ps-soft: #f5f7fc; --ps-border: #e5eaf3;
+    --ps-accent: #0f766e; --ps-danger: #c2566a;
+    gap: 10px; padding: 26px 14px calc(18px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0;
+    background: var(--ps-surface);
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown {
+    --ps-ink: #e7eefb; --ps-muted: #a6b7ce; --ps-surface: #0f1d3a; --ps-soft: #1c2e52; --ps-border: #2b4470;
+    --ps-accent: #14b8a6; --ps-danger: #f095ac;
+    background: var(--ps-surface);
+  }
+
+  /* Profile card */
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-theme-heading,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-theme-heading {
+    position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; grid-template-rows: auto auto;
+    align-items: center; column-gap: 14px; row-gap: 2px; margin: 0 0 4px; padding: 16px 14px 16px 16px;
+    border: 0; border-radius: 22px;
+    background: linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #eef5ff 100%); box-shadow: inset 0 0 0 1px #dff3f0;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-theme-heading {
+    background: linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%); box-shadow: inset 0 0 0 1px #ffffff12;
+  }
+  /* Grab handle sits above the card */
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-theme-heading::before { top: -15px; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-sheet-avatar {
+    grid-column: 1; grid-row: 1 / 3; width: 58px; height: 58px; min-width: 58px; padding: 3px; box-sizing: border-box;
+    border: 0; border-radius: 50%; font-size: 18px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, #2563eb 0%, #14b8a6 60%, #0d9488 100%); box-shadow: 0 10px 20px -10px #0f766eb0;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-sheet-avatar img {
+    border: 2px solid var(--ps-surface); box-sizing: border-box;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .notification-dropdown-title,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .topbar #profileDropdown .notification-dropdown-title {
+    grid-column: 2; grid-row: 1; align-self: end; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; color: var(--ps-ink);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-sheet-subtitle {
+    display: block; grid-column: 2; grid-row: 2; align-self: start; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12.5px; font-weight: 600; color: var(--ps-muted);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown #themeToggle {
+    grid-column: 3; grid-row: 1 / 3; width: 44px; height: 44px; flex: none; border-radius: 50%;
+  }
+
+  /* Menu rows */
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown > a,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown > a,
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown > a:is(:hover, :focus, :active),
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown > a:is(:hover, :focus, :active) {
+    --tone: var(--ps-accent);
+    display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 13px;
+    min-height: 68px; margin: 0; padding: 12px 14px 12px 12px; border-radius: 18px; text-decoration: none;
+    background: var(--ps-soft); color: var(--ps-ink); box-shadow: inset 0 0 0 1px var(--ps-border);
+    -webkit-tap-highlight-color: transparent; transition: transform .15s ease;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown > a[href*="login"],
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown > a[href*="login"] {
+    --tone: var(--ps-danger); margin-top: 6px;
+    background: color-mix(in srgb, var(--ps-danger) 9%, var(--ps-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-danger) 24%, transparent);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown > a::before { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown > a::after {
+    content: '›'; font-size: 22px; font-weight: 500; line-height: 1; color: color-mix(in srgb, var(--tone) 70%, var(--ps-muted));
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown > a:active { transform: scale(.985); }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown > a:focus:not(:focus-visible) { outline: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown > a:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-row-icon {
+    display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px;
+    background: color-mix(in srgb, var(--tone) 16%, var(--ps-surface)); color: var(--tone);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-row-icon::after {
+    content: ''; width: 20px; height: 20px; background: currentColor;
+    -webkit-mask: var(--row-icon) center / contain no-repeat; mask: var(--row-icon) center / contain no-repeat;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-row-text { display: grid; gap: 3px; min-width: 0; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-row-text strong { font-size: 15px; font-weight: 700; line-height: 1.25; color: var(--ps-ink); }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown > a[href*="login"] .profile-row-text strong { color: var(--ps-danger); }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-row-text small {
+    display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--ps-muted);
+  }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown > a { transition: none; }
+}
+/* Theme button: the icon sits in the exact centre of the circle, and the button keeps the same inset as the photo */
+@media (max-width: 700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-theme-heading,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-theme-heading { padding-right: 16px; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown #themeToggle,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown #themeToggle {
+    display: grid; place-items: center; justify-content: center; align-content: center; justify-self: end; align-self: center;
+    padding: 0; box-sizing: border-box; line-height: 0;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown #themeToggle svg { display: block; width: 20px; height: 20px; margin: 0; }
+}
+
+/* Profile sheet: a third line with the hire date */
+#profileDropdown .profile-sheet-hired { display: none; }
+@media (max-width: 700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-theme-heading { grid-template-rows: auto auto auto; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-sheet-avatar,
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown #themeToggle { grid-row: 1 / 4; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-sheet-hired:not([hidden]) {
+    display: inline-flex; grid-column: 2; grid-row: 3; justify-self: start; align-items: center; gap: 5px; margin-top: 5px;
+    padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    background: #0d94881a; color: #0f766e;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-sheet-hired:not([hidden]) { background: #0d948826; color: #cfe7e3; }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown .profile-sheet-hired svg { width: 13px; height: 13px; flex: none; }
+}
+
+/* ===== Phones: notification side panel — modern list (chips, day groups, tinted icons, unread dots) ===== */
+#notificationDropdown .npanel { display: none; }
+@media (max-width: 700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown {
+    --np-ink: #1c2e52; --np-muted: #6b778c; --np-line: #e8edf5; --np-soft: #f5f7fb; --np-brand: #0f766e; --np-brand-soft: #eef0fd;
+    background: #fff;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown {
+    --np-ink: #e3eaf6; --np-muted: #8fa3c0; --np-line: #22385f; --np-soft: #1c2e52; --np-brand: #5eead4; --np-brand-soft: #5eead41f;
+    background: #13244a;
+  }
+  /* Classic rows stay in the page (read tracking, desktop); the panel shows its own list */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-list { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+
+  /* Header: bigger title, live dot instead of the boxed "Live" label */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head { border-bottom: 0; padding-bottom: 6px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head strong { font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: var(--np-ink); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head small { margin-top: 3px; color: var(--np-muted); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-live {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 0; border-radius: 999px;
+    background: #2f8a741a; color: #2f8a74; font-size: 11px; font-weight: 650;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-live { background: #86cdb81a; color: #86cdb8; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-note {
+    margin: 4px 18px 6px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--np-soft); color: var(--np-muted); font-size: 11.5px;
+  }
+
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-summary { flex: none; margin: 0 18px 12px; font-size: 12.5px; color: var(--np-muted); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-summary:empty { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-summary b { color: var(--np-brand); font-weight: 700; }
+
+  /* Filter chips: one scrollable row */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips {
+    flex: none; display: flex; gap: 8px; padding: 0 18px 12px; overflow-x: auto; scrollbar-width: none;
+    border-bottom: 1px solid var(--np-line);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips::-webkit-scrollbar { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; width: auto; min-width: 0; height: 32px; margin: 0; padding: 0 12px;
+    border: 1px solid var(--np-line); border-radius: 999px; background: transparent; box-shadow: none; transform: none;
+    font: inherit; font-size: 12.5px; font-weight: 600; color: var(--np-muted); cursor: pointer; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent; transition: background-color .15s, color .15s, border-color .15s;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip span {
+    min-width: 18px; padding: 1px 6px; border-radius: 999px; background: var(--np-soft); font-size: 11px; font-weight: 650; text-align: center; box-sizing: border-box;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] {
+    background: var(--np-brand-soft); border-color: color-mix(in srgb, var(--np-brand) 30%, transparent); color: var(--np-brand);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] span { background: color-mix(in srgb, var(--np-brand) 16%, transparent); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip:focus:not(:focus-visible) { outline: none; }
+
+  /* List */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-list {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    padding: 4px 10px calc(14px + env(safe-area-inset-bottom));
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-list::-webkit-scrollbar { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-group {
+    margin: 14px 8px 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--np-muted);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-items { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item {
+    --tone: #0f766e;
+    position: relative; display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 12px; align-items: start;
+    padding: 12px 10px; border-radius: 16px; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent;
+    transition: background-color .15s ease;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:active { background: var(--np-soft); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:focus:not(:focus-visible) { outline: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread { background: color-mix(in srgb, var(--np-brand) 6%, transparent); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="approved"] { --tone: #2f8a74; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:is([data-tone="rejected"], [data-tone="absent"]) { --tone: #b85a70; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:is([data-tone="pending"], [data-tone="late"]) { --tone: #a7762a; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="attendance"] { --tone: #4f74b8; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="incident"] { --tone: #c0563f; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="message"] { --tone: #7563b3; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item { --tone: #5eead4; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="approved"] { --tone: #86cdb8; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:is([data-tone="rejected"], [data-tone="absent"]) { --tone: #e79aac; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:is([data-tone="pending"], [data-tone="late"]) { --tone: #dcbd7f; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="attendance"] { --tone: #9dbaf0; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="incident"] { --tone: #eb9f8c; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="message"] { --tone: #b7a8e6; }
+
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-icon {
+    display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px;
+    background: color-mix(in srgb, var(--tone) 13%, transparent); color: var(--tone);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-icon svg { width: 20px; height: 20px; stroke-width: 1.9; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-copy { display: grid; gap: 3px; min-width: 0; padding-right: 4px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-top { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-top strong {
+    flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 650; line-height: 1.35; color: var(--np-ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-top time { flex: none; font-size: 11.5px; font-weight: 500; color: var(--np-muted); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-top time { padding-right: 14px; color: var(--np-brand); font-weight: 650; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-text {
+    font-size: 13px; line-height: 1.45; color: var(--np-muted);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-tag {
+    justify-self: start; margin-top: 4px; padding: 2px 8px; border-radius: 6px;
+    background: color-mix(in srgb, var(--tone) 11%, transparent); color: var(--tone); font-size: 10.5px; font-weight: 650; letter-spacing: .01em;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-dot {
+    position: absolute; top: 17px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--np-brand);
+  }
+
+  /* Empty state */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-empty { display: grid; justify-items: center; gap: 6px; padding: 48px 24px; text-align: center; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-empty > span {
+    display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 6px; border-radius: 18px; background: var(--np-brand-soft); color: var(--np-brand);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-empty svg { width: 24px; height: 24px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-empty strong { font-size: 15px; color: var(--np-ink); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-empty p { margin: 0; font-size: 13px; color: var(--np-muted); }
+}
+
+/* ===== Phones: notification panel, cleaner and a little more colourful =====
+   Only "Notifications" + a "N new" pill in the header (no subtitle, Live label, summary line, info note or
+   category tags), gradient icons, filled active chip, flat rows. */
+#notificationDropdown .npanel-title { display: none; }
+@media (max-width: 700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head {
+    padding-bottom: 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--np-brand) 9%, transparent), transparent);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head :is(strong, small),
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-live,
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-note.is-info { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-title {
+    display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 750; letter-spacing: -.025em; color: var(--np-ink);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-title em {
+    padding: 3px 10px; border-radius: 999px; background: linear-gradient(120deg, #0d9488, #0d9488); color: #fff;
+    font-size: 11.5px; font-style: normal; font-weight: 700; letter-spacing: 0; box-shadow: 0 6px 14px -8px #0d9488;
+  }
+
+  /* Chips: the selected one is filled */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips { padding-top: 2px; padding-bottom: 14px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] {
+    background: linear-gradient(120deg, #0d9488, #0d9488); border-color: transparent; color: #fff; box-shadow: 0 6px 14px -9px #0d9488;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] span { background: #ffffff33; color: #fff; }
+
+  /* Rows: flat, with a soft tint + dot while unread */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-items { gap: 4px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item { grid-template-columns: 44px minmax(0, 1fr); align-items: center; padding: 11px 10px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread { background: color-mix(in srgb, var(--np-brand) 7%, transparent); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-top strong { font-size: 14.5px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-dot { top: 50%; margin-top: -4px; right: 12px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-copy { padding-right: 16px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-top time { padding-right: 0; }
+
+  /* Icons: solid gradient tiles, white glyphs */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item { --g1: #6f7bf7; --g2: #14b8a6; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="approved"] { --g1: #2cc08a; --g2: #139870; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:is([data-tone="rejected"], [data-tone="absent"]) { --g1: #f5728c; --g2: #d9466a; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:is([data-tone="pending"], [data-tone="late"]) { --g1: #f8bd4f; --g2: #e8912a; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="attendance"] { --g1: #4c98fa; --g2: #2f6fe0; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="incident"] { --g1: #f78a5f; --g2: #e0553a; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="message"] { --g1: #b085f5; --g2: #7c5ce6; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-icon {
+    width: 44px; height: 44px; border-radius: 15px; background: linear-gradient(140deg, var(--g1), var(--g2)); color: #fff;
+    box-shadow: 0 8px 16px -10px var(--g2);
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-icon { box-shadow: none; filter: saturate(.9); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-icon svg { stroke-width: 2; }
+
+}
+
+/* ===== Phones: notification filter chips — the highlight slides to the tapped chip, the list eases in ===== */
+@media (max-width: 700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips { position: relative; isolation: isolate; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-glider {
+    position: absolute; z-index: -1; top: 2px; left: 0; height: 32px; width: 0; border-radius: 999px; opacity: 0;
+    background: linear-gradient(120deg, #0d9488, #0d9488); box-shadow: 0 6px 14px -9px #0d9488; pointer-events: none;
+    transition: transform .38s cubic-bezier(.3, 1.25, .45, 1), width .38s cubic-bezier(.3, 1.25, .45, 1);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-glider.is-placed { opacity: 1; }
+  /* The selected chip lets the glider show through (it keeps its own fill until the glider is placed) */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips:has(.npanel-glider.is-placed) .npanel-chip[aria-pressed="true"] {
+    background: transparent; box-shadow: none;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip { transition: color .25s ease, border-color .25s ease, transform .15s ease; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip:active { transform: scale(.94); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] span { animation: npanelCount .38s cubic-bezier(.3, 1.4, .5, 1); }
+
+  /* List: rows slide in one after another from the side of the chosen chip */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-list.is-filtering :is(.npanel-group, .npanel-item, .npanel-empty) {
+    animation: npanelIn .36s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 32ms);
+  }
+}
+@keyframes npanelIn { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 22px)); } to { opacity: 1; transform: none; } }
+@keyframes npanelCount { from { transform: scale(.6); } to { transform: none; } }
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-glider { transition: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-list.is-filtering :is(.npanel-group, .npanel-item, .npanel-empty) { animation: npanelFade .2s ease both; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] span { animation: none; }
+}
+@keyframes npanelFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== Phones: notification panel in the menu drawer's colours =====
+   Same background (soft gradient with a lavender / indigo glow, here from the top-right corner), square edge with
+   a hairline border, the drawer's blue→purple gradient for the selected chip and "new" pill, its label style. */
+@media (max-width: 700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown {
+    --np-ink: #1c2e52; --np-muted: #55617c; --np-line: #dde3f3; --np-soft: #d5f3ee; --np-brand: #0f766e; --np-brand-soft: #d5f3ee;
+    --np-grad: linear-gradient(115deg, #2563eb, #0d9488); --np-glow: #0f766e2b; --np-label: #8583a7;
+    background: radial-gradient(at 100% 0, #d5f3ee 0, transparent 45%), linear-gradient(185deg, #f2faf9, #f1f5fd);
+    border: 0; border-left: 1px solid #dde3f3; border-radius: 0; box-shadow: 0 18px 42px rgba(2, 8, 23, .25);
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown {
+    --np-ink: #e4eaf7; --np-muted: #b9c7de; --np-line: #2b4470; --np-soft: #1c2e52; --np-brand: #2dd4bf; --np-brand-soft: #2dd4bf1f;
+    --np-grad: linear-gradient(115deg, #1d4ed8, #0f766e); --np-glow: #080c242e; --np-label: #14b8a6;
+    background: radial-gradient(at 100% 0, #12306a 0, transparent 46%), linear-gradient(185deg, #13244a, #0f1d3a);
+    border-left-color: #2b4470; box-shadow: none;
+  }
+  /* Header: no tint band of its own (the panel's glow shows through), a hairline under it like the drawer's logo area */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head { background: none; padding-right: 18px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips { border-bottom-color: var(--np-line); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-title em,
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-glider,
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] {
+    background: var(--np-grad); box-shadow: 0 6px 18px var(--np-glow);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips:has(.npanel-glider.is-placed) .npanel-chip[aria-pressed="true"] { background: transparent; box-shadow: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip { border-color: var(--np-line); color: var(--np-muted); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] { color: #fff; }
+  /* Day labels like the drawer's "WORKSPACE" label */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-group { font-size: 10px; font-weight: 750; letter-spacing: .17em; color: var(--np-label); }
+  /* Rows: the drawer's hover colour when pressed; unread keeps a light tint */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:active { background: var(--np-soft); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread { background: color-mix(in srgb, var(--np-brand) 8%, transparent); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-dot { background: var(--np-grad); }
+}
+
+/* ===== Phones, dark mode: notification icons are soft tinted tiles with a coloured glyph (no bright gradient) ===== */
+@media (max-width: 700px) {
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-icon {
+    background: color-mix(in srgb, var(--tone) 15%, #13244a); color: var(--tone); filter: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 24%, transparent);
+  }
+}
+
+/* ===== Phones: swiping the notification filter chips scrolls only the chips (never the panel or the page) ===== */
+@media (max-width: 700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown { overflow-x: hidden; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips { overscroll-behavior-x: contain; touch-action: pan-x; }
+}
+
+/* ===== Phones: notification time in its own right-hand column — same spot on every row, unread dot under it ===== */
+@media (max-width: 700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item { grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 11px 12px 11px 10px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-copy,
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-copy { padding-right: 0; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta {
+    display: grid; justify-items: end; align-content: center; gap: 7px; min-width: 46px; align-self: center;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta time {
+    font-size: 11.5px; font-weight: 600; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--np-muted);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-meta time { color: var(--np-brand); font-weight: 700; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta .npanel-dot { position: static; margin: 0 1px 0 0; }
+}
+
+/* ===== Phones: the notification panel as "Gradient header + cards" (2026-10-26) =====
+   Owner sent a picture of the phone panel with "redesign this on the mobile version make it simple and easy to
+   understand by the user but make it attractive", and chose "Gradient header + cards", for employees and admins.
+   - The header is the Welcome card's blue-violet gradient (deeper in dark mode), plain and square at the bottom
+     (the same day, with a picture of its rounded corner: "removed this one just straight it"; its corner light
+     circle was removed too): the title in
+     white, a white "N new" pill, "Clear all" as dark glass with white words.
+   - The tabs sit in one soft track; the gradient slides to the chosen one; they share the width when they fit.
+   - Each notice is a card: its whole title (up to two lines, no "..."), its text, then one line saying what it is about
+     and when ("Attendance · 3d ago"), the word in the notice's colour. A new notice has a coloured ring and a dot at
+     the card's corner. Admin notices keep the employee's round photo.
+   Computers unchanged. */
+@media (max-width: 700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown {
+    --npc-card: #fff; --npc-ring: #e3e7f4; --npc-track: #eceefa; --npc-cat: #0f766e;
+    --npc-head: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); --npc-pick: linear-gradient(120deg, #1e40af, #0d9488);
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown {
+    --npc-card: #13244a; --npc-ring: #ffffff14; --npc-track: #13244a;
+    --npc-head: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); --npc-pick: linear-gradient(120deg, #4a5cc4, #0f766e);
+  }
+
+  /* Header: the gradient band */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head {
+    position: relative; isolation: isolate; overflow: hidden; margin: 0; padding: calc(20px + env(safe-area-inset-top)) 16px 20px 20px;
+    border: 0; border-radius: 0; background: var(--npc-head); box-shadow: 0 14px 28px -22px #0f766e;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head { box-shadow: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-title,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-title { color: #fff; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-title em,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-title em { background: #fff; color: #0f766e; box-shadow: 0 6px 14px -8px #06122699; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head .notification-clear,
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head .notification-clear:is(:hover, :focus, :active),
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head .notification-clear,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head .notification-clear:is(:hover, :focus, :active) {
+    background: #0a183433; box-shadow: inset 0 0 0 1px #ffffff4d; color: #fff;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head .notification-clear:focus-visible { outline-color: #fff; }
+
+  /* Tabs: one soft track, the gradient slides to the chosen one */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips {
+    gap: 2px; margin: 16px 16px 2px; padding: 4px; scroll-padding-inline: 4px; border: 0; border-radius: 999px; background: var(--npc-track); box-shadow: inset 0 0 0 1px var(--npc-ring);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip {
+    flex: 1 0 auto; justify-content: center; height: 34px; padding: 0 10px; border: 0; color: var(--np-muted); font-size: 13px; font-weight: 700;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip span,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip span { background: color-mix(in srgb, var(--np-muted) 14%, transparent); color: var(--np-ink); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"],
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] { background: var(--npc-pick); color: #fff; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] span,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] span { background: #ffffff33; color: #fff; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-glider,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-glider { top: 4px; height: 34px; background: var(--npc-pick); box-shadow: 0 6px 14px -8px #0f766e; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-glider { box-shadow: none; }
+  /* more tabs than fit: the row slides sideways, and its edge fades where more tabs wait (no hard cut through a word) */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--npc-fade-l), #000 calc(100% - var(--npc-fade-r)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--npc-fade-l), #000 calc(100% - var(--npc-fade-r)), transparent);
+  }
+  @supports (animation-timeline: scroll()) {
+    body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips { animation: npcEdges linear both; animation-timeline: scroll(self inline); }
+  }
+
+  /* The list: cards */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-list { padding: 2px 14px calc(18px + env(safe-area-inset-bottom)); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-group { margin: 18px 6px 8px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-items { gap: 10px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item {
+    --nw-surface: var(--npc-card);
+    grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "icon copy" "icon meta"; column-gap: 12px; row-gap: 0; align-items: start;
+    padding: 14px 14px 13px 12px; border-radius: 18px; background: var(--npc-card); box-shadow: inset 0 0 0 1px var(--npc-ring), 0 8px 18px -16px #0f1e3d59;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item { box-shadow: inset 0 0 0 1px var(--npc-ring); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread {
+    background: var(--npc-card); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--np-brand) 42%, transparent), 0 10px 20px -16px #0f766e80;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--np-brand) 45%, transparent); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:active,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:active { background: color-mix(in srgb, var(--np-brand) 7%, var(--npc-card)); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-icon { grid-area: icon; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-copy { grid-area: copy; gap: 4px; padding-right: 0; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-copy { padding-right: 18px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-top { display: block; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-top strong,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-top strong {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; text-overflow: clip; overflow-wrap: anywhere;
+    font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--np-ink);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-top strong { font-weight: 800; }
+  /* what it is about, and when */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="approved"] { --npc-cat: #0b7a5e; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:is([data-tone="rejected"], [data-tone="absent"]) { --npc-cat: #c42a4f; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:is([data-tone="pending"], [data-tone="late"]) { --npc-cat: #9a5d00; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="attendance"] { --npc-cat: #1f62b8; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="incident"] { --npc-cat: #b8481a; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="message"] { --npc-cat: #6a4fd0; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item { --npc-cat: var(--tone); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta { grid-area: meta; display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 8px; align-self: start; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat {
+    display: inline; height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none;
+    font-size: 12px; font-weight: 750; line-height: 1.2; letter-spacing: 0; white-space: nowrap; color: var(--npc-cat);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta time,
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-meta time,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta time,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-meta time { font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--np-muted); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat + time::before { content: '·'; margin-right: 6px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta .npanel-dot {
+    position: absolute; top: 17px; right: 14px; width: 9px; height: 9px; margin: 0; background: var(--npc-pick);
+    box-shadow: 0 0 0 3px color-mix(in srgb, #0d9488 20%, transparent);
+  }
+}
+/* (the fade's widths follow the tabs' sideways scroll; a row that fits has no scroll, so no fade) */
+@property --npc-fade-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --npc-fade-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes npcEdges { 0% { --npc-fade-l: 0px; --npc-fade-r: 36px; } 10% { --npc-fade-l: 36px; } 90% { --npc-fade-r: 36px; } 100% { --npc-fade-l: 36px; --npc-fade-r: 0px; } }
+
+/* ===== Phones: the notification cards - the type as a badge on top, the title bigger (2026-10-26) =====
+   Owner sent a picture of two cards with "can you highlight the title in the notification and the type of that
+   notification", and chose "Type badge on top": the type moves from the line under the text to a badge at the top of
+   the card (a soft tint of the notice's colour, a dot, capitals); the title under it is bigger and bolder and has the
+   card's whole width (the new-dot moved up beside the badge); the time stays alone at the bottom. Admin cards the
+   same. Computers unchanged. */
+@media (max-width: 700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item { grid-template-areas: "icon cat" "icon copy" "icon time"; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta { display: contents; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat {
+    grid-area: cat; justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 22px; margin: 0 0 7px; padding: 0 9px;
+    border-radius: 999px; background: color-mix(in srgb, var(--npc-cat) 11%, var(--npc-card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--npc-cat) 22%, transparent);
+    font-size: 10.5px; font-weight: 800; line-height: 1; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat { background: color-mix(in srgb, var(--npc-cat) 16%, var(--npc-card)); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-top strong,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-top strong { font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta time,
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-meta time,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta time,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-meta time { grid-area: time; justify-self: start; margin-top: 8px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat + time::before { content: none; }
+  /* the new-dot sits in the badge's row, level with it, so the title has the card's whole width */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-copy { padding-right: 0; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta .npanel-dot { top: 20.5px; }
+}
+
+/* ===== Phones: the notification filters = ICON TILES (owner 2026-11-10: "i don't like the current one replace it with a
+   modern look and a impact design on it" - chose "Icon tiles"; replaces that morning's wrapped chips; the "All notifications" card it began with was removed the same day - "removed this").
+   Every group is a tile - the side-menu icon its notices show, a big count, its
+   name - in its own colour, all at once in a grid (3 a row, 2 when there are 4). The chosen one fills with its colour and
+   lifts; a tap pops it (app.js adds .is-picked). The sliding glider is not used here. ===== */
+@media (max-width: 700px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 16px 8px; padding: 0; overflow: visible; border: 0; border-radius: 0;
+    background: none; box-shadow: none; -webkit-mask-image: none; mask-image: none; animation: none; touch-action: auto;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-glider { display: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip {
+    --g1: #0d9488; --g2: #0f766e;
+    position: relative; flex: 1 1 0; min-width: calc((100% - 16px) / 3); height: auto; box-sizing: border-box;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ico count" "name name"; align-items: center; gap: 9px 6px;
+    margin: 0; padding: 10px 11px 10px; border: 0; border-radius: 16px; text-align: left; white-space: normal;
+    background: var(--npc-card); box-shadow: inset 0 0 0 1px var(--npc-ring), 0 6px 14px -12px #0f1e3d59; color: var(--np-ink);
+    font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s ease;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles[data-tiles="4"] .npanel-chip { min-width: calc((100% - 8px) / 2); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="attendance"] { --g1: #4c98fa; --g2: #2f6fe0; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="leave"] { --g1: #2cc08a; --g2: #139870; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="late"] { --g1: #f8bd4f; --g2: #e08a1e; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="absent"] { --g1: #f5728c; --g2: #d9466a; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="incidents"] { --g1: #f78a5f; --g2: #e0553a; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="security"] { --g1: #f87171; --g2: #d63a3a; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="announcements"] { --g1: #14b8a6; --g2: #0d9488; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[data-cat="messages"] { --g1: #b085f5; --g2: #7c5ce6; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip-ico {
+    grid-area: ico; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 11px;
+    background: color-mix(in srgb, var(--g2) 15%, transparent); color: var(--g2);
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip-ico { background: color-mix(in srgb, var(--g1) 20%, transparent); color: var(--g1); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip-ico svg { width: 18px; height: 18px; stroke-width: 2; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip > span {
+    grid-area: count; justify-self: end; display: block; min-width: 0; height: auto; margin: 0; padding: 0; border-radius: 0; background: none;
+    color: var(--np-ink); font-size: 22px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip-name {
+    grid-area: name; min-width: 0; overflow: hidden; white-space: normal; overflow-wrap: normal; hyphens: manual;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    color: var(--np-muted); font-size: 12px; font-weight: 700; letter-spacing: -.005em; line-height: 1.2;
+  }
+  /* the chosen tile: filled with its colour, lifted */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] { background: linear-gradient(140deg, var(--g1), var(--g2)); box-shadow: 0 14px 24px -14px var(--g2); color: #fff; transform: translateY(-2px); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] .npanel-chip-ico { background: #ffffff2e; color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] :is(.npanel-chip-name, span) { color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip:active { transform: scale(.97); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip:focus-visible { outline: 2px solid var(--np-brand); outline-offset: 2px; }
+  /* (no "All notifications" card since the owner's "removed this", 2026-11-10; a group with nothing - after "Clear all" - shows 0, quieter) */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip.is-zero:not([aria-pressed="true"]) > span { color: var(--np-muted); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip.is-picked { animation: npanel-tile-pop .34s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes npanel-tile-pop { 0% { transform: scale(.93); } 55% { transform: translateY(-3px) scale(1.035); } 100% { transform: translateY(-2px); } }
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip { transition: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_) .npanel-chips.is-tiles .npanel-chip.is-picked { animation: none; }
+}

@@ -1,0 +1,261 @@
+/* ===== Payroll history on admin PHONES: "Progress hero + rows" (owner 2026-11-03, a picture of the sheet: "redesign this
+   on the admin mobile version make it more modern and professional and easy to understand it and have a impact on it").
+   The month switch across the sheet; a card of how many signed (a ring, the month, the 15th and 30th payrolls with their
+   bars); Signed | Waiting as one switch with a gliding pill and a search button beside it (the box opens under them); one
+   short row per payslip - photo, name, which payroll and its days, take-home, the signature or the state - a tap opens it.
+   Script: admin-payroll.js (renderHistoryBoard, boardRow .phb-m). Computers keep their list (these parts are data-phone). ===== */
+@property --phb-p { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+@media (max-width: 700px) {
+  /* the header: the admin phones' title card background - the "Pay setup background" (the "Leave" card - owner 2026-11-03,
+     pictures of this header and of that card: "change the background ... what i want is the design of the 2nd picture"),
+     white words; the icon and the title stay */
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .payroll-manage-head,
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .payroll-manage-head:is(:hover, :focus-within) {
+    border-bottom-color: transparent; color: #fff;
+    background: radial-gradient(circle at 100% 0, #ffffff24 0 110px, transparent 111px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .payroll-manage-head,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .payroll-manage-head:is(:hover, :focus-within) {
+    background: radial-gradient(circle at 100% 0, #ffffff1a 0 110px, transparent 111px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .payroll-manage-head::before,
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .payroll-manage-head::after { content: none; display: none; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .payroll-manage-head :is(h2, h3, h4),
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .payroll-manage-head :is(h2, h3, h4) { color: #fff; }
+  /* the tools: one column, everything as wide as the sheet */
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-tools {
+    display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; width: 100%; max-width: none; margin: 0; padding: 0; box-sizing: border-box;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar { order: 1; display: flex; gap: 8px; width: 100%; max-width: none; flex: 1 1 100%; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-switch { flex: 1 1 auto; width: auto; min-width: 0; max-width: none; }
+  /* no All months button (owner 2026-11-03, a picture of it: "removed this button on the payroll history in the mobile version";
+     computers hide it too since 2026-10-16): the month switch across the row */
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .phb-all-months { display: none; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryProgress { display: none; }
+  /* the month as Overtime's and Leave & Filings' phone month card (owner 2026-11-03, a picture of it: "in the payroll
+     history change the calendar design into the base on the photo"): a soft gradient card, in it a see-through rounded
+     box - 44px square arrows at both ends, VIEWING MONTH over the month (admin-overtime.css .ot-month-card) */
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar {
+    --phm-ink: #172033; --phm-muted: #64748b; --phm-line: #e3e8f2; --phm-surface: #fff; --phm-brand: #0d9488;
+    display: block; box-sizing: border-box; padding: 14px; border-radius: 22px; background: linear-gradient(135deg, #eef2ff 0%, #ecf8f6 55%, #fff0f6 100%); box-shadow: inset 0 0 0 1px #dff3f0;
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar {
+    --phm-ink: #eef3ff; --phm-muted: #9fb0c8; --phm-line: #2c3a50; --phm-surface: #172131; --phm-brand: #5eead4;
+    background: linear-gradient(135deg, #1f2a4d 0%, #0c2240 55%, #0b2a40 100%); box-shadow: inset 0 0 0 1px #ffffff12;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-switch,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-switch {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 6px; width: 100%; height: auto; min-height: 0; box-sizing: border-box;
+    margin: 0; padding: 6px; border: 0; border-radius: 18px; background: #ffffffb3; box-shadow: inset 0 0 0 1px #0d94881f, 0 8px 20px -16px #0f1e3d66;
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-switch { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff17; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-step,
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-step:is(:hover, :focus, :active),
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-step,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-step:is(:hover, :focus, :active) {
+    display: grid; place-items: center; width: 44px; height: 44px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 13px; outline: none;
+    background: var(--phm-surface); color: var(--phm-brand); box-shadow: inset 0 0 0 1px var(--phm-line); transform: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: transform .15s ease;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-step svg { width: 18px; height: 18px; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-step:active:not(:disabled) { transform: scale(.92); }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-step:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-current,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-current {
+    display: grid; justify-items: center; gap: 1px; min-width: 0; margin: 0; padding: 4px 6px; border: 0; background: none; box-shadow: none; text-align: center;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-current > span,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-current > span {
+    color: var(--phm-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-current > strong,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-month-bar .payroll-month-current > strong {
+    color: var(--phm-ink); font-size: 17px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; white-space: nowrap;
+  }
+
+  /* ----- the card of how many signed ----- */
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero {
+    order: 2; flex: 1 1 100%; position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 66px minmax(0, 1fr);
+    grid-template-areas: "ring text"; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; padding: 16px; border-radius: 20px; color: #fff;
+    background: radial-gradient(130% 120% at 100% 0%, #14b8a6 0%, transparent 58%), linear-gradient(140deg, #12306a 0%, #0f5f6b 100%);
+    box-shadow: 0 16px 30px -20px #12306a;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero[hidden] { display: none; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero::after {
+    content: ''; position: absolute; z-index: -1; top: -46px; right: -40px; width: 150px; height: 150px; border-radius: 50%; background: #ffffff14; pointer-events: none;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero[data-done="true"] {
+    background: radial-gradient(130% 120% at 100% 0%, #34d399 0%, transparent 58%), linear-gradient(140deg, #047857 0%, #0f766e 100%); box-shadow: 0 16px 30px -20px #047857;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-ring {
+    grid-area: ring; position: relative; display: grid; place-items: center; width: 66px; height: 66px; border-radius: 50%; --phb-p: var(--p, 0);
+    transition: --phb-p .9s cubic-bezier(.2, .8, .2, 1);
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-ring::before {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#fff calc(var(--phb-p) * 1%), #ffffff33 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-ring b { position: relative; font-size: 15px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #fff; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-text { grid-area: text; display: grid; gap: 3px; min-width: 0; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-text strong { font-size: 20px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; color: #fff; font-variant-numeric: tabular-nums; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-text small { font-size: 12.5px; font-weight: 600; line-height: 1.35; color: #ffffffd9; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-halves { grid-area: halves; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-halves > div {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 7px 6px; padding: 10px 12px; border-radius: 14px; background: #ffffff1f; box-shadow: inset 0 0 0 1px #ffffff1a;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-halves span { min-width: 0; overflow: hidden; font-size: 12px; font-weight: 700; color: #ffffffe0; white-space: nowrap; text-overflow: ellipsis; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-halves b { font-size: 12.5px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-halves i { grid-column: 1 / -1; display: block; height: 5px; overflow: hidden; border-radius: 99px; background: #ffffff33; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-halves em { display: block; height: 100%; width: 0; border-radius: inherit; background: #fff; transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-halves [data-state="none"] { opacity: .6; }
+  /* a month with none yet (owner 2026-11-03, "cannot see applied it on the system fix it" - the history opens on the
+     page's month, which may have none): "No payslips yet", the month in the ring, each payroll's payday, the way to the
+     nearest month with payslips; Signed | Waiting, the search and the plain note step aside */
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero:has(.phb-hero-when:not([hidden])) { grid-template-areas: "ring text" "when when"; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero:has(.phb-hero-halves:not([hidden])) { grid-template-areas: "ring text" "halves halves"; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero:has(.phb-hero-halves:not([hidden])):has(.phb-hero-go:not([hidden])) { grid-template-areas: "ring text" "halves halves" "go go"; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-none,
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero[data-empty="true"] .phb-hero-count,
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) :is(.phb-hero-halves, .phb-hero-go, .phb-hero-when)[hidden] { display: none; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero[data-empty="true"] .phb-hero-none { display: block; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero[data-empty="true"] .phb-ring b { font-size: 13px; letter-spacing: .08em; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero[data-empty="true"] .phb-hero-halves i { display: none; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero[data-empty="true"] .phb-hero-halves > div { grid-template-columns: minmax(0, 1fr); gap: 3px; opacity: 1; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero[data-empty="true"] .phb-hero-halves b { font-weight: 700; color: #ffffffe6; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-go {
+    grid-area: go; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 46px; margin: 0; padding: 0 16px; border: 0; border-radius: 14px;
+    background: #fff; color: #12306a; font-size: 14.5px; font-weight: 800; box-shadow: 0 10px 20px -14px #061226; cursor: pointer;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-go svg { width: 16px; height: 16px; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-go:active { transform: scale(.98); }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-tools:has(.phb-hero[data-empty="true"]) .phb-filter { display: none; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .payroll-history-board:has(.phb-hero[data-empty="true"]) .phb-quiet { display: none; }
+
+  /* ----- Signed | Waiting: one switch with a gliding pill; the search button beside it ----- */
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-filter {
+    order: 3; flex: 1 1 0; position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; gap: 0; min-width: 0; height: 50px; box-sizing: border-box;
+    margin: 0; padding: 4px; border: 0; border-radius: 16px; background: var(--py-soft); box-shadow: inset 0 0 0 1px var(--py-line);
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-filter::before {
+    content: ''; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 12px; background: var(--py-grad);
+    box-shadow: 0 8px 16px -10px #0d9488; opacity: 0; transform: none; transition: transform .22s cubic-bezier(.3, .8, .3, 1), opacity .18s ease;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-filter:has([data-phb="signed"][aria-pressed="true"])::before { opacity: 1; transform: none; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-filter:has([data-phb="unsigned"][aria-pressed="true"])::before { opacity: 1; transform: translateX(100%); }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-filter button,
+  html:root[data-theme=dark] body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-filter button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; height: auto; margin: 0; padding: 0 8px; border: 0; border-radius: 12px;
+    background: none; box-shadow: none; color: var(--py-text); font-size: 14px; font-weight: 750; transform: none; transition: color .2s ease;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-filter button[aria-pressed="true"] { color: #fff; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-filter button b,
+  html:root[data-theme=dark] body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-filter button b {
+    min-width: 22px; padding: 2px 7px; box-sizing: border-box; border-radius: 99px; background: color-mix(in srgb, var(--py-brand) 14%, transparent);
+    color: var(--py-brand); font-size: 12px; font-weight: 800; line-height: 1.35; text-align: center; font-variant-numeric: tabular-nums;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-filter button[aria-pressed="true"] b { background: #ffffff33; color: #fff; }
+  /* (no search on phones - owner 2026-11-03, a picture of the search button: "removed it on the mobile version") */
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-search { display: none; }
+
+  /* ----- the 15th | 30th switch (owner 2026-11-03: "can you separate the 15th and 30th on in the mobile version of it?";
+     chose "Switch"): the Payroll page's phone switch (#payrollHalfTabs, admin-payroll.css) - its track, the gradient pill
+     gliding under the chosen side, grey words and white on the pill - with "x of y signed" under each name, under Signed | Waiting (owner 2026-11-03, a picture of it: "can you moved it
+     below on the signed and waiting"). The card,
+     Signed | Waiting and the list follow the chosen payroll; a month with no payslips at all keeps it out of the way. ----- */
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves.pt-tabs,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves.pt-tabs {
+    order: 4; flex: 1 1 100%; position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; box-sizing: border-box;
+    width: 100%; height: auto; margin: 0; padding: 5px; border: 1px solid #dce3f0; border-radius: 14px; background: #edf1f9; box-shadow: none;
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves.pt-tabs { border-color: #3c4b66; background: #1c293c; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves.pt-tabs:empty,
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-tools:has(.phb-hero[data-month-empty="true"]) #payrollHistoryHalves.pt-tabs { display: none; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tabs-glider,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tabs-glider {
+    position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; display: block; width: calc((100% - 16px) / 2); border-radius: 10px;
+    background: linear-gradient(110deg, #2563eb, #0d9488); box-shadow: none; transform: none; transition: transform .22s cubic-bezier(.22, .61, .36, 1); pointer-events: none;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves.pt-tabs[data-at="2"] .pt-tabs-glider { transform: translateX(calc(100% + 6px)); }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab,
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab:is(:hover, :focus, :focus-visible, :active) {
+    position: relative; z-index: 1; display: grid; place-items: center; align-content: center; width: 100%; min-width: 0; height: 52px; min-height: 0; margin: 0; padding: 0 8px;
+    border: 0; border-radius: 10px; outline: none; background: transparent; box-shadow: none; color: #586a82; font: inherit; text-align: center; transform: none;
+    transition: color .18s ease; -webkit-tap-highlight-color: transparent;
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab:is(:hover, :focus, :focus-visible, :active) { color: #c5d2e6; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab[aria-selected="true"],
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab[aria-selected="true"] { color: #fff; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab > i, html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab small { display: none; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab > span { display: block; min-width: 0; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab b,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab b {
+    display: grid; justify-items: center; gap: 2px; color: inherit; font-size: 13.5px; font-weight: 750; line-height: 1.2; white-space: nowrap;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab em,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryHalves .pt-tab em {
+    display: block; margin: 0; padding: 0; background: none; color: inherit; font-size: 11.5px; font-style: normal; font-weight: 650; line-height: 1.2; opacity: .85;
+  }
+  /* the card's line for the chosen payroll: its days and its payday */
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-hero-when {
+    grid-area: when; margin: 0; padding: 10px 12px; border-radius: 12px; background: #ffffff1f; box-shadow: inset 0 0 0 1px #ffffff1a;
+    font-size: 12.5px; font-weight: 700; line-height: 1.35; color: #ffffffeb; font-variant-numeric: tabular-nums;
+  }
+
+  /* ----- the rows: one short line each; a tap opens the payslip ----- */
+  /* (room on both sides of the line under the switch) */
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-tools { padding-bottom: 14px; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryList { padding-top: 14px; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) #payrollHistoryList:not([data-all="true"]) .phb-month { display: none; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-row,
+  html:root[data-theme=dark] body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-row {
+    position: relative; display: block; overflow: hidden; margin: 0; padding: 0; border: 0; border-radius: 16px; background: var(--py-surface);
+    box-shadow: inset 0 0 0 1px var(--py-line); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease, box-shadow .2s ease;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-row::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: var(--py-amber); }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-row[data-state="signed"]::before { background: var(--py-green); }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-row[data-state="changed"]::before { background: #d1435b; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-row:active { transform: scale(.985); }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-row:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 2px; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-row > :not(.phb-m) { display: none; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m {
+    display: grid; grid-template-columns: 42px minmax(0, 1fr) auto 8px; grid-template-areas: "pic main end go" "stale stale stale stale"; align-items: center; column-gap: 12px; padding: 12px 14px 12px 15px;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m::after {
+    content: ''; grid-area: go; width: 7px; height: 7px; border-top: 2px solid var(--py-muted); border-right: 2px solid var(--py-muted); transform: rotate(45deg); opacity: .7;
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m > .payroll-employee-avatar { grid-area: pic; width: 42px; height: 42px; margin: 0; font-size: 13px; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m-main { grid-area: main; display: grid; gap: 3px; min-width: 0; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m-main strong { overflow: hidden; font-size: 14.5px; font-weight: 750; line-height: 1.25; color: var(--py-ink); white-space: nowrap; text-overflow: ellipsis; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m-main small { overflow: hidden; font-size: 12.5px; font-weight: 600; color: var(--py-muted); white-space: nowrap; text-overflow: ellipsis; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m-end { grid-area: end; display: grid; justify-items: end; gap: 5px; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m-end b { font-size: 14.5px; font-weight: 800; color: var(--py-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 750; line-height: 1.4; white-space: nowrap;
+    background: color-mix(in srgb, var(--py-amber) 14%, transparent); color: color-mix(in srgb, var(--py-amber) 90%, var(--py-ink));
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m-chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m-chip[data-state="changed"] { background: color-mix(in srgb, #d1435b 14%, transparent); color: #b42344; }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m-chip { color: var(--py-amber); }
+  html:root[data-theme=dark] body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m-chip[data-state="changed"] { color: #f0879e; }
+  /* (a signature sits on paper, as everywhere it is shown) */
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m-sig {
+    display: grid; place-items: center; height: 26px; max-width: 86px; padding: 2px 8px; box-sizing: border-box; border-radius: 8px; background: var(--ph-paper, #fff);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--py-green) 40%, var(--py-line));
+  }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m-sig img { display: block; max-width: 100%; max-height: 22px; width: auto; height: auto; object-fit: contain; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-m-stale { grid-area: stale; margin: 10px 0 0; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--py-muted); }
+
+  /* ----- nothing to show, and Show more ----- */
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-quiet { margin: 0; padding: 26px 18px; border-radius: 18px; text-align: center; }
+  html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) .phb-more { width: 100%; margin: 10px 0 0; border-radius: 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:root body.admin-payroll-page dialog#payrollHistoryDialog:not(#_) :is(.phb-ring, .phb-hero-halves em, .phb-filter::before, .phb-row, #payrollHistoryHalves .pt-tabs-glider, #payrollHistoryHalves .pt-tab, .phb-month-bar .payroll-month-step) { transition: none; }
+  }
+}

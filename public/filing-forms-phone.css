@@ -1,0 +1,131 @@
+/* ===== Filings on phones: the three forms and their lists (2026-12-21) =====
+   Owner, with pictures of the Leave, Overtime and Incident forms and My reports: "redesign this on the mobile version make it
+   look modern and professional look and have a impact when the employee use this one, in the 4th picture apply it also on
+   the my overtime and leave history as well"; then "Build it". The forms keep their steps, with navy numbers, and end in
+   the computers' navy panel (leave-form-web.js .lfw, filing-forms-web.js .ffw): what is being sent, then the button.
+   Leave's two dates are side by side, its balance boxes have a bar of what is left. The lists' cards: a navy date block
+   with the month in the status colour (amber waiting, mint approved, rose declined), the words in a soft box, an arrow;
+   the chosen status tab is navy. Computers (701px and wider) are not touched. ===== */
+@media (max-width: 700px) {
+  /* ----- the steps ----- */
+  html:root body.leave-workspace #leaveForm:not(#_):not(#_) .lf-step,
+  html:root body.employee-overtime-page #otForm:not(#_):not(#_) > .ot-field > span:first-child::before,
+  html:root body.incident-page #incidentForm:not(#_):not(#_) .ir-label::before { background: #10264d; color: #fff; }
+  html[data-theme=dark]:root body.leave-workspace #leaveForm:not(#_):not(#_) .lf-step,
+  html[data-theme=dark]:root body.employee-overtime-page #otForm:not(#_):not(#_) > .ot-field > span:first-child::before,
+  html[data-theme=dark]:root body.incident-page #incidentForm:not(#_):not(#_) .ir-label::before { background: #22385f; color: #7fe3d0; }
+
+  /* Leave: the dates side by side (the calendar picture at the left goes: the phone's own is at the right) */
+  html:root body.leave-workspace #leaveForm:not(#_) .lf-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; min-width: 0; box-sizing: border-box; }
+  html:root body.leave-workspace #leaveForm:not(#_) .lf-dates .lf-field:not([hidden]) { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  html:root body.leave-workspace #leaveForm:not(#_) .lf-dates .lf-input svg { display: none; }
+  html:root body.leave-workspace #leaveForm:not(#_) .lf-dates .lf-input input { box-sizing: border-box; width: 100%; min-width: 0; padding-left: 12px; padding-right: 8px; }
+  /* (the panel says the days) */
+  html:root body.leave-workspace #leaveForm:not(#_) #leaveSummary { display: none; }
+
+  /* Leave: the balance boxes */
+  html:root body.leave-workspace .leave-kpis .leave-kpi:not(#_) { --k: #2563eb; border-top-width: 1px; border-top-color: #dce5f2; border-radius: 16px; }
+  html:root body.leave-workspace .leave-kpis .leave-kpi:nth-child(2):not(#_) { --k: #0d9488; }
+  html:root body.leave-workspace .leave-kpis .leave-kpi:nth-child(3):not(#_) { --k: #d08a1d; }
+  html[data-theme=dark]:root body.leave-workspace .leave-kpis .leave-kpi:not(#_) { border-top-color: #2b4470; }
+  html:root body.leave-workspace .leave-kpis .leave-kpi > .lfw-bar { display: block; height: 6px; margin-top: auto; border-radius: 6px; background: color-mix(in srgb, var(--k) 18%, transparent); overflow: hidden; }
+  html:root body.leave-workspace .leave-kpis .leave-kpi > .lfw-bar::before {
+    content: ''; display: block; height: 100%; border-radius: inherit; background: var(--k);
+    transform: translateX(calc((var(--left, 0) - 1) * 100%)); transition: transform .7s cubic-bezier(.22, .61, .36, 1);
+  }
+
+  /* ----- the panel ----- */
+  html:root body form > :is(.lfw, .ffw):not(#_) {
+    --fp-place: right 12px top 12px / 96px auto no-repeat;
+    order: 9; position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-width: 0; margin: 6px -6px -6px; padding: 18px; box-sizing: border-box; border-radius: 18px; color: #fff;
+    background: var(--as-blocks) var(--fp-place), radial-gradient(90% 60% at 0% 100%, #14b8a638 0%, transparent 70%), linear-gradient(160deg, #0f1e3d 0%, #12306a 60%, #0f5f6b 100%);
+    box-shadow: 0 20px 34px -26px #0f1e3d;
+  }
+  html[data-theme=dark]:root body form > :is(.lfw, .ffw):not(#_) {
+    background: var(--as-blocks) var(--fp-place), radial-gradient(90% 60% at 0% 100%, #2dd4bf1f 0%, transparent 70%), linear-gradient(160deg, #0a1834 0%, #10264d 60%, #0f3b56 100%);
+    box-shadow: inset 0 0 0 1px #2b4470;
+  }
+  :is(.lfw, .ffw)::before, :is(.lfw, .ffw)::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--as-teal-a) var(--fp-place); pointer-events: none; }
+  :is(.lfw, .ffw)::after { background-image: var(--as-teal-b); }
+  html:root body form > :is(.lfw, .ffw) > :is(.lfw-eyebrow, .ffw-eyebrow):not(#_) { margin: 0; padding-right: 110px; font-size: 13px; font-weight: 700; color: #7fe3d0; }
+  html:root body form > :is(.lfw, .ffw) :is(.lfw-days, .ffw-big):not(#_) { margin: 14px 0 0; padding-right: 110px; font-size: 38px; font-weight: 800; letter-spacing: -.04em; line-height: 1.1; color: #fff; overflow-wrap: anywhere; }
+  html:root body form > :is(.lfw, .ffw) :is(.lfw-days, .ffw-big).is-words:not(#_) { font-size: 22px; letter-spacing: -.02em; line-height: 1.25; }
+  html:root body form > :is(.lfw, .ffw) :is(.lfw-when, .ffw-when):not(#_) { margin: 5px 0 16px; font-size: 13.5px; font-weight: 600; line-height: 1.45; color: #cfdcf3; }
+  :is(.lfw, .ffw) :is(.lfw-rows, .ffw-rows) { display: grid; margin: 0 0 16px; }
+  :is(.lfw, .ffw) :is(.lfw-rows, .ffw-rows)[hidden] { display: none; }
+  :is(.lfw, .ffw) :is(.lfw-rows, .ffw-rows) > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid #ffffff24; }
+  :is(.lfw, .ffw) :is(.lfw-rows, .ffw-rows) > div[hidden] { display: none; }
+  :is(.lfw, .ffw) dt { flex: none; margin: 0; font-size: 13px; font-weight: 600; color: #b4c5e4; }
+  :is(.lfw, .ffw) dd { margin: 0; font-size: 14px; font-weight: 750; text-align: right; color: #fff; font-variant-numeric: tabular-nums; }
+  :is(.lfw .lfw-after dd, .ffw dd[data-tone="good"]) { color: #7fe3d0; }
+  :is(.lfw .lfw-after.is-over dd, .ffw dd[data-tone="need"]) { color: #fcd34d; }
+
+  html:root body form > .lfw > .lf-submit-row:not(#_) { display: flex; margin: 0; padding: 0; border: 0; }
+  html:root body form > :is(.lfw, .ffw) [type=submit]:not(#_):not(#_):not(#_) { width: 100%; height: 52px; min-height: 0; margin: 0; border-radius: 15px; font-size: 15px; font-weight: 750; }
+  html:root body form > :is(.lfw, .ffw) [type=submit]:not(#_):not(#_):not(#_):not([data-osm=sent]):not([data-ism=sent]):not([data-lsm=sent]) { background: linear-gradient(110deg, #2dd4bf, #14b8a6); color: #06263a; box-shadow: 0 16px 28px -18px #2dd4bf; }
+  html:root body form > :is(.lfw, .ffw) [type=submit]:not(#_):not(#_):not(#_):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  html:root body form > :is(.lfw, .ffw) [type=submit]:not(#_) :is(.osm-spin, .ism-spin, .lsm-spin) { border-color: #06263a40; border-top-color: #06263a; }
+  html:root body form > :is(.lfw, .ffw) > :is(.lf-message, .ot-message, .ir-message):not(#_) { min-height: 0; margin: 12px 0 0; font-size: 13px; font-weight: 600; color: #cfdcf3; }
+  html:root body form > :is(.lfw, .ffw) > :is(.lf-message, .ot-message, .ir-message):empty:not(#_) { display: none; }
+  html:root body form > :is(.lfw, .ffw) > :is(.lf-message, .ot-message, .ir-message)[data-tone="success"]:not(#_) { padding: 11px 14px; border: 1px solid #bfe6d6; border-radius: 12px; background: #e8f7f1; color: #0b6b53; } /* (phones: this line says it went) */
+  html:root body form > :is(.lfw, .ffw) > :is(.lf-message, .ot-message, .ir-message)[data-tone="error"]:not(#_) { padding: 11px 14px; border: 1px solid #f3c9d4; border-radius: 12px; background: #fdeef2; color: #b4435e; }
+
+  /* ----- the lists: one card for Leave history, My overtime and My reports ----- */
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report, .ot-panel[data-ot-part="list"] .ot-card):not(#_):not(#_):not(#_) {
+    --fl-month: #fcd34d; --fl-ink: #0f1e3d; --fl-muted: #5b6b84; --fl-soft: #f2f6fc;
+    position: relative; grid-template-columns: 62px minmax(0, 1fr); column-gap: 13px; row-gap: 3px; padding: 11px; border-radius: 18px;
+    background: #fff; box-shadow: inset 0 0 0 1px #dde5f0, 0 14px 26px -24px #0f1e3d;
+  }
+  html[data-theme=dark]:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report, .ot-panel[data-ot-part="list"] .ot-card):not(#_):not(#_):not(#_) {
+    --fl-ink: #eef3ff; --fl-muted: #9db0cc; --fl-soft: #0d1c3b; background: #13244a; box-shadow: inset 0 0 0 1px #2b4470;
+  }
+  html:root body :is(#leaveHistoryList > .leave-history-card[data-tone="approved"], #myIncidentReports > .ir-report[data-tone="approved"], .ot-panel[data-ot-part="list"] .ot-card[data-status="approved"]):not(#_):not(#_):not(#_) { --fl-month: #7fe3d0; }
+  html:root body :is(#leaveHistoryList > .leave-history-card[data-tone="rejected"], #myIncidentReports > .ir-report[data-tone="rejected"], .ot-panel[data-ot-part="list"] .ot-card[data-status="declined"]):not(#_):not(#_):not(#_) { --fl-month: #ffb3c4; }
+  /* the arrow: it opens */
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report, .ot-panel[data-ot-part="list"] .ot-card):not(#_):not(#_):not(#_)::after {
+    content: ''; display: block; position: absolute; inset: 20px 17px auto auto; width: 7px; height: 7px; margin: 0; box-sizing: content-box; border: solid var(--fl-muted); border-width: 2px 2px 0 0; border-radius: 0; background: none; transform: rotate(45deg); pointer-events: none;
+  }
+  /* the date */
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report, .ot-panel[data-ot-part="list"] .ot-card):not(#_):not(#_):not(#_) > :is(.fc-date, .ot-date-tile) {
+    grid-template-rows: auto auto auto; align-content: center; gap: 1px; width: 62px; height: 78px; border-radius: 13px; background: linear-gradient(160deg, #0f1e3d, #12306a); box-shadow: none;
+  }
+  html[data-theme=dark]:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report, .ot-panel[data-ot-part="list"] .ot-card):not(#_):not(#_):not(#_) > :is(.fc-date, .ot-date-tile) { background: linear-gradient(160deg, #0a1834, #1b3a72); }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report, .ot-panel[data-ot-part="list"] .ot-card):not(#_):not(#_):not(#_) > :is(.fc-date, .ot-date-tile) small { background: none; color: var(--fl-month); font-size: 12px; font-weight: 800; letter-spacing: 0; line-height: 1.2; text-transform: none; }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report, .ot-panel[data-ot-part="list"] .ot-card):not(#_):not(#_):not(#_) > :is(.fc-date, .ot-date-tile) b { color: #fff; font-size: 25px; line-height: 1.1; letter-spacing: -.02em; }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report, .ot-panel[data-ot-part="list"] .ot-card):not(#_):not(#_):not(#_) > :is(.fc-date, .ot-date-tile) i { padding: 0; color: #cfdcf3; font-size: 11.5px; font-weight: 600; letter-spacing: 0; line-height: 1.2; text-transform: none; }
+  /* the words */
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report, .ot-panel[data-ot-part="list"] .ot-card):not(#_):not(#_):not(#_) > :is(.fc-title, .ot-big) { padding: 3px 24px 0 0; font-size: 16.5px; color: var(--fl-ink); }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report):not(#_):not(#_):not(#_) > .fc-line { color: var(--fl-muted); }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report, .ot-panel[data-ot-part="list"] .ot-card):not(#_):not(#_):not(#_) > :is(.fc-quote, .ot-reason) { margin-top: 7px; padding: 9px 12px; border-radius: 12px; background: var(--fl-soft); color: var(--fl-ink); }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report, .ot-panel[data-ot-part="list"] .ot-card):not(#_):not(#_):not(#_) > :is(.fc-quote, .ot-reason)::before { content: none; }
+  html:root body :is(#leaveHistoryList > .leave-history-card, #myIncidentReports > .ir-report, .ot-panel[data-ot-part="list"] .ot-card):not(#_):not(#_):not(#_) > :is(.fc-quote, .ot-reason) b { margin: 0 0 1px; color: var(--fl-muted); font-size: 11.5px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+
+  /* ----- the status tabs: the chosen one navy ----- */
+  html:root body :is(.lh-tabs .lh-glider, .ir-tabs .ir-tab-glider, .ot-stabs > .ot-stab-glider):not(#_):not(#_):not(#_) { background: linear-gradient(160deg, #0f1e3d, #12306a); }
+  html:root body :is(.lh-tabs:not(:has(.is-placed)) .lh-tab, .ir-tabs:not(:has(.is-placed)) .ir-tab, .ot-stabs:not(:has(.is-placed)) .ot-stab)[aria-selected="true"]:not(#_):not(#_):not(#_) { background: linear-gradient(160deg, #0f1e3d, #12306a); } /* (before the highlight is in place) */
+  html[data-theme=dark]:root body :is(.lh-tabs:not(:has(.is-placed)) .lh-tab, .ir-tabs:not(:has(.is-placed)) .ir-tab, .ot-stabs:not(:has(.is-placed)) .ot-stab)[aria-selected="true"]:not(#_):not(#_):not(#_) { background: #2b4f8f; }
+  html[data-theme=dark]:root body :is(.lh-tabs .lh-glider, .ir-tabs .ir-tab-glider, .ot-stabs > .ot-stab-glider):not(#_):not(#_):not(#_) { background: #2b4f8f; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  :is(.lfw, .ffw)::before { animation: eph-blocks-float 1.8s ease-in-out .5s infinite alternate; }
+  :is(.lfw, .ffw)::after { animation: eph-blocks-float 2.1s ease-in-out 1.1s infinite alternate; }
+  :is(.lfw-days, .ffw-big).is-new { animation: fp-new .32s cubic-bezier(.22, .61, .36, 1); }
+  @keyframes fp-new { from { opacity: 0; transform: translateY(8px); } }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.leave-workspace .leave-kpis .leave-kpi > .lfw-bar::before { transition: none; }
+}
+
+/* ===== Phones: the boxes stay inside the card (2026-12-22) =====
+   Owner, with a picture of New report on a phone: "the date & time, category is overlapping on the box on the mobile
+   version fix it". On phones about 340px wide and under, the date-and-time box would not get narrower than its own
+   words, and the category box took the same width, so both ran past the card's right edge. Every step's box may now
+   shrink to the card; the date and time get a little smaller on the narrowest phones so they still show in full. */
+@media (max-width: 700px) {
+  html:root body :is(#incidentForm, #otForm, #leaveForm):not(#_):not(#_) > *,
+  html:root body :is(#incidentForm, #otForm, #leaveForm):not(#_):not(#_) :is(.ir-field, .ir-input-wrap, .ir-catmenu, .ot-field, .lf-section, .lf-field, .lf-input) { min-width: 0; max-width: 100%; }
+  html:root body :is(#incidentForm, #otForm, #leaveForm):not(#_):not(#_) :is(input, textarea, select, .ir-catmenu-box) { min-width: 0; max-width: 100%; box-sizing: border-box; }
+}
+@media (max-width: 360px) {
+  html:root body #incidentForm:not(#_):not(#_) #incidentWhen { padding-right: 10px; font-size: 13.5px; letter-spacing: -.01em; }
+}

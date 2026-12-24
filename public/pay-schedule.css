@@ -1,0 +1,301 @@
+/* ===== The Pay schedule window, redesigned for computers (2026-10-16) =====
+   Owner's request, with a picture of the window: "redesign this to look modern and professional and easy to understand
+   it". A line on top says how it works; each payroll is a card in its colour (15th blue, 30th violet, as the Payroll
+   table's tabs) with a top bar and a soft wash: the payroll's tile and name, a sentence saying what is paid when, where
+   it stands today, a timeline first day -> cutoff -> payday filled up to today (a "Today" mark while it runs), then the
+   days counted and Edit cutoff. Script: admin-payroll.js (the Pay schedule card). Phones too since 2026-10-29 (owner,
+   with a picture of the phone's card: "redesign this on the admin mobile version..."; chose "Live timeline cards") -
+   the older phone card (data-phone) is not shown any more; the phone's own touches are at the end. */
+html:root body.admin-payroll-page #payrollSchedule [data-phone] { display: none; }
+@media all {
+  html:root body.admin-payroll-page #payrollSchedule { --ps-h1: #2f6fe4; --ps-h2: #0d9488; gap: 16px; }
+  html:root[data-theme=dark] body.admin-payroll-page #payrollSchedule { --ps-h1: #7fa6ff; --ps-h2: #2dd4bf; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-card[data-half="1"] { --ps-accent: var(--ps-h1); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-card[data-half="2"] { --ps-accent: var(--ps-h2); }
+
+  /* how it works, in one line */
+  html:root body.admin-payroll-page #payrollSchedule .ps-intro { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 0; padding: 11px 14px; border-radius: 14px; background: var(--py-soft); box-shadow: inset 0 0 0 1px var(--py-line); color: var(--py-text); font-size: 13.5px; line-height: 1.45; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-intro b { font-weight: 800; color: var(--py-ink); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-intro i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: color-mix(in srgb, var(--py-brand) 12%, transparent); color: var(--py-brand); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-intro i svg { width: 15px; height: 15px; }
+
+  /* a payroll's card */
+  html:root body.admin-payroll-page #payrollSchedule .ps-card { position: relative; display: grid; align-content: start; gap: 22px; min-width: 0; padding: 20px 20px 16px; overflow: hidden; border-radius: 20px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ps-accent) 8%, transparent), transparent 62%), var(--py-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-accent) 22%, var(--py-line)), 0 14px 30px -26px rgba(20, 28, 60, .55); }
+  html:root[data-theme=dark] body.admin-payroll-page #payrollSchedule .ps-card { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-accent) 22%, var(--py-line)); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: var(--ps-accent); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "num title state"; align-items: center; gap: 12px; } /* (no "Attendance from ... is paid on ..." line under it since 2026-10-20 - owner asked) */
+  html:root body.admin-payroll-page #payrollSchedule .ps-num { grid-area: num; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-titles { grid-area: title; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-state { grid-area: state; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-says { grid-area: says; margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ps-accent) 7%, transparent); font-size: 13px; font-weight: 550; line-height: 1.5; color: var(--py-muted); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-says b { font-weight: 750; color: var(--py-ink); white-space: nowrap; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-num { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(135deg, color-mix(in srgb, var(--ps-accent) 78%, #fff), var(--ps-accent)); color: #fff; font-size: 15px; font-weight: 800; letter-spacing: -.02em; box-shadow: 0 10px 18px -12px var(--ps-accent); }
+  html:root[data-theme=dark] body.admin-payroll-page #payrollSchedule .ps-num { background: linear-gradient(135deg, color-mix(in srgb, var(--ps-accent) 70%, #1b2238), color-mix(in srgb, var(--ps-accent) 52%, #1b2238)); box-shadow: none; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-titles { min-width: 0; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-titles h4 { margin: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -.01em; color: var(--py-ink); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-state { --ps-c: var(--py-muted); align-self: center; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ps-c) 13%, transparent); color: var(--ps-c); font-size: 11.5px; font-weight: 800; line-height: 1.3; white-space: nowrap; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-state:is([data-state="count"], [data-state="prep"]) { --ps-c: var(--ps-accent); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-state[data-state="pay"] { --ps-c: var(--py-green); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-state[data-state="next"] { background: none; box-shadow: inset 0 0 0 1px var(--py-line); }
+
+  /* the timeline: first day -> cutoff -> payday, filled up to today */
+  html:root body.admin-payroll-page #payrollSchedule .ps-line { --ps-now: 0; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 4px; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-line::before,
+  html:root body.admin-payroll-page #payrollSchedule .ps-line::after { content: ''; position: absolute; top: 13px; left: calc(100% / 6); height: 4px; border-radius: 4px; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-line::before { right: calc(100% / 6); background: var(--py-line); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-line::after { width: calc(100% * 2 / 3 * var(--ps-now)); background: var(--ps-accent); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-step { position: relative; z-index: 1; display: grid; justify-items: center; gap: 2px; min-width: 0; text-align: center; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-step i { width: 22px; height: 22px; margin-bottom: 9px; border-radius: 50%; background: var(--py-surface); box-shadow: inset 0 0 0 3px var(--py-line); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-step[data-reached] i { background: var(--ps-accent); box-shadow: inset 0 0 0 4px color-mix(in srgb, #fff 82%, var(--ps-accent)), 0 0 0 4px color-mix(in srgb, var(--ps-accent) 18%, transparent); }
+  html:root[data-theme=dark] body.admin-payroll-page #payrollSchedule .ps-step[data-reached] i { box-shadow: inset 0 0 0 4px var(--py-surface), 0 0 0 4px color-mix(in srgb, var(--ps-accent) 22%, transparent); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-step span { font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--py-muted); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-step[data-step="pay"] span { color: var(--py-green); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-step b { font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; color: var(--py-ink); white-space: nowrap; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-step small { font-size: 11.5px; font-weight: 600; color: var(--py-muted); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-today { position: absolute; z-index: 2; top: -16px; left: calc(100% / 6 + 100% * 2 / 3 * var(--ps-now)); transform: translateX(-50%); padding: 1px 7px; border-radius: 999px; background: var(--ps-accent); color: #fff; font-size: 10px; font-style: normal; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+  html:root[data-theme=dark] body.admin-payroll-page #payrollSchedule .ps-today { color: #11162a; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-line { margin-top: 10px; } /* (room for the Today mark on every card, so the two timelines stay level) */
+
+  /* the days counted, and Edit cutoff */
+  html:root body.admin-payroll-page #payrollSchedule .ps-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px dashed var(--py-line); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-days { font-size: 13px; font-weight: 600; color: var(--py-muted); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-days b { font-weight: 800; color: var(--py-ink); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-edit,
+  html:root body.admin-payroll-page #payrollSchedule .ps-edit:is(:hover, :focus, :focus-visible, :active),
+  html:root[data-theme=dark] body.admin-payroll-page #payrollSchedule .ps-edit { flex: none; display: inline-flex; align-items: center; gap: 7px; width: auto; height: 36px; min-height: 0; margin: 0; padding: 0 14px 0 11px; border: 0; border-radius: 11px;
+    background: color-mix(in srgb, var(--ps-accent) 12%, transparent); color: var(--ps-accent); box-shadow: none; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; outline: none; transform: none; -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, transform .15s ease; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-edit:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--ps-accent) 20%, transparent); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-edit:active { transform: scale(.96); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-edit:disabled { opacity: .5; cursor: not-allowed; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-edit i { display: grid; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-edit svg { width: 15px; height: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root body.admin-payroll-page #payrollSchedule .ps-edit { transition: none; }
+}
+
+/* ===== Edit cutoff, redesigned for computers (2026-10-16) =====
+   Owner's request, with a picture of the window: "redesign this to look modern and professional and easy to understand
+   it". The days the cutoff may fall on as a small calendar (Mon to Sun) - the payday, the usual cutoff and today marked,
+   rest days lighter, the picked day filled in the payroll's colour; a summary that follows the pick (First day -> Cutoff
+   -> Payday, the days counted, the days left to prepare the payslips, a line while it is not saved); the payday rule.
+   Phones have the same parts since 2026-11-03, styled in edit-cutoff-phone.css. Script: admin-payroll.js (openCutoffDialog). */
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page .leave-request-dialog.payroll-dates-dialog,
+  html:root[data-theme=dark] body.admin-payroll-page .leave-request-dialog.payroll-dates-dialog { width: min(560px, calc(100vw - 48px)); max-width: none; }
+  html:root body.admin-payroll-page .payroll-dates-dialog { --pd-accent: #2f6fe4; }
+  html:root body.admin-payroll-page .payroll-dates-dialog[data-half="2"] { --pd-accent: #0d9488; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-dates-dialog { --pd-accent: #7fa6ff; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-dates-dialog[data-half="2"] { --pd-accent: #2dd4bf; }
+  html:root body.admin-payroll-page .payroll-dates-dialog .payroll-dates-eyebrow { background: var(--pd-accent); color: #fff; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-dates-dialog .payroll-dates-eyebrow { background: color-mix(in srgb, var(--pd-accent) 24%, transparent); color: var(--pd-accent); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .payroll-dates-form { gap: 16px; }
+
+  /* the question, and the days to pick from */
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-pick { display: grid; gap: 10px; }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-ask { display: grid; gap: 2px; }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-ask > b { font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: var(--py-ink); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-ask small { font-size: 12.5px; font-weight: 600; color: var(--py-muted); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-ask small b { font-weight: 800; color: var(--py-ink); }
+  html:root body.admin-payroll-page .payroll-dates-dialog :is(.pd-week, .pd-days) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-week span { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-align: center; text-transform: uppercase; color: var(--py-muted); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day,
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day:is(:hover, :focus, :focus-visible, :active),
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-dates-dialog .pd-day {
+    display: grid; place-content: center; justify-items: center; gap: 1px; width: 100%; min-width: 0; height: 54px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 13px;
+    background: var(--py-soft); box-shadow: inset 0 0 0 1px var(--py-line); color: var(--py-ink); font: inherit; cursor: pointer; outline: none; transform: none; -webkit-tap-highlight-color: transparent;
+    transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease, color .15s ease;
+  }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day b { font-size: 15.5px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day em { font-size: 9.5px; font-style: normal; font-weight: 800; letter-spacing: .05em; line-height: 1.2; text-transform: uppercase; color: var(--py-muted); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day[data-rest] { background: transparent; color: var(--py-muted); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day[data-usual] em { color: var(--pd-accent); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day[data-today] em { color: var(--py-ink); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day[data-pay] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--py-green) 55%, transparent); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day[data-pay] em { color: var(--py-green); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day:is(:hover, :focus-visible):not([aria-checked="true"]) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pd-accent) 60%, transparent); transform: translateY(-1px); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day[aria-checked="true"],
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day[aria-checked="true"]:is(:hover, :focus, :focus-visible, :active) { background: var(--pd-accent); box-shadow: 0 10px 20px -12px var(--pd-accent); color: #fff; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-dates-dialog .pd-day[aria-checked="true"],
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-dates-dialog .pd-day[aria-checked="true"]:is(:hover, :focus, :focus-visible, :active) { background: color-mix(in srgb, var(--pd-accent) 62%, #1b2238); box-shadow: none; color: #fff; }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day[aria-checked="true"] em { color: #ffffffd9; }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day:active { transform: scale(.96); }
+
+  /* what the pick means */
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-sum { display: grid; gap: 10px; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--pd-accent) 7%, var(--py-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pd-accent) 22%, var(--py-line)); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-sum:empty { display: none; }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-flow { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr) 22px minmax(0, 1fr); align-items: center; gap: 6px; }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-flow > div { display: grid; gap: 2px; min-width: 0; }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-flow span { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--py-muted); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-flow .is-cut span { color: var(--pd-accent); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-flow .is-pay span { color: var(--py-green); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-flow b { font-size: 14px; font-weight: 800; color: var(--py-ink); white-space: nowrap; }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-flow > i { position: relative; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--pd-accent) 35%, var(--py-line)); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-flow > i::after { content: ''; position: absolute; right: -1px; top: -3px; width: 6px; height: 6px; border: solid color-mix(in srgb, var(--pd-accent) 60%, var(--py-line)); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-count { margin: 0; font-size: 13px; font-weight: 600; color: var(--py-muted); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-count b { font-weight: 800; color: var(--py-ink); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-changed { margin: 0; font-size: 12.5px; font-weight: 700; color: #b26b00; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-dates-dialog .pd-changed { color: #f2b45a; }
+
+  /* the payday rule, and who the cutoff is for */
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-rule { display: flex; align-items: flex-start; gap: 9px; margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.5; color: var(--py-muted); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-rule b { font-weight: 800; color: var(--py-ink); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-rule i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: color-mix(in srgb, var(--py-green) 13%, transparent); color: var(--py-green); }
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-rule i svg { width: 13px; height: 13px; }
+  html:root body.admin-payroll-page .payroll-dates-dialog .payroll-dates-everyone { margin: 0; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.45; }
+  html:root body.admin-payroll-page .payroll-dates-dialog .payroll-dates-save,
+  html:root body.admin-payroll-page .payroll-dates-dialog .payroll-dates-save:is(:hover, :focus, :focus-visible, :active) { background: linear-gradient(135deg, color-mix(in srgb, var(--pd-accent) 82%, #fff), var(--pd-accent)); }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-dates-dialog .payroll-dates-save,
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-dates-dialog .payroll-dates-save:is(:hover, :focus, :focus-visible, :active) { background: color-mix(in srgb, var(--pd-accent) 62%, #1b2238); color: #fff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root body.admin-payroll-page .payroll-dates-dialog .pd-day { transition: none; }
+}
+
+/* ===== Phones: the Pay schedule as the computers' timeline cards (2026-10-29) =====
+   Owner, with a picture of the window on a phone: "redesign this on the admin mobile version make it more modern and
+   professional and easy to understand it and have a impact on it"; chose "Live timeline cards". The cards above, with:
+   the state pill under the payroll's name (the name keeps its line), the dates a size smaller so three fit side by side,
+   the foot wrapping when narrow, and the words in the payroll's colour a shade darker in light (4.5:1 on their wash). */
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page #payrollSchedule { display: grid; gap: 14px; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-card { gap: 18px; padding: 18px 16px 14px; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-head { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "num title" "num state"; row-gap: 4px; column-gap: 12px; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-num { width: 44px; height: 44px; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-state { justify-self: start; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-step b { font-size: 13.5px; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-step small { font-size: 11px; line-height: 1.3; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-foot { flex-wrap: wrap; row-gap: 10px; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-edit, html:root body.admin-payroll-page #payrollSchedule .ps-edit:is(:hover, :focus, :focus-visible, :active) { height: 38px; }
+  html:root body.admin-payroll-page #payrollSchedule .ps-card :is(.ps-state:is([data-state="count"], [data-state="prep"]), .ps-edit) { color: color-mix(in srgb, var(--ps-accent) 82%, #000); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-state[data-state="pay"], html:root body.admin-payroll-page #payrollSchedule .ps-step[data-step="pay"] span { color: color-mix(in srgb, var(--py-green) 85%, #000); }
+  html:root body.admin-payroll-page #payrollSchedule .ps-state:is([data-state="done"], [data-state="next"]) { color: #4f5d72; }
+  html:root[data-theme=dark] body.admin-payroll-page #payrollSchedule .ps-card :is(.ps-state:is([data-state="count"], [data-state="prep"]), .ps-edit) { color: var(--ps-accent); }
+  html:root[data-theme=dark] body.admin-payroll-page #payrollSchedule .ps-state:is([data-state="done"], [data-state="next"]) { color: var(--py-muted); }
+  html:root[data-theme=dark] body.admin-payroll-page #payrollSchedule .ps-state[data-state="pay"], html:root[data-theme=dark] body.admin-payroll-page #payrollSchedule .ps-step[data-step="pay"] span { color: var(--py-green); }
+}
+
+/* Change payday (owner 2026-11-10, early / late release of a payroll): the card's two buttons side by side, and the window's
+   options - one that cannot be chosen (no workday in its range) greyed */
+html:root body.admin-payroll-page #payrollSchedule .ps-foot:has(.ps-actions) { flex-wrap: wrap; row-gap: 10px; }
+html:root body.admin-payroll-page #payrollSchedule .ps-foot:has(.ps-actions) .ps-days { flex: 1 1 100%; }
+html:root body.admin-payroll-page #payrollSchedule .ps-actions { display: flex; flex: 1 1 100%; justify-content: flex-end; gap: 8px; }
+html:root body.admin-payroll-page .payroll-dates-dialog .payroll-dates-scope label[data-off] { opacity: .5; cursor: not-allowed; }
+html:root body.admin-payroll-page .payroll-dates-dialog.payday-dialog .pd-pick[hidden] { display: none; }
+/* Change payday / Edit cutoff on computers: the whole window reachable on any screen (owner 2026-11-11, a picture of
+   Change payday cut off under "Applies to every employee": "scrolling is not working the save payday is not see"). The
+   window was overflow: hidden at the browser's height limit (the screen less 48px), so on a laptop screen its foot -
+   Cancel and Save payday - was cut off and the wheel did nothing (Change payday is 778px tall, 867px with its calendar;
+   Edit cutoff 725px: cut on screens under about 830 / 920 / 775px). Now the window scrolls as one piece (no scrollbar
+   drawn, like the other windows), and the Cancel / Save row stays at its foot while the rest scrolls under it - a soft
+   line above it while there is more below (browsers without scroll-linked styles: no line). A window that fits looks as
+   before. Phones were already a scrolling sheet (admin-payroll.css). */
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page .leave-request-dialog.payroll-dates-dialog:not(#_) { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; scroll-padding-bottom: 88px; }
+  html:root body.admin-payroll-page .leave-request-dialog.payroll-dates-dialog:not(#_)::-webkit-scrollbar { display: none; }
+  html:root body.admin-payroll-page .payroll-dates-dialog:not(#_) .payroll-dates-actions { position: sticky; bottom: 0; z-index: 2; margin: -8px -24px -22px; padding: 12px 24px 22px; background: var(--py-surface); }
+  @supports (animation-timeline: scroll()) {
+    html:root body.admin-payroll-page .payroll-dates-dialog:not(#_) .payroll-dates-actions { animation: pdFootLine linear both; animation-timeline: scroll(nearest block); }
+  }
+}
+@keyframes pdFootLine {
+  0%, 94% { box-shadow: 0 -1px 0 var(--py-line), 0 -16px 18px -16px #0f172a38; }
+  100% { box-shadow: 0 -1px 0 transparent, 0 -16px 18px -16px transparent; }
+}
+/* ===== The payroll cards, Change payday and Edit cutoff in the dashboard-picture style (owner 2026-12-04, the same eight
+   pictures: "redesign this all on the picture"; "Navy bars + teal", part 3) =====
+   The two payroll cards: white with a thin line (no top bar, no wash), the head on a navy bar - the 15 / 30 tile in its
+   colour, the name white, the state as a light chip; the timeline keeps the payroll's colour; Change payday and Edit
+   cutoff white with a thin line and teal words. Change payday: the options white with a thin line, the chosen one solid
+   teal with white words. Edit cutoff: the days white with a thin line, the picked day solid teal (both payrolls). Both:
+   First day -> Cutoff -> Payday on a navy panel with light words; Save solid teal, Cancel white. Computers only; phones
+   keep their look. */
+@media (min-width: 701px) {
+  /* a payroll's card */
+  html:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-card {
+    background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line), 0 1px 2px #0f1e3d0a, 0 14px 30px -26px #0f1e3d55;
+  }
+  html[data-theme=dark]:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-card { box-shadow: inset 0 0 0 1px var(--py-line); }
+  html:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-card::before { content: none; }
+  html:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-head { margin: -20px -20px 0; padding: 16px 20px; background: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html[data-theme=dark]:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-head { background: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-titles h4 { color: #fff; }
+  html:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-num { box-shadow: inset 0 0 0 1px #ffffff33; }
+  html:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-state { background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff2e; color: #c9d6ea; }
+  html:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-state:is([data-state="count"], [data-state="prep"]) {
+    background: color-mix(in srgb, var(--ps-accent) 26%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-accent) 48%, transparent); color: color-mix(in srgb, var(--ps-accent) 35%, #fff);
+  }
+  html:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-state[data-state="pay"] { background: #34d39926; box-shadow: inset 0 0 0 1px #34d39966; color: #6ee7b7; }
+  /* Change payday and Edit cutoff */
+  html:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-edit,
+  html:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-edit:is(:focus, :focus-visible, :active) {
+    background: var(--py-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--py-muted) 22%, var(--py-line)); color: #0f766e;
+  }
+  html:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-edit:hover:not(:disabled) {
+    background: color-mix(in srgb, #0d9488 6%, var(--py-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, #0d9488 45%, var(--py-line)); color: #0f766e;
+  }
+  html[data-theme=dark]:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-edit,
+  html[data-theme=dark]:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-edit:is(:hover, :focus, :focus-visible, :active) { color: #5eead4; }
+  html:root body.admin-payroll-page #payrollSchedule:not(#_) .ps-edit:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+
+  /* Change payday's options (and Edit cutoff's "Apply to", from an employee's payroll) */
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-scope label {
+    background: var(--py-surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--py-muted) 22%, var(--py-line));
+  }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-scope label:not([data-off]):not(:has(input:checked)):hover {
+    background: color-mix(in srgb, #0d9488 5%, var(--py-surface)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #0d9488 45%, var(--py-line));
+  }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-scope label:has(input:checked) { background: linear-gradient(135deg, #0f766e, #0d9488); box-shadow: 0 10px 22px -14px #0d9488; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-scope label:has(input:checked) { box-shadow: none; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-scope label:has(input:checked) b { color: #fff; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-scope label:has(input:checked) small { color: #ccfbf1; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-scope input[type=radio]:checked { border-color: #fff; background: transparent; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-scope input[type=radio]:checked::before { background: #fff; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-scope input[type=radio]:focus-visible { outline: 2px solid #0d9488; outline-offset: 3px; }
+
+  /* the days to pick from: white with a thin line, the picked one solid teal */
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-day,
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-day:is(:focus, :focus-visible, :active) {
+    background: var(--py-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--py-muted) 22%, var(--py-line)); color: var(--py-ink);
+  }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-day[data-rest] { background: transparent; box-shadow: inset 0 0 0 1px var(--py-line); color: var(--py-muted); }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-day[data-pay] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--py-green) 60%, transparent); }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-day:is(:hover, :focus-visible):not([aria-checked="true"]):not(:disabled) { box-shadow: inset 0 0 0 1.5px #0d9488; transform: translateY(-1px); }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-day[aria-checked="true"],
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-day[aria-checked="true"]:is(:hover, :focus, :focus-visible, :active) {
+    background: linear-gradient(135deg, #0f766e, #0d9488); box-shadow: 0 10px 20px -12px #0d9488; color: #fff;
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-day[aria-checked="true"],
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-day[aria-checked="true"]:is(:hover, :focus, :focus-visible, :active) { box-shadow: none; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-day[aria-checked="true"] em { color: #ccfbf1; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-day:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+
+  /* First day -> Cutoff -> Payday: a navy panel */
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-sum { background: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); box-shadow: none; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-sum { background: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-flow span { color: #9fb0c9; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-flow .is-cut span { color: color-mix(in srgb, var(--pd-accent) 40%, #fff); }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-flow .is-pay span { color: #6ee7b7; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-flow b { color: #fff; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-flow > i { background: #ffffff38; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-flow > i::after { border-color: #ffffff80; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-count { color: #b9c6db; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-count b { color: #fff; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .pd-changed { color: #fbbf24; }
+
+  /* Save solid teal, Cancel white */
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-save,
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-save:is(:hover, :focus, :focus-visible, :active) {
+    background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; box-shadow: 0 10px 20px -12px #0d9488;
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-save,
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-save:is(:hover, :focus, :focus-visible, :active) { box-shadow: none; }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-save:hover:not(:disabled) { filter: brightness(1.06); }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-cancel,
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-cancel:is(:hover, :focus, :focus-visible, :active) {
+    background: var(--py-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--py-muted) 22%, var(--py-line)); color: var(--py-ink);
+  }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) .payroll-dates-cancel:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, #0d9488 45%, var(--py-line)); }
+  html:root body.admin-payroll-page dialog.payroll-dates-dialog:not(#_):not(#_) :is(.payroll-dates-save, .payroll-dates-cancel):focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+}

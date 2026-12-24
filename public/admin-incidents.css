@@ -1,0 +1,287 @@
+.admin-incidents-page .leave-page-heading { margin-bottom:22px; }
+.admin-incidents-page .leave-directory { padding:28px; }
+.admin-incidents-page #adminIncidentList { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:18px; }
+.incident-report-card { display:flex; flex-direction:column; gap:18px; width:100%; min-width:0; padding:24px; text-align:left; white-space:normal; font:inherit; border:1px solid #dde5f0; border-top:3px solid #0d9488; border-radius:16px; background:linear-gradient(150deg,#e7f6f3,#fff 55%); color:#2b4470; box-shadow:0 5px 20px #273f6910; transition:transform .18s,box-shadow .18s,border-color .18s; }
+.incident-report-card:hover { transform:translateY(-3px); border-color:#14b8a6; box-shadow:0 12px 28px #0f766e1c; }
+.incident-report-card:focus-visible { outline:2px solid #0d9488; outline-offset:4px; }
+.incident-card-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.incident-reference { font-size:9px; font-weight:650; letter-spacing:.12em; color:#0d9488; }
+.incident-badge { padding:5px 10px; border-radius:7px; font-size:10px; font-weight:650; background:#d5f3ee; color:#0f766e; }
+.incident-badge.resolved { background:#e4f5ed; color:#32846c; }
+.incident-badge.rejected { background:#fbe8ee; color:#b45772; }
+.incident-report-card h3 { font-size:18px; font-weight:700; line-height:1.4; margin:0; color:#2b4470; overflow-wrap:anywhere; }
+.incident-card-person { display:flex; align-items:center; gap:10px; }
+.incident-card-avatar { display:grid; place-items:center; flex:0 0 36px; height:36px; border-radius:12px; background:linear-gradient(135deg,#5b7bcc,#0d9488); color:white; font-size:11px; font-weight:700; }
+.incident-person-meta { display:flex; flex-direction:column; gap:4px; }
+.incident-person-meta strong { font-size:12px; font-weight:600; }
+.incident-person-meta span { font-size:10px; color:#8e9bb0; }
+.incident-report-card .incident-card-description { margin:0; font-size:13px; line-height:1.75; font-weight:400; color:#7b8da6; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.incident-card-footer { display:flex; justify-content:space-between; gap:10px; border-top:1px solid #e5eaf4; padding-top:16px; margin-top:auto; font-size:11px; color:#8b9bb1; }
+.incident-card-footer span:last-child { color:#0f766e; font-weight:650; }
+.admin-incidents-page .leave-directory-empty { grid-column:1/-1; }
+.incident-detail-dialog .leave-dialog-head { background:linear-gradient(115deg,#eaf3ff,#d5f3ee); padding:28px; }
+.incident-detail-dialog .leave-dialog-reason p { white-space:pre-wrap; overflow-wrap:anywhere; }
+html[data-theme=dark] .incident-report-card { background:linear-gradient(145deg,#12306a,#13244a 60%); border-color:#1c2e52; border-top-color:#0d9488; }
+html[data-theme=dark] .incident-report-card:hover { background:linear-gradient(145deg,#1a3358,#13244a); border-color:#0d9488; }
+html[data-theme=dark] .incident-report-card h3 { color:#e2ebfa; }
+html[data-theme=dark] .incident-person-meta strong { color:#d4e2f5; }
+html[data-theme=dark] .incident-report-card .incident-card-description { color:#afc0d8; }
+html[data-theme=dark] .incident-badge { background:#22385f; color:#cfe7e3; }
+html[data-theme=dark] .incident-badge.resolved { background:#27423c; color:#99dac4; }
+html[data-theme=dark] .incident-badge.rejected { background:#482f3c; color:#efb0c2; }
+html[data-theme=dark] .incident-card-footer { border-color:#2b4470; }
+html[data-theme=dark] .incident-card-footer span:last-child { color:#2dd4bf; }
+html[data-theme=dark] .incident-detail-dialog .leave-dialog-head { background:linear-gradient(115deg,#0b1a38,#22385f); }
+@media(max-width:900px) { .admin-incidents-page #adminIncidentList { grid-template-columns:1fr; } }
+@media(max-width:540px) { .admin-incidents-page .leave-directory { padding:18px; }.incident-report-card { padding:18px; } }
+@media(prefers-reduced-motion:reduce) { .incident-report-card { transition:none; }.incident-report-card:hover { transform:none; } }
+
+/* ===== Admin decision on a report: Resolve / Dismiss (with a note) or Reopen ===== */
+.incident-decision {
+  --id-ink: #0f1e3d; --id-muted: #64748b; --id-border: #dde5f0; --id-soft: #f4f7fb;
+  display: grid; gap: 12px; margin-top: 18px; padding: 16px; border: 1px solid var(--id-border); border-radius: 18px; background: var(--id-soft);
+}
+html[data-theme=dark] .incident-decision { --id-ink: #eef3ff; --id-muted: #8fa3c0; --id-border: #1c2e52; --id-soft: #13244a; }
+.incident-decision-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.incident-decision-head h4 { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--id-muted); }
+.incident-decision-state { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #fff4dc; color: #a36a08; }
+.incident-decision-state.resolved { background: #e3f6ee; color: #1b8a68; }
+.incident-decision-state.rejected { background: #fdebf0; color: #c14d6c; }
+html[data-theme=dark] .incident-decision-state { background: #3b3526; color: #f0c56a; }
+html[data-theme=dark] .incident-decision-state.resolved { background: #203d39; color: #6cd6b6; }
+html[data-theme=dark] .incident-decision-state.rejected { background: #3d2b39; color: #ef94ae; }
+.incident-decision-label { display: grid; gap: 6px; margin: 0; }
+.incident-decision-label > span { font-size: 12.5px; font-weight: 650; color: var(--id-muted); }
+.incident-decision-label textarea {
+  width: 100%; box-sizing: border-box; min-height: 84px; padding: 11px 13px; border: 1.5px solid var(--id-border); border-radius: 13px; resize: vertical;
+  background: #fff; color: var(--id-ink); font: inherit; font-size: 14px; line-height: 1.5;
+}
+html[data-theme=dark] .incident-decision-label textarea { background: #0f1d3a; }
+.incident-decision-label textarea:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 4px #0d948824; }
+.incident-decision-message { margin: 0; font-size: 12.5px; color: var(--id-muted); }
+.incident-decision-message:empty { display: none; }
+.incident-decision-message.is-error { color: #c14d6c; }
+.incident-decision-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.incident-decision-btn {
+  min-height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  box-shadow: none; transition: filter .15s ease, transform .15s ease;
+}
+.incident-decision-btn:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); }
+.incident-decision-btn:disabled { opacity: .6; cursor: default; }
+.incident-decision-btn.is-resolve { background: linear-gradient(115deg, #1fa77f, #13866a); color: #fff; }
+.incident-decision-btn.is-dismiss { background: #fdebf0; color: #c14d6c; border-color: #f3c9d5; }
+.incident-decision-btn.is-reopen { margin-right: auto; background: transparent; color: var(--id-muted); border-color: var(--id-border); }
+html[data-theme=dark] .incident-decision-btn.is-dismiss { background: #3d2b39; color: #ef94ae; border-color: #5c3a4d; }
+
+/* The admin's note on a card */
+.incident-card-note {
+  margin: 0; padding: 8px 12px; border-radius: 10px; background: #dff7f3; color: #0f766e; font-size: 12.5px; line-height: 1.45;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+html[data-theme=dark] .incident-card-note { background: #12306a; color: #cfe7e3; }
+
+/* Saved confirmation */
+.incident-toast {
+  position: fixed; left: 50%; bottom: 28px; z-index: 11000; margin: 0; padding: 12px 18px; border-radius: 14px; transform: translateX(-50%);
+  background: #0f1e3d; color: #fff; font-size: 13.5px; font-weight: 650; box-shadow: 0 18px 40px -18px #061226; animation: incidentToast .25s ease both;
+}
+@keyframes incidentToast { from { opacity: 0; transform: translate(-50%, 10px); } }
+@media (prefers-reduced-motion: reduce) { .incident-toast { animation: none; } .incident-decision-btn { transition: none; } }
+
+/* ===== Incident Reports (admin), redesigned: status tiles that filter the list, status-coloured cards ===== */
+.admin-incidents-page {
+  --ai-ink: #0f1e3d; --ai-text: #3d4b63; --ai-muted: #64748b; --ai-border: #dde5f0; --ai-surface: #fff; --ai-soft: #f4f7fb;
+}
+html[data-theme=dark] .admin-incidents-page {
+  --ai-ink: #eef3ff; --ai-text: #c9d6ea; --ai-muted: #8fa3c0; --ai-border: #1c2e52; --ai-surface: #0f1d3a; --ai-soft: #13244a;
+}
+.admin-incidents-page .leave-directory { display: block; min-height: 0; padding: 26px 28px; border-radius: 24px; }
+.admin-incidents-page .leave-review-heading { margin-bottom: 18px; padding-bottom: 0; border: 0; }
+
+/* Status tiles */
+.incident-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 20px; }
+.incident-tile {
+  --t: #d99a1e;
+  display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 14px; min-width: 0; margin: 0; padding: 16px 18px;
+  text-align: left; font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--ai-border); border-radius: 18px;
+  background: var(--ai-surface); box-shadow: none; transition: border-color .2s ease, box-shadow .2s ease, transform .15s ease, background .2s ease;
+}
+.incident-tile[data-filter="resolved"] { --t: #1f9d7c; }
+.incident-tile[data-filter="rejected"] { --t: #d45c78; }
+html[data-theme=dark] .incident-tile { --t: #f0c56a; }
+html[data-theme=dark] .incident-tile[data-filter="resolved"] { --t: #5fd3ad; }
+html[data-theme=dark] .incident-tile[data-filter="rejected"] { --t: #f08aa4; }
+.incident-tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--t) 45%, var(--ai-border)); }
+.incident-tile[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--t) 60%, transparent);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--t) 14%, var(--ai-surface)), var(--ai-surface) 75%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--t) 40%, transparent), 0 14px 28px -20px var(--t);
+}
+.incident-tile-icon {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px;
+  background: color-mix(in srgb, var(--t) 15%, var(--ai-surface)); color: var(--t); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 26%, transparent);
+}
+.incident-tile-icon svg { width: 22px; height: 22px; }
+.incident-tile-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px; min-width: 0; }
+.incident-tile-text > span { grid-column: 1; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--t); }
+.incident-tile-text > strong { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--ai-ink); font-variant-numeric: tabular-nums; }
+.incident-tile-text > small { grid-column: 1; font-size: 12.5px; color: var(--ai-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.incident-tile:focus:not(:focus-visible) { outline: none; }
+.incident-tile:focus-visible { outline: 2px solid var(--t); outline-offset: 2px; }
+
+/* Cards */
+.admin-incidents-page #adminIncidentList { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+.admin-incidents-page .incident-report-card,
+html[data-theme=dark] .admin-incidents-page .incident-report-card {
+  --t: #d99a1e;
+  position: relative; overflow: hidden; gap: 14px; padding: 18px 18px 16px 22px; border: 1px solid color-mix(in srgb, var(--t) 28%, var(--ai-border));
+  border-top-width: 1px; border-radius: 20px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--t) 10%, var(--ai-surface)), var(--ai-surface) 65%);
+}
+.admin-incidents-page .incident-report-card[data-tone="resolved"] { --t: #1f9d7c; }
+.admin-incidents-page .incident-report-card[data-tone="rejected"] { --t: #d45c78; }
+html[data-theme=dark] .admin-incidents-page .incident-report-card { --t: #f0c56a; }
+html[data-theme=dark] .admin-incidents-page .incident-report-card[data-tone="resolved"] { --t: #5fd3ad; }
+html[data-theme=dark] .admin-incidents-page .incident-report-card[data-tone="rejected"] { --t: #f08aa4; }
+.admin-incidents-page .incident-report-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--t); }
+.admin-incidents-page .incident-report-card:hover,
+html[data-theme=dark] .admin-incidents-page .incident-report-card:hover {
+  transform: translateY(-2px); border-color: color-mix(in srgb, var(--t) 55%, var(--ai-border)); box-shadow: 0 16px 30px -22px var(--t);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--t) 14%, var(--ai-surface)), var(--ai-surface) 65%);
+}
+.admin-incidents-page .incident-card-top { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+.incident-card-icon {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+  background: color-mix(in srgb, var(--t) 16%, var(--ai-surface)); color: var(--t); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 26%, transparent);
+}
+.incident-card-icon svg { width: 22px; height: 22px; }
+.incident-card-heading { display: grid; gap: 3px; min-width: 0; }
+.admin-incidents-page .incident-reference { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ai-muted); }
+.admin-incidents-page .incident-report-card h3,
+html[data-theme=dark] .admin-incidents-page .incident-report-card h3 { font-size: 17px; font-weight: 750; line-height: 1.3; color: var(--ai-ink); }
+.admin-incidents-page .incident-badge,
+html[data-theme=dark] .admin-incidents-page .incident-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 750;
+  background: color-mix(in srgb, var(--t) 16%, transparent); color: var(--t);
+}
+.admin-incidents-page .incident-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.admin-incidents-page .incident-card-person { padding-left: 56px; }
+.admin-incidents-page .incident-card-avatar { flex-basis: 32px; height: 32px; border-radius: 50%; font-size: 11px; }
+.admin-incidents-page .incident-person-meta strong { font-size: 13px; font-weight: 700; color: var(--ai-ink); }
+.admin-incidents-page .incident-person-meta span { font-size: 12px; color: var(--ai-muted); }
+.admin-incidents-page .incident-report-card .incident-card-description,
+html[data-theme=dark] .admin-incidents-page .incident-report-card .incident-card-description {
+  margin-left: 56px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--t) 6%, var(--ai-soft));
+  font-size: 13.5px; line-height: 1.5; color: var(--ai-ink); -webkit-line-clamp: 2;
+}
+.admin-incidents-page .incident-card-note { margin-left: 56px; }
+.admin-incidents-page .incident-card-footer,
+html[data-theme=dark] .admin-incidents-page .incident-card-footer {
+  align-items: center; margin-left: 56px; padding-top: 2px; border: 0; font-size: 12px; color: var(--ai-muted);
+}
+.admin-incidents-page .incident-card-footer span:last-child,
+html[data-theme=dark] .admin-incidents-page .incident-card-footer span:last-child {
+  padding: 5px 12px; border-radius: 999px; background: color-mix(in srgb, var(--t) 14%, transparent); color: var(--t); font-weight: 750;
+}
+.admin-incidents-page .leave-directory-empty { border-radius: 18px; border: 1.5px dashed var(--ai-border); background: var(--ai-soft); color: var(--ai-muted); }
+
+@media (max-width: 900px) {
+  .incident-tiles { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .admin-incidents-page #adminIncidentList { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 540px) {
+  .admin-incidents-page .incident-card-person, .admin-incidents-page .incident-report-card .incident-card-description,
+  .admin-incidents-page .incident-card-note, .admin-incidents-page .incident-card-footer { margin-left: 0; padding-left: 0; }
+  .admin-incidents-page .incident-report-card .incident-card-description { padding: 10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .incident-tile { transition: none; } .incident-tile:hover { transform: none; } }
+
+/* ===== Report window (admin), redesigned: status-tinted header with icon + pill, "Reported by" row,
+   facts (filed / attachment), the description, and a decision panel with side-by-side actions ===== */
+.leave-request-dialog.incident-detail-dialog {
+  --t: #d99a1e; --id-ink: #0f1e3d; --id-text: #3d4b63; --id-muted: #64748b; --id-border: #dde5f0; --id-surface: #fff; --id-soft: #f4f7fb;
+  width: min(640px, calc(100vw - 32px)); max-height: min(88vh, 860px); padding: 0; overflow: auto; border: 1px solid var(--id-border);
+  border-radius: 26px; background: var(--id-surface); color: var(--id-ink); box-shadow: 0 40px 90px -40px #061226b3;
+}
+.incident-detail-dialog[data-tone="resolved"] { --t: #1f9d7c; }
+.incident-detail-dialog[data-tone="rejected"] { --t: #d45c78; }
+html[data-theme=dark] .leave-request-dialog.incident-detail-dialog {
+  --t: #f0c56a; --id-ink: #eef3ff; --id-text: #c9d6ea; --id-muted: #8fa3c0; --id-border: #1c2e52; --id-surface: #0f1d3a; --id-soft: #13244a;
+}
+html[data-theme=dark] .incident-detail-dialog[data-tone="resolved"] { --t: #5fd3ad; }
+html[data-theme=dark] .incident-detail-dialog[data-tone="rejected"] { --t: #f08aa4; }
+.incident-detail-dialog::backdrop { background: #0612268c; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* Header */
+.incident-detail-dialog .leave-dialog-head,
+html[data-theme=dark] .incident-detail-dialog .leave-dialog-head {
+  position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: start; gap: 14px;
+  margin: 0; padding: 22px 22px 20px 24px; border: 0; border-bottom: 1px solid var(--id-border);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--t) 16%, var(--id-surface)), var(--id-surface) 75%);
+}
+.incident-dialog-icon {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px;
+  background: color-mix(in srgb, var(--t) 18%, var(--id-surface)); color: var(--t); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 30%, transparent);
+}
+.incident-dialog-icon svg { width: 26px; height: 26px; }
+.incident-dialog-titles { display: grid; justify-items: start; gap: 6px; min-width: 0; }
+.incident-dialog-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--id-muted); }
+.incident-detail-dialog .leave-dialog-head h3 { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; color: var(--id-ink); overflow-wrap: anywhere; }
+.incident-detail-dialog .incident-dialog-titles .incident-badge,
+html[data-theme=dark] .incident-detail-dialog .incident-dialog-titles .incident-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 750;
+  background: color-mix(in srgb, var(--t) 16%, transparent); color: var(--t);
+}
+.incident-detail-dialog .incident-dialog-titles .incident-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.incident-detail-dialog .leave-dialog-close,
+html[data-theme=dark] .incident-detail-dialog .leave-dialog-close {
+  position: static; display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0 0 2px; border: 1px solid var(--id-border);
+  border-radius: 13px; background: var(--id-surface); color: var(--id-text); font-size: 22px; line-height: 1; box-shadow: none;
+}
+
+/* Body */
+.incident-detail-dialog .incident-dialog-body { display: grid; gap: 16px; padding: 20px 24px 24px; }
+.incident-dialog-person { display: flex; align-items: center; gap: 12px; }
+.incident-dialog-person .incident-card-avatar { flex: 0 0 40px; height: 40px; border-radius: 50%; font-size: 12px; }
+.incident-dialog-who { display: grid; gap: 1px; }
+.incident-dialog-who span { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--id-muted); }
+.incident-dialog-who strong { font-size: 15.5px; font-weight: 750; color: var(--id-ink); }
+.incident-dialog-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.incident-dialog-fact { min-width: 0; padding: 11px 14px; border: 1px solid var(--id-border); border-radius: 14px; background: var(--id-soft); }
+.incident-dialog-fact dt { margin: 0 0 3px; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--id-muted); }
+.incident-dialog-fact dd { margin: 0; font-size: 14px; font-weight: 700; color: var(--id-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.incident-dialog-description { padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--t) 6%, var(--id-soft)); border: 1px solid color-mix(in srgb, var(--t) 18%, var(--id-border)); }
+.incident-dialog-description h4 { margin: 0 0 6px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--id-muted); }
+.incident-dialog-description p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--id-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Decision panel: actions side by side */
+.incident-detail-dialog .incident-decision { margin-top: 2px; padding: 16px; border-radius: 18px; }
+.incident-detail-dialog .incident-decision-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.incident-detail-dialog .incident-decision-actions:has(.is-reopen) { grid-template-columns: auto 1fr 1fr; }
+.incident-detail-dialog .incident-decision-btn { width: 100%; min-height: 46px; margin: 0; border-radius: 13px; }
+.incident-detail-dialog .incident-decision-btn.is-reopen { width: auto; padding: 0 16px; }
+@media (max-width: 520px) {
+  .incident-detail-dialog .incident-dialog-facts { grid-template-columns: minmax(0, 1fr); }
+  .incident-detail-dialog .incident-decision-actions, .incident-detail-dialog .incident-decision-actions:has(.is-reopen) { grid-template-columns: minmax(0, 1fr); }
+  .incident-detail-dialog .incident-decision-btn.is-reopen { width: 100%; }
+}
+
+/* Choosing a status tile: the highlight fades across, the chosen tile's icon pops, the pressed tile dips */
+.incident-tile { transition: border-color .3s ease, box-shadow .35s ease, background-color .3s ease, transform .18s ease; }
+.incident-tile:active { transform: scale(.97); }
+.incident-tile-icon { transition: background-color .3s ease, color .3s ease, box-shadow .3s ease; }
+.incident-tile[aria-selected="true"] .incident-tile-icon {
+  background: var(--t); color: #fff; box-shadow: 0 8px 18px -10px var(--t); animation: incidentTilePop .45s cubic-bezier(.3, 1.5, .5, 1);
+}
+html[data-theme=dark] .incident-tile[aria-selected="true"] .incident-tile-icon { color: #0a1834; }
+.incident-tile[aria-selected="true"] .incident-tile-text > span { animation: incidentTileLabel .35s ease; }
+@keyframes incidentTilePop { 0% { transform: scale(.82) rotate(-8deg); } 60% { transform: scale(1.1) rotate(3deg); } 100% { transform: none; } }
+@keyframes incidentTileLabel { from { letter-spacing: .02em; opacity: .5; } to { letter-spacing: .1em; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .incident-tile, .incident-tile-icon { transition: none; }
+  .incident-tile[aria-selected="true"] .incident-tile-icon, .incident-tile[aria-selected="true"] .incident-tile-text > span { animation: none; }
+  .incident-tile:active { transform: none; }
+}
+
+/* (2026-10-21: a report with its date and time has three facts - Happened, Filed, Attachment; the odd last one spans the row) */
+.incident-dialog-facts > .incident-dialog-fact:last-child:nth-child(odd) { grid-column: 1 / -1; }

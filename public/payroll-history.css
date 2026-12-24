@@ -1,0 +1,96 @@
+/* ===== Payroll history, the list redesigned for computers (2026-10-16) =====
+   Owner's request, with a picture of the window: "redesign this to look modern and professional and easy to understand
+   it". The payslips grouped by payroll under a header in its colour (15th blue, 30th violet): its tile, name and month,
+   the cutoff and the payday, how many are signed with a small bar, its take-home. A row: the employee, the take-home,
+   the signature (a quiet pen when there is none yet), the status in one plain line, View payslip; the whole row opens the
+   payslip. The filter cards' numbers in their state's colour. Phones keep their list (data-phone; data-web parts hidden).
+   Script: admin-payroll.js (renderHistoryBoard). */
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page #payrollHistoryDialog [data-web] { display: none; }
+}
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page #payrollHistoryDialog [data-phone] { display: none; }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history { --phb-cols: minmax(0, 1.3fr) minmax(0, 1fr) minmax(170px, 1fr) 200px; /* (evenly spread - owner asked 2026-10-16; the status column as wide as its words, at the end) */ /* (evenly spread - owner asked 2026-10-16) */ --phb-h1: #2f6fe4; --phb-h2: #0d9488; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-panel-dialog.is-history { --phb-h1: #7fa6ff; --phb-h2: #2dd4bf; }
+  /* the month headings give way to the payrolls' headers; the period column too */
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history :is(.phb-month, .phb-period, .phb-open, .phb-cols > span:nth-child(2), .phb-cols > span:nth-child(6)) { display: none; }
+  /* (no payroll header and no View payslip button - owner asked 2026-10-16; with All months the month headings come back) */
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history #payrollHistoryList[data-all="true"] .phb-month { display: flex; }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-rows { margin: 0; padding: 0; list-style: none; }
+  /* a row: who, take-home, signature, status - the whole row opens the payslip (a click, Enter or Space) */
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-row { grid-template-columns: var(--phb-cols); grid-template-areas: "who amt sig state"; align-items: center; padding: 10px 18px; cursor: pointer; }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-amt b.is-negative,
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-row .phb-amt b { font-variant-numeric: tabular-nums; }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-state { display: grid; gap: 4px; }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-note { font-size: 12px; font-weight: 600; color: var(--py-muted); }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-row[data-state="changed"] .phb-note { color: #c8385d; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-panel-dialog.is-history .phb-row[data-state="changed"] .phb-note { color: #f0879e; }
+  /* no signature yet: a quiet pen on a signing line, not words */
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-sig.is-empty,
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-panel-dialog.is-history .phb-sig.is-empty { position: relative; display: grid; place-items: center; width: 156px; height: 48px; border: 0; border-radius: 12px; background: var(--py-soft); box-shadow: inset 0 0 0 1px var(--py-line); font-size: 0; color: transparent; }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-sig.is-empty::before { content: ""; width: 16px; height: 16px; background: color-mix(in srgb, var(--py-muted) 75%, transparent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-sig.is-empty::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: 11px; border-bottom: 1.5px dashed color-mix(in srgb, var(--py-muted) 35%, transparent); }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-row[data-state="changed"] .phb-sig.is-empty { background: color-mix(in srgb, #c8385d 6%, var(--py-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, #c8385d 26%, var(--py-line)); }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-row[data-state="changed"] .phb-sig.is-empty::before { background: #c8385d; }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-row:focus-visible { outline: 2px solid var(--py-brand); outline-offset: -2px; background: color-mix(in srgb, var(--py-brand) 5%, transparent); }
+  /* the filter cards' numbers in their state's colour */
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-filter [data-phb="signed"] b { color: color-mix(in srgb, var(--py-green) 86%, var(--py-ink)); }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-filter [data-phb="unsigned"] b { color: color-mix(in srgb, var(--py-amber) 86%, var(--py-ink)); }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-filter [data-phb="changed"] b { color: #c8385d; }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-panel-dialog.is-history .phb-filter [data-phb="signed"] b { color: var(--py-green); }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-panel-dialog.is-history .phb-filter [data-phb="unsigned"] b { color: var(--py-amber); }
+  html:root[data-theme=dark] body.admin-payroll-page .payroll-panel-dialog.is-history .phb-filter [data-phb="changed"] b { color: #f0879e; }
+  /* narrower windows */
+  @container phb (max-width: 1040px) {
+    html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-row { grid-template-columns: minmax(0, 1fr) 150px auto; grid-template-areas: "who sig amt" "state sig amt"; row-gap: 6px; }
+  }
+  @container phb (max-width: 640px) {
+    html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who amt" "state sig"; }
+  }
+}
+
+/* ===== Payroll history: 15th payroll | 30th payroll tabs (2026-10-16) =====
+   Owner's request: "can you separate also the 15th and the 30th like on the dashboard button of it". The Payroll table's
+   tabs (payroll-table.css); the list and the numbers follow the chosen payroll. Then (the same day: "removed this on the
+   photo, also move the 15th payroll and the 30th payroll button next to the month calendar"): no All months, no signed
+   bar, no search on a computer - the month switch and the tabs in one row, the filter cards under it. */
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-tools { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "month halves" "filter filter"; }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history :is(.phb-all-months, .phb-progress, .phb-progress:not([hidden]), .phb-search) { display: none; }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-month-bar { align-self: stretch; display: flex; }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-month-bar .payroll-month-switch { height: 100%; box-sizing: border-box; }
+  html:root body.admin-payroll-page #payrollHistoryDialog .phb-halves { grid-area: halves; margin: 0; }
+  @container phb (max-width: 1100px) {
+    html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-tools { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "month halves" "filter filter"; }
+  }
+  @container phb (max-width: 760px) {
+    html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-tools { grid-template-columns: minmax(0, 1fr); grid-template-areas: "month" "halves" "filter"; }
+  }
+}
+
+/* the columns evenly spread (2026-10-16, owner: "fix the spacing of it"), then the status at the right end of the row
+   (owner, the same day: "the status is on the right side end of it then align the other"): the take-home and the
+   signature each in the middle of its column, the status right-aligned at the end; the headings the same */
+@media (min-width: 701px) {
+  @container phb (min-width: 1041px) {
+    html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-row .phb-sig { justify-self: center; }
+    html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-row .phb-state { justify-self: end; justify-items: end; text-align: right; }
+    html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-row .phb-amt { justify-self: center; justify-items: center; text-align: center; }
+    html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-cols > span:nth-child(3) { text-align: center; }
+    html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-cols > span:nth-child(4) { text-align: center; }
+    html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-cols > span:nth-child(5) { text-align: right; }
+  }
+}
+
+/* ===== Two filter cards (2026-10-20) =====
+   Owner asked: "removed the all and the sign again in the payroll history". Signed and Waiting side by side, sharing the
+   row; neither pressed shows every payslip (admin-payroll.js). */
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-history .phb-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ===== The signature not clickable (2026-10-20) =====
+   Owner asked: "make the signature not clickable on the signed and waiting". A signed payslip's signature in its line is a
+   plain picture (admin-payroll.js): the line's own pointer, and no ring when the pointer is over it. */
+html:root body.admin-payroll-page .phb-sig.is-image:not(#_) { cursor: inherit; }
+html:root body.admin-payroll-page .phb-sig.is-image:not(#_):hover { box-shadow: inset 0 0 0 1px var(--py-line); }

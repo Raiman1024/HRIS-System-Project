@@ -1,0 +1,193 @@
+/* ===== Pay setup: the Late deduction card (2026-11-13) =====
+   Owner: "add a option that admin can adjust the late fee"; chose "Admin picks the rule" (by pay, a fixed amount a minute,
+   a fixed amount a late day), for everyone, as a card between Automatic payroll and Holidays. Folded: the rule in one
+   line and Change. Open: the three choices as cards (side by side on computers, one under the other on phones), the
+   amount in the chosen card, Cancel and Save. Script: pay-setup.js (lateHtml, saveLate). Its colour: rose, the colour of
+   the deductions on the payslip. */
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late {
+  --late: #e4577a; --late-ink: #b4233c;
+  position: relative; margin: 0 0 18px; padding: 16px; border-radius: 20px; overflow: hidden;
+  background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line);
+  transition: opacity .2s ease, box-shadow .3s ease;
+}
+html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late { --late: #f08aa3; --late-ink: #ffb3c4; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late.is-busy { opacity: .7; pointer-events: none; }
+/* (just saved: a soft green ring that fades) */
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late.is-saved { animation: pstLateSaved 1.3s ease-out; }
+@keyframes pstLateSaved { 0% { box-shadow: inset 0 0 0 1px var(--py-line), 0 0 0 0 color-mix(in srgb, var(--py-green) 40%, transparent); } 35% { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--py-green) 55%, transparent), 0 0 0 6px color-mix(in srgb, var(--py-green) 14%, transparent); } 100% { box-shadow: inset 0 0 0 1px var(--py-line), 0 0 0 10px transparent; } }
+
+/* the head: icon, what it is and the rule now, Change */
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-head { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: color-mix(in srgb, var(--late) 15%, transparent); color: var(--late-ink); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-ico svg { width: 21px; height: 21px; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-what { display: grid; gap: 2px; min-width: 0; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-what > b { font-size: 15px; font-weight: 800; line-height: 1.25; color: var(--py-ink); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-what > small { font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--py-muted); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-what > small b { font-weight: 800; color: var(--py-ink); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-change {
+  display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 16px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line), 0 1px 2px #1018280d; color: var(--py-brand); font: inherit; font-size: 13px; font-weight: 800;
+  transition: background-color .15s ease, box-shadow .15s ease, transform .12s ease;
+}
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-change:hover { background: color-mix(in srgb, var(--py-brand) 7%, var(--py-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--py-brand) 35%, var(--py-line)); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-change:active { transform: scale(.97); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-change:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 2px; }
+
+/* the three choices */
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-form { display: grid; gap: 14px; margin: 14px 0 0; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-opts { display: grid; gap: 8px; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-opt {
+  position: relative; display: grid; align-content: start; gap: 10px; padding: 12px 14px; border-radius: 15px;
+  background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line); transition: background-color .18s ease, box-shadow .18s ease;
+}
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-opt:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--py-brand) 30%, var(--py-line)); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-opt[data-on] { background: color-mix(in srgb, var(--py-brand) 7%, var(--py-surface)); box-shadow: inset 0 0 0 1.5px var(--py-brand); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-opt:has(input[type=radio]:focus-visible) { outline: 2px solid var(--py-brand); outline-offset: 2px; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-pick { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: 10px; margin: 0; cursor: pointer; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-pick input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-dot { width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--py-surface); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--py-muted) 45%, var(--py-line)); transition: box-shadow .18s ease, background-color .18s ease; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-pick input:checked + .pst-late-dot { background: var(--py-brand); box-shadow: inset 0 0 0 5px var(--py-surface), 0 0 0 2px var(--py-brand); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-txt { display: grid; gap: 2px; min-width: 0; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-txt b { font-size: 14px; font-weight: 800; line-height: 1.3; color: var(--py-ink); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-txt small { font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--py-muted); }
+/* the amount: ₱ [ 2.00 ] a minute */
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-money {
+  display: flex; align-items: center; gap: 6px; height: 42px; margin: 0; padding: 0 12px; border-radius: 12px; cursor: text;
+  background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line); color: var(--py-muted); font-size: 14px; font-weight: 700;
+  opacity: .62; transition: opacity .18s ease, box-shadow .15s ease;
+}
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-opt[data-on] .pst-late-money,
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-money:focus-within { opacity: 1; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-money:focus-within { box-shadow: inset 0 0 0 1.5px var(--py-brand), 0 0 0 4px color-mix(in srgb, var(--py-brand) 14%, transparent); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-money input,
+html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-money input {
+  flex: 1 1 auto; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0 !important; outline: 0; box-shadow: none;
+  background: transparent !important; color: var(--py-ink) !important; font: inherit; font-size: 15px; font-weight: 800; -moz-appearance: textfield; appearance: textfield;
+}
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-money input::-webkit-inner-spin-button,
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-money input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-money em { flex: none; font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--py-muted); white-space: nowrap; }
+
+/* Cancel and Save */
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-acts { display: grid; grid-auto-flow: column; grid-auto-columns: auto; align-items: center; justify-content: end; gap: 10px; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-cancel {
+  display: inline-flex; align-items: center; justify-content: center; width: auto; height: 42px; margin: 0; padding: 0 18px; border: 0; border-radius: 13px; cursor: pointer;
+  background: transparent; box-shadow: inset 0 0 0 1px var(--py-line); color: var(--py-text); font: inherit; font-size: 14px; font-weight: 700; transition: background-color .15s ease, transform .12s ease;
+}
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-cancel:hover { background: var(--py-soft); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-cancel:active { transform: scale(.97); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-cancel:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 2px; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-save {
+  display: inline-flex; align-items: center; justify-content: center; width: auto; min-width: 112px; height: 42px; margin: 0; padding: 0 22px; border: 0; border-radius: 13px; cursor: pointer;
+  background: var(--py-grad); color: #fff; font: inherit; font-size: 14px; font-weight: 800; box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--py-brand) 85%, transparent);
+  transition: transform .12s ease, filter .15s ease;
+}
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-save:hover { filter: brightness(1.06); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-save:active { transform: scale(.97); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-save:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 3px; }
+
+/* the message under it: saved (green, with a tick) or what to fix (rose) */
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-msg {
+  display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; line-height: 1.4;
+  background: color-mix(in srgb, var(--py-green) 9%, var(--py-surface)); color: var(--py-green); animation: pstLateMsg .32s cubic-bezier(.2, .8, .2, 1);
+}
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-msg::before { content: "✓"; flex: none; font-weight: 900; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-msg[data-tone="error"] { background: color-mix(in srgb, var(--late) 10%, var(--py-surface)); color: var(--late-ink); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-msg[data-tone="error"]::before { content: "!"; }
+@keyframes pstLateMsg { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* computers: its colour on its edge like the cards beside it; the three choices side by side */
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late { padding: 16px 18px 16px 22px; border-radius: 18px; }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(180deg, #fb8aa4, #e4577a); }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late::before { background: linear-gradient(180deg, #c9607a, #a8475f); }
+  /* (how many choices across: the Custom brackets part below) */
+}
+@media (min-width: 900px) {
+  html:root body.admin-payroll-page dialog#paySetupDialog[data-view="list"]:not(#_) .pst-overview > .pst-late { margin: 0; }
+}
+/* phones: Cancel and Save side by side across the card (Save the wider) */
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-acts { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); justify-content: stretch; }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) :is(.pst-late-save, .pst-late-cancel) { width: 100%; min-width: 0; height: 46px; }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-change { height: 40px; }
+}
+/* ===== Custom brackets (2026-11-13, same day) =====
+   Owner: "can you add a custom on the late deduction"; chose "Brackets by minutes". A fourth choice, Custom; chosen, its
+   brackets come in under the choices - each a row: where it starts, the minute it ends (the last "or more"), the amount
+   a late day, × - then "+ Add a bracket" and one quiet line on how minutes count. Saved, the card shows the brackets as
+   small labels under its line. Phones: each bracket a small card of its own (range and × on top, the amount under). */
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0 52px; padding: 0; list-style: none; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-pills li {
+  display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12.5px; line-height: 1;
+  background: color-mix(in srgb, var(--late) 8%, var(--py-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--late) 24%, var(--py-line));
+}
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-pills li span { font-weight: 700; color: var(--py-muted); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-pills li b { font-weight: 800; color: var(--py-ink); }
+
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br {
+  display: grid; gap: 10px; padding: 14px; border-radius: 15px;
+  background: color-mix(in srgb, var(--py-brand) 5%, var(--py-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--py-brand) 24%, var(--py-line));
+}
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br[hidden] { display: none; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-head,
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; align-items: center; gap: 10px; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-head span { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--py-muted); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-range { display: flex; align-items: center; gap: 8px; min-width: 0; height: 42px; font-size: 14px; font-weight: 800; color: var(--py-ink); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-range > b { min-width: 3ch; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-dash { color: var(--py-muted); font-weight: 700; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-more { font-size: 13.5px; font-weight: 700; color: var(--py-muted); white-space: nowrap; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-min {
+  display: flex; align-items: center; gap: 6px; width: 112px; height: 42px; margin: 0; padding: 0 12px; border-radius: 12px; cursor: text;
+  background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line); transition: box-shadow .15s ease;
+}
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-min:focus-within { box-shadow: inset 0 0 0 1.5px var(--py-brand), 0 0 0 4px color-mix(in srgb, var(--py-brand) 14%, transparent); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-min input,
+html[data-theme=dark]:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-min input {
+  flex: 1 1 auto; min-width: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0 !important; outline: 0; box-shadow: none;
+  background: transparent !important; color: var(--py-ink) !important; font: inherit; font-size: 15px; font-weight: 800; -moz-appearance: textfield; appearance: textfield;
+}
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-min input::-webkit-inner-spin-button,
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-min input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-min em { flex: none; font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--py-muted); }
+/* (a bracket's amount box is always at full strength - it is not one of the choices) */
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br .pst-late-money { opacity: 1; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-x {
+  display: grid; place-items: center; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; border-radius: 11px; cursor: pointer;
+  background: transparent; color: var(--py-muted); font: inherit; font-size: 20px; font-weight: 600; line-height: 1; transition: background-color .15s ease, color .15s ease;
+}
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-x:hover { background: color-mix(in srgb, var(--late) 12%, transparent); color: var(--late-ink); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-x:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 1px; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-add {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 40px; margin: 0; border: 1.5px dashed color-mix(in srgb, var(--py-brand) 40%, var(--py-line)); border-radius: 12px; cursor: pointer;
+  background: transparent; color: var(--py-brand); font: inherit; font-size: 13.5px; font-weight: 800; transition: background-color .15s ease;
+}
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-add:hover { background: color-mix(in srgb, var(--py-brand) 7%, transparent); }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-add span { font-size: 17px; line-height: 1; }
+html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-note { margin: 0; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--py-muted); }
+/* computers: the four choices across (two by two on a narrow window) */
+@media (min-width: 701px) and (max-width: 899px) {
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-opts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* phones: each bracket a small card - its range and × on top, the amount under; no column titles */
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-pills { margin-left: 0; }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br { padding: 12px; }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-head { display: none; }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-row {
+    grid-template-columns: minmax(0, 1fr) 36px; grid-template-areas: "range x" "money money"; gap: 8px;
+    padding: 10px; border-radius: 13px; background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line);
+  }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-range { grid-area: range; }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-amount { grid-area: money; }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) :is(.pst-late-br-x, .pst-late-br-x-gap) { grid-area: x; }
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) .pst-late-br-range > b { min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root body.admin-payroll-page dialog#paySetupDialog:not(#_) :is(.pst-late, .pst-late-msg) { animation: none !important; }
+}

@@ -1,0 +1,188 @@
+/* ===== Payroll: the payslip editor's editing side, like Pay setup's form (2026-10-19) =====
+   Owner asked: "make it also on the manual as well" (the payslip editor: Create / View in Pay setup's Manual tab opens it,
+   as does the Payroll page; this is part 1, the editing side). Steps on top - Attendance, Earnings, Deductions, Custom
+   items, Note - that stay while the side scrolls and mark the part in view (payslips.js editorSteps); each part's heading
+   with a 40px icon tile and its help under the title; amount boxes 42px with a soft focus ring; the note to the employee
+   a card of its own; "Unsaved changes" beside Save once the admin types or ticks something. Phones keep their editor. */
+@media (max-width: 700px) {
+  html body .payslip-editor-dialog :is(.pse-steps, .payslip-unsaved) { display: none !important; }
+}
+@media (min-width: 701px) {
+  /* the steps: pills that stay on top while the side scrolls (it has 24px of room above: they reach its very top) */
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps,
+  html:root[data-theme=dark] body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps {
+    position: sticky; top: -24px; z-index: 4; flex: none; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: -24px -14px 0 -30px; padding: 12px 14px 12px 30px;
+    overflow-x: auto; border-bottom: 1px solid var(--py-line); background: color-mix(in srgb, var(--py-surface) 94%, transparent); backdrop-filter: blur(8px); scrollbar-width: none;
+  }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps::-webkit-scrollbar { display: none; }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps button,
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps button:is(:hover, :focus, :focus-visible, :active),
+  html:root[data-theme=dark] body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps button,
+  html:root[data-theme=dark] body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps button:is(:hover, :focus, :focus-visible, :active) {
+    display: inline-flex; flex: none; align-items: center; gap: 8px; width: auto; height: 36px; min-height: 0; margin: 0; padding: 0 14px 0 6px;
+    border: 1px solid var(--py-line); border-radius: 999px; background: var(--py-surface); box-shadow: none; color: var(--py-muted);
+    font: inherit; font-size: 13px; font-weight: 750; white-space: nowrap; transform: none; cursor: pointer; outline: none;
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+  }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps button:hover { border-color: color-mix(in srgb, var(--py-brand) 40%, var(--py-line)); color: var(--py-ink); }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps button i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--py-soft); color: var(--py-muted); font-size: 12px; font-style: normal; font-weight: 800; }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps button.is-current,
+  html:root[data-theme=dark] body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps button.is-current { border-color: color-mix(in srgb, var(--py-brand) 55%, var(--py-line)); background: color-mix(in srgb, var(--py-brand) 9%, var(--py-surface)); color: var(--py-ink); }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps button.is-current i { background: var(--py-brand); color: #fff; }
+  html:root[data-theme=dark] body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps button.is-current i { color: #101828; }
+  /* (a part a step jumps to stops just under the steps) */
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-main > :is(.payslip-att, .payslip-section-label, .payslip-note) { scroll-margin-top: 72px; }
+
+  /* each part's heading: a 40px icon tile, the title, its help under it */
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-section-label,
+  html:root[data-theme=dark] body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-section-label { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: center; padding: 18px 18px 6px; font-size: 15.5px; }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-section-label::before { grid-row: 1 / span 2; grid-column: 1; width: 40px; height: 40px; border-radius: 12px; background-size: 19px 19px; }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-section-label span { grid-column: 2; margin: 0; color: var(--py-muted); font-size: 12.5px; font-weight: 600; line-height: 1.45; text-align: left; }
+
+  /* the amount boxes: 42px, a soft focus ring */
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-currency-input input,
+  html:root[data-theme=dark] body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-currency-input input { height: 42px; border-width: 1px; border-radius: 12px; }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-main :is(input[type="number"], input[type="text"], textarea):focus,
+  html:root[data-theme=dark] body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-main :is(input[type="number"], input[type="text"], textarea):focus { border-color: color-mix(in srgb, var(--py-brand) 65%, var(--py-line)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--py-brand) 12%, transparent); outline: none; }
+
+  /* the note to the employee: a card of its own */
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-main > .payslip-note,
+  html:root[data-theme=dark] body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-main > .payslip-note { grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; row-gap: 12px; align-items: center; margin: 18px 0 0; padding: 18px; border: 1px solid var(--py-line); border-radius: 18px; background: var(--py-surface); }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-main > .payslip-note::before { content: ''; grid-row: 1; grid-column: 1; width: 40px; height: 40px; border-radius: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d9488' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E") center / 19px 19px no-repeat, color-mix(in srgb, var(--py-brand) 14%, transparent); }
+  html:root[data-theme=dark] body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-main > .payslip-note::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235eead4' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E") center / 19px 19px no-repeat, color-mix(in srgb, var(--py-brand) 16%, transparent); }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-main > .payslip-note > span:first-child { grid-row: 1; grid-column: 2; color: var(--py-ink); font-size: 15.5px; font-weight: 800; }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-main > .payslip-note textarea { grid-row: 2; grid-column: 1 / -1; }
+
+  /* "Unsaved changes" beside Save */
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-unsaved { display: none; align-items: center; gap: 8px; margin: 0 4px 0 0; color: color-mix(in srgb, var(--py-amber) 85%, var(--py-ink)); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  html:root[data-theme=dark] body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-unsaved { color: var(--py-amber); }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_)[data-dirty] .payslip-unsaved { display: inline-flex; }
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-unsaved::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .pse-steps button { transition: none; }
+}
+
+/* ===== The editor without its explanation lines (2026-10-20) =====
+   Owner asked, with a picture of each: "removed this". A part's title with no line beside it sits in the middle of its
+   icon tile; and the payslip shown in the admin's windows (this editor's preview, Pay setup's preview, Full view, the
+   history) leaves out "Not final yet. Counted through..." - the employee's own payslip page keeps it. (The Saturday
+   notes - not paid, paid half, waiting for approval - went with the Monday / Friday rule on 2026-12-09.) */
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page .payslip-editor-dialog:not(#_) .payslip-section-label:not(:has(> span))::before { grid-row: 1; }
+}
+html body.admin-payroll-page .ep-doc .ep-att-note { display: none; }
+
+/* ===== The payslip editor and the payslip in the dashboard-picture style (owner 2026-12-04, the same eight pictures:
+   "redesign this all on the picture"; "Navy bars + teal", part 4) =====
+   Editor: the step in view solid teal, the others white with a thin line (a teal edge under the pointer); each part's
+   title on a navy bar with white words - Attendance this period (Refresh from attendance as light glass), Earnings,
+   Allowances, Overtime, Holiday pay, Deductions, Contributions, Loans, Custom items and the note - its icon on a light
+   tile; Absent, Late and the list under them white with a thin line (their coloured amounts and dates stay); Save payslip
+   solid teal, Cancel white with a thin line. The payslip as the admin's windows show it (the editor's preview, Pay setup's
+   preview, Full view, the records): each card's title on a navy bar, Attendance this cutoff too, and the contributions'
+   Employee / Company names on a navy row. Computers only; phones keep their look. The employee's own payslip page has
+   its own styles (employee-payroll.css) and does not change. */
+@media (min-width: 701px) {
+  /* the steps */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .pse-steps button,
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .pse-steps button:is(:focus, :focus-visible, :active) {
+    border-color: color-mix(in srgb, var(--py-muted) 22%, var(--py-line)); background: var(--py-surface); color: var(--py-muted);
+  }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .pse-steps button:hover {
+    border-color: color-mix(in srgb, #0d9488 45%, var(--py-line)); background: color-mix(in srgb, #0d9488 6%, var(--py-surface)); color: var(--py-ink);
+  }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .pse-steps button.is-current,
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .pse-steps button.is-current:is(:hover, :focus, :focus-visible, :active) {
+    border-color: transparent; background: linear-gradient(135deg, #0f766e, #0d9488); box-shadow: 0 8px 18px -12px #0d9488; color: #fff;
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .pse-steps button.is-current,
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .pse-steps button.is-current:is(:hover, :focus, :focus-visible, :active) { box-shadow: none; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .pse-steps button.is-current i { background: #ffffff2e; color: #fff; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .pse-steps button:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .pse-steps button:focus-visible { outline-color: #5eead4; }
+
+  /* the navy bars */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-att-head,
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-section-label,
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-main > .payslip-note > span:first-child { background: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-att-head,
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-section-label,
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-main > .payslip-note > span:first-child { background: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  /* Attendance this period: the bar is its head */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-att-head { border-bottom-color: transparent; border-radius: 19px 19px 0 0; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-att-head h4 { color: #fff; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-att-period,
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-att-period b { color: #c9d6ea; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-att-ico { box-shadow: inset 0 0 0 1px #ffffff33; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-refresh,
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-refresh:is(:focus, :active) { background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-refresh:hover:not(:disabled) { background: #ffffff26; box-shadow: inset 0 0 0 1px #ffffff4d; color: #fff; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-refresh svg { color: #5eead4; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-refresh:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+  /* each part's title: the bar (the part's own line on its sides below it) */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-section-label { padding: 14px 18px; border-color: transparent; color: #fff; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-section-label span { color: #b9c6db; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-section-label::before { background-color: color-mix(in srgb, var(--tone, var(--py-brand)) 16%, #fff); box-shadow: none; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-section-label::before { background-color: color-mix(in srgb, var(--tone, var(--py-brand)) 26%, #ffffff0f); box-shadow: inset 0 0 0 1px #ffffff1f; }
+  /* the note: its title row is the bar, over the card's line */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-main > .payslip-note { row-gap: 14px; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-main > .payslip-note > span:first-child {
+    grid-column: 1 / -1; align-self: stretch; display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 78px; margin: -19px -19px 0; padding: 0 19px 0 73px; border-radius: 18px 18px 0 0; color: #fff;
+  }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-main > .payslip-note > span:first-child small { margin-left: auto; color: #9fb0c9; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-main > .payslip-note::before { position: relative; z-index: 1; align-self: start; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-main > .payslip-note::before { background-color: color-mix(in srgb, #0d9488 16%, #fff); }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-main > .payslip-note::before { background-color: color-mix(in srgb, #0d9488 26%, #ffffff0f); box-shadow: inset 0 0 0 1px #ffffff1f; }
+
+  /* the contributions' column names: a navy row under the bar */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-contribs > .payslip-contrib-cols { margin: -4px -18px 4px; padding: 10px 18px; background: linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); box-shadow: inset 0 1px 0 #ffffff1a; color: #fff; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-contribs > .payslip-contrib-cols { background: linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-contribs > .payslip-contrib-cols span { color: #fff; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-contribs > .payslip-contrib-cols span:last-child { color: #a9c4ff; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-contribs > .payslip-contrib-cols small { color: #9fb0c9; }
+
+  /* Absent, Late and the list under them: white with a thin line */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-att-fact,
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-att .payslip-att-minor { background: var(--py-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--py-muted) 22%, var(--py-line)); }
+
+  /* Save payslip solid teal; Cancel white with a thin line */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-editor-footer button[type=submit],
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-editor-footer button[type=submit]:is(:hover, :focus, :focus-visible, :active) { background: linear-gradient(135deg, #0f766e, #0d9488); box-shadow: 0 10px 22px -12px #0d9488; color: #fff; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-editor-footer button[type=submit],
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-editor-footer button[type=submit]:is(:hover, :focus, :focus-visible, :active) { box-shadow: none; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-editor-footer button[type=submit]:hover:not(:disabled) { filter: brightness(1.06); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-editor-footer .payslip-cancel,
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-editor-footer .payslip-cancel:is(:focus, :active) { background: var(--py-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--py-muted) 22%, var(--py-line)); color: var(--py-ink); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-editor-footer .payslip-cancel:hover { background: color-mix(in srgb, #0d9488 6%, var(--py-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, #0d9488 45%, var(--py-line)); color: var(--py-ink); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-editor-footer button:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_):not(#_) .payslip-editor-footer button:focus-visible { outline-color: #5eead4; }
+}
+@media screen and (min-width: 701px) {
+  /* the payslip: each card's title on the navy bar (over the card's line), Attendance this cutoff too */
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) { --bar-x: 18px; --att-x: 16px; }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) :is(.ep-doc-card, .ep-doc-att) { padding-top: 0; }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-card > header {
+    margin: -1px calc(-1px - var(--bar-x)) 12px; padding: 12px var(--bar-x); border-radius: 18px 18px 0 0; background: var(--hero);
+  }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-card > header h4 { color: #fff; }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-card > header .ep-doc-ico { background: color-mix(in srgb, var(--k) 30%, #ffffff0f); box-shadow: inset 0 0 0 1px #ffffff1f; color: color-mix(in srgb, var(--k) 45%, #fff); }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-card > header .ep-sign-state { background: color-mix(in srgb, var(--s) 28%, transparent); color: color-mix(in srgb, var(--s) 40%, #fff); }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-att > .ep-att-title {
+    margin: -1px calc(-1px - var(--att-x)) 12px; padding: 12px var(--att-x); border-radius: 18px 18px 0 0; background: var(--hero); color: #c9d6ea;
+  }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-att > .ep-att-title .ep-att-open { background: #7fa6ff33; color: #c7d7fe; }
+  /* the contributions: Employee / Company on a navy row */
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-contrib { border-collapse: separate; border-spacing: 0; }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-contrib thead th { padding: 7px 0; background: #12306a; }
+  html[data-theme=dark]:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-contrib thead th { background: #10264d; }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-contrib thead th:first-child { border-radius: 10px 0 0 10px; }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-contrib thead th:last-child { padding-right: 8px; border-radius: 0 10px 10px 0; }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-contrib thead th[data-share="ee"] span { background: color-mix(in srgb, var(--neg) 30%, transparent); color: #fecdd3; }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-contrib thead th[data-share="er"] span { background: color-mix(in srgb, var(--er) 34%, transparent); color: #c7d7fe; }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-contrib tbody tr:first-child :is(th, td) { padding-top: 10px; }
+  html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) .ep-doc-contrib :is(tbody, tfoot) td:last-child { padding-right: 8px; }
+  @container epdoc (max-width: 459px) {
+    html:root body.admin-payroll-page .ep-doc-host .ep-doc:not(#_):not(#_) { --bar-x: 14px; --att-x: 12px; }
+  }
+}

@@ -1,0 +1,34 @@
+/* Employee modules: a smooth change between them (owner 2026-10-27: "can you add a smooth animation on the attendance,
+   payroll, announcements, filings module in the employee to have a smooth transition changing module"; chose "Smooth
+   crossfade", "Phones and computers"). The browser's page-to-page transition, between the employee pages that load this
+   file (Dashboard, Attendance, Payroll, Announcements, Filings, Profile, Notifications):
+   - the side menu and the top bar keep their place (the chosen menu row blends over; on a phone the open menu slides
+     away);
+   - the page under them fades over - the old one out quickly, the new one in - while the new page's content rises 8px,
+     0.26 s in all.
+   Nothing waits for it: the click opens the next page at once, as before (the old page stays on screen until the new one
+   can show, as it always did). page-switch.js names the menu and the bar only while it runs, and leaves the change
+   between Filings' own tabs to filings-tabs.js. Browsers without it, and "reduce motion", switch as before. */
+@view-transition { navigation: auto; }
+html.page-switching .app-shell .sidebar.workspace-sidebar { view-transition-name: page-switch-menu; }
+html.page-switching .main-content .topbar { view-transition-name: page-switch-bar; }
+::view-transition-group(page-switch-menu),
+::view-transition-group(page-switch-bar) { animation-duration: .22s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-group(root) { animation-duration: .24s; }
+::view-transition-old(root) { animation: page-switch-out .14s ease-in both; }
+::view-transition-new(root) { animation: page-switch-in .24s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes page-switch-out { to { opacity: 0; } }
+@keyframes page-switch-in { from { opacity: 0; } }
+/* the new page's content rises as it shows, in place of its own rise (styles.css pageContentEnter), which may have run
+   out of sight while the page was made ready in the background */
+html.page-switched .page-shell > :not(.topbar, .modal, .modal-overlay, dialog, .pa-status-menu) {
+  animation: page-switch-rise .26s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes page-switch-rise { from { transform: translateY(8px); } }
+/* ... once: a part shown again later (an Attendance tab's banner and sections, say) does not rise again - CSS animations
+   start over when a part is shown (owner 2026-10-27, with a picture of the Attendance banner: "the banner is moving") */
+html.page-switched.page-switch-done .page-shell > :not(.topbar, .modal, .modal-overlay, dialog, .pa-status-menu) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  html.page-switched .page-shell > :not(.topbar, .modal, .modal-overlay, dialog, .pa-status-menu) { animation: none; }
+}

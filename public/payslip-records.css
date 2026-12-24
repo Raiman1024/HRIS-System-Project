@@ -1,0 +1,437 @@
+/* ===== Payslip records (2026-11-19): every payslip by its payday, any dates - script payslip-records.js =====
+   The button beside Print payslips in the Payroll page's title card (phones too), and its window: one toolbar (the month,
+   Month | Year, the three choices), three number tiles (Take-home removed 2026-12-02), the list (a table on computers, cards on phones), and the
+   downloads at the foot. The look of 2026-11-20 (owner: "make it modern and professional"; chose "Summary tiles + clean
+   table"). The page's own colours (--py-*), so the dark theme follows by itself. */
+
+/* --- the button --- */
+html:root body.admin-payroll-page .payroll-head-btn.is-records { --tile: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%); }
+html:root[data-theme=dark] body.admin-payroll-page .payroll-head-btn.is-records { --tile: linear-gradient(135deg, #1f8f84 0%, #146c64 100%); }
+
+/* --- the window --- */
+html:root body.admin-payroll-page .leave-request-dialog.payroll-panel-dialog.is-records { width: min(1180px, calc(100vw - 48px)); height: min(860px, calc(100dvh - 48px)); max-height: calc(100dvh - 48px); }
+html:root body.admin-payroll-page .leave-request-dialog.payroll-panel-dialog.is-records[open] { display: flex; flex-direction: column; overflow: hidden; }
+html:root body.admin-payroll-page .payroll-panel-dialog.is-records .payroll-manage-head { flex: none; }
+html:root body.admin-payroll-page .payroll-panel-dialog.is-records .payroll-panel-icon { background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%); box-shadow: 0 10px 20px -12px #0d9488; }
+html:root[data-theme=dark] body.admin-payroll-page .payroll-panel-dialog.is-records .payroll-panel-icon { background: linear-gradient(135deg, #1f8f84 0%, #146c64 100%); box-shadow: none; }
+html:root body.admin-payroll-page .payroll-panel-dialog.is-records .payroll-panel-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 0; background: var(--py-soft); }
+html:root body.admin-payroll-page #payslipRecordsDialog { --psr-teal: #0f766e; --psr-indigo: #2563eb; --psr-green: #16a34a; --psr-amber: #d97706; --psr-violet: #0d9488; --psr-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog { --psr-teal: #5eead4; --psr-indigo: #93c5fd; --psr-green: #6ee7b7; --psr-amber: #fcd34d; --psr-violet: #5eead4; --psr-shadow: none; }
+
+/* the toolbar: the month and Month | Year on the left, the choices on the right */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 14px 22px; border-bottom: 1px solid var(--py-line); background: var(--py-surface); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-period { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+/* the month: the Payroll page's own "Viewing month" switch (its look is admin-payroll.css's); here its middle only shows the
+   month - nothing opens from it */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-month { background: var(--py-soft); box-shadow: inset 0 0 0 1px var(--py-line); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-current,
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-current:hover { min-width: 170px; background: none; cursor: default; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-step:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 2px; }
+/* (the month's name slides inside its pill - payslip-records.js slideLabel) */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-current { overflow: hidden; }
+/* Month | Year */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg { display: inline-flex; gap: 2px; padding: 4px; border-radius: 13px; background: var(--py-soft); box-shadow: inset 0 0 0 1px var(--py-line); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg button,
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg button:is(:hover, :focus, :active) {
+  width: auto; height: 36px; min-height: 0; margin: 0; padding: 0 18px; border: 0; border-radius: 10px; background: none; box-shadow: none; transform: none;
+  color: var(--py-muted); font: inherit; font-size: 13.5px; font-weight: 750; cursor: pointer; transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg button:hover { color: var(--py-ink); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg button[aria-pressed="true"] { background: var(--py-surface); color: var(--py-ink); box-shadow: 0 1px 3px rgba(16, 24, 40, .12), inset 0 0 0 1px var(--py-line); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg button:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 1px; }
+/* the choices (2026-11-20, "Menu cards + search"): a soft button each; the hidden <select> holds the value */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick { position: relative; display: inline-flex; min-width: 0; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-native { display: none !important; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-btn,
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-btn:is(:hover, :focus, :active) {
+  position: relative; display: inline-flex; align-items: center; width: 100%; min-width: 180px; height: 42px; min-height: 0; margin: 0; padding: 0 36px 0 39px;
+  border: 1.5px solid var(--py-line); border-radius: 12px; background: var(--py-surface); box-shadow: var(--psr-shadow); transform: none;
+  color: var(--py-ink); font: inherit; font-size: 13.5px; font-weight: 700; text-align: left; cursor: pointer;
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, color .18s ease;
+}
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-btn:hover { border-color: color-mix(in srgb, var(--py-brand) 40%, var(--py-line)); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-btn:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 2px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-icon,
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-caret { position: absolute; top: 50%; display: grid; width: 16px; height: 16px; color: var(--py-muted); pointer-events: none; transform: translateY(-50%); transition: transform .2s ease, color .18s ease, opacity .15s ease; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-icon { left: 13px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-caret { right: 12px; width: 14px; height: 14px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick svg { width: 100%; height: 100%; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick.is-open .psr-pick-btn { border-color: var(--py-brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--py-brand) 14%, transparent); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick.is-open .psr-pick-caret { transform: translateY(-50%) rotate(180deg); color: var(--py-brand); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick.is-open .psr-pick-icon { color: var(--py-brand); }
+/* a choice not on its default: tinted, with an × in place of the caret */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick.is-set .psr-pick-btn { border-color: color-mix(in srgb, var(--py-brand) 38%, var(--py-line)); background: color-mix(in srgb, var(--py-brand) 8%, var(--py-surface)); color: var(--py-brand); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick.is-set .psr-pick-icon { color: var(--py-brand); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick.is-set .psr-pick-caret { opacity: 0; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-clear,
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-clear:is(:hover, :focus, :active) {
+  position: absolute; top: 50%; right: 7px; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; min-height: 0; margin: 0; padding: 5px;
+  border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: var(--py-brand); cursor: pointer; transform: translateY(-50%);
+}
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-clear[hidden] { display: none; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-clear:hover { background: color-mix(in srgb, var(--py-brand) 14%, transparent); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-clear:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 1px; }
+/* the menu card */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; box-sizing: border-box; width: max-content; min-width: 100%; max-width: 330px; padding: 6px;
+  border-radius: 16px; background: var(--py-surface); box-shadow: 0 0 0 1px var(--py-line), 0 20px 44px -14px rgba(16, 24, 40, .3), 0 4px 12px -4px rgba(16, 24, 40, .1);
+  transform-origin: top center; animation: psr-menu-in .17s cubic-bezier(.2, .8, .2, 1);
+}
+html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog .psr-menu { box-shadow: 0 0 0 1px var(--py-line), 0 20px 44px -14px rgba(0, 0, 0, .7); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu[hidden] { display: none; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-filters .psr-pick:last-child .psr-menu { left: auto; right: 0; }
+@keyframes psr-menu-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu-title { margin: 0 4px 10px; color: var(--py-ink); font-size: 16px; font-weight: 800; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu-search { display: flex; align-items: center; gap: 8px; height: 40px; margin: 0 0 6px; padding: 0 11px; border-radius: 11px; background: var(--py-soft); box-shadow: inset 0 0 0 1px var(--py-line); color: var(--py-muted); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--py-brand), 0 0 0 3px color-mix(in srgb, var(--py-brand) 14%, transparent); color: var(--py-brand); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu-search > span { display: grid; width: 16px; height: 16px; flex: none; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu-search input,
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu-search input:focus { flex: 1 1 auto; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; color: var(--py-ink); font: inherit; font-size: 13.5px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu-search input::-webkit-search-cancel-button { cursor: pointer; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu-list { display: grid; gap: 2px; max-height: 300px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi,
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi:is(:hover, :focus, :active) {
+  display: flex; align-items: center; gap: 11px; width: 100%; height: 44px; min-height: 0; margin: 0; padding: 0 10px 0 8px; border: 0; border-radius: 10px;
+  background: none; box-shadow: none; color: var(--py-ink); font: inherit; font-size: 13.5px; font-weight: 600; text-align: left; cursor: pointer; transform: none;
+}
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi[hidden] { display: none; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi:hover,
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi:focus-visible { outline: 0; background: color-mix(in srgb, var(--py-brand) 8%, transparent); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi:focus-visible { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--py-brand) 55%, transparent); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi[aria-selected="true"] { color: var(--py-brand); font-weight: 750; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi-text { overflow: hidden; flex: 1 1 auto; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi-check { display: grid; width: 16px; height: 16px; flex: none; color: var(--py-brand); opacity: 0; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi[aria-selected="true"] .psr-mi-check { opacity: 1; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi .psr-face { width: 30px; height: 30px; margin: 0; border-radius: 9px; font-size: 11px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi-tile { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--py-soft); box-shadow: inset 0 0 0 1px var(--py-line); color: var(--py-muted); font-size: 11.5px; font-weight: 800; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi-tile svg { width: 16px; height: 16px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi-tile[data-half="1"] { background: color-mix(in srgb, var(--psr-indigo) 12%, transparent); box-shadow: none; color: var(--psr-indigo); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi-tile[data-half="2"] { background: color-mix(in srgb, var(--psr-violet) 12%, transparent); box-shadow: none; color: var(--psr-violet); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi-dot { display: grid; place-items: center; flex: none; width: 30px; height: 30px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi-dot::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--dot, #94a3b8); box-shadow: 0 0 0 4px color-mix(in srgb, var(--dot, #94a3b8) 20%, transparent); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi-dot[data-state="signed"] { --dot: #16a34a; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi-dot[data-state="waiting"] { --dot: #d97706; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi-dot[data-state="changed"] { --dot: #e5484d; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi-dot[data-state="open"] { --dot: #94a3b8; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu-none { margin: 14px 8px; color: var(--py-muted); font-size: 13px; text-align: center; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu-none[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu { animation: none; } }
+
+/* the four tiles */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tiles { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px 22px 4px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile { --c: var(--psr-indigo); position: relative; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 14px 16px; border-radius: 16px; background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line), var(--psr-shadow); overflow: hidden; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--c); opacity: .85; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile[data-kind="signed"] { --c: var(--psr-green); padding-bottom: 22px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile[data-kind="waiting"] { --c: var(--psr-amber); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile-icon svg { width: 21px; height: 21px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile-text { display: grid; gap: 1px; min-width: 0; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile-label { color: var(--py-muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile strong { overflow: hidden; color: var(--py-ink); font-size: 22px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile small { overflow: hidden; color: var(--py-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile-bar { position: absolute; left: 72px; right: 16px; bottom: 11px; height: 5px; border-radius: 5px; background: color-mix(in srgb, var(--c) 15%, transparent); overflow: hidden; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile-bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--c); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tiles[data-empty="true"] .psr-tile strong { color: var(--py-muted); }
+
+/* the list */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-list { flex: 1 1 auto; min-height: 0; margin: 12px 22px 16px; overflow: auto; border-radius: 16px; background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line), var(--psr-shadow); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-list[aria-busy="true"] { opacity: .6; transition: opacity .2s ease; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-state { display: grid; justify-items: center; gap: 4px; margin: 48px auto; max-width: 420px; color: var(--py-muted); font-size: 14px; line-height: 1.5; text-align: center; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-state b { display: block; color: var(--py-ink); font-size: 16px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-state.is-error b { color: #c2334d; }
+html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog .psr-state.is-error b { color: #f08a9b; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-empty-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 8px; border-radius: 16px; background: color-mix(in srgb, var(--psr-indigo) 12%, transparent); color: var(--psr-indigo); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-empty-icon svg { width: 24px; height: 24px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-spin { width: 22px; height: 22px; margin-bottom: 6px; border: 2.5px solid color-mix(in srgb, var(--py-brand) 22%, transparent); border-top-color: var(--py-brand); border-radius: 50%; animation: psr-spin .8s linear infinite; }
+@keyframes psr-spin { to { transform: rotate(360deg); } }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-table th { position: sticky; top: 0; z-index: 1; padding: 12px 14px; border-bottom: 1px solid var(--py-line); background: var(--py-surface); color: var(--py-muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-table th:first-child, html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td:first-child { padding-left: 18px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-table th:last-child, html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td:last-child { padding-right: 18px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td { padding: 12px 14px; border-bottom: 1px solid var(--py-line); color: var(--py-ink); vertical-align: middle; transition: background-color .15s ease; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-table tbody tr:last-child td { border-bottom: 0; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-table tbody tr:hover td { background: color-mix(in srgb, var(--py-brand) 4%, transparent); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-table tbody tr[data-state="changed"] td:first-child { box-shadow: inset 3px 0 0 #e5484d; }
+/* a new month's rows rise in one after another (--i: the row, up to the 11th), its empty card too (2026-11-20) */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-table.is-rising tbody tr { animation: psr-rise .42s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 34ms); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-empty.is-rising { animation: psr-rise .4s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes psr-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table.is-rising tbody tr, html:root body.admin-payroll-page #payslipRecordsDialog .psr-empty.is-rising { animation: none; }
+}
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-table .is-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td b { display: block; font-weight: 750; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td small { display: block; margin-top: 3px; color: var(--py-muted); font-size: 12px; }
+/* who: the photo or initials, then the name and ID · position */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-who { white-space: nowrap; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-face { display: inline-grid; width: 38px; height: 38px; margin-right: 12px; border-radius: 12px; vertical-align: middle; overflow: hidden; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-face img { width: 100%; height: 100%; object-fit: cover; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-face.has-photo > span { display: none; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-who-text { display: inline-block; max-width: 260px; vertical-align: middle; white-space: normal; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-who-text b { font-size: 14px; }
+/* the payroll as a tag, its cutoff under it */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tag { --c: var(--psr-indigo); display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 7px; background: color-mix(in srgb, var(--c) 11%, transparent); color: var(--c); font-size: 12px; font-weight: 800; white-space: nowrap; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-tag[data-half="30th"] { --c: var(--psr-violet); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-payday { white-space: nowrap; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pay { font-size: 14.5px; font-weight: 800; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-label { display: none; }
+/* the status: a pill with a dot */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-chip { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px 0 9px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-chip i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-chip[data-state="signed"] { background: #e3f5ec; color: #17663f; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-chip[data-state="waiting"] { background: #fff1d6; color: #8a5300; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-chip[data-state="changed"] { background: #fde6e6; color: #b42318; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-chip[data-state="open"] { background: #f1f4f8; color: #526074; }
+html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog .psr-chip[data-state="signed"] { background: #12382a; color: #6ee7b7; }
+html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog .psr-chip[data-state="waiting"] { background: #3a2a0c; color: #fcd34d; }
+html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog .psr-chip[data-state="changed"] { background: #3f1518; color: #fca5a5; }
+html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog .psr-chip[data-state="open"] { background: #253041; color: #cbd5e1; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-status small { padding-left: 2px; font-size: 11.5px; }
+/* View and PDF: icon buttons (their words show on phones) */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-acts { width: 1%; text-align: right; white-space: nowrap; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pdf { display: inline-grid; justify-items: end; margin-left: 6px; vertical-align: middle; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pdf .ep-signed-pdf-status { margin: 4px 0 0; max-width: 200px; color: var(--py-muted); font-size: 11.5px; white-space: normal; text-align: right; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-pdf .ep-signed-pdf-status:empty { display: none; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-act,
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-act:is(:hover, :focus, :active) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 38px; height: 38px; min-height: 0; margin: 0; padding: 0; border: 1.5px solid var(--py-line); border-radius: 11px;
+  background: var(--py-surface); box-shadow: none; color: var(--py-ink); font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; transform: none; vertical-align: middle;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-act svg { width: 18px; height: 18px; flex: none; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-act > span { display: none; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-act:hover:not(:disabled) { border-color: color-mix(in srgb, var(--py-brand) 45%, var(--py-line)); background: color-mix(in srgb, var(--py-brand) 7%, var(--py-surface)); color: var(--py-brand); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-act.is-pdf { color: var(--psr-teal); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-act.is-pdf:hover:not(:disabled) { border-color: color-mix(in srgb, var(--psr-teal) 45%, var(--py-line)); background: color-mix(in srgb, var(--psr-teal) 8%, var(--py-surface)); color: var(--psr-teal); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-act:disabled { opacity: .55; cursor: default; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-act:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 1px; }
+
+/* the downloads */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 22px; border-top: 1px solid var(--py-line); background: var(--py-surface); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-say { flex: 1 1 260px; margin: 0; color: var(--py-muted); font-size: 13px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-say[data-tone="error"] { color: #c2334d; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-say[data-tone="good"] { color: #17663f; }
+html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog .psr-say[data-tone="error"] { color: #f08a9b; }
+html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog .psr-say[data-tone="good"] { color: #6ee7b7; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-foot-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn,
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn:is(:hover, :focus, :active) {
+  display: inline-flex; align-items: center; gap: 8px; width: auto; height: 44px; min-height: 0; margin: 0; padding: 0 18px; border: 1.5px solid var(--py-line); border-radius: 12px;
+  background: var(--py-surface); box-shadow: var(--psr-shadow); color: var(--py-ink); font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; transform: none;
+  transition: border-color .15s ease, filter .15s ease, box-shadow .15s ease;
+}
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn svg { width: 17px; height: 17px; flex: none; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn small { color: var(--py-muted); font-weight: 700; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn .psr-short { display: none; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--py-brand) 45%, var(--py-line)); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn.is-primary { border-color: transparent; background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%); box-shadow: 0 8px 18px -10px #0d9488; color: #fff; }
+html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog .psr-btn.is-primary { background: linear-gradient(135deg, #1f8f84 0%, #146c64 100%); box-shadow: none; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn.is-primary:hover:not(:disabled) { filter: brightness(1.06); }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn:disabled { opacity: .5; cursor: default; box-shadow: none; }
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 2px; }
+
+/* (the short payday and short status: phones only) */
+html:root body.admin-payroll-page #payslipRecordsDialog .psr-day-short, html:root body.admin-payroll-page #payslipRecordsDialog .psr-chip-short { display: none; }
+
+/* --- narrower computers: the choices go under the month --- */
+@media (max-width: 1100px) and (min-width: 701px) {
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-filters { flex: 1 1 100%; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-filters .psr-pick { flex: 1 1 0; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-btn { min-width: 0; }
+  /* (the three tiles: their numbers a little smaller) */
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile { gap: 12px; padding-left: 14px; padding-right: 14px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile-icon { width: 36px; height: 36px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile strong { font-size: 18.5px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-tile-bar { left: 62px; }
+}
+
+/* --- phones (2026-11-20, "Hero card + slim rows"): a compact top, one summary card, slim rows; the window fills the screen --- */
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page .leave-request-dialog.payroll-panel-dialog.is-records { width: 100vw; max-width: 100vw; height: calc(100dvh - 24px); max-height: calc(100dvh - 24px); }
+  html:root body.admin-payroll-page .payroll-panel-dialog.is-records .payroll-panel-body { overflow-y: auto; }
+  /* the top (2026-11-20, "Big month title"): the month large on the left ("Paydays in" above it), round arrows on the
+     right; a full-width Month | Year switch with a sliding pill; the choices as soft chips, one per row (owner,
+     2026-11-20: "1 row of each", chose "Full-width chips") */
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px 16px 12px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-period { display: grid; gap: 12px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-month { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "title prev next"; align-items: center; gap: 8px; width: auto; min-width: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-step[data-psr-step="-1"] { grid-area: prev; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-step[data-psr-step="1"] { grid-area: next; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-step,
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-step:is(:hover, :focus, :active) { width: 42px; height: 42px; border-radius: 50%; background: var(--py-surface); box-shadow: inset 0 0 0 1.5px var(--py-line), var(--psr-shadow); color: var(--py-brand); }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-step:active { background: color-mix(in srgb, var(--py-brand) 10%, var(--py-surface)); }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-current,
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-current:hover { grid-area: title; justify-items: start; gap: 2px; min-width: 0; margin-left: -3px; padding: 0 0 0 3px; overflow: hidden; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-current::before { content: 'Paydays in'; color: var(--py-muted); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-current > span { display: none; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-month .payroll-month-current > strong { max-width: 100%; overflow: hidden; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; text-overflow: ellipsis; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; border-radius: 14px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; background: var(--py-surface); box-shadow: 0 1px 3px rgba(16, 24, 40, .14), inset 0 0 0 1px var(--py-line); transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg:has([data-psr-span="year"][aria-pressed="true"])::before { transform: translateX(100%); }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg button,
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg button:is(:hover, :focus, :active),
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg button[aria-pressed="true"] { position: relative; z-index: 1; height: 38px; padding: 0; border-radius: 10px; background: none; box-shadow: none; font-size: 13.5px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg button[aria-pressed="true"] { color: var(--py-ink); }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; overflow: visible; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick { display: flex; width: 100%; min-width: 0; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-btn,
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-btn:is(:hover, :focus, :active) { width: 100%; min-width: 0; max-width: none; height: 44px; padding: 0 44px 0 44px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--py-brand) 8%, var(--py-soft)); box-shadow: none; font-size: 14px; font-weight: 700; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-icon { left: 15px; width: 17px; height: 17px; color: var(--py-brand); }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-caret { right: 16px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick.is-open .psr-pick-btn { box-shadow: 0 0 0 3px color-mix(in srgb, var(--py-brand) 22%, transparent); }
+  /* a choice not on its default: the chip filled */
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick.is-set .psr-pick-btn { background: var(--py-brand); color: #fff; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick.is-set .psr-pick-icon, html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick.is-set .psr-pick-clear { color: #fff; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-clear,
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick-clear:is(:hover, :focus, :active) { right: 9px; width: 30px; height: 30px; padding: 6px; border-radius: 999px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pick.is-set .psr-pick-clear:hover { background: rgba(255, 255, 255, .2); }
+  @media (prefers-reduced-motion: reduce) { html:root body.admin-payroll-page #payslipRecordsDialog .psr-seg::before { transition: none; } }
+  /* the choices' card comes up from the bottom, over a dim layer */
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-scrim { position: fixed; inset: 0; z-index: 40; background: rgba(15, 23, 42, .4); animation: psr-scrim-in .2s ease; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu,
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-filters .psr-pick:last-child .psr-menu {
+    position: fixed; top: auto; right: 0; bottom: 0; left: 0; z-index: 41; width: auto; min-width: 0; max-width: none; padding: 8px 12px calc(16px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0; animation: psr-sheet-in .26s cubic-bezier(.2, .8, .2, 1);
+  }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu::before { content: ''; display: block; width: 40px; height: 5px; margin: 2px auto 12px; border-radius: 5px; background: var(--py-line); }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu-list { max-height: 52dvh; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi,
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-mi:is(:hover, :focus, :active) { height: 50px; font-size: 15px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu-search { height: 46px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-menu-search input { font-size: 16px; }
+  /* no summary on phones (owner, 2026-11-20: the take-home card "removed"; computers keep the four tiles) */
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-tiles { display: none; }
+  /* slim rows in one list */
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-list { flex: none; min-height: auto; margin: 12px 14px 14px; overflow: hidden; border-radius: 18px; background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line), var(--psr-shadow); }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table thead { display: none; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table, html:root body.admin-payroll-page #payslipRecordsDialog .psr-table tbody { display: block; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table tr {
+    position: relative; display: grid; grid-template-columns: 50px auto minmax(0, 1fr) auto auto; grid-template-areas: "who who who pay acts" ". payroll payday status acts";
+    align-items: center; gap: 3px 8px; padding: 12px 34px 12px 14px; border-bottom: 1px solid var(--py-line); transition: background-color .15s ease;
+  }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table tbody tr:last-child { border-bottom: 0; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table tbody tr:active { background: color-mix(in srgb, var(--py-brand) 6%, transparent); }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table tbody tr:has([data-psr-view]:focus-visible) { box-shadow: inset 0 0 0 2px var(--py-brand); }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table tbody tr[data-state="changed"] { box-shadow: inset 3px 0 0 #e5484d; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table tbody tr::after { content: ''; position: absolute; top: 50%; right: 15px; width: 7px; height: 7px; border-top: 2px solid var(--py-muted); border-right: 2px solid var(--py-muted); opacity: .55; transform: translateY(-50%) rotate(45deg); }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td,
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td:first-child,
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td:last-child { display: block; padding: 0; border: 0; background: none !important; box-shadow: none !important; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-who { grid-area: who; display: flex !important; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-face { width: 40px; height: 40px; margin: 0; flex: none; border-radius: 12px; font-size: 12.5px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-who-text { min-width: 0; max-width: none; overflow: hidden; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td .psr-who-text b { overflow: hidden; font-size: 14.5px; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td .psr-who-text small { display: none; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pay { grid-area: pay; text-align: right; font-size: 15px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-label { display: none; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-payroll { grid-area: payroll; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td.psr-payroll small { display: none; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-tag { height: 20px; padding: 0 7px; border-radius: 6px; font-size: 11px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-payday { grid-area: payday; min-width: 0; color: var(--py-muted); font-size: 12.5px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td.psr-payday b, html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td.psr-payday small { display: none; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-day-short { display: inline; font-style: normal; font-weight: 600; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-status { grid-area: status; justify-self: end; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td.psr-status small { display: none; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-chip { height: auto; gap: 6px; padding: 0; background: none !important; font-size: 12px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-chip i { width: 7px; height: 7px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-chip-long { display: none; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-chip-short { display: inline; }
+  /* the whole row opens the payslip (its View button covers the row); a signed one also has a PDF button */
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-table td.psr-acts { grid-area: acts; display: flex !important; align-items: center; width: auto; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-act[data-psr-view],
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-act[data-psr-view]:is(:hover, :focus, :active) { position: absolute; inset: 0; z-index: 1; width: auto; height: auto; padding: 0; border: 0; border-radius: 0; background: transparent; opacity: 0; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pdf { position: relative; z-index: 2; margin: 0 0 0 4px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-act.is-pdf,
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-act.is-pdf:is(:hover, :focus, :active) { width: 34px; height: 34px; border-radius: 10px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-pdf .ep-signed-pdf-status { position: absolute; top: 100%; right: 0; width: 170px; }
+  /* the downloads */
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-foot { position: sticky; bottom: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-foot-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn,
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn:is(:hover, :focus, :active) { justify-content: center; width: 100%; height: 46px; padding: 0 10px; border-radius: 14px; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn .psr-long { display: none; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .psr-btn .psr-short { display: inline; }
+  /* the window's top (owner, 2026-11-20: the background of the Overview's "of 12 employees are in" card - phones only):
+     navy to teal with its soft circle (deep indigo to violet until the new look, 2026-12-03), the title and the handle in white; the icon keeps its teal tile */
+  html:root body.admin-payroll-page #payslipRecordsDialog::before { background: #fff; opacity: .6; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .payroll-manage-head,
+  html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog .payroll-manage-head { position: relative; isolation: isolate; overflow: hidden; border-bottom: 0; background: radial-gradient(90% 120% at 100% 0%, #2dd4bf3d 0%, transparent 60%), linear-gradient(135deg, #0f1e3d 0%, #12306a 62%, #0f766e 100%); }
+  html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog .payroll-manage-head { background: radial-gradient(90% 120% at 100% 0%, #2dd4bf2e 0%, transparent 60%), linear-gradient(135deg, #0a1834 0%, #10264d 62%, #0f3b56 100%); }
+  html:root body.admin-payroll-page #payslipRecordsDialog .payroll-manage-head::after { content: ''; position: absolute; z-index: -1; right: -40px; bottom: -70px; width: 170px; height: 170px; border-radius: 50%; background: #ffffff12; pointer-events: none; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .payroll-manage-head h3,
+  html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog .payroll-manage-head h3 { color: #fff; }
+  html:root body.admin-payroll-page #payslipRecordsDialog .payroll-panel-icon,
+  html:root[data-theme=dark] body.admin-payroll-page #payslipRecordsDialog .payroll-panel-icon { box-shadow: 0 0 0 2px #ffffff40, 0 10px 20px -12px #061226; }
+  /* the Payroll page's button: as wide and as tall as Pay setup, across the card (owner, 2026-11-20: "make it look like
+     the pay setup sized") */
+  html:root body.admin-payroll-page .payroll-head-btn.is-records,
+  html:root body.admin-payroll-page .payroll-head-btn.is-records:is(:hover, :focus, :active) { grid-column: 1 / -1; justify-content: center; }
+}
+@keyframes psr-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes psr-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== Payslip records in the dashboard-picture style (owner 2026-12-04, with a picture of this window: "redesign this as
+   well"; chose "Navy bars + teal") =====
+   Month | Year: the one on solid teal; the three choices, the number tiles, the list and the View / PDF buttons white
+   with a thin line (a teal edge under the pointer); the table's column names on a navy row with light words (one
+   gradient across the row; the row stays at the top while the list scrolls); Download signed PDFs white with a thin
+   line, Export to Excel solid teal. Computers only; phones keep their look. */
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) { --thin: color-mix(in srgb, var(--py-muted) 22%, var(--py-line)); }
+
+  /* the toolbar */
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-bar { border-bottom-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-month { box-shadow: inset 0 0 0 1px var(--thin); }
+  /* Month | Year: the one on solid teal */
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-seg { box-shadow: inset 0 0 0 1px var(--thin); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-seg button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, #0d9488 8%, var(--py-surface)); color: var(--py-ink); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-seg button[aria-pressed="true"],
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-seg button[aria-pressed="true"]:is(:hover, :focus, :active) { background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; box-shadow: 0 6px 14px -10px #0d9488; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-seg button[aria-pressed="true"],
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-seg button[aria-pressed="true"]:is(:hover, :focus, :active) { box-shadow: none; }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-seg button:focus-visible { outline-color: #0d9488; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-seg button:focus-visible { outline-color: #5eead4; }
+  /* the choices: white with a thin line; one not on its default stays tinted */
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-pick-btn,
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-pick-btn:is(:focus, :active) { border-width: 1px; border-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-pick-btn:hover { border-width: 1px; border-color: color-mix(in srgb, #0d9488 45%, var(--py-line)); background: color-mix(in srgb, #0d9488 6%, var(--py-surface)); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-pick.is-set .psr-pick-btn { border-color: color-mix(in srgb, var(--py-brand) 38%, var(--py-line)); background: color-mix(in srgb, var(--py-brand) 8%, var(--py-surface)); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-pick.is-open .psr-pick-btn { border-color: var(--py-brand); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-menu { box-shadow: 0 0 0 1px var(--thin), 0 20px 44px -14px rgba(16, 24, 40, .3), 0 4px 12px -4px rgba(16, 24, 40, .1); }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-menu { box-shadow: 0 0 0 1px var(--thin), 0 20px 44px -14px rgba(0, 0, 0, .7); }
+
+  /* the number tiles */
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-tile { box-shadow: inset 0 0 0 1px var(--thin), var(--psr-shadow); }
+
+  /* the list: the column names on a navy row */
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-list { box-shadow: inset 0 0 0 1px var(--thin), var(--psr-shadow); scrollbar-width: thin; }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-table thead { position: sticky; top: 0; z-index: 2; }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-table thead tr { background: linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-table thead tr { background: linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-table th { position: static; padding-top: 14px; padding-bottom: 14px; border-bottom: 0; background: transparent; color: #c9d6ea; }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-table td { border-bottom-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-table tbody tr:hover td { background: color-mix(in srgb, #0d9488 6%, transparent); }
+  /* View and PDF: white with a thin line */
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-act,
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-act:is(:focus, :active) { border-width: 1px; border-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-act:hover { border-width: 1px; border-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-act:hover:not(:disabled) { border-color: color-mix(in srgb, #0d9488 45%, var(--py-line)); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-act:focus-visible { outline-color: #0d9488; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-act:focus-visible { outline-color: #5eead4; }
+
+  /* the downloads: Download signed PDFs white with a thin line, Export to Excel solid teal */
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-foot { border-top-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-btn,
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-btn:is(:hover, :focus, :active) { border-width: 1px; border-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-btn:not(.is-primary):hover:not(:disabled) { border-color: color-mix(in srgb, #0d9488 45%, var(--py-line)); background: color-mix(in srgb, #0d9488 6%, var(--py-surface)); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-btn.is-primary,
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-btn.is-primary:is(:hover, :focus, :active) { border-color: transparent; background: linear-gradient(135deg, #0f766e, #0d9488); box-shadow: 0 10px 22px -12px #0d9488; color: #fff; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-btn.is-primary,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-btn.is-primary:is(:hover, :focus, :active) { box-shadow: none; }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-btn.is-primary:hover:not(:disabled) { filter: brightness(1.06); }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-btn:disabled { box-shadow: none; }
+  html:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-btn:focus-visible { outline-color: #0d9488; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#payslipRecordsDialog:not(#_) .psr-btn:focus-visible { outline-color: #5eead4; }
+}

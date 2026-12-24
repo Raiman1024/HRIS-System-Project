@@ -1,0 +1,129 @@
+/* ===== The payslip editor on admin PHONES: "Net pay hero + folding parts" (owner 2026-11-03, a picture of the editor on a
+   phone: "redesign this on the admin mobile version make it more modern and professional and easy to understand it and
+   have a impact on it"). Built in two parts. Part 1 (this): the header on the admin phones' title card background (as
+   Payroll history, Pay schedule and Edit cutoff), and a Net pay card at the top of the form that follows every change -
+   the take-home pay (a small bump when it changes), a take-home / deductions bar, the earnings and the deductions; red
+   when the deductions are more than the earnings. The Net pay card at the foot is left out on phones (the top one says
+   it). Script: payslips.js (pseHero). Computers: no change (the card is hidden there).
+   Part 2 (owner: "Build part 2"): each part a card - an icon tile in its colour (attendance indigo, pay green, money
+   taken off rose, custom items violet), its name, what is in it on the right (the amount, ₱0 greyed; the absences and
+   lates; whether a note is written) and a chevron; a tap folds or opens it, the part's own card joining the head.
+   The old part names (.payslip-section-label) give way to the heads; Total deductions stands as its own card.
+   Script: payslips.js (psfSetup, psfSync). ===== */
+@media (min-width: 701px) {
+  html body.admin-payroll-page .payslip-editor-dialog :is(.pse-hero, .psf-head) { display: none; }
+}
+@media (max-width: 700px) {
+  /* the header: the title cards' background (the "Pay setup background"), white words, the label as a white pill */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-editor-head {
+    border-bottom-color: transparent; color: #fff;
+    background: radial-gradient(circle at 100% 0, #ffffff24 0 110px, transparent 111px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-editor-head {
+    background: radial-gradient(circle at 100% 0, #ffffff1a 0 110px, transparent 111px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+  }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-editor-head::before,
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-editor-head::after { content: none; display: none; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-editor-head h3,
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-editor-head h3 { color: #fff; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-editor-head :is(p, p span),
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-editor-head :is(p, p span) { color: #ffffffd9; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-editor-head .payroll-eyebrow { background: #fff; color: #0f766e; box-shadow: none; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-editor-head .payroll-eyebrow { background: #ffffff24; color: #fff; }
+
+  /* ----- the Net pay card ----- */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero {
+    position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 10px; margin: 0; padding: 18px 16px 16px; border-radius: 22px; color: #fff;
+    background: radial-gradient(130% 120% at 100% 0%, #14b8a6 0%, transparent 58%), linear-gradient(140deg, #12306a 0%, #0f5f6b 100%);
+    box-shadow: 0 16px 30px -20px #12306a; transition: background .3s ease;
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero {
+    background: radial-gradient(130% 120% at 100% 0%, #0f5f6b 0%, transparent 58%), linear-gradient(140deg, #0f1e3d 0%, #0f4f55 100%); box-shadow: none;
+  }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero[data-state="negative"] {
+    background: radial-gradient(130% 120% at 100% 0%, #f43f5e 0%, transparent 58%), linear-gradient(140deg, #9f1239 0%, #be123c 100%); box-shadow: 0 16px 30px -20px #9f1239;
+  }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero[data-state="negative"] {
+    background: radial-gradient(130% 120% at 100% 0%, #be123c 0%, transparent 58%), linear-gradient(140deg, #881337 0%, #9f1239 100%); box-shadow: none;
+  }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero::after {
+    content: ''; position: absolute; z-index: -1; top: -46px; right: -40px; width: 150px; height: 150px; border-radius: 50%; background: #ffffff14; pointer-events: none;
+  }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-net {
+    display: block; justify-self: start; font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; color: #fff; transform-origin: left center;
+  }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-net.is-bump { animation: pseBump .36s cubic-bezier(.2, .9, .3, 1.3); }
+  /* (the bar: take-home white, deductions pink, on a see-through track) */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-bar { display: flex; height: 8px; overflow: hidden; border-radius: 99px; background: #ffffff2e; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-bar i { display: block; height: 100%; transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-bar [data-k="take"] { background: #fff; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-bar [data-k="ded"] { background: #fda4af; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-split { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 12px; font-weight: 700; color: #fff; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-split span { display: inline-flex; align-items: center; gap: 6px; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-split span[data-k]::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-split span[data-k="ded"]::before { background: #fda4af; }
+  /* (Earnings | Deductions) */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 4px 0 0; border-radius: 14px; background: #ffffff1f; box-shadow: inset 0 0 0 1px #ffffff2e; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-stats div { display: grid; gap: 2px; min-width: 0; padding: 10px 12px; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-stats div + div { border-left: 1px solid #ffffff2e; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-stats dt { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .pse-hero-stats dd { margin: 0; overflow: hidden; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+
+  /* the Net pay card at the foot: the top card says it */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-net-total { display: none; }
+
+  /* ----- part 2: the parts as folding cards ----- */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-main > .payslip-section-label { display: none; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) [data-psf][data-psf-shut] { display: none !important; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head { --psf-tone: var(--py-brand); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head:is([data-psf-head="earn"], [data-psf-head="allow"], [data-psf-head="hours"], [data-psf-head="hol"]) { --psf-tone: var(--py-green); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head:is([data-psf-head="ded"], [data-psf-head="contrib"], [data-psf-head="loans"]) { --psf-tone: #c23a5c; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head:is([data-psf-head="ded"], [data-psf-head="contrib"], [data-psf-head="loans"]) { --psf-tone: #f094a9; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head[data-psf-head="custom"] { --psf-tone: var(--py-violet); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head,
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head {
+    display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 12px; align-items: center; gap: 12px; width: 100%; min-height: 62px; margin: 0; padding: 12px 14px;
+    border: 1px solid var(--py-line); border-radius: 18px; background: var(--py-surface); color: var(--py-ink); font: inherit; text-align: left;
+    cursor: pointer; box-shadow: none; outline: none; transform: none; -webkit-tap-highlight-color: transparent; transition: border-radius .18s ease, background-color .15s ease;
+  }
+  /* (the attendance card is the soft one: its head too) */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head[data-psf-head="att"] { background: var(--py-soft); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head[aria-expanded="true"] { border-radius: 18px 18px 0 0; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head[aria-expanded="true"]:has(+ .payslip-section-label + .payslip-notice:not([hidden])) { border-radius: 18px; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, #0d9488 35%, transparent); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head:active { background: var(--py-soft); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: color-mix(in srgb, var(--psf-tone) 14%, transparent); color: var(--psf-tone); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-ico svg { width: 18px; height: 18px; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-name { min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; color: var(--py-ink); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-sum { font-size: 14.5px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; color: var(--py-ink); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head[data-tone="minus"] .psf-sum:not([data-zero]) { color: #c23a5c; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head[data-tone="minus"] .psf-sum:not([data-zero]) { color: #f094a9; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head:is([data-psf-head="att"], [data-psf-head="note"]) .psf-sum { font-size: 13px; font-weight: 700; color: var(--py-text); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-sum[data-zero],
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head:is([data-psf-head="att"], [data-psf-head="note"]) .psf-sum[data-zero] { font-weight: 650; color: var(--py-muted); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-chev {
+    justify-self: center; width: 8px; height: 8px; border: solid var(--py-muted); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s ease;
+  }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .psf-head[aria-expanded="true"] .psf-chev { transform: translateY(2px) rotate(225deg); }
+  /* (an open part: its card joins the head) */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) :is(.psf-head[aria-expanded="true"] + [data-psf-top], .psf-head[aria-expanded="true"] + .payslip-section-label + [data-psf-top], .psf-head[aria-expanded="true"] + .payslip-section-label + .payslip-notice[hidden] + [data-psf-top]) {
+    margin-top: -14px; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; animation: psfIn .22s ease-out;
+  }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) [data-psf]:has(+ .payslip-total-deductions) { border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; }
+  /* (the attendance card: the head says "Attendance"; the note: a card, the head says its name) */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-att[data-psf] h4 { display: none; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-att[data-psf] .payslip-att-period { margin-top: 0; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-note[data-psf] { margin: 0; padding: 12px 14px 14px; border: 1px solid var(--py-line); border-radius: 18px; background: var(--py-surface); }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-note[data-psf] > span:first-child { display: none; }
+  /* Total deductions: its own card under the parts */
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) .payslip-total-deductions { margin: 0; border-top: 1px solid var(--py-line); border-radius: 18px; }
+
+  @keyframes pseBump { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  @keyframes psfIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) :is(.pse-hero, .pse-hero-bar i, .psf-head, .psf-chev) { transition: none; }
+  html:root body.admin-payroll-page dialog.payslip-editor-dialog:not(#_) :is(.pse-hero-net.is-bump, [data-psf-top]) { animation: none !important; }
+}

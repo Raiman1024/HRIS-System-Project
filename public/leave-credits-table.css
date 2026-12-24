@@ -1,0 +1,344 @@
+/* ===== Leave & Filings: the leave credits as a table (2026-10-19) =====
+   Owner asked, with a picture of "Leave credits": "redesign this to look more modern and professional and easy to
+   understand it". On computers, like the leave requests table: the title alone with "As of <date>" on the right (no
+   small label or sentence); column headings - Employee, Position, Sick leave, Vacation leave, Service incentive, each kind
+   with its colour dot - over slim one-line rows in one frame; each kind reads "13 of 15 left · 2 used" over a thin bar
+   of what is left in its colour (0 left in rose; "No credits set" when there are none); a row lights up under the
+   pointer and opens the employee's leave credits as before. Phones keep their cards (the figure is data-web). */
+@media (max-width: 700px) {
+  html body.admin-leaves-page #leaveCreditsPanel [data-web] { display: none !important; }
+}
+@media (min-width: 701px) {
+  /* the title, "As of <date>" on the right */
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 20px; padding: 0; border: 0; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-heading :is(.lc-eyebrow, p) { display: none; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-heading h3 { margin: 0; color: var(--al-ink); font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-header .lc-pill,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-header .lc-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border: 1px solid var(--al-border); border-radius: 999px; background: var(--al-soft);
+    box-shadow: none; color: var(--al-muted); font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-header .lc-pill::before { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+  /* the table: one frame, the headings on a soft strip */
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table-wrap,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table-wrap { margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--al-border); border-radius: 16px; background: var(--al-surface); box-shadow: none; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table { width: 100%; margin: 0; border: 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table thead th,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table thead th {
+    padding: 11px 16px; border: 0; border-bottom: 1px solid var(--al-border); background: var(--al-soft); color: var(--al-muted);
+    font-size: 11px; font-weight: 800; letter-spacing: .08em; text-align: left; text-transform: uppercase; white-space: nowrap;
+  }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table thead th:first-child { width: 30%; padding-left: 21px; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table thead th:nth-child(2) { width: 14%; }
+  /* each kind's heading with its colour dot */
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table thead th:nth-child(n+3)::before { content: ''; display: inline-block; width: 8px; height: 8px; margin: 0 8px 1px 0; border-radius: 50%; background: var(--dot); vertical-align: middle; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table thead th:nth-child(3) { --dot: #2563eb; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table thead th:nth-child(4) { --dot: #249881; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table thead th:nth-child(5) { --dot: #b37c24; }
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table thead th:nth-child(3) { --dot: #60a5fa; }
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table thead th:nth-child(4) { --dot: #7cdbc1; }
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table thead th:nth-child(5) { --dot: #edc780; }
+
+  /* one line per employee */
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody td,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody td {
+    position: relative; padding: 12px 16px; border: 0; border-top: 1px solid var(--al-border); border-radius: 0; background: transparent; color: var(--al-text);
+    font-size: 13.5px; font-weight: 600; vertical-align: middle; transition: background-color .15s ease;
+  }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody tr:first-child td { border-top: 0; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody td:first-child { padding-left: 21px; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody td:last-child { padding-right: 40px; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody tr { cursor: pointer; outline: none; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody tr:hover td,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody tr:hover td { background: color-mix(in srgb, #0d9488 5%, var(--al-surface)); border-color: var(--al-border); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody tr:focus-visible td { background: color-mix(in srgb, #0d9488 8%, var(--al-surface)); }
+  /* (the arrow at the end of the line) */
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody tr td:last-child::after {
+    content: ''; position: absolute; top: 50%; right: 16px; width: 16px; height: 16px; margin-top: -8px; background: var(--al-muted); opacity: .5;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform .15s ease, opacity .15s ease;
+  }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody tr:hover td:last-child::after { opacity: 1; transform: translateX(2px); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody td.lc-empty { padding: 30px 16px; color: var(--al-muted); text-align: center; cursor: default; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody td.lc-empty::after { content: none; }
+
+  /* Employee: the picture or initials, the name, the email under it */
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-identity > div { min-width: 0; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-avatar { flex: none; width: 36px; height: 36px; font-size: 12px; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) :is(.lc-name, .lc-email) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-name { color: var(--al-ink); font-size: 14.5px; font-weight: 750; letter-spacing: -.01em; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-email { margin-top: 1px; color: var(--al-muted); font-size: 12px; font-weight: 600; }
+
+  /* each kind: "13 of 15 left · 2 used" over a thin bar of what is left */
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-balance,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-balance { display: grid; gap: 7px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-balance :is(.lc-total, .lc-sub) { display: none; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lcx { display: flex; align-items: baseline; gap: 5px; min-width: 0; white-space: nowrap; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lcx b { color: var(--credit-color); font-size: 17px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lcx small { color: var(--al-muted); font-size: 12.5px; font-weight: 600; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lcx em { margin-left: auto; overflow: hidden; color: var(--al-text); font-size: 12px; font-style: normal; font-weight: 600; text-overflow: ellipsis; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lcx[data-empty] b { color: #e11d48; }
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_) .lcx[data-empty] b { color: #fb7185; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lcx[data-none] small { font-style: italic; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-balance .lc-bar,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-balance .lc-bar { display: block; height: 6px; margin: 0; border-radius: 999px; background: color-mix(in srgb, var(--credit-color) 15%, transparent); overflow: hidden; }
+
+  /* the line under the table: what a click does */
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-footer { display: flex; align-items: center; gap: 7px; margin: 12px 2px 0; color: var(--al-muted); font-size: 12.5px; font-weight: 600; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-footer::before { content: ''; flex: none; width: 15px; height: 15px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11.5V5.5a1.5 1.5 0 0 1 3 0v5'/%3E%3Cpath d='M12 10.5v-1a1.5 1.5 0 0 1 3 0v1.5'/%3E%3Cpath d='M15 11v-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11.5V5.5a1.5 1.5 0 0 1 3 0v5'/%3E%3Cpath d='M12 10.5v-1a1.5 1.5 0 0 1 3 0v1.5'/%3E%3Cpath d='M15 11v-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16'/%3E%3C/svg%3E") center / contain no-repeat; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody td, html:root body.admin-leaves-page #leaveCreditsPanel:not(#_) .lc-table tbody tr td:last-child::after { transition: none; }
+}
+
+/* ===== An employee's leave credits window (2026-10-19) =====
+   Owner asked, with a picture of "Manage leave credits": "redesign this to look more modern and professional and easy to
+   understand it". On computers the three big cards are one framed list, a row per kind: its icon and name, "15 of 15 days
+   left · 2 used" over a thin bar, "Total credits" with - / + on the right. One plain line on top says how days left are
+   counted. A changed row gets its colour along the edge and "was 15"; the foot says "1 change not saved yet" until it is
+   saved. The kinds in the list's colours (sick purple, vacation green, service incentive gold). Phones keep their window
+   (the new parts are data-web in admin-leaves.js). */
+@media (max-width: 700px) {
+  html body .leave-credits-dialog [data-web] { display: none !important; }
+}
+@media (min-width: 701px) {
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_),
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) { width: min(720px, calc(100vw - 48px)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card { --c: #2563eb; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card[data-type="vacation"] { --c: #249881; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card[data-type="sil"] { --c: #b37c24; }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card { --c: #60a5fa; }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card[data-type="vacation"] { --c: #7cdbc1; }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card[data-type="sil"] { --c: #edc780; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .leave-dialog-content { padding: 20px 24px 22px; }
+  /* how days left are counted */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lcw-hint { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 14px; color: var(--lcd-muted); font-size: 13px; font-weight: 600; line-height: 1.5; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lcw-hint::before { content: ''; flex: none; width: 16px; height: 16px; margin-top: 2px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 7.6v.4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 7.6v.4'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+  /* one framed list, a row per kind */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-cards { display: block; overflow: hidden; border: 1px solid var(--lcd-border); border-radius: 16px; background: var(--lcd-surface); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card {
+    display: grid; grid-template-columns: 42px minmax(0, 1fr) 156px; grid-template-areas: "icon name credit" "icon figure credit" "icon meter credit";
+    column-gap: 16px; row-gap: 5px; align-items: center; margin: 0; padding: 16px 18px; border: 0; border-top: 1px solid var(--lcd-border); border-radius: 0;
+    background: transparent; box-shadow: inset 3px 0 0 transparent; transition: background-color .2s ease, box-shadow .2s ease;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card:first-child { border-top: 0; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card.is-changed,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card.is-changed { border-color: var(--lcd-border); background: color-mix(in srgb, var(--c) 6%, var(--lcd-surface)); box-shadow: inset 3px 0 0 var(--c); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card-head { display: contents; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card-icon { grid-area: icon; align-self: center; width: 42px; height: 42px; border-radius: 12px; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card h4,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card h4 { grid-area: name; align-self: end; margin: 0; color: var(--lcd-ink); font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card-stats { display: none; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lcw-figure { grid-area: figure; display: flex; align-items: baseline; gap: 6px; min-width: 0; margin: 0; color: var(--lcd-muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lcw-figure b { color: var(--c); font-size: 20px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lcw-figure i { font-style: normal; font-variant-numeric: tabular-nums; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lcw-figure em { margin-left: auto; color: var(--lcd-text); font-size: 12.5px; font-style: normal; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-meter { grid-area: meter; height: 6px; margin: 2px 0 0; }
+  /* Total credits, - / + on the right ("was 15" once changed) */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-credit,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-credit { grid-area: credit; display: grid; gap: 6px; align-self: center; margin: 0; color: var(--lcd-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-credit > span:first-child { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 18px; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lcw-was { display: none; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); font-size: 10.5px; font-weight: 800; letter-spacing: 0; text-transform: none; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card.is-changed .lcw-was { display: inline-block; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-stepper { grid-template-columns: 38px minmax(0, 1fr) 38px; height: 40px; border-width: 1px; border-radius: 12px; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-stepper button { width: 38px; font-size: 18px; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-stepper input,
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-stepper input { font-size: 17px; font-variant-numeric: tabular-nums; }
+  /* the foot: changes not saved yet */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-status[data-state="changed"] { display: inline-flex; align-items: center; gap: 8px; color: color-mix(in srgb, #d97706 78%, var(--lcd-ink)); }
+  html:root[data-theme=dark] body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-status[data-state="changed"] { color: #fbbf24; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-status[data-state="changed"]::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #d97706; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_) .lc-card { transition: none; }
+}
+
+/* ===== Leave credits from the page's heading (2026-10-20) =====
+   Owner asked: "in the leave credits make a button on the page header add on the right side at the end of the header and
+   then removed the kpi cards of the all employees". On computers: a Leave credits button at the right end of the heading
+   banner, like the Payroll page's heading buttons (white, an amber icon tile, the name in bold) - lit while the leave
+   credits are shown; the All employees card goes and the three status cards share the row. Phones keep their card. */
+@media (max-width: 700px) {
+  html body.admin-leaves-page .leave-head-btn { display: none; }
+}
+@media (min-width: 701px) {
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_) > .is-credits { display: none; }
+  html:root body.admin-leaves-page #leaveSummaryGrid:not(#_) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html:root body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn,
+  html:root body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn:is(:hover, :focus, :focus-visible, :active) {
+    position: relative; flex: none; display: inline-flex; align-items: center; gap: 11px; width: auto; height: 56px; min-height: 0; margin: 0 0 0 auto; padding: 0 18px 0 8px;
+    border: 0; border-radius: 18px; background: #fff; color: #0f1e3d; box-shadow: 0 12px 26px -18px #061226; font: inherit; text-align: left; white-space: nowrap;
+    cursor: pointer; outline: none; transform: none; -webkit-tap-highlight-color: transparent; transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease;
+  }
+  html:root body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn:hover { background: #f2faf9; box-shadow: 0 16px 30px -16px #061226; }
+  html:root body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn:active { transform: scale(.97); }
+  html:root body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  html:root body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 3px #ffffff80, 0 16px 30px -16px #061226; }
+  html:root body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn > i { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, #f5b52e 0%, #e0820f 100%); color: #fff; box-shadow: 0 8px 16px -10px #b8650a; }
+  html:root body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn > i svg { width: 19px; height: 19px; }
+  html:root body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn > span { display: grid; min-width: 0; }
+  html:root body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn strong { color: #0f1e3d; font-size: 14px; font-weight: 800; line-height: 1.2; }
+  html:root[data-theme=dark] body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn,
+  html:root[data-theme=dark] body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn:is(:hover, :focus, :focus-visible, :active) { background: #ffffff1c; box-shadow: inset 0 0 0 1px #ffffff26; color: #fff; }
+  html:root[data-theme=dark] body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn:hover { background: #ffffff29; box-shadow: inset 0 0 0 1px #ffffff33; }
+  html:root[data-theme=dark] body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn[aria-pressed="true"] { background: #ffffff33; box-shadow: inset 0 0 0 1.5px #ffffff73; }
+  html:root[data-theme=dark] body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn > i { background: linear-gradient(135deg, #b9800f 0%, #a65d0b 100%); box-shadow: none; }
+  html:root[data-theme=dark] body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn strong { color: #fff; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-leaves-page .page-hero:not(#_):not(#_) .leave-head-btn { transition: none; }
+}
+
+/* ===== The leave credits, roomy (2026-10-20) =====
+   Owner asked, with a picture of the list: "redesign this make it modern and professional and make it easy to understood
+   but don't compress for the design of it" (chose "Roomy table"). On computers taller lines (the three cards that were on
+   top - per kind, "15 days each", days used - removed the same day, owner's request): a bigger
+   picture, the name and email, the position as a tag, and each kind in its own soft box in its colour (the days left
+   large, "of 15", a thick bar of what is left, "2 used" / "None used yet" / "All used"; rose when none is left). In a
+   narrower window each employee takes two lines - who and the position, then the three boxes side by side - instead of
+   squeezing. Phones keep their cards. Script: admin-leaves.js (renderCredits, figure). */
+@media (min-width: 701px) {
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) { container: lcpanel / inline-size; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-balance[data-type="sick"] { --lc: #2563eb; --lc2: #60a5fa; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-balance[data-type="vacation"] { --lc: #249881; --lc2: #4cc3a6; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-balance[data-type="sil"] { --lc: #b37c24; --lc2: #e0a84a; }
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-balance[data-type="sick"] { --lc: #93c5fd; --lc2: #3b82f6; }
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-balance[data-type="vacation"] { --lc: #7cdbc1; --lc2: #2f9f84; }
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-balance[data-type="sil"] { --lc: #edc780; --lc2: #b98428; }
+
+  /* the table as rows of one grid: the headings and each employee on the same columns - the three boxes the same width,
+     the arrow in a column of its own */
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table-wrap { border-radius: 18px; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table,
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table :is(thead, tbody) { display: block; width: 100%; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table :is(thead, tbody) tr { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, .8fr) repeat(3, minmax(0, 1fr)) 16px; column-gap: 18px; align-items: center; padding: 0 20px 0 24px; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table thead tr { border-bottom: 1px solid var(--al-border); background: var(--al-soft); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table thead th,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table thead th { width: auto; min-width: 0; padding: 14px 0; border: 0; background: none; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table thead th:is(:first-child, :nth-child(2)) { width: auto; padding-left: 0; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr { position: relative; padding-top: 16px; padding-bottom: 16px; border-top: 1px solid var(--al-border); transition: background-color .15s ease; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr:first-child { border-top: 0; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr:hover,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr:hover { background: color-mix(in srgb, #0d9488 5%, var(--al-surface)); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr:focus-visible,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr:focus-visible { background: color-mix(in srgb, #0d9488 8%, var(--al-surface)); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody td,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody td,
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr:is(:hover, :focus-visible) td,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr:is(:hover, :focus-visible) td { position: static; display: block; min-width: 0; padding: 0; border: 0; background: none; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr td:last-child::after { content: none; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr::after { content: ''; grid-column: 6; width: 16px; height: 16px; background: var(--al-muted); opacity: .5; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform .15s ease, opacity .15s ease; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr:hover::after { opacity: 1; transform: translateX(2px); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr:has(> td.lc-empty)::after { content: none; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody td.lc-empty { grid-column: 1 / -1; padding: 30px 16px; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-identity { gap: 14px; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-avatar { width: 44px; height: 44px; font-size: 13.5px; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-name { font-size: 15px; font-weight: 800; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-email { margin-top: 2px; font-size: 12.5px; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-pos { display: inline-block; max-width: 100%; box-sizing: border-box; overflow: hidden; padding: 5px 11px; border-radius: 999px; background: var(--al-soft); box-shadow: inset 0 0 0 1px var(--al-border); color: var(--al-text); font-size: 12.5px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+
+  /* each kind: its own soft box */
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-balance,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-balance { display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-balance .lc-bar { display: none; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx,
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx {
+    display: grid; gap: 9px; min-width: 0; margin: 0; padding: 12px 14px 11px; border: 1px solid color-mix(in srgb, var(--lc) 20%, var(--al-border)); border-radius: 14px;
+    background: color-mix(in srgb, var(--lc) 7%, var(--al-surface)); white-space: normal;
+  }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx-top { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx-top b { color: var(--lc); font-size: 22px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx-top > span { overflow: hidden; color: var(--al-text); font-size: 12.5px; font-weight: 700; text-overflow: ellipsis; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx-top em { margin-left: auto; color: var(--al-muted); font-size: 12px; font-style: normal; font-weight: 700; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx-bar { display: block; height: 8px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--lc) 16%, transparent); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx-bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--lc2), var(--lc)); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx-foot { color: var(--al-muted); font-size: 12px; font-weight: 650; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx[data-state="empty"],
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx[data-state="empty"] { border-color: color-mix(in srgb, #e11d48 32%, var(--al-border)); background: color-mix(in srgb, #e11d48 7%, var(--al-surface)); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx[data-state="empty"] :is(.lcx-top b, .lcx-foot) { color: #c14d6c; }
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx[data-state="empty"] :is(.lcx-top b, .lcx-foot) { color: #fb7185; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx[data-state="none"],
+  html:root[data-theme=dark] body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx[data-state="none"] { border-style: dashed; background: none; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx[data-state="none"] .lcx-top b { color: var(--al-muted); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lcx[data-state="none"] .lcx-top > span { overflow: visible; padding-right: 2px; color: var(--al-muted); font-style: italic; white-space: normal; }
+
+  /* a narrower window: two lines per employee - who and the position, then the three boxes side by side (the arrow at
+     the end of both) - and no column headings */
+  @container lcpanel (max-width: 1020px) {
+    html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table thead { display: none; }
+    html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)) 16px; column-gap: 12px; row-gap: 12px; padding: 16px 18px 16px 20px; }
+    html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody td:first-child { grid-column: 1 / 3; }
+    html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody td:nth-child(2) { grid-column: 3; justify-self: end; }
+    html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr::after { grid-column: 4; grid-row: 1 / span 2; }
+  }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_) .lc-table tbody tr { transition: none; }
+}
+
+/* ===== The leave credits list in the dashboard-picture style (owner 2026-12-04, with a picture of the list: "redesign
+   this as well"; chose "Navy bars + teal", part 3 of 4) =====
+   The column names on a navy bar with light words (each kind's dot in a lighter shade of its colour, to show on the
+   navy); the frame and the lines between employees thin; a teal tint under the pointer; the position tag and "As of
+   <date>" white with a thin line. Each kind's box keeps its colour (sick blue, vacation green, service incentive amber).
+   A narrower list (two lines an employee) has no column names, as before. Computers only; phones keep their cards. */
+@media (min-width: 701px) {
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) { --thin: color-mix(in srgb, var(--al-muted) 22%, var(--al-border)); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-header .lc-pill,
+  html[data-theme=dark]:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-header .lc-pill { border-color: var(--thin); background: var(--al-surface); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table-wrap,
+  html[data-theme=dark]:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table-wrap { border-color: var(--thin); }
+
+  /* the column names: the navy bar */
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table thead tr { border-bottom: 0; background: linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html[data-theme=dark]:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table thead tr { background: linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table thead th,
+  html[data-theme=dark]:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table thead th { color: #c9d6ea; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table thead th:nth-child(3) { --dot: #60a5fa; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table thead th:nth-child(4) { --dot: #5eead4; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table thead th:nth-child(5) { --dot: #fbbf24; }
+
+  /* the employees: thin lines between, a teal tint under the pointer */
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table tbody tr { border-top-color: var(--thin); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table tbody tr:hover,
+  html[data-theme=dark]:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table tbody tr:hover { background: color-mix(in srgb, #0d9488 6%, var(--al-surface)); }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table tbody tr:focus-visible,
+  html[data-theme=dark]:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table tbody tr:focus-visible { background: color-mix(in srgb, #0d9488 8%, var(--al-surface)); box-shadow: inset 3px 0 0 #0d9488; }
+  html[data-theme=dark]:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-table tbody tr:focus-visible { box-shadow: inset 3px 0 0 #5eead4; }
+  html:root body.admin-leaves-page #leaveCreditsPanel:not(#_):not(#_):not(#_) .lc-pos { background: var(--al-surface); box-shadow: inset 0 0 0 1px var(--thin); }
+}
+
+/* ===== An employee's leave credits window in the dashboard-picture style (owner 2026-12-04, with a picture of "Manage
+   leave credits": "redesign this as well"; chose "Navy bars + teal", part 4 of 4) =====
+   The navy header and the x stay (the x is the one close button of every window); the list of the three kinds and the
+   lines between them thin, the - / + boxes with a thin line (each kind keeps its colour, and a changed one its edge);
+   the foot white with a thin line, Cancel white with a thin line (a teal edge under the pointer), Save changes solid
+   teal (green with a tick once saved, as before). Computers only; phones keep their window. */
+@media (min-width: 701px) {
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) { --thin: color-mix(in srgb, var(--lcd-muted) 22%, var(--lcd-border)); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-cards { border-color: var(--thin); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-card,
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-card,
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-card.is-changed,
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-card.is-changed { border-top-color: var(--thin); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-stepper { border-color: var(--thin); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-stepper:focus-within { border-color: color-mix(in srgb, var(--c) 70%, transparent); }
+
+  /* the foot */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) > .leave-dialog-footer,
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) > .leave-dialog-footer { border-top-color: var(--thin); background: var(--lcd-surface); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-cancel,
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-cancel:is(:focus, :active) { border: 1px solid var(--thin); background: var(--lcd-surface); color: var(--lcd-ink); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-cancel:hover:not(:disabled) { border-color: color-mix(in srgb, #0d9488 45%, var(--lcd-border)); background: color-mix(in srgb, #0d9488 6%, var(--lcd-surface)); color: var(--lcd-ink); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-save,
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-save:is(:hover, :focus, :active) { border: 0; background: linear-gradient(135deg, #0f766e, #0d9488); box-shadow: 0 10px 22px -12px #0d9488; color: #fff; }
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-save,
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-save:is(:hover, :focus, :active) { box-shadow: none; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-save:hover:not(:disabled) { filter: brightness(1.06); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) .lc-save:disabled { box-shadow: none; filter: none; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) :is(.lc-cancel, .lc-save):focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog.leave-credits-dialog:not(#_):not(#_) :is(.lc-cancel, .lc-save):focus-visible { outline-color: #5eead4; }
+}

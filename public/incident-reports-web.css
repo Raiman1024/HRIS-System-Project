@@ -1,0 +1,324 @@
+/* ===== Incident Reports on computers = Leave & Filings' design (2026-10-30) =====
+   Owner asked: "make the incident reports look the same as the leave & filings" (computers; phones stay as they are).
+   - The Submitted / Resolved / Dismissed cards stand above the reports' box, as Leave & Filings' cards do
+     (admin-incidents.js moves them there on computers; kpi-cards.css draws them).
+   - The box: the title "Incident reports" on the left, the month switch on the right without a count (Leave & Filings'
+     count was removed at the owner's request, 2026-10-19), then a table like the leave requests' (leave-requests-table.css,
+     admin-leaves-desktop.css - not loaded here, their page-wide rules would restyle this page; the values are copied):
+     Employee | Report | Happened | What happened | Status, a slim stripe in the status colour, Dismiss / Resolve on a
+     waiting line; a narrower list takes two lines a report and drops the headings.
+   - A report's window is the leave request window (leave-request-window.css, loaded on this page); its own parts are at
+     the end of this file.
+   Phones (700px and narrower) keep their cards, switch and sheet: nothing here applies to them. */
+@media (max-width: 700px) {
+  html body.admin-incidents-page .irt-cols { display: none; }
+}
+@media (min-width: 701px) {
+  html body.admin-incidents-page {
+    --al-ink: #0f1e3d; --al-text: #3d4b63; --al-muted: #5b6b84; --al-border: #dde5f0; --al-surface: #fff; --al-soft: #f4f7fb;
+  }
+  html[data-theme=dark] body.admin-incidents-page {
+    --al-ink: #eef3ff; --al-text: #c9d6ea; --al-muted: #8fa3c0; --al-border: #1c2e52; --al-surface: #0f1d3a; --al-soft: #13244a;
+  }
+
+  /* ----- the status cards, above the box ----- */
+  /* (one row of three in every computer window, 16px apart - 12px in a window up to 1400px, as admin-leaves-desktop.css) */
+  html:root body.admin-incidents-page #incidentStatusTiles.incident-tiles:not(#_) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 24px 18px; }
+
+  /* ----- the box: the title and the month switch, the column headings, the list ----- */
+  html:root body.admin-incidents-page #incidentReportsSection.leave-directory:not(#_),
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection.leave-directory:not(#_) {
+    container: incidentlist / inline-size;
+    --irt-status: 150px; --irt-line: var(--al-border);
+    --irt-cols: minmax(0, 1.15fr) minmax(0, .85fr) minmax(0, 1.35fr) minmax(0, 1.3fr) var(--irt-status) 16px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head bar" "cols cols" "list list"; align-items: end; align-content: start;
+    column-gap: 24px; row-gap: 0; max-width: none; padding: 26px 28px 28px; border: 1px solid var(--al-border); border-radius: 24px; background: var(--al-surface);
+    box-shadow: 0 1px 2px #0f1e3d0a, 0 16px 34px -26px #1e2a4a66;
+  }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection.leave-directory:not(#_) { box-shadow: none; }
+  /* a waiting report's Dismiss / Resolve need room at the end of the line */
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):has(.irt-row[data-tone="submitted"]) { --irt-status: 206px; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) > .leave-review-heading { grid-area: head; align-self: center; min-width: 0; margin: 0 0 20px; padding: 0; border: 0; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) > .leave-review-heading h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--al-ink); }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) > #incidentMonthBar { grid-area: bar; margin: 0 0 20px; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) #incidentMonthBar .lmp-trigger-count { display: none; }
+
+  /* the column headings: the top of the table */
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-cols {
+    grid-area: cols; display: grid; grid-template-columns: var(--irt-cols); column-gap: 16px; align-items: center; margin: 0; padding: 11px 18px 11px 21px;
+    border: 1px solid var(--irt-line); border-bottom: 0; border-radius: 16px 16px 0 0; background: var(--al-soft);
+    color: var(--al-muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):has(.leave-directory-empty) .irt-cols { display: none; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) #adminIncidentList.leave-request-list {
+    display: block; grid-area: list; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--irt-line); border-radius: 0 0 16px 16px; background: var(--al-surface);
+  }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):has(.leave-directory-empty) #adminIncidentList.leave-request-list { border-radius: 16px; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) #adminIncidentList .leave-directory-empty {
+    margin: 0; padding: 34px 20px; border-radius: 18px; border: 1.5px dashed var(--al-border); background: var(--al-soft); color: var(--al-muted); text-align: center;
+  }
+
+  /* one line per report */
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row {
+    --t: #d97706;
+    position: relative; display: grid; grid-template-columns: var(--irt-cols); grid-template-areas: "emp kind when what status chev"; column-gap: 16px; row-gap: 3px; align-items: center;
+    margin: 0; padding: 13px 18px 13px 21px; border-top: 1px solid var(--irt-line); background: transparent; box-shadow: inset 3px 0 0 var(--t); cursor: pointer;
+    transition: background-color .15s ease;
+  }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row[data-tone="resolved"] { --t: #059669; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row[data-tone="rejected"] { --t: #e11d48; }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row { --t: #fbbf24; }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row[data-tone="resolved"] { --t: #34d399; }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row[data-tone="rejected"] { --t: #fb7185; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row:first-of-type { border-top: 0; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row:hover { background: color-mix(in srgb, var(--t) 7%, var(--al-surface)); }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row:focus { outline: none; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row:focus-visible { outline: 2px solid var(--t); outline-offset: -2px; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row::after {
+    content: ''; display: block; grid-area: chev; justify-self: end; width: 16px; height: 16px; background: var(--al-muted); opacity: .55;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 16px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 16px no-repeat; transition: transform .15s ease, opacity .15s ease;
+  }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row:hover::after { opacity: 1; transform: translateX(2px); }
+
+  /* Employee: the picture (or initials) with the status dot, and the name */
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-emp { grid-area: emp; display: flex; align-items: center; gap: 12px; min-width: 0; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-avatar {
+    position: relative; display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--t) 26%, var(--al-surface)), color-mix(in srgb, var(--t) 10%, var(--al-surface)));
+    color: color-mix(in srgb, var(--t) 85%, var(--al-ink)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--t) 40%, transparent); font-size: 12px; font-weight: 800;
+  }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-avatar { color: var(--t); }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--t) 40%, transparent); }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-avatar::after { content: ''; position: absolute; right: -1px; bottom: -1px; z-index: 1; width: 10px; height: 10px; border-radius: 50%; background: var(--t); box-shadow: 0 0 0 2px var(--al-surface); }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-name { min-width: 0; overflow: hidden; color: var(--al-ink); font-size: 14.5px; font-weight: 750; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Report: the kind, a coloured badge with its icon (leave-type-badges.css's look and palette, light and dark) */
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-kind { grid-area: kind; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; min-width: 0; } /* (its one column never wider than the cell: a long name - "Other — ...", 2026-11-03 - ends in ... instead of running over) */
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge {
+    --c: #677b97; --c-bg: #eef2f7;
+    display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 4px 11px 4px 8px; border-radius: 999px;
+    background: var(--c-bg); color: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 24%, transparent);
+    font-size: 13px; font-weight: 750; line-height: 1.25; white-space: nowrap;
+  }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge > i { display: inline-grid; flex: none; place-items: center; width: 15px; height: 15px; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge > i svg { width: 15px; height: 15px; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="accident"] { --c: #c2410c; --c-bg: #ffedd5; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="damage"] { --c: #a16207; --c-bg: #fef3c7; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="loss"] { --c: #1d4ed8; --c-bg: #dbeafe; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="theft"] { --c: #7e22ce; --c-bg: #f3e8ff; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="aggression"] { --c: #b42318; --c-bg: #fee4e2; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="harassment"] { --c: #be123c; --c-bg: #ffe4e6; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="misconduct"] { --c: #0f766e; --c-bg: #ccfbf1; }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge { --c: #cbd5e1; --c-bg: #1a3358; }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="accident"] { --c: #fdba74; --c-bg: #4a2a14; }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="damage"] { --c: #fcd34d; --c-bg: #3d3112; }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="loss"] { --c: #93c5fd; --c-bg: #1a3358; }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="theft"] { --c: #d8b4fe; --c-bg: #3b2556; }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="aggression"] { --c: #fca5a5; --c-bg: #4a1d1a; }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="harassment"] { --c: #fda4af; --c-bg: #4c1d2a; }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-badge[data-kind="misconduct"] { --c: #5eead4; --c-bg: #123b38; }
+
+  /* Happened: the day, and the time under it ("Date filed" when the employee gave none) */
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-when {
+    grid-area: when; display: grid; gap: 2px; justify-items: start; min-width: 0; color: var(--al-ink); font-size: 13.5px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums;
+  }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-when > span { color: var(--al-muted); font-size: 12px; font-weight: 600; }
+  /* What happened: one line (the whole of it, the files and the admin's note are in the report's window) */
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-what { grid-area: what; display: grid; gap: 2px; min-width: 0; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-what > p { min-width: 0; margin: 0; overflow: hidden; color: var(--al-text); font-size: 13.5px; font-weight: 500; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-what > p + p { color: var(--al-muted); font-size: 12px; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-what > p + p strong { font-weight: 700; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-what .rqf-row { margin: 2px 0 0; }
+  /* Status: the status with its dot - or, on a waiting line, Dismiss / Resolve */
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-pill {
+    grid-area: status; justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+    background: color-mix(in srgb, var(--t) 16%, transparent); color: color-mix(in srgb, var(--t) 80%, var(--al-ink)); font-size: 12px; font-weight: 750; white-space: nowrap;
+  }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-pill { color: var(--t); }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-pill::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row[data-tone="submitted"] .irt-pill { display: none; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts { grid-area: status; display: flex; flex-wrap: nowrap; gap: 8px; justify-self: start; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button,
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button:is(:hover, :focus, :focus-visible, :active) {
+    display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; width: auto; height: 34px; min-height: 0; margin: 0; padding: 0 12px; border: 1px solid transparent; border-radius: 10px;
+    box-shadow: none; font: inherit; font-size: 12.5px; font-weight: 750; white-space: nowrap; transform: none; cursor: pointer; transition: filter .15s ease, transform .15s ease;
+  }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button::before {
+    content: ''; flex: none; width: 14px; height: 14px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button[data-quick-status="Resolved"]::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
+  }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button[data-quick-status="Dismissed"],
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button[data-quick-status="Dismissed"]:is(:hover, :focus, :focus-visible, :active) {
+    border-color: color-mix(in srgb, #e11d48 35%, transparent); background: color-mix(in srgb, #e11d48 12%, var(--al-surface)); color: #c14d6c;
+  }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button[data-quick-status="Dismissed"],
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button[data-quick-status="Dismissed"]:is(:hover, :focus, :focus-visible, :active) { color: #fb7185; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button[data-quick-status="Resolved"],
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button[data-quick-status="Resolved"]:is(:hover, :focus, :focus-visible, :active) {
+    border: 0; background: linear-gradient(115deg, #1fa77f, #13866a); color: #fff; box-shadow: 0 10px 20px -12px #13866a;
+  }
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button[data-quick-status="Resolved"],
+  html:root[data-theme=dark] body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button[data-quick-status="Resolved"]:is(:hover, :focus, :focus-visible, :active) { background: linear-gradient(115deg, #2aa383, #1d7f66); box-shadow: none; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button:focus-visible { outline: 2px solid var(--t); outline-offset: 2px; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts button:disabled { opacity: .55; cursor: progress; }
+
+  /* a wide list: the four columns after Employee in the middle of their columns (leave-requests-table.css, 2026-10-20) */
+  @container incidentlist (min-width: 881px) {
+    html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-cols > span:nth-child(n+2) { text-align: center; }
+    html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) :is(.irt-kind, .irt-when, .irt-what) { justify-items: center; text-align: center; }
+    html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-what > p { max-width: 100%; }
+    html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) :is(.irt-pill, .irt-acts) { justify-self: center; }
+  }
+  /* a narrower list: two lines per report - who, the kind, when and the status; what happened (and a waiting report's
+     buttons) under them - and no column headings */
+  @container incidentlist (max-width: 880px) {
+    html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-cols { display: none; }
+    html:root body.admin-incidents-page #incidentReportsSection:not(#_) #adminIncidentList.leave-request-list { border-radius: 16px; }
+    html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr) minmax(0, 1fr) 150px 16px; grid-template-areas: "emp kind when status chev" "emp what what what chev";
+    }
+    html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row[data-tone="submitted"] { grid-template-areas: "emp kind when status chev" "emp what act act chev"; }
+    html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-row[data-tone="submitted"] .irt-pill { display: inline-flex; }
+    html:root body.admin-incidents-page #incidentReportsSection:not(#_) .irt-acts { grid-area: act; justify-self: end; }
+  }
+}
+@media (min-width: 701px) and (max-width: 1400px) {
+  html:root body.admin-incidents-page #incidentStatusTiles.incident-tiles:not(#_) { gap: 12px; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_) :is(.irt-row, .irt-row::after, .irt-acts button) { transition: none; }
+}
+
+/* ===== A report's window: Leave & Filings' leave request window (2026-10-30) =====
+   leave-request-window.css draws it (the dialog carries its classes, plus .incident-web-dialog). Its own parts here: the
+   tiles' icons (a calendar, a clock, people), and on a decided report the foot with the decision (a tick or a cross in
+   its colour), Reopen and Change decision - Cancel while changing it. */
+@media (min-width: 701px) {
+  html:root body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_) .leave-dialog-fields > div:nth-child(2) dt::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_) .leave-dialog-fields > div:last-child dt::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_) .leave-dialog-fields dd { overflow-wrap: anywhere; }
+  /* a decided report: its foot - the decision and when, Reopen and Change decision */
+  html:root body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_):has(.ldx-change) .leave-dialog-footer,
+  html:root[data-theme=dark] body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_):has(.ldx-change) .leave-dialog-footer { display: flex; }
+  html:root body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_)[data-state="approved"] .leave-dialog-footer > span::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f9d7c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.5 4.5 8.5-9.5'/%3E%3C/svg%3E") center / 18px no-repeat, color-mix(in srgb, var(--ldx-approved) 15%, var(--ldx-surface)); }
+  html:root body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_)[data-state="rejected"] .leave-dialog-footer > span::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d45c78' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 7 7 17M7 7l10 10'/%3E%3C/svg%3E") center / 18px no-repeat, color-mix(in srgb, var(--ldx-rejected) 15%, var(--ldx-surface)); }
+  html:root[data-theme=dark] body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_)[data-state="approved"] .leave-dialog-footer > span::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235fd3ad' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.5 4.5 8.5-9.5'/%3E%3C/svg%3E") center / 18px no-repeat, color-mix(in srgb, var(--ldx-approved) 16%, var(--ldx-surface)); }
+  html:root[data-theme=dark] body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_)[data-state="rejected"] .leave-dialog-footer > span::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f08aa4' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 7 7 17M7 7l10 10'/%3E%3C/svg%3E") center / 18px no-repeat, color-mix(in srgb, var(--ldx-rejected) 16%, var(--ldx-surface)); }
+  html:root body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_) .leave-dialog-footer :is(.ldx-change, .ldx-cancel, .ldx-reopen),
+  html:root body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_) .leave-dialog-footer :is(.ldx-change, .ldx-cancel, .ldx-reopen):is(:hover, :focus, :focus-visible, :active),
+  html:root[data-theme=dark] body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_) .leave-dialog-footer :is(.ldx-change, .ldx-cancel, .ldx-reopen),
+  html:root[data-theme=dark] body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_) .leave-dialog-footer :is(.ldx-change, .ldx-cancel, .ldx-reopen):is(:hover, :focus, :focus-visible, :active) {
+    display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; width: auto; height: 42px; min-height: 42px; margin: 0; padding: 0 18px;
+    border: 1px solid var(--ldx-line); border-radius: 12px; background: var(--ldx-surface); box-shadow: none; color: var(--al-ink);
+    font: inherit; font-size: 14px; font-weight: 750; white-space: nowrap; transform: none; cursor: pointer; outline: none;
+  }
+  html:root body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_) .leave-dialog-footer :is(.ldx-change, .ldx-cancel, .ldx-reopen):hover:not(:disabled) { background: var(--ldx-soft); }
+  html:root body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_) .leave-dialog-footer :is(.ldx-change, .ldx-cancel, .ldx-reopen):focus-visible { outline: 2px solid var(--ldx-brand); outline-offset: 2px; }
+  html:root body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_) .leave-dialog-footer .ldx-change::before { content: ''; flex: none; width: 15px; height: 15px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-2.6-6.4L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-2.6-6.4L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_) .leave-dialog-footer .ldx-reopen::before { content: ''; flex: none; width: 15px; height: 15px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-incidents-page .leave-request-dialog.leave-detail-redesign.incident-web-dialog:not(#_) .leave-dialog-footer button:disabled { opacity: .55; cursor: progress; }
+}
+
+/* ===== No title over the reports (2026-10-30, asked with a picture of "Incident reports": "removed it"): the box opens
+   with the month switch on the right, as Leave & Filings' does with its tabs; the cards above already say what is shown ===== */
+@media (min-width: 701px) {
+  html:root body.admin-incidents-page #incidentReportsSection.leave-directory:not(#_) > .leave-review-heading { display: none; }
+}
+
+/* ===== A click on a status card (2026-11-03, owner: "the same animation on the overtime on the incident report"): as the
+   Overtime page's cards - the ripple and the press (kpi-motion.js), the icon's pop with a little tilt on the press
+   (kpi-ico-pop = Overtime's ot-ico-pop; it outranks the next rule), no pop of its own when chosen, no stretch of the label; the rows come in one
+   after another (admin-incidents.js). Phones keep their switch. ===== */
+@media (min-width: 701px) {
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_) .incident-tile[aria-selected="true"] :is(.incident-tile-icon, .incident-tile-text > span) { animation: none; }
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) .incident-tile.kpi-pressed .incident-tile-icon { animation: kpi-ico-pop .55s cubic-bezier(.3, 1.6, .5, 1); }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_):not(#_) .incident-tile.kpi-pressed .incident-tile-icon { animation: none; }
+}
+
+/* ===== The three status cards as the Overview's number cards (owner 2026-12-04: "can you do the same design on the
+   overtime and incident reports" - the Leave page's, 3e73d1b; part 2 of 2, after Overtime's; the bar as each card's share
+   of the cards' total) =====
+   A white card with a thin line (no wash of colour), the name on the left and a soft icon tile in the card's colour on
+   the right, the number big in ink (light grey at 0), and a slim bar in the card's colour: its share of all the reports
+   the three cards count (Submitted counts every month's waiting ones, Resolved and Dismissed the month shown -
+   admin-incidents.js, render(), sets --share; data-count was already there for phones). The cards still choose the list:
+   a ring in its colour under the pointer, a stronger one on the card chosen; no lift. Computers only; phones keep their
+   switch. */
+@media (min-width: 701px) {
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) { --ik-faint: #a0abbd; --ik-track: #e8edf4; }
+  html[data-theme=dark]:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) { --ik-faint: #52668a; --ik-track: #1a2c50; }
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile,
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile:is(:hover, :focus-visible, [aria-selected="true"]) {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; grid-template-areas: "label icon" "value value" "bar bar";
+    align-items: start; gap: 0 10px; padding: 18px 18px 16px; border: 0; border-radius: 18px; background: var(--kc-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kc-muted) 22%, var(--kc-line)), var(--kc-shadow); transform: none;
+    transition: box-shadow .2s ease; /* (as the Overtime cards' ring, 2026-12-09) */
+  }
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 45%, var(--kc-line)), 0 14px 30px -22px var(--tone); }
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile[aria-selected="true"],
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile[aria-selected="true"]:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 55%, transparent), 0 14px 30px -22px var(--tone); }
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+  /* the name */
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile .incident-tile-text > span { align-self: start; color: var(--kc-muted); font-size: 13px; font-weight: 650; line-height: 1.35; letter-spacing: 0; }
+  /* the icon tile: soft, the drawing in the card's colour */
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile > .incident-tile-icon,
+  html[data-theme=dark]:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile > .incident-tile-icon {
+    width: 40px; height: 40px; margin: -4px -4px 0 0; border-radius: 12px; background: color-mix(in srgb, var(--tone) 14%, transparent); box-shadow: none; color: var(--tone);
+  }
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile > .incident-tile-icon svg { width: 20px; height: 20px; }
+  /* the number: ink, light grey at 0 */
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile .incident-tile-text > strong,
+  html[data-theme=dark]:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile .incident-tile-text > strong { align-self: start; margin: 2px 0 0; color: var(--kc-ink); font-size: 32px; letter-spacing: -.035em; }
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile[data-count="0"] .incident-tile-text > strong { color: var(--ik-faint); }
+  /* the slim bar: its share of the cards' reports */
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile::after {
+    content: ''; grid-area: bar; align-self: end; position: static; display: block; width: auto; height: 4px; margin: 14px 0 0; border-radius: 99px; box-shadow: none;
+    background: linear-gradient(90deg, var(--tone) var(--share, 0%), var(--ik-track) var(--share, 0%));
+  }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-incidents-page #incidentStatusTiles:not(#_):not(#_) > .incident-tile { transition: none; }
+}
+
+/* ===== The reports list as Leave's (owner 2026-12-09: "the incident report in the web version is not the same design
+   of the leave module can you fix it") =====
+   Leave's list in the dashboard-picture style (leave-requests-table.css, "Navy bars + teal", 2026-12-04), the values
+   copied: the month switch and its arrows white with a thin line; the column names on a navy bar with light words (one
+   gradient across it); thin lines around the list and between the lines, a teal tint under the pointer (the slim stripe
+   in the status colour stays); Dismiss white with a thin line and rose words, Resolve solid teal like Approve. The number
+   cards, the kinds' colours, the report's window (already Leave's) and phones keep their look. */
+@media (min-width: 701px) {
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) { --thin: color-mix(in srgb, var(--al-muted) 22%, var(--al-border)); --irt-line: var(--thin); }
+
+  /* the month switch and its arrows: a thin line */
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) #incidentMonthBar :is(.lmp-trigger, .lmp-step):not(:hover) { border-color: var(--thin); }
+
+  /* the column names: the navy bar (its line coloured in, so the columns stay over theirs) */
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-cols { border-color: transparent; background: linear-gradient(90deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); color: #c9d6ea; }
+  html[data-theme=dark]:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-cols { background: linear-gradient(90deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+
+  /* the lines: a teal tint under the pointer, a teal ring when chosen with the keyboard */
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-row:hover { background: color-mix(in srgb, #0d9488 6%, var(--al-surface)); }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-row:focus-visible { outline-color: #0d9488; }
+  html[data-theme=dark]:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-row:focus-visible { outline-color: #5eead4; }
+
+  /* Dismiss: white with a thin line, rose words; Resolve: solid teal */
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-acts button[data-quick-status="Dismissed"],
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-acts button[data-quick-status="Dismissed"]:is(:hover, :focus, :focus-visible, :active) { border: 1px solid var(--thin); background: var(--al-surface); color: #c14d6c; }
+  html[data-theme=dark]:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-acts button[data-quick-status="Dismissed"],
+  html[data-theme=dark]:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-acts button[data-quick-status="Dismissed"]:is(:hover, :focus, :focus-visible, :active) { color: #fb7185; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-acts button[data-quick-status="Dismissed"]:hover:not(:disabled) { border-color: color-mix(in srgb, #e11d48 45%, var(--al-border)); background: color-mix(in srgb, #e11d48 6%, var(--al-surface)); filter: none; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-acts button[data-quick-status="Resolved"],
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-acts button[data-quick-status="Resolved"]:is(:hover, :focus, :focus-visible, :active) { border: 1px solid transparent; background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; box-shadow: 0 10px 22px -12px #0d9488; }
+  html[data-theme=dark]:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-acts button[data-quick-status="Resolved"],
+  html[data-theme=dark]:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-acts button[data-quick-status="Resolved"]:is(:hover, :focus, :focus-visible, :active) { box-shadow: none; }
+  html:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-acts button:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html[data-theme=dark]:root body.admin-incidents-page #incidentReportsSection:not(#_):not(#_) .irt-acts button:focus-visible { outline-color: #5eead4; }
+}

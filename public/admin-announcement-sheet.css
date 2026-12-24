@@ -1,0 +1,310 @@
+/* Phones, admin Overview (Events tab) and admin Announcements: an update opened from the list is a bottom sheet like the
+   employee's (announcement-sheet-mobile.css): grab handle, a gradient header (badge, title, date chip), the message as
+   plain text, the poll results card, replies as chat bubbles and Delete pinned at the bottom. No × — pull it down or tap
+   above it to close (admin-announcement-sheet.js). A reply opened from it uses the same sheet. */
+@keyframes aoSheetUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes aoSheetDown { from { transform: none; } to { transform: translateY(100%); } }
+@media (max-width: 700px) {
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog) {
+    --as-ink: #0f1e3d; --as-text: #3d4b63; --as-muted: #5b6b84; --as-border: #dde5f0; --as-surface: #fff; --as-soft: #f4f7fb;
+    --as-brand: #0f766e; --as-grad: linear-gradient(115deg, #1e40af, #0d9488); --as-rose: #c23a5c;
+    width: 100%; max-width: 100%; max-height: 92dvh; margin: auto 0 0; padding: 0; border: 0; border-radius: 24px 24px 0 0;
+    background: var(--as-surface); color: var(--as-ink); box-shadow: 0 -20px 50px -18px #06122680;
+    overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  }
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog) {
+    --as-ink: #eef3ff; --as-text: #d3deee; --as-muted: #8fa3c0; --as-border: #1c2e52; --as-surface: #0f1d3a; --as-soft: #13244a;
+    --as-brand: #5eead4; --as-grad: linear-gradient(115deg, #1d4ed8, #0f766e); --as-rose: #ff8fa8;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog)::backdrop {
+    background: #06122680; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog)[open] { animation: aoSheetUp .34s cubic-bezier(.2, .8, .2, 1); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog)[open].payslip-closing { animation: aoSheetDown .22s ease-in forwards; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog)[open].payslip-closing.ao-swiped { animation: none; }
+  /* grab handle */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog)::before {
+    content: ''; position: absolute; top: 8px; left: 50%; z-index: 5; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: #9aa9c2; opacity: .55;
+  }
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog)::before { background: #6f809b; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog) .leave-dialog-close { display: none !important; }
+
+  /* Header */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog) .leave-dialog-head,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog) .leave-dialog-head {
+    display: block; position: static; margin: 0; padding: 30px 18px 18px; border: 0; border-bottom: 1px solid var(--as-border); border-radius: 0;
+    background: radial-gradient(at 100% 0, #d5f3ee 0, transparent 55%), linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #fff0f6 100%);
+  }
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog) .leave-dialog-head {
+    background: radial-gradient(at 100% 0, #0f3346 0, transparent 55%), linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .leave-dialog-head small,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .leave-dialog-head small {
+    display: inline-flex; align-items: center; padding: 4px 10px; border: 0; border-radius: 999px;
+    background: var(--as-grad); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .12em; box-shadow: 0 6px 14px -8px #0f766e;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .leave-dialog-head h3,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .leave-dialog-head h3 {
+    margin: 12px 0; font-size: 25px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; color: var(--as-ink); overflow-wrap: anywhere;
+  }
+  /* the publish date as a chip (admin-overview.js moves it into the header) */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-meta,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-meta {
+    display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 0; padding: 5px 10px; border: 0; border-radius: 999px;
+    background: #ffffffa6; box-shadow: inset 0 0 0 1px #0d94881f; color: var(--as-text); font-size: 12px; font-weight: 600; line-height: 1.3;
+  }
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-meta { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff14; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-meta svg { flex: none; width: 13px; height: 13px; color: var(--as-brand); }
+
+  /* Body: one column */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .leave-dialog-content,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .leave-dialog-content {
+    display: flex; flex-direction: column; gap: 16px; padding: 18px 18px 8px; background: var(--as-surface);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-main-column { display: contents; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-section,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-section {
+    margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-empty { margin: 0; font-size: 13px; color: var(--as-muted); }
+  /* the message: plain, readable text */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-section:not(.announcement-replies-column):not(:has(#adminAnnouncementPoll)) > h4 { display: none; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-section > p,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-section > p {
+    margin: 0 2px; font-size: 16px; line-height: 1.7; color: var(--as-text); white-space: pre-line; overflow-wrap: anywhere;
+  }
+  /* poll results card */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-section:has(#adminAnnouncementPoll),
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-section:has(#adminAnnouncementPoll) {
+    padding: 16px; border: 1px solid var(--as-border); border-radius: 20px;
+    background: linear-gradient(160deg, color-mix(in srgb, #0d9488 7%, var(--as-surface)), var(--as-surface) 70%);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-section:has(#adminAnnouncementPoll) > h4,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-section:has(#adminAnnouncementPoll) > h4 {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 16px; font-weight: 750; letter-spacing: -.01em; text-transform: none; color: var(--as-ink);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-section:has(#adminAnnouncementPoll) > h4::before {
+    content: ''; flex: none; width: 30px; height: 30px; border-radius: 10px; box-shadow: 0 6px 14px -8px #0f766e;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 20V11M12 20V5M18 20v-6'/%3E%3C/svg%3E") center / 16px 16px no-repeat, var(--as-grad);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-poll { gap: 14px; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-poll-total { margin: -10px 0 0 40px; font-size: 12.5px; font-weight: 600; color: var(--as-muted); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-poll-row { gap: 8px; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-poll-label { font-size: 14.5px; font-weight: 650; color: var(--as-ink); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-poll-label span:last-child { font-size: 12.5px; font-weight: 750; color: var(--as-brand); font-variant-numeric: tabular-nums; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-poll-bar { height: 8px; background: color-mix(in srgb, #0d9488 12%, transparent); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-poll-bar span { background: var(--as-grad); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-poll-voter,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-poll-voter {
+    border: 0; background: var(--as-soft); box-shadow: inset 0 0 0 1px var(--as-border); color: var(--as-text); font-size: 12px;
+  }
+  /* replies: a label with a count, then chat bubbles */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-replies-column > h4,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-replies-column > h4 {
+    display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; padding-top: 16px; border-top: 1px solid var(--as-border);
+    font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--as-muted);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-replies-column > h4::before { content: none; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-replies-column > h4[data-count]:not([data-count="0"])::after {
+    content: attr(data-count); padding: 1px 8px; border-radius: 999px; background: var(--as-grad); color: #fff; font-size: 11px; letter-spacing: 0;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-replies { display: grid; gap: 12px; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply,
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply:is(:hover, :focus, :active),
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply:is(:hover, :focus, :active) {
+    display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: 10px; width: 100%; margin: 0; padding: 0;
+    border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; -webkit-tap-highlight-color: transparent;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply:focus:not(:focus-visible) { outline: none; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog) .admin-announcement-reply-avatar {
+    width: 36px; height: 36px; min-width: 36px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--as-surface), 0 0 0 3.5px #14b8a666;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-body {
+    padding: 10px 14px 12px; border-radius: 4px 18px 18px 18px; background: var(--as-soft); box-shadow: inset 0 0 0 1px var(--as-border);
+    transition: transform .15s ease;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply:active .admin-announcement-reply-body { transform: scale(.985); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-head { margin: 0; align-items: baseline; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-head strong,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-head strong { font-size: 13.5px; font-weight: 750; color: var(--as-ink); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-time,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-time { font-size: 11px; font-weight: 500; color: var(--as-muted); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-body p,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-body p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--as-text); }
+
+  /* Delete pinned to the bottom (the confirm step still warns that replies go too) */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-footer,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-footer {
+    position: sticky; bottom: 0; z-index: 4; display: block; margin: 0; padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+    border: 0; background: linear-gradient(to top, var(--as-surface) 78%, transparent);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-warning { display: none; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-footer-actions { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 8px; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete-feedback { margin: 0; font-size: 12.5px; text-align: center; color: var(--as-muted); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete-feedback:empty { display: none; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete,
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete:is(:hover, :focus, :active),
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete:is(:hover, :focus, :active) {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 0; padding: 0 16px;
+    border: 0; border-radius: 16px; background: color-mix(in srgb, #e0456b 11%, var(--as-surface)); color: var(--as-rose);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #e0456b 30%, transparent); font-size: 15px; font-weight: 750; transform: none;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete::before {
+    content: ''; width: 17px; height: 17px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M8 6V4h8v2'/%3E%3Cpath d='M19 6l-1 14H6L5 6'/%3E%3Cpath d='M10 11v6M14 11v6'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M8 6V4h8v2'/%3E%3Cpath d='M19 6l-1 14H6L5 6'/%3E%3Cpath d='M10 11v6M14 11v6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete:active { transform: scale(.98); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete:disabled { opacity: .6; }
+
+  /* A reply opened from the sheet */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.reply-message-dialog .reply-message-head { display: flex; align-items: center; gap: 12px; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.reply-message-dialog .admin-announcement-reply-avatar { width: 44px; height: 44px; min-width: 44px; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.reply-message-dialog .reply-message-head h3 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; color: var(--as-ink); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.reply-message-dialog .reply-message-head small { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--as-muted); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.reply-message-dialog .leave-dialog-content,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.reply-message-dialog .leave-dialog-content {
+    padding: 18px 18px calc(24px + env(safe-area-inset-bottom)); background: var(--as-surface);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.reply-message-dialog .reply-message-text,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.reply-message-dialog .reply-message-text {
+    margin: 0; font-size: 16px; line-height: 1.7; color: var(--as-text); white-space: pre-line; overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog)[open],
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog:is(.admin-announcement-dialog, .reply-message-dialog)[open].payslip-closing { animation: none; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog :is(.announcement-delete, .admin-announcement-reply-body) { transition: none; }
+}
+
+/* ===== Phones, admin Announcements: the new-announcement form (announcement-calendar.js) is the same bottom sheet —
+   grab handle, no ×, pull it down or tap above it to close (admin-announcement-sheet.js). ===== */
+@media (max-width: 700px) {
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog {
+    width: 100%; max-width: 100%; height: fit-content; max-height: 92dvh; margin: auto 0 0; border: 0; border-radius: 24px 24px 0 0;
+    box-shadow: 0 -20px 50px -18px #06122680; overscroll-behavior: contain;
+  }
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog::backdrop {
+    background: #06122680; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  }
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog[open] { animation: aoSheetUp .34s cubic-bezier(.2, .8, .2, 1); }
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog[open].payslip-closing { animation: aoSheetDown .2s ease-in forwards; }
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog[open].payslip-closing.ao-swiped { animation: none; }
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog::before {
+    content: ''; position: absolute; top: 8px; left: 50%; z-index: 5; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: #9aa9c2; opacity: .55;
+  }
+  html[data-theme=dark] body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog::before { background: #6f809b; }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer > .leave-dialog-close { display: none !important; }
+  html body.admin-announcements-page .announcement-compose-dialog .announcement-composer-heading { padding: 26px 18px 16px; }
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog .announcement-composer > .announcement-publish-footer {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog[open],
+  html body.admin-announcements-page .announcement-compose-dialog.leave-request-dialog[open].payslip-closing { animation: none; }
+}
+
+/* ===== Phones: the announcement sheet, refined — header chips (date, replies, votes), the image right under the message,
+   replies as a clean card list (avatar, name, time, message, ›) and Delete as a quiet outlined button. ===== */
+@media (max-width: 700px) {
+  /* Header chips */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .as-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .as-chip:not([hidden]) {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+    background: #ffffffa6; box-shadow: inset 0 0 0 1px #0d94881f; color: var(--as-text); font-size: 12px; font-weight: 600; line-height: 1.3;
+  }
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .as-chip { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff14; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .as-chip::before { content: ''; flex: none; width: 13px; height: 13px; background: var(--as-brand); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .as-chip.is-replies::before {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .as-chip.is-votes::before {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 20V11M12 20V5M18 20v-6'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 20V11M12 20V5M18 20v-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .as-chips .admin-announcement-meta,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .as-chips .admin-announcement-meta { padding: 5px 10px; }
+
+  /* Body order: message, image, poll, replies (the image loads last, so it is placed with order) */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .leave-dialog-content { gap: 16px; padding: 18px 18px 10px; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-section:not(.announcement-replies-column):not(:has(#adminAnnouncementPoll)) { order: 1; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-attachment { order: 2; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-section:has(#adminAnnouncementPoll) { order: 3; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-replies-column { order: 4; }
+
+  /* Image attachment */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-attachment,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-attachment {
+    display: block; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--as-border); border-radius: 16px; background: var(--as-soft);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-attachment img {
+    display: block; width: 100%; height: auto; max-height: 260px; object-fit: cover; border-radius: 0;
+  }
+
+  /* Replies: a card with a header row, then one row per reply */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-replies-column,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-replies-column {
+    overflow: hidden; padding: 0; border: 1px solid var(--as-border); border-radius: 18px; background: var(--as-surface);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-replies-column > h4,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-replies-column > h4 {
+    gap: 10px; margin: 0; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--as-border); background: var(--as-soft);
+    font-size: 14.5px; font-weight: 750; letter-spacing: -.01em; text-transform: none; color: var(--as-ink);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-replies-column > h4::before {
+    content: ''; flex: none; width: 30px; height: 30px; border-radius: 10px; box-shadow: 0 6px 14px -8px #0f766e;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3C/svg%3E") center / 15px 15px no-repeat, var(--as-grad);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-replies-column > h4[data-count]:not([data-count="0"])::after { margin-left: auto; padding: 2px 9px; font-size: 12px; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-replies { gap: 0; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply,
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply:is(:hover, :focus, :active),
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply:is(:hover, :focus, :active) {
+    grid-template-columns: 40px minmax(0, 1fr) 10px; align-items: center; gap: 12px; padding: 12px 16px 12px 14px;
+    border-top: 1px solid var(--as-border); transition: background-color .15s ease;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply:first-child { border-top: 0; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply:active { background: color-mix(in srgb, #0d9488 7%, var(--as-surface)); }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply::after {
+    content: ''; grid-column: 3; width: 7px; height: 7px; margin-left: -3px; border: solid color-mix(in srgb, var(--as-brand) 70%, transparent); border-width: 2px 2px 0 0; transform: rotate(45deg);
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-avatar { width: 40px; height: 40px; min-width: 40px; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-body,
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply:active .admin-announcement-reply-body {
+    min-width: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; transform: none;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-head strong,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-head strong {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-head { flex-wrap: nowrap; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-time,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-time { flex: none; font-size: 11.5px; }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-body p,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply-body p {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 2px 0 0; font-size: 14px; line-height: 1.45;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-replies-column .admin-announcement-empty {
+    display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 18px 16px; font-size: 13.5px; font-weight: 600;
+  }
+
+  /* Delete: a quiet outlined button */
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete,
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete:is(:hover, :focus, :active),
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete,
+  html[data-theme=dark] body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete:is(:hover, :focus, :active) {
+    min-height: 48px; border-radius: 14px; background: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #e0456b 38%, transparent); font-size: 14.5px;
+  }
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-delete:active { background: color-mix(in srgb, #e0456b 9%, transparent); }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .admin-announcement-reply { transition: none; }
+}
+/* The admin's Reply under an employee's reply (2026-10-19): room above it and the rounding of the other buttons here */
+html body:is(.admin-dashboard-page, .admin-announcements-page) .reply-message-dialog .reply-message-actions { margin-top: 14px; }
+html body:is(.admin-dashboard-page, .admin-announcements-page) .reply-message-dialog .reply-message-actions .primary-button { width: 100%; border-radius: 10px; }

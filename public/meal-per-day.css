@@ -1,0 +1,16 @@
+/* ===== Meal per day (owner 2026-11-09: "can you do like a automatic on it? but only for the meal") =====
+   A pay setup custom item named Meal is an amount a day, times the days worked (payslips.js / payslip-attendance.js).
+   Pay setup's form: "/day" at the end of a custom item's two amounts while it is named Meal (pay-setup.js). The editor:
+   the meal's own tag beside its name - "10 days × ₱50.00" (payslips.js). The payslip itself writes the same words in the
+   middle column, as "12 days" beside Basic pay. ===== */
+html:root body.admin-payroll-page #paySetupDialog .pst-money .pst-custom-perday:not(#_) {
+  flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 999px; white-space: nowrap;
+  background: color-mix(in srgb, #0f9f6e 13%, transparent); color: #0b7a55; font-size: 11px; font-weight: 800; letter-spacing: .02em;
+}
+html[data-theme=dark]:root body.admin-payroll-page #paySetupDialog .pst-money .pst-custom-perday:not(#_) { background: #0f9f6e2e; color: #6fe0b4; }
+html:root body.admin-payroll-page #paySetupDialog .pst-money .pst-custom-perday[hidden]:not(#_) { display: none; }
+html:root body.admin-payroll-page .payslip-editor-dialog .payslip-custom-meal:not(#_) {
+  display: inline-block; flex: none; padding: 1px 8px; border-radius: 999px; white-space: nowrap; vertical-align: middle;
+  background: color-mix(in srgb, #0f9f6e 13%, transparent); color: #0b7a55; font-size: 10.5px; font-weight: 750; letter-spacing: .02em;
+}
+html[data-theme=dark]:root body.admin-payroll-page .payslip-editor-dialog .payslip-custom-meal:not(#_) { background: #0f9f6e2e; color: #6fe0b4; }

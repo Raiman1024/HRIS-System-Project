@@ -1,0 +1,132 @@
+.attendance-module-nav { display:flex; flex-direction:row; align-items:stretch; gap:6px; padding:6px; margin:20px 0; border:1px solid #dce3f1; border-radius:16px; background:#eef1fa; }
+.attendance-module-nav a { flex:1; padding:13px 18px; text-align:center; color:#4b5875; font-weight:700; text-decoration:none; border-radius:11px; transition:background .18s,color .18s; }
+.attendance-module-nav a:hover { background:#e0e5f7; }
+.attendance-module-nav a[aria-current=page] { color:#fff; background:linear-gradient(120deg,#5267cf,#0f766e); box-shadow:0 3px 10px #5869cb30; }
+.attendance-module-nav a:focus-visible { outline:3px solid #14b8a6; outline-offset:2px; }
+html[data-theme=dark] .attendance-module-nav { background:#13244a; border-color:#2b4470; }
+html[data-theme=dark] .attendance-module-nav a { color:#ccd9ef; }
+html[data-theme=dark] .attendance-module-nav a:hover { background:#22385f; }
+html[data-theme=dark] .attendance-module-nav a[aria-current=page] { color:white; background:linear-gradient(120deg,#5267cf,#0f766e); }
+@media(max-width:700px) { .attendance-module-nav { margin:12px 0; border-radius:13px; } .attendance-module-nav a { padding:12px 6px; font-size:13px; } }
+
+@media (max-width:700px) {
+  .attendance-module-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; box-sizing:border-box; gap:4px; padding:5px; margin:12px 0 18px; border-radius:16px; }
+  .attendance-module-nav a { display:flex; align-items:center; justify-content:center; min-width:0; min-height:46px; box-sizing:border-box; margin:0; padding:10px 4px; font-size:13px; line-height:1.2; white-space:nowrap; border-radius:11px; }
+  .attendance-module-nav a[aria-current=page] { box-shadow:0 3px 10px #0f766e38,inset 0 1px 0 #ffffff25; }
+}
+
+/* ===== Tab switching motion: a sliding highlight (a real element, so page transitions can move it) ===== */
+.attendance-module-nav.has-sliding-pill { --nav-pad: 6px; --nav-gap: 6px; position: relative; isolation: isolate; }
+.attendance-module-nav.has-sliding-pill > .attendance-nav-pill {
+  position: absolute; z-index: -1; top: var(--nav-pad); bottom: var(--nav-pad); left: var(--nav-pad); pointer-events: none;
+  width: calc((100% - 2 * var(--nav-pad) - (var(--tab-count, 3) - 1) * var(--nav-gap)) / var(--tab-count, 3));
+  border-radius: 11px; background: linear-gradient(120deg, #5267cf, #0f766e); box-shadow: 0 3px 10px #0f766e38, inset 0 1px 0 #ffffff25;
+  transform: translateX(calc(var(--tab-index, 0) * (100% + var(--nav-gap))));
+  transition: transform .22s cubic-bezier(.22, .61, .36, 1); /* (Filings' pill, since 2026-10-27; was .34s) */
+}
+/* The pill replaces each link's own selected background */
+.attendance-module-nav.has-sliding-pill a[aria-current=page],
+html[data-theme=dark] .attendance-module-nav.has-sliding-pill a[aria-current=page] { background: transparent; box-shadow: none; }
+.attendance-module-nav.has-sliding-pill a { transition: color .25s, background .18s; }
+.attendance-module-nav.has-sliding-pill a.is-heading-here { color: #fff; }
+.attendance-module-nav.has-sliding-pill:has(a.is-heading-here) a[aria-current=page] { color: #4b5875; }
+html[data-theme=dark] .attendance-module-nav.has-sliding-pill:has(a.is-heading-here) a[aria-current=page] { color: #ccd9ef; }
+@media (max-width: 700px) { .attendance-module-nav.has-sliding-pill { --nav-pad: 5px; --nav-gap: 4px; } }
+.attendance-module-nav.is-pill-jumping > .attendance-nav-pill { transition: none; }
+
+/* Fallback motion (browsers without page transitions): content eases in on arrival */
+html.attendance-nav-arriving { --nav-shift: 18px; }
+html.attendance-nav-arriving[data-attendance-nav-direction="prev"] { --nav-shift: -18px; }
+/* (until 2026-10-27; the sections now slip out and in as Filings' do - attendance-navigation.js) Same as the dashboard
+   tabs: the heading above the tab bar just changes, the content under it eases in (the Time In / Out capture area a
+   beat after its Time In / Time Out switch) */
+html.attendance-nav-arriving .dashboard > .attendance-module-nav ~ [data-attendance-tab] { animation: attendance-nav-in .36s cubic-bezier(.2, .8, .2, 1) both; }
+html.attendance-nav-arriving .dashboard > .attendance-module-nav ~ .capture-layout[data-attendance-tab] { animation-delay: .05s; }
+@keyframes attendance-nav-in { from { opacity: 0; transform: translateX(var(--nav-shift, 18px)); } to { opacity: 1; transform: none; } }
+
+/* No box on tap: no tap flash, no focus outline from a touch/click (keyboard focus ring stays), no sticky hover on touch screens */
+.attendance-module-nav a { -webkit-tap-highlight-color: transparent; }
+.attendance-module-nav a:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+.attendance-module-nav.has-sliding-pill a:active { background: transparent; }
+@media (hover: none) {
+  .attendance-module-nav a:hover, html[data-theme=dark] .attendance-module-nav a:hover { background: transparent; }
+}
+
+/* ===== One page, three tabs: only the active tab's sections are shown (the tab is set before the first paint) ===== */
+html[data-attendance-tab="overview"] .dashboard > [data-attendance-tab]:not([data-attendance-tab="overview"]),
+html[data-attendance-tab="calendar"] .dashboard > [data-attendance-tab]:not([data-attendance-tab="calendar"]),
+html[data-attendance-tab="time"] .dashboard > [data-attendance-tab]:not([data-attendance-tab="time"]) { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .attendance-module-nav.has-sliding-pill > .attendance-nav-pill { transition: none; }
+  html.attendance-nav-arriving .dashboard > .attendance-module-nav ~ [data-attendance-tab] { animation: attendance-nav-fade .2s ease both; }
+}
+@keyframes attendance-nav-fade { from { opacity: 0; } to { opacity: 1; } }
+
+
+/* ===== Heading first, then the tab bar: all three headings share one size and spacing so the tab bar
+   (and everything under it) stays in the same place on every tab ===== */
+html body .dashboard > :is(.attendance-page-heading, .capture-heading)[data-attendance-tab] {
+  box-sizing: border-box; min-height: 162px; margin-top: 22px; margin-bottom: 0;
+  display: flex; flex-direction: column; justify-content: center;
+}
+html body .dashboard > .attendance-module-nav { margin: 20px 24px; }
+@media (max-width: 700px) {
+  html body .dashboard > :is(.attendance-page-heading, .capture-heading)[data-attendance-tab] { min-height: 83px; margin-top: 22px; }
+  html body .dashboard > .attendance-module-nav { margin: 14px 0; }
+}
+
+/* ===== Time In / Time Out switch: the same sliding-pill motion as the tabs, in the switch's own colours ===== */
+.time-mode-switch.has-sliding-pill { --mode-pad: 5px; --mode-gap: 6px; position: relative; isolation: isolate; }
+.time-mode-switch.has-sliding-pill > .time-mode-pill {
+  position: absolute; z-index: -1; top: var(--mode-pad); bottom: var(--mode-pad); left: var(--mode-pad); pointer-events: none;
+  width: calc((100% - 2 * var(--mode-pad) - var(--mode-gap)) / 2); border-radius: 12px;
+  background: #fff; box-shadow: 0 2px 8px -3px #13244a40;
+  transform: translateX(calc(var(--mode-index, 0) * (100% + var(--mode-gap))));
+  transition: transform .34s cubic-bezier(.3, .9, .3, 1);
+}
+html[data-theme=dark] .time-mode-switch.has-sliding-pill > .time-mode-pill { background: #1a3358; box-shadow: none; }
+.time-mode-switch.has-sliding-pill button[aria-pressed=true],
+html[data-theme=dark] .time-mode-switch.has-sliding-pill button[aria-pressed=true] { background: transparent; box-shadow: none; }
+.time-mode-switch button { -webkit-tap-highlight-color: transparent; }
+.time-mode-switch button:focus:not(:focus-visible) { outline: none; }
+@media (max-width: 700px) { .time-mode-switch.has-sliding-pill { --mode-pad: 4px; } }
+html.time-mode-arriving { --nav-shift: 18px; }
+html.time-mode-arriving[data-time-mode-direction="prev"] { --nav-shift: -18px; }
+html.time-mode-arriving .dashboard > .capture-layout { animation: attendance-nav-in .36s cubic-bezier(.2, .8, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .time-mode-switch.has-sliding-pill > .time-mode-pill { transition: none; }
+  html.time-mode-arriving .dashboard > .capture-layout { animation: attendance-nav-fade .2s ease both; }
+}
+
+/* ===== Desktop: the calendar lives inside Overview (under the monthly totals), so there is no separate
+   Calendar tab. Phones keep the three tabs. ===== */
+@media (min-width: 701px) {
+  .attendance-module-nav > a[href="/attendance-calendar.html"] { display: none; }
+  html[data-attendance-tab="overview"] .dashboard > .attendance-panel-grid[data-attendance-tab="calendar"] { display: grid !important; }
+  html.attendance-nav-arriving[data-attendance-tab="overview"] .dashboard > .attendance-panel-grid[data-attendance-tab="calendar"] { animation: attendance-nav-in .36s cubic-bezier(.2, .8, .2, 1) .05s both; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html.attendance-nav-arriving[data-attendance-tab="overview"] .dashboard > .attendance-panel-grid[data-attendance-tab="calendar"] { animation: attendance-nav-fade .2s ease both; }
+}
+
+/* ===== One banner on the three tabs (owner 2026-10-27, with a picture of the phone's "My attendance": "in my attendance can
+   you fix this one when change on the overview, calendar, time in/out"; chose "One banner", "Phones and computers"): the
+   three headings say "My attendance" (employee-attendance.html), like "Filings" - the tab bar under it says which tab is
+   open - and the Time In / Out one is Overview's to the pixel: its title was 1px bigger on a taller line (5px higher) on
+   phones, and the heading with the tab bar sat 2px higher on computers, as the top bar's greeting there had none of
+   Overview's room (employee-attendance.css .topbar-greeting) ===== */
+@media (max-width: 700px) {
+  html:root body.attendance-capture-page .dashboard > .capture-heading[data-attendance-tab]:not(#_) h1 { font-size: 26px; line-height: 1.2; letter-spacing: -.6px; }
+}
+@media (min-width: 701px) {
+  html:root body.attendance-capture-page .app-shell .topbar .topbar-greeting:not(#_) { padding: 8px 0 4px; }
+}
+
+/* ===== Attendance's band lined up with the other pages (owner, 2026-12-22: "Line up Attendance", after Payroll and the
+   Dashboard): the top bar's greeting had 8px above and 4px below it here only (employee-attendance.css, copied for the
+   Time In / Out tab above), so the top bar was 73.2px tall, not 71.4px, and "My attendance" sat 1.8px lower than the
+   other pages' bands. Now the greeting has none on every tab, as on the other pages. Phones unchanged. ===== */
+@media (min-width: 701px) {
+  html:root body:is(.employee-attendance-page, .attendance-capture-page) .app-shell .topbar .topbar-greeting:not(#_):not(#_) { padding: 0; }
+}

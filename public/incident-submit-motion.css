@@ -1,0 +1,60 @@
+/* Filings → Incident reports: the "Submit report" animation on computers (owner asked 2026-10-22; chose "Plane flies,
+   button turns to a check", computers only). incident-submit-motion.js sets data-ism on the button: "sending" - the plane
+   flies off up-right and a spinner takes its place, for at least 1.4 s (the message under the button waits for it);
+   "sent" - green, a check that draws itself, "Report sent"; "back" - the plane drops back in; "error" - one gentle
+   shake. Phones keep the button as it is (the plane alone in its box). */
+.ir-submit .ism-icon { display: inline-grid; flex: none; place-items: center; width: 18px; height: 18px; color: inherit; }
+.ir-submit .ism-icon > * { grid-area: 1 / 1; }
+.ir-submit :is(.ism-spin, .ism-check) { display: none; }
+/* the words keep the button's colour and size (".panel-card span" would make them grey and 0.8rem) */
+html:root body .ir-submit > .ism-label:not(#_):not(#_) { color: inherit; font: inherit; }
+
+@media (min-width: 701px) {
+  html:root body.incident-page .ir-submit:not(#_) { transition: background .35s ease, box-shadow .35s ease, transform .15s ease, filter .2s ease; }
+  html:root body.incident-page .ir-submit[data-ism]:not(#_) { opacity: 1; filter: none; }
+  html:root body.incident-page .ir-submit .ism-icon { overflow: visible; }
+  html:root body.incident-page .ir-submit .ism-spin:not(#_) {
+    display: block; width: 16px; height: 16px; box-sizing: border-box; border: 2px solid #ffffff59; border-top-color: #fff; border-radius: 50%; opacity: 0;
+  }
+  html:root body.incident-page .ir-submit .ism-check:not(#_) { display: block; width: 18px; height: 18px; opacity: 0; stroke-dasharray: 24; stroke-dashoffset: 24; }
+
+  /* sending: the plane flies off, the spinner turns */
+  html:root body.incident-page .ir-submit[data-ism=sending]:not(#_) { cursor: progress; pointer-events: none; }
+  /* the message under the button waits until "Sending…" is over (it keeps its place, so nothing moves) */
+  html:root body.incident-page .ir-message.ism-hold:not(#_) { visibility: hidden; }
+  /* "Report submitted. Your admin will review it." is not shown: the green "Report sent" says it (owner asked 2026-10-22,
+     "removed this"); a message that something went wrong still shows */
+  html:root body.incident-page .ir-message[data-tone="success"]:not(#_) { display: none; }
+  html:root body.incident-page .ir-submit[data-ism=sending] .ism-plane { animation: ismFly .55s cubic-bezier(.55, 0, .8, .2) forwards; }
+  html:root body.incident-page .ir-submit[data-ism=sending] .ism-spin:not(#_) { opacity: 1; animation: ismFade .25s .2s both, ismSpin .7s linear infinite; }
+  html:root body.incident-page .ir-submit[data-ism=sending] .ism-label { animation: ismWordsA .25s ease both; }
+
+  /* sent: green, the check draws itself */
+  html:root body.incident-page .ir-submit[data-ism=sent]:not(#_) { background: linear-gradient(120deg, #11986f, #2fbf8f); box-shadow: 0 14px 26px -14px #13a27d; cursor: default; }
+  html:root body.incident-page .ir-submit[data-ism=sent] .ism-plane { opacity: 0; }
+  html:root body.incident-page .ir-submit[data-ism=sent] .ism-check:not(#_) { opacity: 1; animation: ismDraw .4s .05s cubic-bezier(.65, 0, .35, 1) forwards; }
+  html:root body.incident-page .ir-submit[data-ism=sent] .ism-label { animation: ismWordsB .3s ease both; }
+  html:root body.incident-page .ir-submit[data-ism=sent] .ism-icon { animation: ismPop .45s cubic-bezier(.34, 1.56, .64, 1); }
+
+  /* back: the plane drops back in */
+  html:root body.incident-page .ir-submit[data-ism=back] .ism-plane { animation: ismLand .45s cubic-bezier(.34, 1.4, .64, 1) both; }
+  html:root body.incident-page .ir-submit[data-ism=back] .ism-label { animation: ismWordsA .3s ease both; }
+
+  /* error: one gentle shake */
+  html:root body.incident-page .ir-submit[data-ism=error]:not(#_) { animation: ismShake .45s ease; }
+}
+@keyframes ismFly { 0% { transform: none; opacity: 1; } 25% { transform: translate(-3px, 3px) rotate(-6deg); opacity: 1; } 100% { transform: translate(70px, -46px) rotate(-14deg) scale(.55); opacity: 0; } }
+@keyframes ismLand { from { transform: translate(-26px, 18px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ismSpin { to { transform: rotate(360deg); } }
+@keyframes ismFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ismDraw { to { stroke-dashoffset: 0; } }
+@keyframes ismPop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+@keyframes ismWordsA { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes ismWordsB { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes ismShake { 0%, 100% { transform: none; } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.incident-page .ir-submit[data-ism] :is(.ism-plane, .ism-spin, .ism-check, .ism-label, .ism-icon),
+  html:root body.incident-page .ir-submit[data-ism]:not(#_) { animation: none; }
+  html:root body.incident-page .ir-submit[data-ism=sending] .ism-plane { opacity: 0; }
+  html:root body.incident-page .ir-submit[data-ism=sent] .ism-check:not(#_) { stroke-dashoffset: 0; }
+}

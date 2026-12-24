@@ -1,0 +1,345 @@
+/* ===== Web (wider than 700px): the employee Dashboard, in the same style as the admin screens =====
+   A gradient welcome hero with a solid icon tile; the profile card as an avatar with a ring and four icon tiles
+   (employee number, date hired, role, position); Time In / Time Out / Leave totals as KPI cards (label, solid icon tile,
+   a big value in the card's colour, a footer line with an arrow); Events and Leave requests as panels with an icon
+   title row — a month grid with ‹ Today › and tinted event chips, and leave requests as status-coloured cards.
+   Loaded after dashboard-desktop.css; phones keep their own Overview / Events / Leave requests tabs. ===== */
+@media (min-width: 701px) {
+  html body.employee-dashboard-page {
+    --dw-ink: #0f1e3d; --dw-text: #3d4b63; --dw-muted: #64748b; --dw-line: #e3e8f2; --dw-surface: #fff; --dw-soft: #f5f7fc;
+    --dw-shadow: 0 1px 2px #0f1e3d0a, 0 14px 30px -24px #0f1e3d66;
+    --dw-blue: #2563eb; --dw-green: #13a27d; --dw-rose: #e04468; --dw-amber: #d98a16; --dw-violet: #0f766e; --dw-sky: #2f7fd6;
+    --dw-grad: linear-gradient(135deg, #2563eb 0%, #14b8a6 60%, #0d9488 100%);
+    --dw-ic-hash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h16M4 15h16M10 3 8 21M16 3l-2 18'/%3E%3C/svg%3E");
+    --dw-ic-cal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E");
+    --dw-ic-shield: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
+    --dw-ic-work: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='7' width='20' height='14' rx='2'/%3E%3Cpath d='M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'/%3E%3C/svg%3E");
+  }
+  html[data-theme=dark] body.employee-dashboard-page {
+    --dw-ink: #eef3ff; --dw-text: #c9d6ea; --dw-muted: #8fa3c0; --dw-line: #1c2e52; --dw-surface: #0f1d3a; --dw-soft: #13244a;
+    --dw-shadow: none;
+    --dw-blue: #8fa6ff; --dw-green: #5fd1a5; --dw-rose: #f58ea6; --dw-amber: #f0c16c; --dw-violet: #2dd4bf; --dw-sky: #8cc0f5;
+    --dw-grad: linear-gradient(135deg, #4d5fd6 0%, #0f766e 60%, #0f766e 100%);
+  }
+
+  /* ----- Hero row: welcome + profile ----- */
+  html body.employee-dashboard-page .hero-row { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; }
+  html body.employee-dashboard-page .hero-row .hero-welcome,
+  html[data-theme=dark] body.employee-dashboard-page .hero-row .hero-welcome {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: center; min-height: 0;
+    padding: 32px 34px; border: 0; border-radius: 24px;
+    background: radial-gradient(120% 140% at 100% 0, #d5f3ee 0, transparent 55%), linear-gradient(115deg, #eaf3ff 0%, #e7f6f3 70%, #eef5ff 100%);
+    box-shadow: inset 0 0 0 1px #d9e2f3, var(--dw-shadow);
+  }
+  html[data-theme=dark] body.employee-dashboard-page .hero-row .hero-welcome {
+    background: radial-gradient(120% 140% at 100% 0, #0f3346 0, transparent 55%), linear-gradient(115deg, #0b1a38, #0c2240 75%, #0b2a40);
+    box-shadow: inset 0 0 0 1px #22385f;
+  }
+  /* a soft ring in the corner (the old stripe decoration stays hidden) */
+  html body.employee-dashboard-page .hero-row .hero-welcome::after,
+  html[data-theme=dark] body.employee-dashboard-page .hero-row .hero-welcome::after {
+    content: ""; display: block; position: absolute; z-index: -1; top: -120px; right: -70px; width: 290px; height: 290px; box-sizing: border-box;
+    border: 44px solid #2dd4bf14; border-radius: 50%; transform: none; opacity: 1; background: none; pointer-events: none;
+  }
+  html body.employee-dashboard-page .hero-row .hero-welcome::before { content: none; display: none; }
+  html body.employee-dashboard-page .hero-row .hero-welcome .dashboard-eyebrow,
+  html[data-theme=dark] body.employee-dashboard-page .hero-row .hero-welcome .dashboard-eyebrow {
+    display: inline-flex; width: fit-content; margin: 0; padding: 5px 11px; border: 0; border-radius: 999px; background: #0d94881f; color: #0f766e;
+    font-size: 10.5px; font-weight: 800; letter-spacing: .14em;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .hero-row .hero-welcome .dashboard-eyebrow { background: #ffffff14; color: #99f6e4; }
+  html body.employee-dashboard-page .hero-row .hero-welcome h1,
+  html[data-theme=dark] body.employee-dashboard-page .hero-row .hero-welcome h1 {
+    margin: 14px 0 8px; font-size: clamp(26px, 2.3vw, 32px); font-weight: 800; line-height: 1.15; letter-spacing: -.03em; color: #11223b;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .hero-row .hero-welcome h1 { color: #f1f5ff; }
+  html body.employee-dashboard-page .hero-row .hero-welcome p { max-width: 520px; margin: 0; font-size: 14px; line-height: 1.65; color: #5b6d88; }
+  html[data-theme=dark] body.employee-dashboard-page .hero-row .hero-welcome p { color: #b6c6de; }
+
+  /* Profile: avatar with a ring, then four icon tiles */
+  html body.employee-dashboard-page .hero-row .hero-profile,
+  html[data-theme=dark] body.employee-dashboard-page .hero-row .hero-profile {
+    display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 24px 26px; border: 0; border-radius: 24px;
+    background: var(--dw-surface); box-shadow: inset 0 0 0 1px var(--dw-line), var(--dw-shadow);
+  }
+  html body.employee-dashboard-page .hero-profile .hero-profile-top { display: flex; align-items: center; gap: 14px; }
+  html body.employee-dashboard-page .hero-profile .hero-profile-top > div { padding: 0; }
+  html body.employee-dashboard-page .hero-profile .hero-profile-avatar,
+  html body.employee-dashboard-page .hero-profile .hero-profile-avatar.avatar-user,
+  html[data-theme=dark] body.employee-dashboard-page .hero-profile .hero-profile-avatar,
+  html[data-theme=dark] body.employee-dashboard-page .hero-profile .hero-profile-avatar.avatar-user {
+    width: 58px; height: 58px; min-width: 58px; border: 0; border-radius: 50%; background: var(--dw-grad); color: #fff; font-size: 18px; font-weight: 800;
+    box-shadow: 0 0 0 3px var(--dw-surface), 0 0 0 5px color-mix(in srgb, #14b8a6 55%, transparent), 0 12px 24px -12px #0f766e;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .hero-profile .hero-profile-avatar,
+  html[data-theme=dark] body.employee-dashboard-page .hero-profile .hero-profile-avatar.avatar-user { box-shadow: 0 0 0 3px var(--dw-surface), 0 0 0 5px color-mix(in srgb, #14b8a6 55%, transparent); }
+  html body.employee-dashboard-page .hero-profile .hero-profile-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; border-radius: 50%; }
+  html body.employee-dashboard-page .hero-profile .hero-profile-eyebrow,
+  html[data-theme=dark] body.employee-dashboard-page .hero-profile .hero-profile-eyebrow { display: block; margin: 0 0 3px; font-size: 10.5px; font-weight: 800; letter-spacing: .14em; color: #0d9488; }
+  html[data-theme=dark] body.employee-dashboard-page .hero-profile .hero-profile-eyebrow { color: #2dd4bf; }
+  html body.employee-dashboard-page .hero-profile .hero-profile-top h3,
+  html[data-theme=dark] body.employee-dashboard-page .hero-profile .hero-profile-top h3 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.02em; color: var(--dw-ink); }
+  html body.employee-dashboard-page .hero-profile .hero-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
+  html body.employee-dashboard-page .hero-profile .hero-profile-separator { display: none; }
+  html body.employee-dashboard-page .hero-profile .hero-profile-item { --tone: var(--dw-blue); --ic: var(--dw-ic-hash); }
+  html body.employee-dashboard-page .hero-profile .hero-profile-item:nth-child(3) { --tone: var(--dw-green); --ic: var(--dw-ic-cal); }
+  html body.employee-dashboard-page .hero-profile .hero-profile-item:nth-child(5) { --tone: var(--dw-amber); --ic: var(--dw-ic-shield); }
+  html body.employee-dashboard-page .hero-profile .hero-profile-item:nth-child(7) { --tone: var(--dw-violet); --ic: var(--dw-ic-work); }
+  html body.employee-dashboard-page .hero-profile .hero-profile-item,
+  html body.employee-dashboard-page .hero-profile .hero-profile-item:hover,
+  html[data-theme=dark] body.employee-dashboard-page .hero-profile .hero-profile-item,
+  html[data-theme=dark] body.employee-dashboard-page .hero-profile .hero-profile-item:hover {
+    position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-areas: "icon label" "icon value"; align-items: center; column-gap: 12px; row-gap: 2px;
+    min-width: 0; margin: 0; padding: 12px 14px; border: 0; border-radius: 16px; text-align: left;
+    background: var(--dw-soft); box-shadow: inset 0 0 0 1px var(--dw-line); transition: box-shadow .18s ease, background-color .18s ease;
+  }
+  html body.employee-dashboard-page .hero-profile .hero-profile-item:hover,
+  html[data-theme=dark] body.employee-dashboard-page .hero-profile .hero-profile-item:hover {
+    background: color-mix(in srgb, var(--tone) 6%, var(--dw-soft)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 32%, var(--dw-line));
+  }
+  html body.employee-dashboard-page .hero-profile .hero-profile-item::before {
+    content: ""; grid-area: icon; width: 36px; height: 36px; border-radius: 11px;
+    background: color-mix(in srgb, var(--tone) 14%, var(--dw-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 24%, transparent);
+  }
+  html body.employee-dashboard-page .hero-profile .hero-profile-item::after {
+    content: ""; display: block; position: absolute; left: 23px; top: 50%; width: 18px; height: 18px; margin-top: -9px; background: var(--tone);
+    -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat;
+  }
+  html body.employee-dashboard-page .hero-profile .hero-profile-grid .hero-profile-item span,
+  html[data-theme=dark] body.employee-dashboard-page .hero-profile .hero-profile-grid .hero-profile-item span {
+    grid-area: label; margin: 0; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--dw-muted);
+  }
+  html body.employee-dashboard-page .hero-profile .hero-profile-grid .hero-profile-item strong,
+  html[data-theme=dark] body.employee-dashboard-page .hero-profile .hero-profile-grid .hero-profile-item strong {
+    grid-area: value; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 750; color: var(--dw-ink);
+  }
+
+  /* ----- KPI cards: Time In / Time Out / Leave totals ----- */
+  html body.employee-dashboard-page .dashboard > .stats-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card { --tone: var(--dw-green); }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card-timeout { --tone: var(--dw-amber); }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card-leaves { --tone: var(--dw-violet); }
+  /* (the :hover / :focus-visible twins keep this layout while hovering: an older hover rule in dashboard-desktop.css
+     added padding, row gaps and a border, so the hovered card grew and the others stretched with it) */
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card,
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card:is(:hover, :focus-visible),
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card,
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card:is(:hover, :focus-visible) {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; grid-template-areas: "label icon" "value value" "foot foot";
+    align-items: center; gap: 0; min-width: 0; padding: 20px 20px 16px; overflow: hidden; border: 0; border-radius: 20px; color: var(--dw-ink); text-decoration: none;
+    background: linear-gradient(150deg, color-mix(in srgb, var(--tone) 12%, var(--dw-surface)) 0%, var(--dw-surface) 62%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, var(--dw-line)), var(--dw-shadow); transform: none;
+    transition: transform .18s ease, box-shadow .2s ease, background .2s ease;
+  }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card:is(:hover, :focus-visible),
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--tone) 17%, var(--dw-surface)) 0%, var(--dw-surface) 65%);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 50%, transparent), 0 18px 34px -22px var(--tone);
+  }
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 50%, transparent); }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card:focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card::before,
+  html body.employee-dashboard-page .dashboard > .stats-row a.stat-card::after { content: none; display: none; }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card h3,
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card h3 {
+    grid-area: label; margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: -.005em; text-transform: none; color: var(--dw-text);
+  }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card-icon,
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card:hover .stat-card-icon,
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card-icon,
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card:hover .stat-card-icon {
+    grid-area: icon; position: static; display: grid; place-items: center; width: 42px; height: 42px; margin: 0; border: 0; border-radius: 14px; color: #fff;
+    background: linear-gradient(145deg, var(--tone), color-mix(in srgb, var(--tone) 65%, #fff)); box-shadow: 0 8px 16px -10px var(--tone);
+  }
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card-icon,
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card:hover .stat-card-icon {
+    background: linear-gradient(145deg, color-mix(in srgb, var(--tone) 85%, #000), color-mix(in srgb, var(--tone) 60%, #000)); box-shadow: none;
+  }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card-icon svg { width: 21px; height: 21px; }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card strong,
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card strong {
+    grid-area: value; margin: 14px 0 16px; font-size: 38px; font-weight: 800; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--tone) 78%, var(--dw-ink));
+  }
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card strong { color: var(--tone); }
+  /* no punch yet: a quiet placeholder instead of a big coloured dash row */
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card strong.is-empty,
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card strong.is-empty { color: color-mix(in srgb, var(--dw-muted) 55%, transparent); font-weight: 700; letter-spacing: -.01em; font-variant-numeric: normal; }
+  /* footer: a hairline, the note, and an arrow */
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card > span,
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card > span {
+    grid-area: foot; justify-self: stretch; width: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 14px 0 0; border: 0; border-radius: 0;
+    background: linear-gradient(color-mix(in srgb, var(--tone) 18%, var(--dw-line)), color-mix(in srgb, var(--tone) 18%, var(--dw-line))) top / 100% 1px no-repeat;
+    font-size: 12.5px; font-weight: 650; line-height: 1.4; color: var(--dw-muted);
+  }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card > span::after {
+    content: "↗"; display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 8px; font-size: 12px; font-weight: 800;
+    background: color-mix(in srgb, var(--tone) 12%, transparent); color: color-mix(in srgb, var(--tone) 80%, var(--dw-ink)); transition: transform .15s ease;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .dashboard > .stats-row .stat-card > span::after { color: var(--tone); }
+  html body.employee-dashboard-page .dashboard > .stats-row .stat-card:hover > span::after { transform: translate(2px, -2px); }
+
+  /* ----- Panels: Events + Leave requests ----- */
+  html body.employee-dashboard-page .admin-overview.employee-overview { padding-top: 20px; }
+  html body.employee-dashboard-page .employee-overview .overview-panels { gap: 20px; }
+  html body.employee-dashboard-page .employee-overview .overview-panel,
+  html[data-theme=dark] body.employee-dashboard-page .employee-overview .overview-panel {
+    padding: 22px; border: 0; border-radius: 24px; background: var(--dw-surface); box-shadow: inset 0 0 0 1px var(--dw-line), var(--dw-shadow);
+  }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header,
+  html[data-theme=dark] body.employee-dashboard-page .employee-overview .overview-panel > header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; padding: 0 0 16px; border: 0; border-bottom: 1px solid var(--dw-line);
+    border-radius: 0; background: none; box-shadow: none;
+  }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header > div {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: "icon title" "icon text"; column-gap: 12px; row-gap: 2px; align-items: center; min-width: 0;
+  }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header > div::before {
+    content: ""; grid-area: icon; width: 40px; height: 40px; border-radius: 13px; box-shadow: 0 8px 16px -10px #0f766e;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / 20px no-repeat, var(--dw-grad);
+  }
+  html body.employee-dashboard-page .employee-overview #dashboardPanelLeaves > header > div::before {
+    box-shadow: 0 8px 16px -10px #e0632a;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'/%3E%3C/svg%3E") center / 19px no-repeat, linear-gradient(135deg, #f0a13a, #e0567a);
+  }
+  html[data-theme=dark] body.employee-dashboard-page .employee-overview .overview-panel > header > div::before { box-shadow: none; }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header h2,
+  html[data-theme=dark] body.employee-dashboard-page .employee-overview .overview-panel > header h2 {
+    grid-area: title; margin: 0; padding: 0; border: 0; font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: var(--dw-ink);
+  }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header h2::before { display: none; }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header p,
+  html[data-theme=dark] body.employee-dashboard-page .employee-overview .overview-panel > header p { grid-area: text; margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--dw-muted); }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header .text-link,
+  html body.employee-dashboard-page .employee-overview .overview-panel > header .text-link:is(:hover, :focus-visible),
+  html[data-theme=dark] body.employee-dashboard-page .employee-overview .overview-panel > header .text-link,
+  html[data-theme=dark] body.employee-dashboard-page .employee-overview .overview-panel > header .text-link:is(:hover, :focus-visible) {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 12px; text-decoration: none;
+    background: color-mix(in srgb, var(--dw-violet) 11%, var(--dw-surface)); color: color-mix(in srgb, var(--dw-violet) 85%, var(--dw-ink));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dw-violet) 26%, transparent); font-size: 12.5px; font-weight: 750; transition: background-color .15s ease;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .employee-overview .overview-panel > header .text-link { color: #99f6e4; }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header .text-link::after { content: "›"; font-size: 15px; line-height: 1; transition: transform .15s ease; }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header .text-link:hover { background: color-mix(in srgb, var(--dw-violet) 18%, var(--dw-surface)); }
+  html body.employee-dashboard-page .employee-overview .overview-panel > header .text-link:hover::after { transform: translateX(2px); }
+
+  /* ----- Calendar: month title with ‹ Today ›, soft day cells, tinted event chips ----- */
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 0; }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-toolbar > strong { font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--dw-ink); }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-web-nav {
+    display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 14px; background: var(--dw-soft); box-shadow: inset 0 0 0 1px var(--dw-line);
+  }
+  html body.employee-dashboard-page #employeeOverviewCalendar :is(.oc-web-step, .oc-web-today),
+  html body.employee-dashboard-page #employeeOverviewCalendar :is(.oc-web-step, .oc-web-today):is(:hover, :focus, :active) {
+    display: grid; place-items: center; width: 34px; height: 34px; min-width: 0; margin: 0; padding: 0 0 2px; border: 0; border-radius: 10px;
+    background: transparent; color: var(--dw-text); box-shadow: none; font: inherit; font-size: 20px; font-weight: 700; line-height: 1; transform: none; cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+  }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-web-today,
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-web-today:is(:hover, :focus, :active) {
+    width: auto; padding: 0 14px; background: var(--dw-surface); color: #0f766e; font-size: 12.5px; font-weight: 750; box-shadow: 0 1px 2px #0f1e3d0f, inset 0 0 0 1px var(--dw-line);
+  }
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-web-today { color: #99f6e4; }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-web-step:hover { background: var(--dw-surface); color: var(--dw-ink); }
+  html body.employee-dashboard-page #employeeOverviewCalendar :is(.oc-web-step, .oc-web-today):focus:not(:focus-visible) { outline: none; }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-grid { gap: 6px; }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-weekday,
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-weekday { padding: 6px 0 4px; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--dw-muted); }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell,
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell {
+    min-height: 88px; padding: 8px; gap: 5px; border: 0; border-radius: 14px; background: var(--dw-soft); box-shadow: inset 0 0 0 1px transparent;
+    transition: background-color .15s ease, box-shadow .15s ease;
+  }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell:hover,
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell:hover {
+    background: color-mix(in srgb, var(--dw-violet) 6%, var(--dw-soft)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dw-violet) 30%, var(--dw-line));
+  }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell.has-events,
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell.has-events {
+    border: 0; background: linear-gradient(160deg, color-mix(in srgb, var(--dw-violet) 12%, var(--dw-surface)), color-mix(in srgb, var(--dw-violet) 4%, var(--dw-surface)));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dw-violet) 24%, var(--dw-line));
+  }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell.is-selected,
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell.is-selected {
+    background: color-mix(in srgb, var(--dw-blue) 7%, var(--dw-soft)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--dw-blue) 70%, transparent);
+  }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-day-number,
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-day-number {
+    min-width: 28px; min-height: 26px; padding: 2px 7px; border: 0; border-radius: 9px; background: transparent; color: var(--dw-ink); font-size: 13px; font-weight: 750; box-shadow: none;
+  }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell.is-today .oc-day-number,
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-day-cell.is-today .oc-day-number { background: var(--dw-grad); color: #fff; box-shadow: 0 6px 14px -8px #0f766e; }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-post,
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-post {
+    padding: 5px 8px; border: 0; border-radius: 8px; font-size: 10.5px; font-weight: 750; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    background: color-mix(in srgb, var(--dw-violet) 16%, var(--dw-surface)); color: color-mix(in srgb, var(--dw-violet) 80%, var(--dw-ink)); box-shadow: inset 3px 0 0 var(--dw-violet);
+  }
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-post { color: #cfe7e3; }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-post:hover { background: color-mix(in srgb, var(--dw-violet) 26%, var(--dw-surface)); }
+  html body.employee-dashboard-page #employeeOverviewCalendar .oc-more,
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-more { padding: 2px 4px; font-size: 10.5px; font-weight: 800; color: color-mix(in srgb, var(--dw-violet) 85%, var(--dw-ink)); }
+  html[data-theme=dark] body.employee-dashboard-page #employeeOverviewCalendar .oc-more { color: var(--dw-violet); }
+
+  /* ----- Leave requests: status-coloured cards ----- */
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card { --t: var(--dw-amber); }
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card:has(.status-approved) { --t: var(--dw-green); }
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card:has(.status-rejected) { --t: var(--dw-rose); }
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card {
+    padding: 16px 16px 14px 20px; border: 0; border-radius: 18px;
+    background: linear-gradient(115deg, color-mix(in srgb, var(--t) 9%, var(--dw-surface)), var(--dw-surface) 62%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 26%, var(--dw-line));
+  }
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card:hover,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card:hover {
+    transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--t) 45%, transparent), 0 16px 30px -22px var(--t);
+  }
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card:hover { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--t) 45%, transparent); }
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card::before { width: 4px; border-radius: 0; background: var(--t); }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-title,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .leave-record-title { font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; color: var(--dw-ink); }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-dates,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .leave-record-dates {
+    background: var(--dw-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 22%, var(--dw-line)); color: var(--dw-text); font-weight: 700;
+  }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-dates svg { color: var(--t); }
+  html body.employee-dashboard-page #dashboardLeaveList .status-pill,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .status-pill {
+    background: color-mix(in srgb, var(--t) 15%, transparent); color: color-mix(in srgb, var(--t) 85%, var(--dw-ink)); font-weight: 800;
+  }
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .status-pill { color: var(--t); }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-reason,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .leave-record-reason { background: color-mix(in srgb, var(--t) 5%, var(--dw-soft)); box-shadow: inset 0 0 0 1px var(--dw-line); }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-label,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .leave-record-label { font-size: 10px; font-weight: 800; letter-spacing: .12em; color: var(--dw-muted); }
+  html body.employee-dashboard-page #dashboardLeaveList .leave-record-reason-text,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .leave-record-reason-text { font-size: 13.5px; font-weight: 600; color: var(--dw-ink); }
+  html body.employee-dashboard-page #dashboardLeaveList .dashboard-leave-empty,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .dashboard-leave-empty {
+    padding: 30px 16px; border: 0; border-radius: 18px; background: var(--dw-soft); box-shadow: inset 0 0 0 1px var(--dw-line); text-align: center; font-size: 13.5px; font-weight: 600; color: var(--dw-muted);
+  }
+}
+/* narrower windows */
+@media (min-width: 701px) and (max-width: 1100px) {
+  /* the welcome and profile cards share the row equally, so the profile tiles keep room for their labels */
+  html body.employee-dashboard-page .hero-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body.employee-dashboard-page .hero-profile .hero-profile-item,
+  html[data-theme=dark] body.employee-dashboard-page .hero-profile .hero-profile-item { column-gap: 10px; padding: 11px 12px; }
+  html body.employee-dashboard-page .hero-profile .hero-profile-item::after { left: 21px; }
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  html body.employee-dashboard-page .hero-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.employee-dashboard-page :is(.dashboard > .stats-row .stat-card, .stat-card > span::after, .hero-profile-item, .overview-panel > header .text-link, #dashboardLeaveList a.dashboard-leave-card) { transition: none; }
+  html body.employee-dashboard-page :is(.dashboard > .stats-row .stat-card, #dashboardLeaveList a.dashboard-leave-card):hover { transform: none; }
+}
+
+/* The welcome card lined up with the other pages' bands (owner, 2026-12-22: "the payroll and the dashboard as well fix it
+   the sized"; chose "Keep it, line up"): it sat 20px under the top bar plus the top bar's 16px gap, 36px in all; the
+   other pages' bands start 22.4px under it (the top bar's own margin). The card keeps its size (it holds Time in now);
+   only where it starts changes. Phones unchanged. */
+@media (min-width: 701px) {
+  html:root body.employee-dashboard-page .topbar > .hero-row:not(#_):not(#_) { margin-top: 6.4px; }
+}

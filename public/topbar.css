@@ -1,0 +1,670 @@
+/* One top header for every module (loaded last on each page).
+   - All sizes: no box/flash on the menu, search, notification or profile buttons when they are clicked or tapped
+     (a keyboard user still gets the focus ring).
+   - Phones: the same compact bar everywhere — the layout most modules already use (flush 64px bar, 38px buttons,
+     menu left; search (admin), notifications and profile right). The Time In / Out, Announcements and Leave
+     Requests pages had drifted (tighter corners, a taller bar, a 40px photo). */
+
+/* ---------- No click/tap box ---------- */
+body .app-shell .topbar :is(#sidebarToggle, #notificationToggle, #profileMenuToggle, .topbar-search-toggle) {
+  -webkit-tap-highlight-color: transparent; /* the phone's blue tap flash */
+}
+body .app-shell .topbar :is(#sidebarToggle, #notificationToggle, #profileMenuToggle, .topbar-search-toggle):focus:not(:focus-visible) { outline: none; }
+body .app-shell .topbar :is(#sidebarToggle, #notificationToggle, #profileMenuToggle, .topbar-search-toggle):active { transform: none; }
+
+/* Touch screens have no real hover: after a tap the button kept its hover box (lighter fill, shadow, 1px lift)
+   until you tapped elsewhere. Keep the resting look instead. */
+@media (hover: none) {
+  body .app-shell .topbar :is(#sidebarToggle, .topbar-search-toggle):hover {
+    background: #eef3f8; border-color: #dbe4ef; color: #3d5a80; box-shadow: none; transform: none;
+  }
+  body .app-shell .topbar #notificationToggle:hover {
+    background: linear-gradient(140deg, #dff3f0, #e9f1fb); border-color: #c8e3de; color: #0f766e; box-shadow: none; transform: none;
+  }
+  html[data-theme=dark] body .app-shell .topbar :is(#sidebarToggle, .topbar-search-toggle):hover {
+    background: #12264a; border-color: #22385f; color: #a9c4e4;
+  }
+  html[data-theme=dark] body .app-shell .topbar #notificationToggle:hover {
+    background: linear-gradient(140deg, #0f3340, #12264a); border-color: #22506a; color: #99f6e4;
+  }
+  body .app-shell .topbar #profileMenuToggle:hover { border-color: #5eead4; box-shadow: 0 0 0 2px #14b8a614; transform: none; }
+  html[data-theme=dark] body .app-shell .topbar #profileMenuToggle:hover { border-color: #2dd4bf; }
+}
+
+/* ---------- Phones: one header layout for every module ---------- */
+@media (max-width: 700px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .dashboard.page-shell,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .main-content { padding-top: 0; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar {
+    width: 100vw; max-width: 100vw; min-width: 0; box-sizing: border-box;
+    margin: 0 calc(50% - 50vw) !important; padding: 0; border: 0; border-radius: 0; background: transparent !important;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-header-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) 38px 38px; align-items: center; gap: 8px;
+    width: 100%; max-width: 100%; min-width: 0; min-height: 64px; box-sizing: border-box; margin: 0; flex-wrap: nowrap;
+    padding: calc(10px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+    border: 0; border-bottom: 1px solid #dce3f2; border-radius: 0;
+  }
+  html:root[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-header-row { border-bottom-color: #1a2d4f; }
+  html:root body.app-mobile-header .app-shell .topbar .topbar-header-row:has(.topbar-center-actions) { grid-template-columns: minmax(0, 1fr) 38px 38px 38px; }
+
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-meta { display: none !important; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-user { display: contents; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-left-actions { grid-column: 1; grid-row: 1; margin: 0; min-width: 0; }
+  html:root body.app-mobile-header .app-shell .topbar .topbar-center-actions { grid-column: 2; grid-row: 1; display: flex; justify-content: center; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .notification-menu-wrapper { grid-column: -3; grid-row: 1; width: 38px; min-width: 0; margin: 0; justify-self: end; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .profile-menu-wrapper { grid-column: -2; grid-row: 1; width: 38px; min-width: 0; margin: 0; justify-self: end; }
+
+  /* Buttons: 38px — rounded squares for menu / search, the bell a little rounder, a circle for the profile */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar :is(#sidebarToggle, #notificationToggle, .topbar-search-toggle) {
+    display: grid; place-items: center; width: 38px; height: 38px; min-width: 38px; min-height: 0; box-sizing: border-box;
+    margin: 0; padding: 9px; border-radius: 12px;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationToggle { border-radius: 15px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileMenuToggle {
+    display: grid; place-items: center; width: 38px; height: 38px; min-width: 38px; box-sizing: border-box;
+    margin: 0; padding: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px #14b8a614;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileMenuToggle img { width: 100%; height: 100%; max-width: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  html:root body.app-mobile-header .app-shell .topbar .topbar-search { width: 38px; }
+  html:root body.app-mobile-header .app-shell .topbar .topbar-search.is-expanded { position: absolute; left: 14px; right: 14px; width: auto; z-index: 6; }
+}
+
+/* ---------- Phones: the bar hides while scrolling down and returns on scroll up (see app.js) ---------- */
+@media (max-width: 700px) {
+  /* The page shell used overflow-x: hidden, which makes it its own scroll box and stops the bar from staying
+     at the top on most pages; "clip" still prevents sideways scrolling without that side effect */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) :is(.app-shell, .app-shell > .main-content) { overflow-x: clip; overflow-y: visible; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-header-row {
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease;
+  }
+  /* No will-change / resting transform here: either one would make the bar the containing block for the
+     position: fixed menus inside it (profile sheet, notification panel), pinning them to the bar instead of the screen */
+  html:root body.topbar-scrolled:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-header-row {
+    box-shadow: 0 8px 22px -14px #0f1e3d59;
+  }
+  html:root[data-theme=dark] body.topbar-scrolled:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-header-row {
+    box-shadow: 0 10px 24px -14px #000000b3;
+  }
+  html:root body.topbar-hidden:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-header-row {
+    transform: translateY(calc(-100% - 12px)); box-shadow: none;
+  }
+  /* While tucked away the bar's (transparent) area must not catch taps meant for the page */
+  html:root body.topbar-hidden:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar { pointer-events: none; }
+  html:root body.topbar-hidden:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar :is(.dashboard-mobile-tabs, .hero-row, .hero-row *) { pointer-events: auto; }
+  /* Announcements: sticky date tiles follow the bar up */
+  html body.topbar-hidden.employee-announcements-page .aa-row.has-posts .aa-when { top: calc(12px + env(safe-area-inset-top)); }
+  html body.employee-announcements-page .aa-row.has-posts .aa-when { transition: top .3s cubic-bezier(.2, .8, .2, 1); }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-header-row { transition: none; }
+  html body.employee-announcements-page .aa-row.has-posts .aa-when { transition: none; }
+}
+
+/* ---------- Large monitors: the header and the content always run edge to edge (next to the sidebar);
+   each page keeps its own side margins, so nothing is centred into a narrower column. ---------- */
+
+/* ---------- 4K screens at 100% scaling (3200px wide and up): everything is drawn 1.5× larger ----------
+   so the layout matches a 2560px screen instead of tiny text in a sea of space. The page content and the
+   sidebar's contents are scaled (not the whole document), so full-height parts keep the real screen height. */
+@media (min-width: 3200px) {
+  html body .app-shell > .sidebar { width: 408px; }
+  html body .app-shell > .sidebar > * { zoom: 1.5; }
+  html body .app-shell > .main-content { margin-left: 408px; }
+  html body .app-shell.sidebar-collapsed > .main-content { margin-left: 0; }
+  html body .app-shell > .main-content > .page-shell { zoom: 1.5; }
+  /* Pop-up windows opened from the page scale with it; their height limits are divided back down */
+  html body > dialog[open], html body > .announcement-detail-card, html body > #leaveHistoryDetail > .ld-overlay { zoom: 1.5; }
+  html body > dialog[open] { max-height: calc(88dvh / 1.5) !important; }
+  html body > .announcement-detail-card .announcement-detail-content { max-height: calc(88dvh / 1.5) !important; }
+  html body > #leaveHistoryDetail .ld-card { max-height: calc(100dvh / 1.5 - 48px) !important; }
+  /* Background blur behind a scaled pop-up repeats the page: use a plain dim instead */
+  html body > dialog[open]::backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: #0b142bb8; }
+  html body > .announcement-detail-card .announcement-detail-overlay,
+  html body > #leaveHistoryDetail > .ld-overlay { backdrop-filter: none; -webkit-backdrop-filter: none; background-color: #0b142bb8; }
+}
+
+/* ---------- Phones: size the page to the visible screen. On real phone browsers 100vh is the height with the browser
+   bars hidden, so pages were taller than the screen and scrolled a little; 100dvh is the height you actually see. ---------- */
+@media (max-width: 700px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header),
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell { min-height: 100vh; min-height: 100dvh; }
+}
+
+/* ---------- Side menu (admin and employee pages): tapping or clicking a page shows no box — no tap highlight, no focus ring from a
+   mouse or touch (keyboard focus still shows one), and on touch screens / phones the tapped module doesn't keep the
+   hover fill; only a small press. (First the admin panel only; the employee menu too since the owner, 2026-12-22: "when i
+   click the buttons on the dashboard, attendance, payroll, annoucements, fillings theres a box when i click it can you
+   removed it both mobile and web version?".) ---------- */
+html body .app-shell .sidebar.workspace-sidebar nav a { -webkit-tap-highlight-color: transparent; }
+html body .app-shell .sidebar.workspace-sidebar nav a:focus:not(:focus-visible) { outline: none; }
+@media (hover: none), (max-width: 700px) {
+  html body .app-shell .sidebar.workspace-sidebar nav a:not(.active):is(:hover, :focus, :active),
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar nav a:not(.active):is(:hover, :focus, :active) {
+    background: transparent; box-shadow: none; outline: none; transform: none;
+  }
+  html body .app-shell .sidebar.workspace-sidebar nav a:is(:hover, :focus, :active) .nav-icon { transform: none; }
+  html body .app-shell .sidebar.workspace-sidebar nav a:is(:hover, :focus) { outline: none; }
+  html[data-theme] body .app-shell .sidebar.workspace-sidebar nav a:active { transform: scale(.98); }
+}
+
+/* ---------- Dark / light mode button (profile menu) and the header's icon buttons: no box when tapped or clicked —
+   no blue tap highlight on phones, no focus outline from a tap or mouse click (keyboard focus still shows one). ---------- */
+html body #themeToggle,
+html body .app-shell .topbar :is(#sidebarToggle, #notificationToggle, #profileMenuToggle, .topbar-search-toggle) { -webkit-tap-highlight-color: transparent; }
+html body #themeToggle:focus:not(:focus-visible) { outline: none; }
+
+/* ---------- No employee search in the header (admin pages, phones and web) ---------- */
+html body .app-shell .topbar .topbar-search,
+html body .app-shell .topbar .topbar-search.is-expanded { display: none !important; }
+
+/* ===== Web (wider than 700px), employee and admin pages: the notifications dropdown, redesigned =====
+   It now uses the same list the phone panel builds: a header band with "Notifications" and a gradient "N new" pill,
+   a green Live pill, filter chips with a sliding highlight (All · Incidents · Leave · Announcements …), Today /
+   Yesterday / Earlier groups, and rows with a tinted icon tile (colour by category, or by the decision for leave),
+   the title, a short line, the time in its own column and an unread dot. The plain list stays in the page (hidden)
+   for read tracking; a row opens the same popup as before. ===== */
+@media (min-width: 701px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown {
+    --nw-ink: #172033; --nw-text: #3d4b63; --nw-muted: #64748b; --nw-line: #e3e8f2; --nw-surface: #fff; --nw-soft: #f5f7fc;
+    --nw-brand: #0d9488; --nw-grad: linear-gradient(135deg, #1e40af 0%, #0d9488 60%, #2dd4bf 100%);
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown {
+    --nw-ink: #eef3ff; --nw-text: #c9d6ea; --nw-muted: #9fb0c8; --nw-line: #2c3a50; --nw-surface: #172131; --nw-soft: #1d2a3d;
+    --nw-brand: #5eead4; --nw-grad: linear-gradient(135deg, #1d4ed8 0%, #0f766e 60%, #14b8a6 100%);
+  }
+  /* The same box open or closed: a closed dropdown stays on screen for a short fade-out (styles.css), so the size lives
+     here in both states, or the box jumped wider and bounced while closing. One smooth fade + slight scale each way. */
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown {
+    display: flex; flex-direction: column; gap: 0; width: min(440px, calc(100vw - 32px)); max-height: min(640px, calc(100dvh - 110px)); padding: 0; overflow: hidden;
+    border: 0; border-radius: 22px; background: var(--nw-surface); color: var(--nw-ink);
+    box-shadow: 0 0 0 1px var(--nw-line), 0 28px 60px -24px #0b142b73; transform-origin: top right; animation: none;
+    transform: translateY(-6px) scale(.98); transition: opacity .18s ease, transform .2s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .2s;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown:not([hidden]),
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown:not([hidden]) {
+    transform: none; transition: opacity .18s ease, transform .2s cubic-bezier(.2, .8, .2, 1), visibility 0s;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown { box-shadow: 0 0 0 1px var(--nw-line), 0 28px 60px -20px #000000b3; }
+
+  /* the plain list stays for read tracking; the new list shows */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-list { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+
+  /* ----- Header: "Notifications" + a gradient "N new" pill, the subtitle, a green Live pill ----- */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head {
+    flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0; padding: 18px 20px 14px; border: 0;
+    background: radial-gradient(90% 160% at 100% 0, #dcf5f1 0, transparent 60%), linear-gradient(115deg, #eef3ff 0%, #eaf6f4 70%, #eef4ff 100%);
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head {
+    background: radial-gradient(90% 160% at 100% 0, #0f334680 0, transparent 60%), linear-gradient(115deg, #0c1d40 0%, #10264d 70%, #0f3b56 100%);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head > div { display: grid; gap: 3px; min-width: 0; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head > div > strong { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-title,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-title {
+    display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--nw-ink);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-title em {
+    padding: 2px 9px; border-radius: 999px; background: var(--nw-grad); color: #fff; font-size: 11px; font-weight: 800; font-style: normal; letter-spacing: .01em;
+    box-shadow: 0 6px 14px -8px #0d9488;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-title em { box-shadow: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head small,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head small { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--nw-muted); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-live,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-live {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; height: 26px; margin: 0; padding: 0 10px; border: 0; border-radius: 999px;
+    background: #13a27d1a; color: #0f8f6d; box-shadow: inset 0 0 0 1px #13a27d33; font-size: 11.5px; font-weight: 750;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-live { background: #5fd1a51a; color: #7fdcb6; box-shadow: inset 0 0 0 1px #5fd1a533; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-note,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-note {
+    flex: none; margin: 10px 16px 0; padding: 9px 12px; border: 0; border-radius: 12px; background: var(--nw-soft); box-shadow: inset 0 0 0 1px var(--nw-line);
+    color: var(--nw-muted); font-size: 12px; font-weight: 600;
+  }
+
+  /* ----- Filter chips: they wrap onto a second line when there are many (a mouse can't scroll a hidden sideways
+     row); the highlight slides to the chosen one, across lines too ----- */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips {
+    position: relative; isolation: isolate; flex: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 12px 16px; overflow: visible; scrollbar-width: none;
+    border: 0; border-top: 1px solid var(--nw-line); border-bottom: 1px solid var(--nw-line); background: var(--nw-surface);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips::-webkit-scrollbar { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-glider {
+    position: absolute; z-index: -1; top: 12px; left: 0; height: 32px; width: 0; border-radius: 999px; opacity: 0; pointer-events: none;
+    background: var(--nw-grad); box-shadow: 0 6px 14px -9px #0d9488;
+    transition: transform .38s cubic-bezier(.3, 1.25, .45, 1), width .38s cubic-bezier(.3, 1.25, .45, 1);
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-glider { box-shadow: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-glider.is-placed { opacity: 1; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip,
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip:is(:hover, :focus, :active),
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip:is(:hover, :focus, :active) {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; width: auto; min-width: 0; height: 32px; margin: 0; padding: 0 12px; border: 0; border-radius: 999px;
+    background: transparent; box-shadow: inset 0 0 0 1px var(--nw-line); transform: none; outline: none;
+    font: inherit; font-size: 12.5px; font-weight: 700; color: var(--nw-text); white-space: nowrap; cursor: pointer; transition: color .25s ease, box-shadow .25s ease, background-color .15s ease;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip:hover:not([aria-pressed="true"]) { background: var(--nw-soft); color: var(--nw-ink); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip span,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip span {
+    min-width: 20px; padding: 1px 6px; box-sizing: border-box; border-radius: 999px; background: var(--nw-soft); color: var(--nw-muted); font-size: 11px; font-weight: 750; text-align: center;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"],
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] { background: var(--nw-grad); box-shadow: none; color: #fff; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips:has(.npanel-glider.is-placed) .npanel-chip[aria-pressed="true"] { background: transparent; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] span,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip[aria-pressed="true"] span { background: #ffffff33; color: #fff; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chip:focus-visible { outline: 2px solid var(--nw-brand); outline-offset: 2px; }
+
+  /* ----- List ----- */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-list {
+    flex: 1 1 auto; min-height: 0; margin: 0; padding: 4px 10px 12px; overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--nw-muted) 45%, transparent) transparent;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-group,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-group {
+    display: flex; align-items: center; gap: 10px; margin: 14px 10px 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--nw-muted);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-group::after { content: ""; flex: 1; height: 1px; background: var(--nw-line); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-items { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item { --tone: #0d9488; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="approved"] { --tone: #13a27d; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:is([data-tone="rejected"], [data-tone="absent"]) { --tone: #e04468; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:is([data-tone="pending"], [data-tone="late"]) { --tone: #d98a16; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="attendance"] { --tone: #2f7fd6; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="incident"] { --tone: #e0632a; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="message"] { --tone: #3b82f6; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item { --tone: #5eead4; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="approved"] { --tone: #5fd1a5; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:is([data-tone="rejected"], [data-tone="absent"]) { --tone: #f58ea6; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:is([data-tone="pending"], [data-tone="late"]) { --tone: #f0c16c; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="attendance"] { --tone: #8cc0f5; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="incident"] { --tone: #f5a57a; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item[data-tone="message"] { --tone: #93c5fd; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item {
+    position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; column-gap: 12px;
+    margin: 0; padding: 11px 12px 11px 10px; border: 0; border-radius: 16px; background: transparent; color: inherit; text-decoration: none;
+    transition: background-color .15s ease, box-shadow .15s ease;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:hover,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:hover { background: var(--nw-soft); box-shadow: inset 0 0 0 1px var(--nw-line); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread { background: color-mix(in srgb, #0d9488 5%, transparent); }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread { background: color-mix(in srgb, #5eead4 7%, transparent); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread:hover { background: color-mix(in srgb, #0d9488 9%, var(--nw-soft)); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:focus-visible { outline: 2px solid var(--tone); outline-offset: -2px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item:focus:not(:focus-visible) { outline: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-icon,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-icon {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px;
+    background: color-mix(in srgb, var(--tone) 13%, var(--nw-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 24%, transparent); color: var(--tone);
+  }
+  /* unread rows: a solid icon tile */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-icon {
+    background: linear-gradient(145deg, var(--tone), color-mix(in srgb, var(--tone) 65%, #fff)); box-shadow: 0 8px 16px -10px var(--tone); color: #fff;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-icon {
+    background: linear-gradient(145deg, color-mix(in srgb, var(--tone) 85%, #000), color-mix(in srgb, var(--tone) 60%, #000)); box-shadow: none; color: #fff;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-icon svg { width: 19px; height: 19px; stroke-width: 1.9; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-copy { display: grid; gap: 3px; min-width: 0; padding: 0; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-top { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-top strong,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-top strong {
+    flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--nw-ink);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-top strong { font-weight: 800; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-text,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-text {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-size: 12.5px; line-height: 1.45; color: var(--nw-muted);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta { display: grid; justify-items: end; align-content: center; gap: 7px; min-width: 46px; align-self: center; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta time,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta time {
+    font-size: 11.5px; font-weight: 650; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--nw-muted);
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-item.is-unread .npanel-meta time { color: var(--nw-brand); font-weight: 750; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-dot {
+    position: static; width: 8px; height: 8px; margin: 0 1px 0 0; border-radius: 50%; background: var(--nw-grad); box-shadow: 0 0 0 3px color-mix(in srgb, #0d9488 18%, transparent);
+  }
+  /* filtering: rows ease in from the side of the chosen chip */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-list.is-filtering :is(.npanel-group, .npanel-item, .npanel-empty) {
+    animation: npanelIn .32s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 24ms);
+  }
+
+  /* empty */
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-empty { display: grid; justify-items: center; gap: 6px; padding: 44px 24px; text-align: center; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-empty > span {
+    display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 6px; border-radius: 18px; background: var(--nw-grad); color: #fff; box-shadow: 0 10px 22px -12px #0d9488;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-empty svg { width: 24px; height: 24px; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-empty strong { font-size: 15px; font-weight: 800; color: var(--nw-ink); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-empty p { margin: 0; font-size: 13px; color: var(--nw-muted); }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown,
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown:not([hidden]),
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown:not([hidden]) { transform: none; transition: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-glider { transition: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-list.is-filtering :is(.npanel-group, .npanel-item, .npanel-empty) { animation: none; }
+}
+
+/* Web: the bell keeps its size. The 46px button had 16px side padding, which left 14px for the 19px icon, so the bell
+   was squeezed to 12px wide (it showed once the red "new" badge went away after opening the notifications). */
+@media (min-width: 701px) {
+  .app-shell .topbar #notificationToggle { padding: 0; }
+  .app-shell .topbar #notificationToggle svg { flex: none; width: 19px; height: 19px; }
+}
+
+/* Web, employee pages: no filter chips in the notifications dropdown — the list always shows everything
+   (the header band gets the hairline the chips row used to draw) */
+@media (min-width: 701px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-chips { display: none; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head { border-bottom: 1px solid var(--nw-line); }
+}
+
+/* Category chips on each notification row (Incidents · Leave · Announcements …) — web, employee pages only; the phone
+   panel keeps its cleaner rows. The chip takes the category's colour (so every "Leave" chip matches), sits at the top of
+   the right-hand column, with the time and unread dot under it. */
+#notificationDropdown .npanel-cat { display: none; }
+@media (min-width: 701px) {
+  body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown,
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #notificationDropdown { width: min(470px, calc(100vw - 32px)); }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "cat cat" "dot time"; justify-content: end; justify-items: end; align-items: center;
+    column-gap: 6px; row-gap: 7px; min-width: 0;
+  }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta time { grid-area: time; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-meta .npanel-dot { grid-area: dot; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat { --cat: #0d9488; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat[data-category="Incidents"] { --cat: #e0632a; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat[data-category="Leave"] { --cat: #13a27d; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat[data-category="Payroll"] { --cat: #2f7fd6; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat[data-category="Attendance"] { --cat: #2f7fd6; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat[data-category="Late"] { --cat: #d98a16; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat[data-category="Absent"] { --cat: #e04468; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat { --cat: #5eead4; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat[data-category="Incidents"] { --cat: #f5a57a; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat[data-category="Leave"] { --cat: #5fd1a5; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat:is([data-category="Payroll"], [data-category="Attendance"]) { --cat: #8cc0f5; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat[data-category="Late"] { --cat: #f0c16c; }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat[data-category="Absent"] { --cat: #f58ea6; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat {
+    grid-area: cat; display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 8px; white-space: nowrap;
+    background: color-mix(in srgb, var(--cat) 13%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat) 26%, transparent);
+    color: color-mix(in srgb, var(--cat) 82%, var(--nw-ink)); font-size: 11px; font-weight: 750; line-height: 1; letter-spacing: .01em;
+  }
+  html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-cat { color: var(--cat); }
+}
+
+/* ===== Notifications: "Clear all" in the header, and Undo in the "cleared" empty state — web and phones, employee
+   and admin (app.js hides cleared notifications for this user in this browser; nothing is deleted on the server) ===== */
+#notificationDropdown .notification-head-actions { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+#notificationDropdown .notification-feed-head .notification-clear,
+#notificationDropdown .notification-feed-head .notification-clear:is(:hover, :focus, :active) {
+  --nc-ink: #3d4b63; --nc-line: #e3e8f2; --nc-soft: #f5f7fc; --nc-rose: #e04468;
+  display: inline-flex; align-items: center; gap: 6px; width: auto; height: 28px; min-width: 0; margin: 0; padding: 0 11px;
+  border: 0; border-radius: 999px; background: var(--nc-soft); box-shadow: inset 0 0 0 1px var(--nc-line); color: var(--nc-ink);
+  font: inherit; font-size: 12px; font-weight: 750; line-height: 1; letter-spacing: 0; white-space: nowrap; cursor: pointer; transform: none; outline: none;
+  -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .12s ease;
+}
+html[data-theme=dark] #notificationDropdown .notification-feed-head .notification-clear { --nc-ink: #c9d6ea; --nc-line: #34445b; --nc-soft: #202e41; --nc-rose: #f58ea6; }
+#notificationDropdown .notification-feed-head .notification-clear:hover {
+  background: color-mix(in srgb, var(--nc-rose) 12%, var(--nc-soft)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nc-rose) 35%, transparent); color: var(--nc-rose);
+}
+#notificationDropdown .notification-feed-head .notification-clear:active { transform: scale(.95); }
+#notificationDropdown .notification-feed-head .notification-clear:focus-visible { outline: 2px solid var(--nc-rose); outline-offset: 2px; }
+#notificationDropdown .notification-clear svg { flex: none; width: 14px; height: 14px; }
+
+/* Undo */
+#notificationDropdown .notification-undo,
+#notificationDropdown .notification-undo:is(:hover, :focus, :active) {
+  --nu: #0d9488;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; height: 34px; min-width: 0; margin: 10px 0 0; padding: 0 18px;
+  border: 0; border-radius: 12px; background: color-mix(in srgb, var(--nu) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nu) 28%, transparent);
+  color: var(--nu); font: inherit; font-size: 13px; font-weight: 750; line-height: 1; cursor: pointer; transform: none; outline: none;
+  -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, transform .12s ease;
+}
+html[data-theme=dark] #notificationDropdown .notification-undo { --nu: #5eead4; }
+#notificationDropdown .notification-undo::before { content: "↺"; font-size: 15px; font-weight: 700; }
+#notificationDropdown .notification-undo:hover { background: color-mix(in srgb, var(--nu) 20%, transparent); }
+#notificationDropdown .notification-undo:active { transform: scale(.96); }
+#notificationDropdown .notification-undo:focus-visible { outline: 2px solid var(--nu); outline-offset: 2px; }
+
+/* the "cleared" empty state: a green check tile */
+#notificationDropdown .npanel-empty.is-cleared > span,
+html[data-theme=dark] #notificationDropdown .npanel-empty.is-cleared > span,
+body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-empty.is-cleared > span {
+  background: linear-gradient(145deg, #1fb88f, #13a27d); color: #fff; box-shadow: 0 10px 22px -12px #13a27d;
+}
+html[data-theme=dark] body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .npanel-empty.is-cleared > span,
+html[data-theme=dark] #notificationDropdown .npanel-empty.is-cleared > span { background: linear-gradient(145deg, #1a8f6f, #137a5e); box-shadow: none; }
+/* admin web: the classic list's cleared state */
+#notificationDropdown .notification-feed-empty.is-cleared { display: grid; justify-items: center; gap: 4px; padding: 30px 20px; }
+#notificationDropdown .notification-feed-empty.is-cleared b { font-size: 14.5px; font-weight: 750; color: #172b46; }
+html[data-theme=dark] #notificationDropdown .notification-feed-empty.is-cleared b { color: #e1ebfa; }
+#notificationDropdown .notification-feed-empty.is-cleared span { font-size: 12.5px; }
+
+/* web, employee pages: the same height as the Live pill beside it */
+@media (min-width: 701px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head .notification-clear { height: 26px; }
+}
+/* phones: the header has no Live label, so "Clear all" sits alone beside the title */
+@media (max-width: 700px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head .notification-clear { height: 32px; padding: 0 12px; font-size: 12.5px; }
+}
+@media (max-width: 360px) {
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head .notification-clear { width: 32px; padding: 0; justify-content: center; }
+  body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown .notification-feed-head .notification-clear span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #notificationDropdown :is(.notification-clear, .notification-undo) { transition: none; }
+}
+
+/* The bell's badge: the number of new notifications (app.js), a red pill on the top-right corner of the bell with a
+   ring in the header's colour, so it no longer covers the icon. Opening the panel clears it until something new arrives. */
+.app-shell .topbar #notificationToggle { overflow: visible; }
+.app-shell .topbar #notificationToggle .notification-dot {
+  top: -5px; right: -5px; left: auto; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 999px;
+  background: linear-gradient(135deg, #f0506e, #e0344f); color: #fff; font-size: 11px; font-weight: 800; line-height: 1;
+  font-variant-numeric: tabular-nums; letter-spacing: 0; box-shadow: 0 0 0 2.5px #fff, 0 4px 10px -3px #e0344f99;
+  animation: bellBadgeIn .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+html[data-theme=dark] .app-shell .topbar #notificationToggle .notification-dot { box-shadow: 0 0 0 2.5px #1b2636, 0 4px 10px -3px #00000080; }
+.app-shell .topbar #notificationToggle .notification-dot.is-hidden { display: none; }
+@keyframes bellBadgeIn { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .app-shell .topbar #notificationToggle .notification-dot { animation: none; } }
+
+/* Admin web: the "Attendance: today · Manila time" note sits under the header as a soft line with an info icon */
+@media (min-width: 701px) {
+  body.app-mobile-header #notificationDropdown .notification-feed-note.is-info,
+  html[data-theme=dark] body.app-mobile-header #notificationDropdown .notification-feed-note.is-info {
+    display: flex; align-items: center; gap: 8px; margin: 10px 14px 2px; padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;
+  }
+  body.app-mobile-header #notificationDropdown .notification-feed-note.is-info::before {
+    content: ""; flex: none; width: 14px; height: 14px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
+/* Web: clicking a window's × (notification popup, announcement window) — it presses in, turns rose and spins a
+   quarter turn while the window closes (app.js adds .is-spinning). The colours live in the keyframes so they win over
+   each window's own × styling. */
+@keyframes closeBtnSpin {
+  0% { transform: none; }
+  45% { transform: rotate(70deg) scale(.82); background: #fdecef; color: #e04468; box-shadow: inset 0 0 0 1px #e0446866; }
+  100% { transform: rotate(90deg) scale(1); background: #fdecef; color: #e04468; box-shadow: inset 0 0 0 1px #e0446866; }
+}
+@keyframes closeBtnSpinDark {
+  0% { transform: none; }
+  45% { transform: rotate(70deg) scale(.82); background: #4a2a38; color: #f58ea6; box-shadow: inset 0 0 0 1px #f58ea666; }
+  100% { transform: rotate(90deg) scale(1); background: #4a2a38; color: #f58ea6; box-shadow: inset 0 0 0 1px #f58ea666; }
+}
+@media (min-width: 701px) {
+  button.is-spinning:is(.leave-dialog-close, .modal-close) { animation: closeBtnSpin .34s cubic-bezier(.34, 1.56, .64, 1) forwards; pointer-events: none; }
+  html[data-theme=dark] button.is-spinning:is(.leave-dialog-close, .modal-close) { animation-name: closeBtnSpinDark; }
+}
+
+/* ===== Web (wider than 700px), employee and admin pages: the top bar as a greeting + one clock chip (2026-10-22) =====
+   Owner asked: "can you redesign this?" (the bar with the TODAY / TIME boxes); chose "Greeting + one clock chip", admin
+   and employee pages: the menu button, then "Good afternoon, Ana" with the date under it (app.js); on the right one
+   compact clock chip - a soft live dot and "3:36 PM" - then the bell and the profile picture as matching 40px round
+   buttons. The Today box and the divider give way (theme.css forces the boxes with !important, so this does too).
+   Phones keep their own header (the greeting is not shown there). */
+html body .app-shell .topbar .topbar-greeting { display: none; }
+@media (min-width: 701px) {
+  /* (navy and teal since 2026-12-03, the sign-in page's colours: the live dot is teal) */
+  html body .app-shell .topbar { --tg-ink: #0f1e3d; --tg-muted: #5b6b84; --tg-line: #dde5f0; --tg-surface: #fff; --tg-green: #0d9488; }
+  html[data-theme=dark] body .app-shell .topbar { --tg-ink: #eef3ff; --tg-muted: #8fa3c0; --tg-line: #22385f; --tg-surface: #0f1d3a; --tg-green: #2dd4bf; }
+
+  /* the greeting beside the menu button */
+  html body .app-shell .topbar .topbar-left-actions:not(#_) { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  html body .app-shell .topbar .topbar-greeting { display: grid; gap: 2px; min-width: 0; line-height: 1.2; }
+  html body .app-shell .topbar .topbar-greeting > strong { overflow: hidden; font-size: 16px; font-weight: 800; letter-spacing: -.015em; color: var(--tg-ink); text-overflow: ellipsis; white-space: nowrap; }
+  html body .app-shell .topbar .topbar-greeting > span { overflow: hidden; font-size: 12.5px; font-weight: 600; color: var(--tg-muted); text-overflow: ellipsis; white-space: nowrap; }
+
+  /* the Today box and the divider give way; the clock is one chip with a live dot */
+  html body .app-shell .topbar .topbar-meta > .topbar-pill:not(.topbar-pill-clock):not(#_),
+  html body .app-shell .topbar .topbar-meta > .topbar-pill-divider:not(#_) { display: none !important; }
+  html body .app-shell .topbar .topbar-meta:not(#_),
+  html[data-theme=dark] body .app-shell .topbar .topbar-meta:not(#_) { width: auto !important; min-width: 0 !important; gap: 0; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+  html body .app-shell .topbar .topbar-meta > .topbar-pill.topbar-pill-clock:not(#_),
+  html[data-theme=dark] body .app-shell .topbar .topbar-meta > .topbar-pill.topbar-pill-clock:not(#_) {
+    display: inline-flex !important; flex: none; flex-direction: row; align-items: center; gap: 8px; width: auto !important; min-width: 0 !important; height: 40px; min-height: 0; margin: 0; padding: 0 15px 0 13px !important;
+    border: 1px solid var(--tg-line) !important; border-radius: 999px !important; background: var(--tg-surface) !important; box-shadow: 0 1px 2px #1018280a !important;
+  }
+  html body .app-shell .topbar .topbar-pill-clock > .topbar-pill-label:not(#_) { display: none !important; }
+  html body .app-shell .topbar .topbar-pill-clock::before {
+    content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tg-green); animation: tgLive 2.4s ease-out infinite;
+  }
+  html body .app-shell .topbar .topbar-pill-clock > #liveClock:not(#_),
+  html[data-theme=dark] body .app-shell .topbar .topbar-pill-clock > #liveClock:not(#_) {
+    min-width: 0 !important; margin: 0; font-size: 14px; font-weight: 750; letter-spacing: 0; color: var(--tg-ink) !important; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+
+  /* the bell and the profile picture: matching 40px round buttons */
+  html body .app-shell .topbar .topbar-user:not(#_) { gap: 10px; }
+  html body .app-shell .topbar #notificationToggle:not(#_),
+  html[data-theme=dark] body .app-shell .topbar #notificationToggle:not(#_) {
+    width: 40px; height: 40px; min-width: 0; min-height: 0; padding: 0; border: 1px solid var(--tg-line) !important; border-radius: 50% !important;
+    background: var(--tg-surface) !important; box-shadow: 0 1px 2px #1018280a !important;
+  }
+  html body .app-shell .topbar #profileMenuToggle:not(#_) {
+    width: 40px; height: 40px; min-width: 0; min-height: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--tg-surface), 0 0 0 3px var(--tg-line);
+  }
+}
+@keyframes tgLive { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tg-green) 45%, transparent); } 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body .app-shell .topbar .topbar-pill-clock::before { animation: none; }
+}
+
+/* ===== Web (wider than 700px), employee and admin pages: the side menu with icon tiles (2026-10-22) =====
+   Owner asked: "can you redesign it?" (the menu with the gradient block on the chosen page); chose "Icon tiles, soft
+   active", admin and employee pages: each item's icon sits in a small rounded tile; the chosen page is a soft tinted
+   row with a thin purple bar on the left, its icon tile filled purple with a white icon and its words bold; pointing at
+   an item tints it lightly (no slide). The admin's icons come from app.js, the employee's from the pages. */
+@media (min-width: 701px) {
+  /* (navy and teal since 2026-12-03, the sign-in page's colours: the chosen page's tile is teal, the bar teal) */
+  html body .app-shell .sidebar.workspace-sidebar { --sb-ink: #3d4b63; --sb-strong: #0f1e3d; --sb-brand: #0d9488; --sb-tint: #0d94880f; --sb-active: #0d94881a; --sb-tile: #e8f5f3; --sb-tile-ink: #2f8f87; }
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar { --sb-ink: #b9c7de; --sb-strong: #ffffff; --sb-brand: #5eead4; --sb-tint: #2dd4bf12; --sb-active: #2dd4bf1f; --sb-tile: #12264a; --sb-tile-ink: #7fcfc4; }
+  html body .app-shell .sidebar.workspace-sidebar nav:not(#_) { gap: 4px; }
+  html body .app-shell .sidebar.workspace-sidebar nav a:not(#_),
+  html body .app-shell .sidebar.workspace-sidebar nav a:hover:not(#_),
+  html body .app-shell .sidebar.workspace-sidebar nav a.active:not(#_),
+  html body .app-shell .sidebar.workspace-sidebar nav a.active:hover:not(#_),
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar nav a:not(#_),
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar nav a:hover:not(#_),
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar nav a.active:not(#_),
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar nav a.active:hover:not(#_) {
+    position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px 6px 10px; border: 0; border-radius: 12px;
+    background: transparent; color: var(--sb-ink); box-shadow: none; transform: none; font-size: 14px; font-weight: 600; letter-spacing: -.005em;
+    transition: background-color .18s ease, color .18s ease;
+  }
+  html body .app-shell .sidebar.workspace-sidebar nav a .nav-icon:not(#_),
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar nav a .nav-icon:not(#_) {
+    flex: none; width: 36px; height: 36px; padding: 8px; box-sizing: border-box; border-radius: 10px; background: var(--sb-tile); color: var(--sb-tile-ink);
+    transform: none; transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  /* pointing at an item: a light tint, the icon in the brand colour */
+  html body .app-shell .sidebar.workspace-sidebar nav a:not(.active):hover:not(#_),
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar nav a:not(.active):hover:not(#_) { background: var(--sb-tint); color: var(--sb-strong); }
+  html body .app-shell .sidebar.workspace-sidebar nav a:not(.active):hover .nav-icon:not(#_),
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar nav a:not(.active):hover .nav-icon:not(#_) { color: var(--sb-brand); }
+  /* the chosen page: a soft tinted row, a thin bar on the left, the icon tile filled purple, the words bold */
+  html body .app-shell .sidebar.workspace-sidebar nav a.active:not(#_),
+  html body .app-shell .sidebar.workspace-sidebar nav a.active:hover:not(#_),
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar nav a.active:not(#_),
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar nav a.active:hover:not(#_) { background: var(--sb-active); color: var(--sb-strong); font-weight: 750; }
+  html body .app-shell .sidebar.workspace-sidebar nav a.active .nav-icon:not(#_),
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar nav a.active .nav-icon:not(#_) { background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; box-shadow: 0 6px 12px -6px #0d9488; }
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar nav a.active .nav-icon:not(#_) { background: linear-gradient(135deg, #14b8a6, #2dd4bf); color: #042f2e; box-shadow: 0 0 18px -4px #2dd4bf80; }
+  html body .app-shell .sidebar.workspace-sidebar nav a.active::before,
+  html[data-theme=dark] body .app-shell .sidebar.workspace-sidebar nav a.active::before {
+    content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 22px; margin: 0; border-radius: 0 3px 3px 0; background: var(--sb-brand); transform: translateY(-50%);
+  }
+  html body .app-shell .sidebar.workspace-sidebar nav a:not(.active)::before { display: none; }
+  html body .app-shell .sidebar.workspace-sidebar nav a:focus-visible:not(#_) { outline: 2px solid var(--sb-brand); outline-offset: 2px; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body .app-shell .sidebar.workspace-sidebar nav a:not(#_), html body .app-shell .sidebar.workspace-sidebar nav a .nav-icon:not(#_) { transition: none; }
+}
+
+/* ===== The side menu navy in light mode too (owner 2026-12-04, with pictures of the light side menu and top bar, after a
+   picture of a dark dashboard; chose "Navy side menu": in light mode the side menu is navy like the dark mode's, the top
+   bar and the pages stay light). Every page with the side menu, admin and employee, on computers and in the phones'
+   slide-in menu: the dark mode's colours (theme.css "Admin navigation" and the icon tiles' colours above) and the white
+   logo (theme.js lays white copies over its letters; the stripes keep their colours). ===== */
+html:not([data-theme=dark]) body .app-shell .sidebar.workspace-sidebar { background: radial-gradient(ellipse at 0 0, #0f3346 0, transparent 46%), linear-gradient(175deg, #0b1a38, #081429); border-color: #1a2b4d; color: #d8e3f2; }
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar .brand { border-color: #1d2e50; }
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar .brand .brand-link,
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar .brand .brand-link:hover { background: transparent; border: 0; box-shadow: none; }
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar .sidebar-logo { content: url("/logo-dark.svg?v=teal-1"); -webkit-filter: none; filter: none; opacity: 1; }
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar .brand-original-artwork .sidebar-logo { content: normal; -webkit-filter: none; filter: none; }
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar .brand-original-artwork .logo-white-layer { display: block; -webkit-filter: brightness(0) invert(1); filter: brightness(0) invert(1); }
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar .sidebar-section-label { color: #7f97b8; }
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar nav a { color: #b9c7de; }
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar nav a .nav-icon { color: #7fcfc4; }
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar nav a:hover { background: #11294a; color: #e6fffb; }
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar nav a.active,
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar nav a.active:hover { background: linear-gradient(115deg, #123566, #0f766e); color: #fff; border-color: #5eead445; box-shadow: 0 6px 20px #0208172e; }
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar nav a.active .nav-icon { color: #ccfbf1; }
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar nav a:focus-visible { outline-color: #5eead4; }
+html:not([data-theme=dark]) body .sidebar.workspace-sidebar nav::-webkit-scrollbar-thumb { background: #22385f; }
+@media (min-width: 701px) {
+  html:not([data-theme=dark]) body .app-shell .sidebar.workspace-sidebar { --sb-ink: #b9c7de; --sb-strong: #ffffff; --sb-brand: #5eead4; --sb-tint: #2dd4bf12; --sb-active: #2dd4bf1f; --sb-tile: #12264a; --sb-tile-ink: #7fcfc4; }
+  html:not([data-theme=dark]) body .app-shell .sidebar.workspace-sidebar nav a.active .nav-icon:not(#_) { background: linear-gradient(135deg, #14b8a6, #2dd4bf); color: #042f2e; box-shadow: 0 0 18px -4px #2dd4bf80; }
+}
+
+/* ===== The top bar navy in light mode too (owner 2026-12-04, with a picture of the light top bar: "this one also if is
+   possible to be dark mode as well even on the light mode?"; chose "Computers and phones"). In light mode the bar takes
+   the dark mode's colours, like the side menu above: the navy band, its buttons, the greeting and the clock chip. Every
+   page with the top bar, admin and employee. The page under it and the notification and profile panels stay light.
+   The colours are the dark mode's (theme.css "top bar" and the --tg colours above). ===== */
+html:not([data-theme=dark]) body .app-shell .topbar .topbar-header-row:not(#_) { background: linear-gradient(110deg, #0b1a36 15%, #0c2240 75%, #0b2a40) !important; border-color: #1a2d4f; }
+html:not([data-theme=dark]) body .app-shell .topbar .topbar-header-row { box-shadow: 0 4px 18px #0208171c; }
+html:not([data-theme=dark]) body .app-shell .topbar :is(.topbar-left-actions, .topbar-center-actions) { color: #d8e3f2; }
+html:not([data-theme=dark]) body .app-shell .topbar :is(#sidebarToggle, .topbar-search-toggle) { background: #12264a; border-color: #22385f; color: #a9c4e4; }
+html:not([data-theme=dark]) body .app-shell .topbar #notificationToggle { background: linear-gradient(140deg, #0f3340, #12264a); border-color: #22506a; color: #99f6e4; }
+html:not([data-theme=dark]) body .app-shell .topbar #notificationToggle .notification-dot { box-shadow: 0 0 0 2.5px #1b2636, 0 4px 10px -3px #00000080; }
+html:not([data-theme=dark]) body .app-shell .topbar #profileMenuToggle { background: linear-gradient(135deg, #123566, #0f766e); border-color: #2dd4bf; color: #fff; }
+@media (hover: hover) {
+  html:not([data-theme=dark]) body .app-shell .topbar :is(#sidebarToggle, .topbar-search-toggle, #notificationToggle):hover { background: #133a52; border-color: #2dd4bf; color: #ccfbf1; }
+}
+@media (min-width: 701px) {
+  html:not([data-theme=dark]) body .app-shell .topbar { --tg-ink: #eef3ff; --tg-muted: #8fa3c0; --tg-line: #22385f; --tg-surface: #0f1d3a; --tg-green: #2dd4bf; }
+  html:not([data-theme=dark]) body .app-shell .topbar .topbar-meta > .topbar-pill-clock { color: #d4e2f5; }
+}
+@media (max-width: 700px) {
+  html:root:not([data-theme=dark]) body.topbar-scrolled:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar .topbar-header-row { box-shadow: 0 10px 24px -14px #000000b3; }
+}

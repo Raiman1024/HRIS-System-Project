@@ -1,0 +1,198 @@
+/* Overtime modules (2026-10-08): the admin's approval page (admin-overtime.html) and the employee's filing page
+   (employee-overtime.html). One look for both: a heading card, tiles, then cards. Violet = waiting for HR,
+   green = approved, grey = not approved. No box on a tap or on focus. Phones (max-width: 700px) have their own layout. */
+body.overtime-page {
+  --ot-ink: #0f1e3d; --ot-text: #3d4b63; --ot-muted: #5b6b84; --ot-line: #dde5f0; --ot-surface: #fff; --ot-soft: #f4f7fb;
+  --ot-brand: #0d9488; --ot-grad: linear-gradient(120deg, #1e40af, #0d9488);
+  --ot-green: #127e64; --ot-green-bg: #dcfce7; --ot-violet: #5b21b6; --ot-violet-bg: #ede9fe; --ot-violet-line: #8b5cf6;
+  --ot-grey: #64748b; --ot-grey-bg: #f1f5f9; --ot-rose: #c8385d; --ot-amber: #a2620b; --ot-amber-bg: #fff1cc;
+}
+html[data-theme=dark] body.overtime-page {
+  --ot-ink: #eef3ff; --ot-text: #c9d6ea; --ot-muted: #8fa3c0; --ot-line: #1c2e52; --ot-surface: #0f1d3a; --ot-soft: #13244a;
+  --ot-brand: #5eead4; --ot-grad: linear-gradient(120deg, #1d4ed8, #0f766e);
+  --ot-green: #8fe0bd; --ot-green-bg: #1f4035; --ot-violet: #cbbcff; --ot-violet-bg: #33295a; --ot-violet-line: #7c62d6;
+  --ot-grey: #8fa3c0; --ot-grey-bg: #26344a; --ot-rose: #f094a9; --ot-amber: #f0d48a; --ot-amber-bg: #3d3320;
+}
+/* (the page shell gives no side room on computers: the page keeps the same 24px the other pages have) */
+body.overtime-page .ot-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 24px 24px 0; padding-bottom: 28px; color: var(--ot-text); }
+body.overtime-page .ot-page > *, body.overtime-page .ot-columns > * { min-width: 0; }
+body.overtime-page .ot-page *, body.overtime-page .ot-dialog * { -webkit-tap-highlight-color: transparent; }
+
+/* heading */
+body.overtime-page .ot-hero { position: relative; overflow: hidden; padding: 26px 30px; border-radius: 24px; background: linear-gradient(120deg, #eaf3ff 0%, #d5f3ee 100%); box-shadow: inset 0 0 0 1px #dde5f0; }
+html[data-theme=dark] body.overtime-page .ot-hero { background: linear-gradient(120deg, #0b1a38 0%, #10264d 100%); box-shadow: inset 0 0 0 1px #1c2e52; }
+body.overtime-page .ot-hero small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ot-brand); }
+body.overtime-page .ot-hero h1 { margin: 8px 0 6px; font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: var(--ot-ink); }
+body.overtime-page .ot-hero p { margin: 0; max-width: 640px; font-size: 14px; line-height: 1.55; color: var(--ot-text); }
+
+/* tiles */
+body.overtime-page .ot-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+body.overtime-page .ot-tiles.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.overtime-page .ot-tile { --tone: var(--ot-brand); position: relative; display: grid; gap: 4px; min-width: 0; padding: 16px 18px; border-radius: 18px; background: color-mix(in srgb, var(--tone) 7%, var(--ot-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, transparent); }
+body.overtime-page .ot-tile::after { content: ''; position: absolute; top: 14px; right: 14px; width: 9px; height: 9px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 18%, transparent); }
+body.overtime-page .ot-tile span { font-size: 13px; font-weight: 700; color: var(--ot-text); }
+body.overtime-page .ot-tile strong { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: var(--tone); font-variant-numeric: tabular-nums; }
+body.overtime-page .ot-tile strong em { margin-left: 5px; font-size: .5em; font-style: normal; font-weight: 700; letter-spacing: 0; opacity: .85; }
+body.overtime-page .ot-tile small { font-size: 12.5px; color: var(--ot-muted); }
+body.overtime-page .ot-tile[data-tone="violet"] { --tone: #7c4fe0; }
+body.overtime-page .ot-tile[data-tone="green"] { --tone: #059669; }
+body.overtime-page .ot-tile[data-tone="grey"] { --tone: #7b8aa3; }
+body.overtime-page .ot-tile[data-tone="blue"] { --tone: #2563eb; }
+html[data-theme=dark] body.overtime-page .ot-tile[data-tone="violet"] { --tone: #b9a8f7; }
+html[data-theme=dark] body.overtime-page .ot-tile[data-tone="green"] { --tone: #34d399; }
+html[data-theme=dark] body.overtime-page .ot-tile[data-tone="grey"] { --tone: #8f9db3; }
+html[data-theme=dark] body.overtime-page .ot-tile[data-tone="blue"] { --tone: #60a5fa; }
+
+/* section card */
+body.overtime-page .ot-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 22px; border-radius: 22px; background: var(--ot-surface); box-shadow: inset 0 0 0 1px var(--ot-line), 0 18px 40px -34px #0f1e3d; }
+html[data-theme=dark] body.overtime-page .ot-panel { box-shadow: inset 0 0 0 1px var(--ot-line); }
+body.overtime-page .ot-panel-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 16px; }
+body.overtime-page .ot-panel-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.01em; color: var(--ot-ink); }
+body.overtime-page .ot-panel-head p { margin: 4px 0 0; font-size: 13px; color: var(--ot-muted); }
+
+/* toolbar: tabs, search, month */
+body.overtime-page .ot-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+body.overtime-page .ot-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--ot-soft); box-shadow: inset 0 0 0 1px var(--ot-line); }
+html body.overtime-page .ot-tabs button, html body.overtime-page .ot-tabs button:is(:hover, :focus, :focus-visible, :active) { display: inline-flex; align-items: center; gap: 7px; width: auto; min-height: 0; height: 36px; margin: 0; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--ot-muted); font: inherit; font-size: 13.5px; font-weight: 750; white-space: nowrap; cursor: pointer; outline: none; box-shadow: none; transform: none; }
+html body.overtime-page .ot-tabs button[aria-selected="true"], html body.overtime-page .ot-tabs button[aria-selected="true"]:is(:hover, :focus, :focus-visible, :active) { background: var(--ot-surface); color: var(--ot-ink); box-shadow: 0 6px 14px -10px #0f1e3d, inset 0 0 0 1px var(--ot-line); }
+body.overtime-page .ot-tabs button b { padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--ot-brand) 14%, transparent); color: var(--ot-brand); font-size: 11.5px; font-weight: 800; }
+body.overtime-page .ot-search { position: relative; flex: 1 1 220px; max-width: 340px; }
+body.overtime-page .ot-search svg { position: absolute; left: 13px; top: 50%; width: 16px; height: 16px; margin-top: -8px; color: var(--ot-muted); pointer-events: none; }
+html body.overtime-page .ot-search input, html[data-theme=dark] body.overtime-page .ot-search input { width: 100%; height: 42px; margin: 0; padding: 0 14px 0 38px; border: 0 !important; border-radius: 13px; background: var(--ot-soft) !important; color: var(--ot-ink) !important; box-shadow: inset 0 0 0 1px var(--ot-line); font: inherit; font-size: 14px; outline: none; }
+html body.overtime-page .ot-search input:focus, html[data-theme=dark] body.overtime-page .ot-search input:focus { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ot-brand) 60%, transparent); }
+
+/* list and cards */
+body.overtime-page .ot-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+body.overtime-page .ot-card { --s: var(--ot-violet-line); display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-areas: "av who state" "av facts facts" "av reason reason" "av actions actions"; gap: 8px 14px; padding: 16px 18px; border-radius: 18px; background: var(--ot-soft); box-shadow: inset 0 0 0 1px var(--ot-line), inset 3px 0 0 var(--s); }
+body.overtime-page .ot-card[data-status="approved"] { --s: #13a27d; }
+body.overtime-page .ot-card[data-status="declined"] { --s: #9aa7ba; }
+body.overtime-page .ot-avatar { grid-area: av; display: grid; place-items: center; width: 46px; height: 46px; overflow: hidden; border-radius: 15px; background: color-mix(in srgb, var(--ot-brand) 14%, transparent); color: var(--ot-brand); font-size: 14px; font-weight: 800; }
+body.overtime-page .ot-avatar img { width: 100%; height: 100%; object-fit: cover; }
+body.overtime-page .ot-date-tile { grid-area: av; display: grid; place-items: center; align-content: center; width: 46px; height: 50px; border-radius: 14px; background: var(--ot-surface); box-shadow: inset 0 0 0 1px var(--ot-line); line-height: 1; }
+body.overtime-page .ot-date-tile small { font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ot-brand); }
+body.overtime-page .ot-date-tile b { margin-top: 4px; font-size: 19px; font-weight: 800; color: var(--ot-ink); font-variant-numeric: tabular-nums; }
+body.overtime-page .ot-who { grid-area: who; display: grid; gap: 2px; min-width: 0; align-self: center; }
+body.overtime-page .ot-who strong { overflow: hidden; font-size: 15.5px; font-weight: 800; color: var(--ot-ink); text-overflow: ellipsis; white-space: nowrap; }
+body.overtime-page .ot-who span { overflow: hidden; font-size: 13px; color: var(--ot-muted); text-overflow: ellipsis; white-space: nowrap; }
+body.overtime-page .ot-state { grid-area: state; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; align-self: center; }
+body.overtime-page .ot-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 750; white-space: nowrap; background: var(--ot-violet-bg); color: var(--ot-violet); box-shadow: inset 0 0 0 1px var(--ot-violet-line); }
+body.overtime-page .ot-chip.is-approved { background: var(--ot-green-bg); color: var(--ot-green); box-shadow: none; }
+body.overtime-page .ot-chip.is-declined { background: var(--ot-grey-bg); color: var(--ot-grey); box-shadow: none; }
+body.overtime-page .ot-chip.is-source { background: none; color: var(--ot-muted); box-shadow: inset 0 0 0 1px var(--ot-line); font-weight: 650; }
+body.overtime-page .ot-facts { grid-area: facts; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+body.overtime-page .ot-facts > div { display: grid; gap: 2px; min-width: 96px; padding: 8px 12px; border-radius: 12px; background: var(--ot-surface); box-shadow: inset 0 0 0 1px var(--ot-line); }
+body.overtime-page .ot-facts dt { font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--ot-muted); }
+body.overtime-page .ot-facts dd { margin: 0; font-size: 14px; font-weight: 800; color: var(--ot-ink); white-space: nowrap; }
+body.overtime-page .ot-facts > div.is-key dd { color: var(--ot-brand); }
+body.overtime-page .ot-reason { grid-area: reason; margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ot-text); overflow-wrap: anywhere; }
+body.overtime-page .ot-reason b { font-weight: 750; color: var(--ot-ink); }
+body.overtime-page .ot-reason + .ot-reason { margin-top: -2px; }
+body.overtime-page .ot-actions { grid-area: actions; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+body.overtime-page .ot-actions > span { margin-right: auto; font-size: 12.5px; color: var(--ot-muted); }
+html body.overtime-page .ot-btn, html body.overtime-page .ot-btn:is(:hover, :focus, :focus-visible, :active) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: auto; min-height: 0; height: 40px; margin: 0; padding: 0 16px; border: 0; border-radius: 12px; background: var(--ot-surface); color: var(--ot-ink); box-shadow: inset 0 0 0 1px var(--ot-line); font: inherit; font-size: 13.5px; font-weight: 750; white-space: nowrap; cursor: pointer; outline: none; transform: none; }
+html body.overtime-page .ot-btn.is-primary, html body.overtime-page .ot-btn.is-primary:is(:hover, :focus, :focus-visible, :active) { background: var(--ot-grad); color: #fff; box-shadow: 0 12px 22px -14px #0d9488; }
+html[data-theme=dark] body.overtime-page .ot-btn.is-primary, html[data-theme=dark] body.overtime-page .ot-btn.is-primary:is(:hover, :focus, :focus-visible, :active) { box-shadow: none; }
+html body.overtime-page .ot-btn.is-quiet, html body.overtime-page .ot-btn.is-quiet:is(:hover, :focus, :focus-visible, :active) { background: none; box-shadow: none; color: var(--ot-muted); padding: 0 8px; font-weight: 650; }
+html body.overtime-page .ot-btn:active { transform: scale(.97); }
+html body.overtime-page .ot-btn:disabled { opacity: .5; cursor: default; transform: none; }
+body.overtime-page .ot-empty { display: grid; justify-items: center; gap: 6px; padding: 34px 20px; border-radius: 18px; background: var(--ot-soft); box-shadow: inset 0 0 0 1px var(--ot-line); text-align: center; }
+body.overtime-page .ot-empty strong { font-size: 15.5px; font-weight: 800; color: var(--ot-ink); }
+body.overtime-page .ot-empty p { margin: 0; max-width: 420px; font-size: 13.5px; line-height: 1.5; color: var(--ot-muted); }
+body.overtime-page .ot-load { margin: 0; padding: 20px; text-align: center; font-size: 13.5px; color: var(--ot-muted); }
+body.overtime-page .ot-load[data-tone="error"] { color: var(--ot-rose); font-weight: 650; }
+body.overtime-page .ot-month-head { margin: 8px 2px -2px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ot-muted); }
+
+/* the employee's page: the filing form beside the list */
+body.overtime-page .ot-columns { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); align-items: start; gap: 18px; }
+body.overtime-page .ot-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+body.overtime-page .ot-field { display: grid; gap: 6px; }
+body.overtime-page .ot-field > span { font-size: 13px; font-weight: 750; color: var(--ot-ink); }
+body.overtime-page .ot-field > span small { margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--ot-muted); }
+html body.overtime-page :is(.ot-form, .ot-dialog) :is(input[type=date], textarea), html[data-theme=dark] body.overtime-page :is(.ot-form, .ot-dialog) :is(input[type=date], textarea) { width: 100%; box-sizing: border-box; margin: 0; padding: 12px 14px; border: 0 !important; border-radius: 13px; background: var(--ot-soft) !important; color: var(--ot-ink) !important; box-shadow: inset 0 0 0 1px var(--ot-line); font: inherit; font-size: 15px; outline: none; }
+html body.overtime-page :is(.ot-form, .ot-dialog) textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
+html body.overtime-page :is(.ot-form, .ot-dialog) :is(input[type=date], textarea):focus, html[data-theme=dark] body.overtime-page :is(.ot-form, .ot-dialog) :is(input[type=date], textarea):focus { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ot-brand) 60%, transparent); }
+body.overtime-page .ot-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 6px; padding: 5px; border-radius: 999px; background: var(--ot-soft); box-shadow: inset 0 0 0 1px var(--ot-line); }
+body.overtime-page .ot-stepper output { text-align: center; font-size: 17px; font-weight: 800; color: var(--ot-ink); font-variant-numeric: tabular-nums; }
+html body.overtime-page .ot-stepper button, html body.overtime-page .ot-stepper button:is(:hover, :focus, :focus-visible, :active) { display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--ot-surface); color: var(--ot-brand); box-shadow: inset 0 0 0 1px var(--ot-line); font-size: 22px; font-weight: 600; line-height: 1; cursor: pointer; outline: none; transform: none; }
+html body.overtime-page .ot-stepper button:disabled { opacity: .4; cursor: default; }
+body.overtime-page .ot-hint { margin: 0; padding: 10px 13px; border-radius: 12px; background: color-mix(in srgb, var(--ot-brand) 7%, var(--ot-surface)); font-size: 12.5px; line-height: 1.5; color: var(--ot-text); }
+body.overtime-page .ot-hint b { color: var(--ot-ink); }
+body.overtime-page .ot-message { min-height: 18px; margin: 0; font-size: 13px; font-weight: 650; color: var(--ot-green); }
+body.overtime-page .ot-message[data-tone="error"] { color: var(--ot-rose); }
+html body.overtime-page .ot-form .ot-btn.is-primary { width: 100%; height: 48px; font-size: 14.5px; }
+
+/* HR's decision window */
+html body.overtime-page dialog.ot-dialog { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 22px; background: var(--ot-surface); color: var(--ot-ink); box-shadow: 0 30px 80px -30px #0f1e3d; overflow: auto; }
+html[data-theme=dark] body.overtime-page dialog.ot-dialog { box-shadow: none; }
+body.overtime-page dialog.ot-dialog::backdrop { background: #0612268c; }
+body.overtime-page .ot-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 20px 18px; color: #fff; background: radial-gradient(circle at 100% 0, #ffffff24 0 90px, transparent 91px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+html[data-theme=dark] body.overtime-page .ot-dialog-head { background: radial-gradient(circle at 100% 0, #ffffff1a 0 90px, transparent 91px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+body.overtime-page .ot-dialog-head small { font-size: 10.5px; font-weight: 800; letter-spacing: .14em; color: #ffffffd9; }
+body.overtime-page .ot-dialog-head h3 { margin: 6px 0 2px; font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: #fff; }
+body.overtime-page .ot-dialog-head p { margin: 0; font-size: 13px; font-weight: 600; color: #ffffffe6; }
+html body.overtime-page .ot-dialog button.ot-dialog-close, html body.overtime-page .ot-dialog button.ot-dialog-close:is(:hover, :focus, :focus-visible, :active) { flex: none; display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #ffffff26; color: #fff; font-size: 20px; line-height: 1; cursor: pointer; outline: none; box-shadow: none; transform: none; }
+body.overtime-page .ot-dialog-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 20px 6px; }
+/* (the facts and the reason are placed by name on a card; in the window they simply follow one another) */
+body.overtime-page .ot-dialog-body > * { grid-area: auto; min-width: 0; }
+body.overtime-page .ot-dialog .ot-facts > div { flex: 1 1 0; min-width: 0; }
+body.overtime-page .ot-dialog-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+body.overtime-page .ot-dialog-row > span { font-size: 14px; font-weight: 750; color: var(--ot-ink); }
+body.overtime-page .ot-dialog .ot-stepper { grid-template-columns: 42px minmax(84px, auto) 42px; }
+body.overtime-page .ot-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 10px 20px 20px; }
+html body.overtime-page .ot-dialog-actions .ot-btn { height: 46px; }
+html body.overtime-page .ot-dialog-actions .ot-btn.is-primary { flex: 1 1 auto; }
+html body.overtime-page .ot-dialog-actions .ot-btn.is-quiet { margin-right: auto; }
+
+@media (max-width: 1100px) and (min-width: 701px) {
+  body.overtime-page .ot-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.overtime-page .ot-tiles.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.overtime-page .ot-columns { grid-template-columns: minmax(0, 1fr); }
+}
+/* phones */
+@media (max-width: 700px) {
+  /* (on phones the shell's own side room is wide: the page takes most of it back, leaving about 15px) */
+  body.overtime-page .ot-page { gap: 14px; margin: 12px -22px 0; }
+  body.overtime-page .ot-hero { padding: 20px; border-radius: 20px; }
+  body.overtime-page .ot-hero h1 { font-size: 25px; }
+  body.overtime-page .ot-hero p { font-size: 13.5px; }
+  body.overtime-page .ot-tiles, body.overtime-page .ot-tiles.is-three { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  body.overtime-page .ot-tiles.is-three > .ot-tile:first-child { grid-column: 1 / -1; }
+  body.overtime-page .ot-tile { padding: 13px 14px; border-radius: 16px; }
+  body.overtime-page .ot-tile strong { font-size: 25px; }
+  body.overtime-page .ot-tile small { font-size: 12px; }
+  body.overtime-page .ot-panel { padding: 16px; border-radius: 20px; gap: 14px; }
+  body.overtime-page .ot-columns { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  body.overtime-page .ot-toolbar { gap: 10px; }
+  body.overtime-page .ot-tabs { width: 100%; overflow-x: auto; scrollbar-width: none; }
+  body.overtime-page .ot-tabs::-webkit-scrollbar { display: none; }
+  html body.overtime-page .ot-tabs button { flex: 1 0 auto; justify-content: center; padding: 0 12px; }
+  body.overtime-page .ot-search { flex: 1 1 100%; max-width: none; }
+  html body.overtime-page .ot-search input, html[data-theme=dark] body.overtime-page .ot-search input { height: 46px; font-size: 16px; }
+  body.overtime-page .ot-card { grid-template-columns: 42px minmax(0, 1fr); grid-template-areas: "av who" "state state" "facts facts" "reason reason" "actions actions"; gap: 10px 12px; padding: 14px; }
+  body.overtime-page .ot-avatar { width: 42px; height: 42px; border-radius: 14px; }
+  body.overtime-page .ot-date-tile { width: 42px; height: 46px; }
+  body.overtime-page .ot-state { justify-content: flex-start; }
+  body.overtime-page .ot-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.overtime-page .ot-facts > div { min-width: 0; }
+  body.overtime-page .ot-actions { justify-content: stretch; }
+  body.overtime-page .ot-actions > span { flex: 1 0 100%; margin: 0; }
+  html body.overtime-page .ot-actions .ot-btn { flex: 1 1 0; min-width: 0; height: 46px; padding: 0 8px; }
+  html body.overtime-page .ot-actions .ot-btn.is-primary { flex: 2 1 0; }
+  html body.overtime-page :is(.ot-form, .ot-dialog) :is(input[type=date], textarea) { font-size: 16px; }
+  html body.overtime-page dialog.ot-dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 24px 24px 0 0; }
+  body.overtime-page .ot-dialog-actions { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  html body.overtime-page .ot-dialog-actions .ot-btn { flex: 1 1 0; }
+  html body.overtime-page .ot-dialog-actions .ot-btn.is-primary { flex: 2 1 0; }
+  html body.overtime-page .ot-dialog-actions .ot-btn.is-quiet { flex: 1 0 100%; order: 3; height: 38px; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { html body.overtime-page .ot-btn:active { transform: none; } }
+
+/* "Before you file" on top of the employee's form (2026-11-11, employee-overtime.js paintRules): the filing rules with
+   this month's closed days. While filing is closed - the last 3 days of a cutoff (2026-11-03) - it turns amber with the
+   closed note as its title, and the fields grey out */
+body.overtime-page .ot-rules { order: 0; margin: 0; padding: 12px 14px; border-radius: 12px; border-left: 4px solid var(--ot-brand); background: var(--ot-soft); color: var(--ot-text); font-size: 13px; line-height: 1.5; }
+body.overtime-page .ot-rules b { display: block; margin-bottom: 4px; color: var(--ot-ink); font-weight: 800; }
+body.overtime-page .ot-rules ul { display: grid; gap: 3px; margin: 0; padding-left: 18px; }
+body.overtime-page .ot-rules.is-closed { border-left-color: var(--ot-amber); background: var(--ot-amber-bg); }
+body.overtime-page .ot-rules.is-closed b { font-weight: 700; }
+body.overtime-page .ot-form.is-closed > .ot-field { opacity: .5; }

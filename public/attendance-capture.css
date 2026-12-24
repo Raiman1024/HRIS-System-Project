@@ -1,0 +1,479 @@
+.attendance-capture-page .capture-heading { position:relative; padding:28px 32px; margin:20px 24px; border:1px solid #d6e0f4; border-radius:20px; background:linear-gradient(115deg,#e7f0ff,#d5f3ee); overflow:hidden; }
+.capture-eyebrow { display:block; font-size:10px; font-weight:750; letter-spacing:.15em; color:#0f766e; margin-bottom:10px; }
+.attendance-capture-page .capture-heading h1 { margin:0 0 10px; font-size:30px; letter-spacing:-.8px; }
+.attendance-capture-page .capture-heading p { margin:0; font-size:13px; }
+.attendance-capture-page .capture-layout { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr); align-items:start; gap:22px; margin:0 24px 28px; }
+.attendance-capture-page .capture-layout .left-column { min-width:0; width:auto; }
+.attendance-capture-page .capture-layout > .hero-profile,.attendance-capture-page .left-column > .page-card { padding:26px; border:1px solid #dfe6f2; border-radius:20px; background:#fff; box-shadow:0 8px 28px #22385f08; box-sizing:border-box; }
+.attendance-capture-page .page-card-header { padding-bottom:16px; border-bottom:1px solid #e7edf5; }
+.capture-guide { display:flex; gap:16px; flex-wrap:wrap; margin:18px 0; }
+.capture-guide span { display:flex; align-items:center; gap:7px; font-size:11px; color:#7c8aa2; }
+.capture-guide b { display:grid; place-items:center; width:23px; height:23px; background:#d5f3ee; color:#0f766e; border-radius:7px; font-size:9px; }
+.attendance-capture-page .attendance-switcher { border-radius:12px; padding:5px; background:#f0f4fb; border:1px solid #dce4f0; margin-bottom:18px; }
+.attendance-capture-page .attendance-switcher-item { border-radius:8px; padding:10px 24px; font-size:12px; }
+.attendance-capture-page .attendance-switcher-item.is-active { background:linear-gradient(110deg,#5369cb,#0f766e); color:white; box-shadow:0 3px 10px #596bd52b; }
+.attendance-capture-page .camera-shell { border:1px solid #34507e; border-radius:16px; overflow:hidden; background:#0f1d3a; }
+.attendance-capture-page .camera-shell-preview { position:relative; display:flex; align-items:center; justify-content:center; height:clamp(270px,35vh,440px); background:radial-gradient(ellipse at top,#22385f,#0f1d3a); }
+.attendance-capture-page .camera-shell-preview video { width:100%; height:100%; object-fit:contain; }
+.capture-frame-label { position:absolute; top:14px; left:14px; z-index:1; padding:7px 10px; border:1px solid #7085a650; border-radius:7px; background:#102039bc; color:#bccfeb; letter-spacing:.12em; font-size:9px; pointer-events:none; }
+.attendance-capture-page #capturePhotoBtn { display:inline-flex; gap:10px; align-items:center; padding:13px 24px; border:0; border-radius:11px; background:linear-gradient(110deg,#526ace,#0f766e); color:white; box-shadow:0 5px 18px #0f766e2b; }
+.attendance-capture-page .hero-profile-top { padding-bottom:18px; border-bottom:1px solid #e4eaf3; }
+.attendance-capture-page .hero-profile-top h3 { font-size:21px; margin:0; }
+.attendance-capture-page .hero-profile-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:20px 0; border:0; }
+.attendance-capture-page .hero-profile-separator { display:none; }
+.attendance-capture-page .hero-profile-item { padding:14px; background:#f6f8fd; border:1px solid #e5eaf3; border-radius:11px; min-width:0; }
+.attendance-capture-page .hero-profile-item strong { overflow-wrap:anywhere; font-size:12px; }
+.attendance-capture-page .hero-profile-item span { font-size:9px; }
+.attendance-capture-page .time-history-card { margin:0; padding:18px 0 0; border:0; border-top:1px solid #e2e9f3; background:transparent; box-shadow:none; }
+.capture-tip { margin-top:22px; padding:17px; border:1px solid #cfe7e3; border-radius:12px; background:#e7f6f3; }
+.capture-tip strong { font-size:12px; color:#0f766e; }
+.capture-tip p { font-size:11px; line-height:1.7; margin:6px 0 0; color:#8491a5; }
+html[data-theme=dark] .attendance-capture-page .capture-heading { background:linear-gradient(115deg,#22385f,#22385f); border-color:#475574; }
+html[data-theme=dark] .attendance-capture-page .capture-eyebrow { color:#2dd4bf; }
+html[data-theme=dark] .attendance-capture-page .capture-layout > .hero-profile,html[data-theme=dark] .attendance-capture-page .left-column > .page-card { background:#13244a; border-color:#2b4470; }
+html[data-theme=dark] .attendance-capture-page .hero-profile-item { background:#1a3358; border-color:#2b4470; }
+html[data-theme=dark] .attendance-capture-page .capture-guide b,html[data-theme=dark] .attendance-capture-page .capture-tip { background:#12306a; border-color:#34507e; color:#2dd4bf; }
+html[data-theme=dark] .attendance-capture-page .capture-tip strong { color:#2dd4bf; }
+html[data-theme=dark] .attendance-capture-page .attendance-switcher { background:#1c2e52; border-color:#2b4470; }
+html[data-theme=dark] .attendance-capture-page .time-history-card { background:transparent; }
+html[data-theme=dark] .attendance-capture-page :is(.page-card-header,.hero-profile-top,.time-history-card) { border-color:#2b4470; }
+@media(max-width:950px) { .attendance-capture-page .capture-layout { grid-template-columns:1fr; } }
+@media(max-width:540px) { .attendance-capture-page .capture-layout,.attendance-capture-page .capture-heading { margin-left:12px; margin-right:12px; } .attendance-capture-page .capture-heading,.attendance-capture-page .capture-layout > .hero-profile,.attendance-capture-page .left-column > .page-card { padding:20px; } .capture-guide { gap:9px; } }
+/* Attendance photo review */
+.attendance-capture-page #imagePreviewModal { z-index:1200; background:#06122699; backdrop-filter:blur(6px); }
+.attendance-capture-page .photo-confirmation-modal { width:min(780px,100%); max-height:90dvh; overflow:auto; padding:0; border:1px solid #d8e1f0; border-radius:22px; background:#fff; box-shadow:0 30px 90px #08152d55; }
+.attendance-capture-page .photo-confirmation-modal .modal-header { position:relative; padding:25px 72px 24px 26px; margin:0; background:linear-gradient(115deg,#eaf3ff,#d5f3ee); border-bottom:1px solid #dde4f2; }
+.attendance-capture-page .photo-confirmation-modal .modal-header h3 { margin:0; font-size:24px; letter-spacing:-.5px; color:#22385f; }
+.attendance-capture-page .photo-confirmation-modal .modal-header .modal-close { position:absolute; right:20px; top:20px; }
+.photo-review-hint { font-size:12px; color:#8090a7; margin:9px 0 0; }
+.attendance-capture-page .photo-confirmation-modal .modal-body { display:grid; gap:18px; padding:24px 26px; }
+.attendance-capture-page .photo-confirmation-modal .modal-body img { display:block; width:100%; height:clamp(190px,36vh,360px); min-height:0; max-height:360px; object-fit:contain; border-radius:14px; border:1px solid #2b4470; background:#0f1d3a; }
+.attendance-capture-page .photo-confirmation-meta { grid-template-columns:1.3fr 1fr 1fr; gap:10px; }
+.attendance-capture-page .photo-confirmation-meta-item { padding:14px; border:1px solid #e0e6f2; border-radius:11px; background:#f5f8fd; min-width:0; }
+.attendance-capture-page .photo-confirmation-meta-item span { font-size:9px; letter-spacing:.12em; color:#8898ae; }
+.attendance-capture-page .photo-confirmation-meta-item strong { font-size:13px; line-height:1.5; color:#2b4470; overflow-wrap:anywhere; }
+.attendance-capture-page .photo-confirmation-actions { display:flex; flex-direction:row; align-items:center; justify-content:flex-end; gap:10px; margin:0; padding-top:18px; border-top:1px solid #e2e9f3; }
+.attendance-capture-page .photo-confirmation-actions .btn { width:auto; min-width:90px; padding:12px 18px; font-size:12px; border-radius:10px; box-shadow:none; }
+.attendance-capture-page .photo-confirmation-actions .btn-secondary { background:#f3f5fb; border:1px solid #dce4f0; color:#566986; }
+.attendance-capture-page #retakePhotoBtn { margin-right:auto; background:#d5f3ee; border-color:#cfe7e3; color:#0f766e; }
+.attendance-capture-page #confirmPhotoSubmitBtn { background:linear-gradient(110deg,#536bce,#0f766e); color:#fff; border:1px solid transparent; box-shadow:0 5px 14px #0f766e22; }
+html[data-theme=dark] .attendance-capture-page .photo-confirmation-modal { background:#13244a; border-color:#34507e; }
+html[data-theme=dark] .attendance-capture-page .photo-confirmation-modal .modal-header { background:linear-gradient(115deg,#0b1a38,#22385f); border-color:#34507e; }
+html[data-theme=dark] .attendance-capture-page .photo-confirmation-modal .modal-header h3 { color:#e7effc; }
+html[data-theme=dark] .attendance-capture-page .photo-review-hint { color:#b8c8df; }
+html[data-theme=dark] .attendance-capture-page .photo-confirmation-meta-item { background:#1a3358; border-color:#34507e; }
+html[data-theme=dark] .attendance-capture-page .photo-confirmation-meta-item strong { color:#e0eafa; }
+html[data-theme=dark] .attendance-capture-page .photo-confirmation-actions { border-color:#34507e; }
+html[data-theme=dark] .attendance-capture-page .photo-confirmation-actions .btn-secondary { background:#22385f; border-color:#34507e; color:#c7d9f1; }
+html[data-theme=dark] .attendance-capture-page #retakePhotoBtn { background:#1a3358; border-color:#0f766e; color:#2dd4bf; }
+@media(max-width:540px) { .attendance-capture-page .photo-confirmation-modal .modal-body { padding:18px; } .attendance-capture-page .photo-confirmation-meta { grid-template-columns:1fr; } .attendance-capture-page .photo-confirmation-actions { flex-wrap:wrap; } .attendance-capture-page #confirmPhotoSubmitBtn { width:100%; } }
+@media(prefers-reduced-motion:reduce) { .attendance-capture-page #imagePreviewModal,.attendance-capture-page .photo-confirmation-modal { transition:none; } }
+/* Today's attendance activity */
+.attendance-capture-page .time-history-card .page-card-header { padding:0 0 18px; margin-bottom:18px; border-bottom:0; }
+.attendance-capture-page .time-history-card .page-card-header h3 { text-align:left; font-size:17px; letter-spacing:-.3px; }
+.attendance-capture-page .time-history-card .page-card-header .text-small { text-align:left; text-transform:none; letter-spacing:normal; font-size:12px; font-weight:400; color:#8192ab; line-height:1.6; }
+.attendance-history-empty { display:flex; gap:16px; align-items:center; padding:24px 20px; border:1px dashed #c9d7ed; border-radius:14px; background:linear-gradient(120deg,#eff5ff,#ecf8f6); }
+.history-empty-icon { flex:0 0 46px; height:46px; display:grid; place-items:center; border-radius:14px; background:#e1e8ff; color:#677ac9; font-size:28px; }
+.attendance-capture-page .attendance-history-empty strong { display:block; font-size:14px; color:#41587a; text-transform:none; letter-spacing:normal; }
+.attendance-capture-page .attendance-history-empty p { margin:7px 0 0; line-height:1.7; font-size:12px; font-weight:400; color:#8190a7; text-transform:none; letter-spacing:normal; }
+.attendance-capture-page .time-history-photo-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.attendance-capture-page .time-history-photo-card { border:1px solid #dce5f3; border-top:3px solid #70b4a4; border-radius:12px; overflow:hidden; background:#f8fbff; padding:14px; }
+.attendance-capture-page .time-history-photo-card:nth-child(2) { border-top-color:#14b8a6; }
+.attendance-capture-page .time-history-photo-title { font-size:11px; color:#6f849d; text-transform:none; letter-spacing:normal; margin-bottom:12px; }
+.attendance-capture-page .time-history-photo-card img { width:100%; height:110px; object-fit:contain; border-radius:9px; background:#0f1d3a; }
+.attendance-capture-page .time-history-photo-empty { min-height:90px; display:grid; place-items:center; border-radius:9px; background:#edf2fa; font-size:11px; color:#8191a9; text-transform:none; }
+.attendance-capture-page .time-history-photo-time { margin-top:12px; font-size:18px; font-weight:750; color:#48638a; }
+.attendance-capture-page .capture-tip { background:transparent; border:0; border-left:3px solid #14b8a6; border-radius:0 10px 10px 0; padding:8px 0 8px 16px; }
+.attendance-capture-page .capture-tip strong { font-size:12px; }
+.attendance-capture-page .capture-tip p { text-transform:none; letter-spacing:normal; font-weight:400; line-height:1.7; }
+html[data-theme=dark] .attendance-capture-page .attendance-history-empty { background:linear-gradient(120deg,#1a3358,#12306a); border-color:#48577a; }
+html[data-theme=dark] .attendance-capture-page .history-empty-icon { background:#2b4470; color:#b5c8ff; }
+html[data-theme=dark] .attendance-capture-page .attendance-history-empty strong { color:#dfE9fa; }
+html[data-theme=dark] .attendance-capture-page .attendance-history-empty p { color:#a9bbd3; }
+html[data-theme=dark] .attendance-capture-page .time-history-photo-card { background:#1c2e52; border-color:#34507e; border-top-color:#70b4a4; }
+html[data-theme=dark] .attendance-capture-page .time-history-photo-card:nth-child(2) { border-top-color:#14b8a6; }
+html[data-theme=dark] .attendance-capture-page .time-history-photo-empty { background:#13244a; color:#a5b8d1; }
+html[data-theme=dark] .attendance-capture-page .time-history-photo-time { color:#d0e2fb; }
+html[data-theme=dark] .attendance-capture-page .capture-tip { background:transparent; border-left-color:#14b8a6; }
+
+/* Attendance workspace: balanced capture and employee summary. */
+.attendance-capture-page .capture-layout { gap:20px; grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr); }
+.attendance-capture-page .left-column > .page-card,.attendance-capture-page .capture-layout > .hero-profile { padding:24px; border-radius:22px; }
+.attendance-capture-page .left-column .page-card-header h3 { font-size:21px; letter-spacing:-.4px; margin-bottom:8px; }
+.attendance-capture-page .left-column .page-card-header .text-small { text-transform:none; letter-spacing:0; font-size:12px; font-weight:400; line-height:1.6; color:#8493a9; }
+.attendance-capture-page .capture-guide { gap:12px; padding:12px 0; margin:8px 0; }
+.attendance-capture-page .capture-guide span { font-size:10px; }
+.attendance-capture-page .capture-guide b { border-radius:50%; background:#d5f3ee; }
+.attendance-capture-page .attendance-switcher { display:inline-flex; width:auto; margin:0 0 18px; border:0; padding:4px; }
+.attendance-capture-page .attendance-switcher-item { padding:10px 22px; }
+.attendance-capture-page .camera-shell { padding:8px; border-radius:18px; background:#0f1d3a; }
+.attendance-capture-page .camera-shell-preview { height:clamp(230px,38dvh,430px); border:0; border-radius:12px; overflow:hidden; }
+.attendance-capture-page .capture-frame-label { top:12px; left:12px; font-size:8px; border-radius:20px; padding:7px 11px; }
+.attendance-capture-page .left-column .hero-actions { margin-top:18px; }
+.attendance-capture-page #capturePhotoBtn { min-height:46px; justify-content:center; font-size:14px; border-radius:12px; }
+.attendance-capture-page .hero-profile-top { padding:18px; border:0; border-radius:14px; background:linear-gradient(115deg,#edf2ff,#d5f3ee); }
+.attendance-capture-page .hero-profile-top h3 { font-size:22px; }
+.attendance-capture-page .hero-profile-grid { gap:10px; padding:18px 0; }
+.attendance-capture-page .hero-profile-item { text-align:left; padding:14px 16px; border:1px solid #e2e7f0; }
+.attendance-capture-page .hero-profile-item::after { display:none; }
+.attendance-capture-page .hero-profile-item span { display:block; font-size:9px; margin-bottom:7px; letter-spacing:.06em; }
+.attendance-capture-page .hero-profile-item strong { font-size:13px; }
+.attendance-capture-page .time-history-card { padding-top:18px; }
+.attendance-capture-page .time-history-photo-card { padding:12px; border-radius:14px; }
+.attendance-capture-page .time-history-photo-title { text-align:left; font-size:12px; font-weight:650; }
+.attendance-capture-page .time-history-photo-card img,.attendance-capture-page .time-history-photo-empty { height:100px; min-height:100px; }
+.attendance-capture-page .time-history-photo-time { text-align:left; font-size:21px; font-variant-numeric:tabular-nums; }
+.attendance-capture-page .capture-tip { margin-top:16px; padding:14px 16px; border:0; border-left:3px solid #14b8a6; border-radius:0 12px 12px 0; }
+html[data-theme=dark] .attendance-capture-page .hero-profile-top { background:linear-gradient(115deg,#22385f,#1a3358); }
+html[data-theme=dark] .attendance-capture-page .hero-profile-item { background:#13244a; border-color:#2b4470; }
+html[data-theme=dark] .attendance-capture-page .capture-guide b { background:#1a3358; }
+html[data-theme=dark] .attendance-capture-page .time-history-photo-card:first-child { background:#213837; }
+html[data-theme=dark] .attendance-capture-page .time-history-photo-card:nth-child(2) { background:#12306a; }
+html[data-theme=dark] .attendance-capture-page .time-history-photo-card:first-child .time-history-photo-time { color:#a3ddcc; }
+html[data-theme=dark] .attendance-capture-page .time-history-photo-card:nth-child(2) .time-history-photo-time { color:#2dd4bf; }
+@media(max-width:1050px) { .attendance-capture-page .capture-layout { grid-template-columns:1fr; } }
+@media(max-width:540px) { .attendance-capture-page .left-column > .page-card,.attendance-capture-page .capture-layout > .hero-profile { padding:16px; } .attendance-capture-page .capture-guide { gap:8px; } .attendance-capture-page .capture-guide span { font-size:9px; } }
+/* Mobile capture layout with a single consistent content edge. */
+@media(max-width:700px) {
+  .attendance-capture-page .main-content { padding:0; min-width:0; }
+  .attendance-capture-page .dashboard.page-shell { padding:14px; width:100%; box-sizing:border-box; }
+  .attendance-capture-page .dashboard :is(.capture-heading,.capture-layout,.time-mode-switch) { margin-left:0; margin-right:0; width:100%; box-sizing:border-box; }
+  .attendance-capture-page .capture-heading { margin-top:18px; padding:22px; }
+  .attendance-capture-page .capture-layout { grid-template-columns:minmax(0,1fr); gap:18px; }
+  .attendance-capture-page .capture-layout .left-column > .page-card,.attendance-capture-page .capture-layout > .hero-profile { padding:18px; margin:0; width:100%; }
+  .attendance-capture-page .capture-guide { display:grid; grid-template-columns:1fr; gap:10px; margin:18px 0; }
+  .attendance-capture-page .capture-guide span { font-size:12px; gap:10px; }
+  .attendance-capture-page .capture-guide b { flex-shrink:0; }
+  .attendance-capture-page .attendance-switcher { display:grid; grid-template-columns:1fr 1fr; width:100%; box-sizing:border-box; }
+  .attendance-capture-page .attendance-switcher-item { text-align:center; padding:12px 8px; }
+  .attendance-capture-page .camera-shell-preview { height:auto; aspect-ratio:4/3; min-height:0; }
+  .attendance-capture-page .camera-shell-preview video { display:block; width:100%; height:100%; min-height:0; }
+  .attendance-capture-page #capturePhotoBtn { width:100%; justify-content:center; }
+  .attendance-capture-page .app-shell .topbar { margin:0; padding:0; }
+  .attendance-capture-page .app-shell .topbar .topbar-header-row { display:grid; grid-template-columns:32px minmax(0,1fr) 32px 32px; gap:6px; padding:10px 8px; align-items:center; border-radius:16px; }
+  .attendance-capture-page .app-shell .topbar .topbar-user { display:contents; }
+  .attendance-capture-page .app-shell .topbar .topbar-left-actions { grid-column:1; grid-row:1; }
+  .attendance-capture-page .app-shell .topbar .topbar-meta { grid-column:2; grid-row:1; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:5px; min-width:0; margin:0; }
+  .attendance-capture-page .app-shell .topbar .notification-menu-wrapper { grid-column:3; grid-row:1; }
+  .attendance-capture-page .app-shell .topbar .profile-menu-wrapper { grid-column:4; grid-row:1; }
+  .attendance-capture-page .app-shell .topbar .topbar-pill-divider { display:none; }
+  .attendance-capture-page .app-shell .topbar .topbar-meta .topbar-pill { padding:6px; gap:3px; min-width:0; border-radius:9px; }
+  .attendance-capture-page .app-shell .topbar .topbar-meta .topbar-pill-label { font-size:7px; letter-spacing:.06em; gap:3px; }
+  .attendance-capture-page .app-shell .topbar .topbar-meta .topbar-pill-label svg { width:10px; height:10px; }
+  .attendance-capture-page .app-shell .topbar .topbar-meta .topbar-pill strong { font-size:clamp(8px,2.2vw,11px); white-space:normal; line-height:1.35; }
+  .attendance-capture-page .app-shell .topbar #liveClock { white-space:nowrap; }
+  .attendance-capture-page .app-shell .topbar :is(#sidebarToggle,#notificationToggle,#profileMenuToggle) { width:32px; min-width:32px; height:36px; padding:7px; margin:0; box-sizing:border-box; border-radius:10px; }
+  .attendance-capture-page .app-shell .topbar #profileMenuToggle { height:32px; padding:0; }
+  .attendance-capture-page .app-shell .topbar .notification-dropdown { max-width:calc(100vw - 56px); }
+  .attendance-capture-page .app-shell .topbar #notificationDropdown { right:-38px; }
+}
+/* Focused mobile camera workflow. */
+@media(max-width:700px) {
+  .attendance-capture-page .capture-heading { padding:20px; margin-top:16px; margin-bottom:16px; border-radius:18px; }
+  .attendance-capture-page .capture-heading .capture-eyebrow { font-size:9px; margin-bottom:8px; }
+  .attendance-capture-page .capture-heading h1 { font-size:27px; margin-bottom:8px; }
+  .attendance-capture-page .capture-heading p { font-size:12px; line-height:1.6; }
+  .attendance-capture-page .capture-layout .left-column > .page-card { padding:16px; border-radius:20px; overflow:hidden; }
+  .attendance-capture-page .page-card-header { padding-bottom:14px; }
+  .attendance-capture-page .page-card-header h3 { font-size:19px; }
+  .attendance-capture-page .page-card-header .text-small { font-size:12px; line-height:1.6; }
+  .attendance-capture-page .capture-guide { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:14px 0 18px; }
+  .attendance-capture-page .capture-guide span { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:7px; text-align:center; padding:10px 5px; border:1px solid #e0e5f3; border-radius:12px; background:#f6f7fd; color:#62748e; font-size:10px; line-height:1.45; }
+  .attendance-capture-page .capture-guide b { width:25px; height:25px; border-radius:9px; background:#cfe7e3; color:#0f766e; }
+  .attendance-capture-page .attendance-switcher { padding:4px; gap:4px; border-radius:13px; margin:0 0 16px; }
+  .attendance-capture-page .attendance-switcher-item { padding:12px 6px; border-radius:10px; font-size:13px; }
+  .attendance-capture-page .camera-shell { padding:5px; border-radius:16px; }
+  .attendance-capture-page .camera-shell-preview { aspect-ratio:4/3; height:auto; max-height:42dvh; border-radius:12px; overflow:hidden; background:#0a1834; }
+  .attendance-capture-page .capture-frame-label { top:10px; left:10px; padding:6px 9px; border-radius:20px; font-size:8px; letter-spacing:.08em; }
+  .attendance-capture-page :is(#timeInForm,#timeOutForm,#attendanceTimeForm) > .hero-actions { margin:14px 0 0; padding:0; }
+  .attendance-capture-page #capturePhotoBtn { min-height:48px; padding:13px 18px; border-radius:13px; font-size:14px; box-shadow:0 6px 18px #0f766e28; }
+  .attendance-capture-page #attendanceMessage:empty { display:none; }
+  .attendance-capture-page .capture-layout > .hero-profile { padding:18px; border-radius:20px; }
+  .attendance-capture-page .hero-profile-grid { gap:8px; padding:14px 0; }
+  html[data-theme=dark] .attendance-capture-page .capture-guide span { background:#1c2e52; border-color:#2b4470; color:#c0cee2; }
+  html[data-theme=dark] .attendance-capture-page .capture-guide b { background:#22385f; color:#cfe7e3; }
+  html[data-theme=dark] .attendance-capture-page .attendance-switcher-item:not(.is-active) { color:#b9c9e0; }
+}
+.attendance-capture-page.phone-camera-mode .camera-shell-preview { height:auto; aspect-ratio:auto; max-height:none; padding:26px 18px; background:linear-gradient(130deg,#edf2ff,#d5f3ee); }
+.phone-camera-mode .camera-shell-preview :is(video,.capture-frame-label) { display:none; }
+.phone-camera-hint { display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; }
+.phone-camera-hint > span { display:grid; place-items:center; width:52px; height:52px; border-radius:17px; background:#cfe7e3; color:#0f766e; font-size:30px; }
+.phone-camera-hint strong { color:#2b4470; font-size:16px; }
+.phone-camera-hint p { margin:0; max-width:280px; color:#677d99; font-size:12px; line-height:1.7; }
+html[data-theme=dark] .attendance-capture-page.phone-camera-mode .camera-shell-preview { background:linear-gradient(130deg,#1a3358,#12306a); }
+html[data-theme=dark] .phone-camera-hint strong { color:#e4edff; }
+html[data-theme=dark] .phone-camera-hint p { color:#b5c5dc; }
+html[data-theme=dark] .phone-camera-hint > span { background:#22385f; color:#cfe7e3; }
+/* Hide the instructional step cards on mobile capture pages. */
+@media(max-width:700px) {
+  .attendance-capture-page .capture-guide { display:none; }
+}
+/* Phones in any orientation (camera mode is set on phones) skip the step cards too. */
+.attendance-capture-page.phone-camera-mode .capture-guide { display: none; }
+
+/* ===== Phones: lighter capture card ===== */
+@media (max-width: 700px) {
+  .attendance-capture-page .page-card-header { padding-bottom: 12px; margin-bottom: 12px; }
+  .attendance-capture-page .page-card-header h3 { font-size: 18px; }
+  .attendance-capture-page .page-card-header p { display: none; }
+  /* Time In / Time Out switch */
+  .attendance-capture-page .attendance-switcher { padding: 4px; border-radius: 13px; margin-bottom: 14px; }
+  .attendance-capture-page .attendance-switcher-item { min-height: 42px; font-size: 13.5px; border-radius: 10px; }
+  /* Camera placeholder: soft dashed panel instead of a heavy frame */
+  .attendance-capture-page.phone-camera-mode .camera-shell {
+    border: 1.5px dashed #2dd4bf; border-radius: 18px; background: linear-gradient(140deg, #ecf8f6, #eef4ff); box-shadow: none; padding: 0;
+  }
+  .attendance-capture-page.phone-camera-mode .camera-shell-preview { min-height: 190px; }
+  .attendance-capture-page .phone-camera-hint { gap: 8px; padding: 18px 20px; }
+  .attendance-capture-page .phone-camera-hint > span { width: 46px; height: 46px; }
+  .attendance-capture-page .phone-camera-hint strong { font-size: 15px; }
+  .attendance-capture-page .phone-camera-hint p { font-size: 12.5px; line-height: 1.5; max-width: 240px; }
+  /* Primary action stays in reach */
+  .attendance-capture-page form > .hero-actions {
+    position: sticky; bottom: 0; z-index: 3; margin: 14px -16px 0;
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--capture-foot, #fff) 78%, transparent);
+  }
+  .attendance-capture-page form > .hero-actions .btn { width: 100%; min-height: 52px; border-radius: 15px; font-size: 15px; }
+  html[data-theme=dark] .attendance-capture-page form > .hero-actions { --capture-foot: #13244a; }
+  html[data-theme=dark] .attendance-capture-page.phone-camera-mode .camera-shell {
+    border-color: #0f766e; background: linear-gradient(140deg, #0c2240, #13244a);
+  }
+}
+
+/* ===== Phones: photo confirmation as a bottom sheet ===== */
+@media (max-width: 700px) {
+  .attendance-capture-page #imagePreviewModal { padding: 0; align-items: flex-end; }
+  .attendance-capture-page #imagePreviewModal .photo-confirmation-modal {
+    width: 100%; max-width: 100%; max-height: 94dvh; margin: 0; padding: 0;
+    display: flex; flex-direction: column; overflow: hidden;
+    border-width: 1px 0 0; border-radius: 24px 24px 0 0;
+    animation: captureSheetUp .32s cubic-bezier(.2,.8,.2,1) both;
+  }
+  /* Header: handle, title only */
+  .attendance-capture-page .photo-confirmation-modal .modal-header { position: relative; flex: none; padding: 26px 16px 14px; }
+  .attendance-capture-page .photo-confirmation-modal .modal-header::before {
+    content: ''; position: absolute; top: 9px; left: 50%; transform: translateX(-50%);
+    width: 44px; height: 5px; border-radius: 5px; background: #9aa9c2; opacity: .7;
+  }
+  html[data-theme=dark] .attendance-capture-page .photo-confirmation-modal .modal-header::before { background: #6f809b; }
+  .attendance-capture-page .photo-confirmation-modal .modal-header h3 { font-size: 20px; }
+  .attendance-capture-page .photo-confirmation-modal .photo-review-hint { display: none; }
+  .attendance-capture-page .photo-confirmation-modal .modal-close { top: 22px; right: 14px; width: 34px; height: 34px; }
+  /* Body scrolls; photo fits the screen */
+  .attendance-capture-page .photo-confirmation-modal .modal-body {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 16px 0; display: flex; flex-direction: column; gap: 12px;
+  }
+  .attendance-capture-page .photo-confirmation-modal #imagePreviewModalImage {
+    width: 100%; max-height: 42dvh; object-fit: cover; border-radius: 16px; border-width: 2px;
+  }
+  /* Details in one compact row */
+  .attendance-capture-page .photo-confirmation-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+  .attendance-capture-page .photo-confirmation-meta-item { padding: 10px 12px; border-radius: 12px; }
+  .attendance-capture-page .photo-confirmation-meta-item:first-child { grid-column: 1 / -1; }
+  /* Actions pinned: Confirm first, Retake / Cancel below */
+  .attendance-capture-page .photo-confirmation-actions {
+    position: sticky; bottom: 0; flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin: 4px -16px 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--capture-foot, #fff) 82%, transparent);
+  }
+  .attendance-capture-page .photo-confirmation-actions .btn { width: 100%; min-height: 48px; border-radius: 14px; font-size: 14.5px; margin: 0; }
+  .attendance-capture-page .photo-confirmation-actions #confirmPhotoSubmitBtn { grid-column: 1 / -1; order: -1; min-height: 52px; font-size: 15px; }
+  html[data-theme=dark] .attendance-capture-page .photo-confirmation-actions { --capture-foot: #13244a; }
+}
+@keyframes captureSheetUp { from { transform: translateY(100%); } to { transform: none; } }
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  .attendance-capture-page #imagePreviewModal .photo-confirmation-modal { animation: none; }
+}
+
+/* ===== Phones: today's attendance sits under the capture card ===== */
+@media (max-width: 700px) {
+  .attendance-capture-page .capture-layout > .time-history-card { margin: 0 0 14px; padding: 16px; border-radius: 18px; }
+  .attendance-capture-page .time-history-card .page-card-header { padding-bottom: 10px; margin-bottom: 12px; }
+  .attendance-capture-page .time-history-card .page-card-header h3 { font-size: 16px; }
+  .attendance-capture-page .time-history-photo-grid { gap: 10px; }
+  .attendance-capture-page .time-history-photo-grid figure,
+  .attendance-capture-page .time-history-photo-grid > * { border-radius: 14px; }
+  .attendance-capture-page .time-history-photo-grid img { border-radius: 12px; }
+  .attendance-capture-page .capture-tip { margin-top: 12px; padding: 10px 12px; font-size: 12px; }
+  .attendance-capture-page .capture-tip strong { font-size: 12.5px; }
+  .attendance-capture-page .capture-tip p { font-size: 11.5px; line-height: 1.5; margin-top: 2px; }
+  /* Employee details: compact tiles last */
+  .attendance-capture-page .hero-profile { padding: 16px; border-radius: 18px; }
+  .attendance-capture-page .hero-profile-top { margin-bottom: 12px; }
+  .attendance-capture-page .hero-profile-top h3 { font-size: 18px; }
+  .attendance-capture-page .hero-profile-grid { gap: 8px; }
+  .attendance-capture-page .hero-profile-item { padding: 10px 12px; border-radius: 12px; }
+  .attendance-capture-page .hero-profile-separator { display: none; }
+}
+
+/* ===== Phones: today's attendance + employee details, tightened ===== */
+@media (max-width: 700px) {
+  .attendance-capture-page .time-history-photo-card {
+    position: relative; display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden;
+    border-radius: 16px; border-width: 1px; border-top-width: 3px;
+  }
+  /* Label floats over the photo */
+  .attendance-capture-page .time-history-photo-title {
+    position: absolute; top: 8px; left: 8px; z-index: 2; margin: 0;
+    padding: 3px 9px; border-radius: 999px; background: rgba(10, 24, 52, .62); color: #fff;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .04em; backdrop-filter: blur(3px);
+  }
+  /* Photo fills its frame — no black letterbox bars */
+  .attendance-capture-page .time-history-photo-card img {
+    width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 0; margin: 0; background: #0a1834;
+  }
+  .attendance-capture-page .time-history-photo-time {
+    margin: 0; padding: 10px 12px; font-size: 17px; font-weight: 800; letter-spacing: -.02em; text-align: center;
+  }
+  /* Tip: quiet note */
+  .attendance-capture-page .capture-tip {
+    border-left: 0; border-radius: 12px; padding: 10px 12px; background: #e7f6f3;
+  }
+  html[data-theme=dark] .attendance-capture-page .capture-tip { background: #10264d; }
+  /* Employee details: name row instead of a tall banner */
+  .attendance-capture-page .hero-profile-top {
+    padding: 10px 12px; border-radius: 12px; margin-bottom: 10px;
+  }
+  .attendance-capture-page .hero-profile-top .capture-eyebrow { font-size: 9px; }
+  .attendance-capture-page .hero-profile-top h3 { font-size: 17px; margin-top: 2px; }
+  .attendance-capture-page .hero-profile-item span { font-size: 9.5px; letter-spacing: .06em; }
+  .attendance-capture-page .hero-profile-item strong { font-size: 13px; }
+}
+/* A single capture photo fills the row */
+.time-history-photo-grid[data-capture-view="in"],
+.time-history-photo-grid[data-capture-view="out"] { grid-template-columns: 1fr; }
+@media (min-width: 701px) {
+  .time-history-photo-grid[data-capture-view="in"] .time-history-photo-card img,
+  .time-history-photo-grid[data-capture-view="out"] .time-history-photo-card img { max-height: 220px; }
+}
+
+/* Single-photo view: colour by capture type (not position) and keep the photo a sensible size */
+.attendance-capture-page .time-history-photo-card[data-capture="out"] { border-top-color: #14b8a6; }
+.attendance-capture-page .time-history-photo-card[data-capture="in"] { border-top-color: #70b4a4; }
+html[data-theme=dark] .attendance-capture-page .time-history-photo-card[data-capture="out"] { border-top-color: #14b8a6; background: #12306a; }
+html[data-theme=dark] .attendance-capture-page .time-history-photo-card[data-capture="in"] { border-top-color: #70b4a4; background: #213837; }
+html[data-theme=dark] .attendance-capture-page .time-history-photo-card[data-capture="out"] .time-history-photo-time { color: #2dd4bf; }
+html[data-theme=dark] .attendance-capture-page .time-history-photo-card[data-capture="in"] .time-history-photo-time { color: #a3ddcc; }
+@media (max-width: 700px) {
+  .attendance-capture-page .time-history-photo-grid[data-capture-view="in"] .time-history-photo-card img,
+  .attendance-capture-page .time-history-photo-grid[data-capture-view="out"] .time-history-photo-card img {
+    aspect-ratio: auto; height: 220px; object-fit: cover; object-position: center 22%;
+  }
+}
+/* Preserve the complete attendance photo at its natural proportions. */
+.attendance-capture-page .time-history-photo-grid .time-history-photo-card img,
+.attendance-capture-page .time-history-photo-grid[data-capture-view] .time-history-photo-card img {
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:none;
+  aspect-ratio:auto;
+  object-fit:contain;
+  object-position:center;
+}
+.attendance-capture-page .time-history-photo-time { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 14px; }
+.attendance-capture-page .time-history-photo-date { font-size:12px; font-weight:500; color:#647b98; white-space:nowrap; }
+html[data-theme=dark] .attendance-capture-page .time-history-photo-date { color:#b4c5dc; }
+.phone-camera-mode .phone-camera-hint[hidden],.phone-camera-mode .phone-attendance-photo[hidden] { display:none; }
+.attendance-capture-page.phone-camera-mode .camera-shell-preview.has-attendance-photo { padding:0; background:#0f1d3a; }
+.attendance-capture-page .phone-attendance-photo { display:block; width:100%; height:auto; max-height:none; object-fit:contain; border-radius:12px; }
+
+/* Mobile capture already displays the attendance photo in the camera area - when the phone's own camera is used
+   (phone-camera-mode). With the live camera (the https address) nothing there shows it, so this card does, under the
+   camera; it was hidden there too and a saved Time In / Out photo showed nowhere (owner, 2026-10-20). */
+@media (max-width: 700px) {
+  .attendance-capture-page.phone-camera-mode .time-history-card { display: none; }
+}
+
+@media (max-width: 700px) {
+  .attendance-capture-page .hero-profile { display: none; }
+}
+
+/* ===== Time page: pick the direction being recorded ===== */
+.time-mode-switch {
+  --tm-accent: #17856d; --tm-tint: #e8f7f1;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  width: min(420px, 100%); margin: 0 24px 18px; padding: 5px;
+  border: 1px solid #e0e7f2; border-radius: 16px; background: #f4f7fc; box-sizing: border-box;
+}
+.time-mode-switch[data-mode=out] { --tm-accent: #0f766e; --tm-tint: #d5f3ee; }
+.time-mode-switch button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; margin: 0; padding: 0 12px;
+  border: 0; border-radius: 12px; background: transparent; box-shadow: none;
+  color: #64748b; font-size: 14px; font-weight: 650; letter-spacing: -.01em; cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.time-mode-switch button:hover { color: #2b4470; }
+.time-mode-switch button[aria-pressed=true] {
+  background: #fff; color: var(--tm-accent); box-shadow: 0 2px 8px -3px #13244a40;
+}
+.time-mode-switch .time-mode-icon {
+  display: grid; place-items: center; width: 22px; height: 22px; flex: none;
+  border-radius: 50%; background: #e6ecf6; color: inherit; font-size: 13px; font-weight: 700;
+}
+.time-mode-switch button[aria-pressed=true] .time-mode-icon { background: var(--tm-tint); color: var(--tm-accent); }
+.time-mode-switch button:focus-visible { outline: 3px solid var(--tm-accent); outline-offset: 2px; }
+
+html[data-theme=dark] .time-mode-switch { background: #13244a; border-color: #2b4470; }
+html[data-theme=dark] .time-mode-switch { --tm-accent: #6cd6b6; --tm-tint: #203d39; }
+html[data-theme=dark] .time-mode-switch[data-mode=out] { --tm-accent: #14b8a6; --tm-tint: #12306a; }
+html[data-theme=dark] .time-mode-switch button { color: #93a6bf; }
+html[data-theme=dark] .time-mode-switch button:hover { color: #d7e3f5; }
+html[data-theme=dark] .time-mode-switch button[aria-pressed=true] { background: #1a3358; color: var(--tm-accent); box-shadow: none; }
+html[data-theme=dark] .time-mode-switch .time-mode-icon { background: #22385f; }
+
+@media (max-width: 700px) {
+  .time-mode-switch { width: 100%; margin: 0 0 14px; padding: 4px; border-radius: 15px; }
+  .time-mode-switch button { min-height: 44px; font-size: 13.5px; gap: 7px; }
+  .time-mode-switch .time-mode-icon { width: 20px; height: 20px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .time-mode-switch button { transition: none; } }
+
+
+@media (max-width:700px) {
+  .attendance-capture-page .capture-heading .capture-eyebrow,
+  .attendance-capture-page .capture-heading p { display:none; }
+  .attendance-capture-page .capture-heading h1 { margin:0; }
+}
+
+/* ===== Time In / Out capture, reliability (2026-10-08) =====
+   The line above the confirmation's buttons: "Saving…" while the photo is sent, or why it was not saved (the photo is
+   kept, so it can be sent again). */
+.attendance-capture-page .photo-confirmation-status { display:flex; align-items:center; gap:10px; margin:0; padding:12px 14px; border-radius:12px; background:#eef2fb; color:#34507e; font-size:13px; font-weight:600; line-height:1.45; }
+.attendance-capture-page .photo-confirmation-status[hidden] { display:none; }
+.attendance-capture-page .photo-confirmation-status[data-tone="saving"]::before { content:''; flex:none; width:16px; height:16px; border-radius:50%; border:2px solid #b9c6e6; border-top-color:#0d9488; animation:captureSpin .8s linear infinite; }
+.attendance-capture-page .photo-confirmation-status[data-tone="error"] { background:#fdecef; color:#a02843; }
+html[data-theme=dark] .attendance-capture-page .photo-confirmation-status { background:#1a3358; color:#c9d8ef; }
+html[data-theme=dark] .attendance-capture-page .photo-confirmation-status[data-tone="saving"]::before { border-color:#4a5d7c; border-top-color:#5eead4; }
+html[data-theme=dark] .attendance-capture-page .photo-confirmation-status[data-tone="error"] { background:#4a2633; color:#f6b3c2; }
+.attendance-capture-page .photo-confirmation-actions .btn:disabled { opacity:.55; cursor:default; }
+@keyframes captureSpin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .attendance-capture-page .photo-confirmation-status[data-tone="saving"]::before { animation:none; } }
+
+/* Phones: while today's saved photo is on its way the box keeps its height and says so (it used to sit empty), and a
+   photo that is taken but not submitted yet carries a note; a tap on it opens the confirmation again. */
+.attendance-capture-page.phone-camera-mode .camera-shell-preview.is-loading-photo { min-height:200px; }
+.attendance-capture-page.phone-camera-mode .camera-shell-preview.is-loading-photo::before { content:'Loading your photo…'; position:absolute; inset:0; display:grid; place-items:center; color:#c5d2e8; font-size:13px; font-weight:600; }
+.attendance-capture-page.phone-camera-mode .camera-shell-preview.is-loading-photo .phone-attendance-photo { opacity:0; }
+.attendance-capture-page .phone-photo-note { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); display:inline-flex; align-items:center; gap:7px; width:auto; min-height:0; height:34px; margin:0; padding:0 14px; border:0; border-radius:999px; background:#0f1d3ad9; color:#fff; font:inherit; font-size:12.5px; font-weight:700; white-space:nowrap; box-shadow:0 8px 18px -10px #000; -webkit-tap-highlight-color:transparent; outline:none; }
+.attendance-capture-page .phone-photo-note::before { content:''; width:8px; height:8px; border-radius:50%; background:#f5b942; }
+.attendance-capture-page .phone-photo-note[hidden] { display:none; }
+.attendance-capture-page .phone-photo-note:is(:hover,:focus,:active) { background:#0f1d3ad9; color:#fff; transform:translateX(-50%); box-shadow:0 8px 18px -10px #000; outline:none; }
+
+/* Time Out with no Time In today (2026-10-08): told above the camera and again at the confirmation; they can still time out */
+.attendance-capture-page .capture-no-time-in { display:flex; align-items:flex-start; gap:10px; margin:0 0 14px; padding:12px 14px; border-radius:12px; background:#fff6e0; color:#8a5a00; font-size:13px; font-weight:600; line-height:1.45; box-shadow:inset 0 0 0 1px #f0d08a; }
+.attendance-capture-page .capture-no-time-in[hidden] { display:none; }
+.attendance-capture-page .photo-confirmation-status[data-tone="warn"] { align-items:flex-start; background:#fff6e0; color:#8a5a00; box-shadow:inset 0 0 0 1px #f0d08a; }
+.attendance-capture-page .capture-no-time-in::before,
+.attendance-capture-page .photo-confirmation-status[data-tone="warn"]::before { content:'!'; flex:none; display:grid; place-items:center; width:18px; height:18px; margin-top:1px; border-radius:50%; background:#e0a019; color:#fff; font-size:12px; font-weight:800; line-height:1; }
+html[data-theme=dark] .attendance-capture-page .capture-no-time-in,
+html[data-theme=dark] .attendance-capture-page .photo-confirmation-status[data-tone="warn"] { background:#3d3320; color:#f0d48a; box-shadow:inset 0 0 0 1px #6b5524; }
+html[data-theme=dark] .attendance-capture-page .capture-no-time-in::before,
+html[data-theme=dark] .attendance-capture-page .photo-confirmation-status[data-tone="warn"]::before { background:#c9952a; color:#13244a; }
+
+/* The link to the secure page (camera inside the page), offered when a phone was sent there and it did not open */
+.secure-page-link { display: block; margin: 10px 0 0; padding: 13px 16px; border-radius: 14px; background: #eaf3ff; color: #12306a; font-size: 15px; font-weight: 800; text-align: center; text-decoration: none; -webkit-tap-highlight-color: transparent; outline: none; }
+.secure-page-link[hidden] { display: none; }
+html[data-theme=dark] .secure-page-link { background: #1c2e52; color: #c7d0ff; }

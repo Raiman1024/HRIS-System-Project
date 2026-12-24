@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>HRIS</title><link rel="icon" type="image/png" href="/favicon.png?v=teal-1" /><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=teal-1" />
+    <!-- The page the server opens by itself, in a hidden browser, to take the picture of a payslip for the
+         payroll-photos folder (payroll-photos.js). It uses the same styles and code as HR's payslip "View", laid out in
+         full with nothing to scroll. Its data comes from the usual addresses, so it shows nothing to someone who is not
+         signed in as HR. (No ?v= on the files: the hidden browser starts empty every time, so it always reads the
+         current ones.) -->
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/close-buttons.css" />
+    <link rel="stylesheet" href="/payroll-directory.css" />
+    <link rel="stylesheet" href="/payslip-editor.css" />
+    <link rel="stylesheet" href="/admin-payroll.css" />
+    <link rel="stylesheet" href="/payslip-logo.css" />
+    <style>
+      html, body { margin: 0 !important; padding: 0 !important; min-height: 0 !important; background: #fff !important; }
+      /* the payslip window, set down flat on the page: its own width, as tall as the payslip is */
+      body.payslip-photo-page .pp-full-dialog.ep-slip-dialog,
+      body.payslip-photo-page .pp-full-dialog.ep-slip-dialog[open] { position: absolute !important; inset: 0 auto auto 0 !important; margin: 0 !important; padding: 0 !important; width: 960px !important; max-width: none !important; height: auto !important; max-height: none !important; overflow: visible !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; opacity: 1 !important; }
+      body.payslip-photo-page .pp-full-dialog.ep-slip-dialog::backdrop { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+      body.payslip-photo-page .ep-doc-host .ep-doc { flex: none !important; overflow: visible !important; border-radius: 0 !important; }
+      body.payslip-photo-page .ep-doc-host .ep-doc-scroll { flex: none !important; overflow: visible !important; max-height: none !important; }
+      body.payslip-photo-page .ep-doc-host .ep-doc-close { display: none !important; }
+      body.payslip-photo-page .ep-doc-host .ep-ded-dates > summary { display: none !important; } /* the dates are shown open: nothing to press on a picture */
+      body.payslip-photo-page *, body.payslip-photo-page *::before, body.payslip-photo-page *::after { animation: none !important; transition: none !important; }
+    </style>
+  </head>
+  <body class="admin-payroll-page payslip-photo-page">
+    <script src="/work-schedule.js"></script><script src="/work-schedule-changes.js"></script>
+    <script src="/payroll-calendar.js?v=sat-work-1"></script>
+    <script src="/gov-numbers.js?v=1"></script>
+    <script src="/payslips.js"></script>
+    <script src="/payslip-photo.js"></script>
+  </body>
+</html>

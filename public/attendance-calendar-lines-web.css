@@ -1,0 +1,188 @@
+/* Employee Attendance → the month calendar a little darker on computers (owner asked 2026-10-22, "can you make the
+   table a little bit dark?"; chose "Clearer lines"): the days stay white but their outlines go from very faint to a
+   clear grey, the empty boxes before the 1st are a bit greyer, and SUN–SAT darker. Today keeps its blue ring; pointing
+   at a day still turns its outline blue. Phones keep theirs. */
+@media (min-width: 701px) {
+  html:root body.employee-attendance-page #monthChart .calendar-cell:not(.calendar-cell-empty):not(.is-today):not(#_) { border-color: #d0d7e2; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell:not(.calendar-cell-empty):not(.is-today):not(:disabled):hover:not(#_) { border-color: #8daada; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell.calendar-cell-empty:not(#_) { background: #eef1f5; border-color: transparent; opacity: 1; }
+  html:root body.employee-attendance-page .calendar-weekdays:not(#_) > span { color: #475569; font-weight: 700; }
+
+  html:root[data-theme=dark] body.employee-attendance-page #monthChart .calendar-cell:not(.calendar-cell-empty):not(.is-today):not(#_) { border-color: #4a5c77; }
+  html:root[data-theme=dark] body.employee-attendance-page #monthChart .calendar-cell:not(.calendar-cell-empty):not(.is-today):not(:disabled):hover:not(#_) { border-color: #8daada; }
+  html:root[data-theme=dark] body.employee-attendance-page #monthChart .calendar-cell.calendar-cell-empty:not(#_) { background: #223045; }
+  html:root[data-theme=dark] body.employee-attendance-page .calendar-weekdays:not(#_) > span { color: #c6d3e5; }
+}
+/* ===== Computers: the calendar's days as clear tiles (2026-12-10) =====
+   Part 2 of the Overview tab's new look (owner, 2026-12-10, a picture of the Overview tab: "can you overhaul the design of
+   this make it modern and professional look and every time the employee used it, it has a impact to it"; chose "A · Navy
+   month header" and "Lively" motion, in 3 parts; then "Yes, do part 2"):
+   - each day a white tile with rounder corners and a soft shadow; a day with a record gets a colour edge on its left in
+     the colours of the header's ring (on time green, late amber, absent rose, undertime violet, half day orange, on leave
+     blue), and its word (Absent, On Leave, Half Day) a soft pill in that colour;
+   - today: a teal ring and glow, its number in a teal circle, "TODAY" in its corner, and its weekday teal above;
+   - rest days faded, "No Work" with a moon; a paid Saturday's "Paid" green with a tick; days still to come quieter but
+     readable (no longer half see-through); the boxes before the 1st lighter;
+   - holidays as red pills with a flag, as on the Announcements calendar; a holiday off gets a rose tile;
+   - the empty band and line above the month switcher taken out.
+   A click on a day still opens it. Phones unchanged. ===== */
+@media (min-width: 701px) {
+  /* the card: no empty band above the month switcher (the 1rem is written on the page itself, so it needs !important) */
+  html:root body.employee-attendance-page .attendance-panel-grid .attendance-performance-block:not(#_) { margin-top: 0 !important; }
+  html:root body.employee-attendance-page .attendance-panel-grid .calendar-header:not(#_) { padding-top: 0; border-top: 0; }
+
+  /* the weekdays, today's in teal (the days follow the weekday row, so the 1st box is the calendar's 2nd child) */
+  html:root body.employee-attendance-page #monthChart .calendar-weekdays:not(#_):not(#_) > span { color: #64748b; font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+  html:root body.employee-attendance-page #monthChart:not(#_):not(#_):has(> .calendar-cell.is-today:nth-child(7n+2)) .calendar-weekdays > span:nth-child(1),
+  html:root body.employee-attendance-page #monthChart:not(#_):not(#_):has(> .calendar-cell.is-today:nth-child(7n+3)) .calendar-weekdays > span:nth-child(2),
+  html:root body.employee-attendance-page #monthChart:not(#_):not(#_):has(> .calendar-cell.is-today:nth-child(7n+4)) .calendar-weekdays > span:nth-child(3),
+  html:root body.employee-attendance-page #monthChart:not(#_):not(#_):has(> .calendar-cell.is-today:nth-child(7n+5)) .calendar-weekdays > span:nth-child(4),
+  html:root body.employee-attendance-page #monthChart:not(#_):not(#_):has(> .calendar-cell.is-today:nth-child(7n+6)) .calendar-weekdays > span:nth-child(5),
+  html:root body.employee-attendance-page #monthChart:not(#_):not(#_):has(> .calendar-cell.is-today:nth-child(7n+7)) .calendar-weekdays > span:nth-child(6),
+  html:root body.employee-attendance-page #monthChart:not(#_):not(#_):has(> .calendar-cell.is-today:nth-child(7n+8)) .calendar-weekdays > span:nth-child(7) { color: var(--day-today-ink, #0d9488); }
+
+  /* ----- a day ----- */
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) {
+    --dk: transparent;
+    position: relative; container: day-tile / inline-size; gap: 10px; padding: 10px 10px 10px 12px; border: 1px solid #dfe6f0; border-radius: 14px;
+    background: #fff; box-shadow: 0 1px 2px #0f1e3d0d; opacity: 1;
+  }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd][data-status="present"]:not(#_):not(#_) { --dk: #1f9d7c; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd][data-status="late"]:not(#_):not(#_) { --dk: #d08a10; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd][data-status="absent"]:not(#_):not(#_) { --dk: #d45c78; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd][data-status="undertime"]:not(#_):not(#_) { --dk: #7a63e8; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd][data-status="halfday"]:not(#_):not(#_) { --dk: #e0743a; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd][data-status="leave"]:not(#_):not(#_) { --dk: #1f93c4; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_)::before {
+    content: ''; position: absolute; top: 12px; bottom: 12px; left: -1px; width: 3px; border-radius: 0 3px 3px 0; background: var(--dk); pointer-events: none;
+  }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(:disabled):not(#_):not(#_):hover { border-color: #9fb6d6; box-shadow: 0 12px 24px -16px #0f1e3d59; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_):focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) .calendar-day-number {
+    display: inline-flex; align-items: center; min-height: 24px; color: #0f1e3d; font-size: 13px; font-weight: 800; letter-spacing: -.01em; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+
+  /* today */
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].is-today:not(#_):not(#_),
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].is-today:not(#_):not(#_):hover {
+    border-color: #14b8a6; background: linear-gradient(180deg, #effcf9 0%, #fff 55%); box-shadow: 0 0 0 3px #14b8a629, 0 12px 26px -18px #0d9488;
+  }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].is-today:not(#_):not(#_) .calendar-day-number {
+    justify-content: center; min-width: 24px; padding: 0 7px; box-sizing: border-box; border-radius: 999px; background: #0d9488; color: #fff; box-shadow: 0 6px 14px -8px #0d9488;
+  }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].is-today:not(#_):not(#_)::after {
+    content: 'Today'; position: absolute; top: 17px; right: 12px; color: #0d9488; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; line-height: 1; text-transform: uppercase; pointer-events: none;
+  }
+
+  /* a day's word (Absent, On Leave, Half Day...) as a soft pill in its colour */
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) > .calendar-status:is(.absent, .leave, .halfday, .present, .late, .undertime) {
+    padding: 9px 4px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--dk) 12%, #fff); color: color-mix(in srgb, var(--dk) 82%, #0f1e3d);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dk) 20%, transparent); font-size: clamp(11px, 1vw, 13px); font-weight: 700; line-height: 1.35;
+  }
+
+  /* rest days: faded, "No Work" with a moon; a paid Saturday's "Paid" green with a tick */
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].no-work:not(#_):not(#_) { background: #f6f8fb; border-color: #e7ecf3; box-shadow: none; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].no-work:not(#_):not(#_) .calendar-day-number { color: #94a3b8; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) > .calendar-status.no-work {
+    gap: 6px; padding: 9px 4px; border-radius: 10px; background: transparent; box-shadow: none; color: #94a3b8; font-size: clamp(11px, 1vw, 13px); font-weight: 650;
+  }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) > .calendar-status.no-work::before {
+    content: ''; flex: none; width: 13px; height: 13px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) > .calendar-status.no-work.is-sat-rest { background: #e7f6ef; color: #1d7a5f; font-weight: 700; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) > .calendar-status.no-work.is-sat-rest::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  }
+
+  /* holidays: a red pill with a flag; a holiday off a rose tile, its pill in the middle and "Holiday" under it */
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) :is(.calendar-holiday, .calendar-status.holiday strong) {
+    display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; box-sizing: border-box; margin: 0; padding: 5px 10px 5px 8px;
+    border-radius: 14px; background: linear-gradient(120deg, #be123c, #e11d48); color: #fff; box-shadow: 0 4px 10px -6px #e11d48;
+    font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: .01em; text-align: left; overflow-wrap: anywhere;
+  }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) :is(.calendar-holiday, .calendar-status.holiday strong)::before {
+    content: ''; flex: none; width: 12px; height: 12px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h12l-2.5 4.5L17 13H5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h12l-2.5 4.5L17 13H5'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].is-holiday:not(#_):not(#_):has(> .calendar-status.holiday) { background: #fff6f7; border-color: #fbd3da; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) > .calendar-status.holiday {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; margin: auto 0; padding: 0; border: 0; background: transparent; box-shadow: none;
+  }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) > .calendar-status.holiday small {
+    color: #be123c; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; line-height: 1; text-transform: uppercase; opacity: .75;
+  }
+
+  /* days still to come: quieter, still readable */
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:disabled:not(#_):not(#_) { background: #fbfcfe; border-color: #e7ecf3; box-shadow: none; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:disabled:not(#_):not(#_) .calendar-day-number { color: #a3b1c4; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:disabled:not(#_):not(#_) :is(.calendar-holiday, .calendar-status.holiday strong) { opacity: .78; box-shadow: none; }
+
+  /* the boxes before the 1st */
+  html:root body.employee-attendance-page #monthChart .calendar-cell.calendar-cell-empty:not(#_):not(#_) { border: 0; border-radius: 14px; background: #f2f5f9; box-shadow: none; opacity: 1; }
+
+  /* ----- dark ----- */
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-weekdays:not(#_):not(#_) > span { color: #8fa3c0; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart:not(#_) { --day-today-ink: #5eead4; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) { border-color: #23365a; background: #12213f; box-shadow: none; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd][data-status="present"]:not(#_):not(#_) { --dk: #5fd3ad; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd][data-status="late"]:not(#_):not(#_) { --dk: #f0c16c; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd][data-status="absent"]:not(#_):not(#_) { --dk: #f08aa4; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd][data-status="undertime"]:not(#_):not(#_) { --dk: #b3a2f5; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd][data-status="halfday"]:not(#_):not(#_) { --dk: #f5a46f; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd][data-status="leave"]:not(#_):not(#_) { --dk: #7cc8ef; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(:disabled):not(#_):not(#_):hover { border-color: #4f6d99; box-shadow: 0 12px 24px -16px #000; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) .calendar-day-number { color: #e6eeff; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].is-today:not(#_):not(#_),
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].is-today:not(#_):not(#_):hover {
+    border-color: #2dd4bf; background: linear-gradient(180deg, #103a46 0%, #12213f 60%); box-shadow: 0 0 0 3px #2dd4bf2e;
+  }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].is-today:not(#_):not(#_) .calendar-day-number { background: #0d9488; color: #fff; box-shadow: none; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].is-today:not(#_):not(#_)::after { color: #5eead4; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) > .calendar-status:is(.absent, .leave, .halfday, .present, .late, .undertime) {
+    background: color-mix(in srgb, var(--dk) 16%, #12213f); color: var(--dk); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dk) 26%, transparent);
+  }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].no-work:not(#_):not(#_) { background: #0f1b34; border-color: #1b2b49; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].no-work:not(#_):not(#_) .calendar-day-number,
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) > .calendar-status.no-work { color: #6f84a3; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) > .calendar-status.no-work.is-sat-rest { background: #1f4035; color: #8fe0bd; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) :is(.calendar-holiday, .calendar-status.holiday strong) { background: linear-gradient(120deg, #9f1239, #be123c); box-shadow: none; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].is-holiday:not(#_):not(#_):has(> .calendar-status.holiday) { background: #24162c; border-color: #4a1f36; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) > .calendar-status.holiday small { color: #fda4af; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:disabled:not(#_):not(#_) { background: #101d38; border-color: #1b2b49; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:disabled:not(#_):not(#_) .calendar-day-number { color: #5f7393; }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell.calendar-cell-empty:not(#_):not(#_) { background: #0e1a31; }
+}
+/* a narrow day (each day measures its own width, inside its padding): a day under about 108px wide has no "TODAY" word (the teal circle and ring say it)
+   and "No Work" without its moon; under about 125px a holiday's pill without its flag, so its name keeps whole words */
+@container day-tile (max-width: 84px) {
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_).is-today::after { content: none; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) > .calendar-status.no-work:not(.is-sat-rest)::before { content: none; }
+}
+@container day-tile (max-width: 100px) {
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) :is(.calendar-holiday, .calendar-status.holiday strong) { justify-content: center; padding: 4px 6px; font-size: 11px; text-align: center; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) :is(.calendar-holiday, .calendar-status.holiday strong)::before { content: none; }
+}
+/* (and under about 96px a little tighter still, so a long word such as "Immaculate" still fits on its line) */
+@container day-tile (max-width: 72px) {
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) :is(.calendar-holiday, .calendar-status.holiday strong) { padding: 4px 3px; font-size: 10.5px; letter-spacing: 0; }
+}
+/* ===== Computers: the calendar's motion (2026-12-10) =====
+   Part 3 of the Overview's new look (owner chose "Lively" motion). The days' wave, today's glow and the month's slide
+   are played by employee-attendance-module.js; here today's number gets the ring the glow widens out of it, and a day
+   lifts a little under the pointer and presses in on a click. Nothing moves with reduced motion. */
+@media (min-width: 701px) {
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_).is-today .calendar-day-number { position: relative; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_).is-today .calendar-day-number::after {
+    content: ''; position: absolute; inset: -3px; border: 2px solid #14b8a6; border-radius: inherit; opacity: 0; pointer-events: none;
+  }
+  html[data-theme=dark]:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd].is-today:not(#_):not(#_) .calendar-day-number::after { border-color: #5eead4; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_) { transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s ease, border-color .2s ease; }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_):not(:disabled):hover { transform: translateY(-2px); }
+  html:root body.employee-attendance-page #monthChart .calendar-cell[data-ymd]:not(#_):not(#_):not(:disabled):active { transform: translateY(0) scale(.985); transition-duration: .08s; }
+}

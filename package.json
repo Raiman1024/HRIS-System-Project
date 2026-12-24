@@ -1,0 +1,21 @@
+{
+  "name": "hr-platform-starter",
+  "version": "1.0.0",
+  "description": "A starter HR platform prototype built with Node.js and Express; the database is a file in the folder (data/hr.sqlite)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "init-db": "node scripts/init-db.js",
+    "export-db": "node scripts/export-db.js",
+    "hash-passwords": "node scripts/hash-passwords.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "exceljs": "^4.4.0",
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

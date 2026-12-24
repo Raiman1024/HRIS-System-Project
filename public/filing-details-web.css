@@ -1,0 +1,129 @@
+/* ===== Filings on computers: a filing's details in the navy look, part 2 of 2 (owner, 2026-12-22, pictures of Leave
+   history and a leave's details: "... also the 2nd picture as well add also the blocks"; then "Build part 2") =====
+   My reports' (.ird-*), My overtime's (.od-*) and Leave history's (.ld-*) windows, wider than 700px only (phones have
+   filing-details-phone.css): the top navy with the 3D blocks (--eph-blocks, --eph-teal-a, --eph-teal-b), the kind of
+   filing in mint, the title in white, the status in a see-through pill with a dot in its colour (amber waiting, mint
+   approved / resolved, rose rejected / declined / dismissed, grey cancelled), no icon, the close button white on the
+   navy; the steps in one white strip; the boxes white with plain captions on a pale blue. The admin's note keeps its
+   green / red box; opening, closing and the buttons work as before. ===== */
+@media (min-width: 701px) {
+
+  /* ----- My reports (.ird-*) ----- */
+  html:root body .ird-card:not(#_):not(#_) { --fd-dot: #fcd34d; --fd-ink: #0f1e3d; --fd-muted: #5b6b84; --fd-box: #fff; --fd-line: #dde5f0; --fd-navy: #10264d; border: 0; background: #eef3fb; color: var(--fd-ink); overflow: hidden; }
+  html[data-theme=dark]:root body .ird-card:not(#_):not(#_) { --fd-ink: #eef3ff; --fd-muted: #9db0cc; --fd-box: #13244a; --fd-line: #2b4470; --fd-navy: #7fe3d0; background: #0d1c3b; }
+  html:root body .ird-card:is([data-tone="approved"]):not(#_):not(#_) { --fd-dot: #7fe3d0; }
+  html:root body .ird-card:is([data-tone="rejected"], [data-tone="declined"]):not(#_):not(#_) { --fd-dot: #ffb3c4; }
+  html:root body .ird-card[data-tone="cancelled"]:not(#_):not(#_) { --fd-dot: #cbd5e1; }
+  /* the top */
+  html:root body .ird-card:not(#_):not(#_) > .ird-head { position: relative; display: flex; align-items: center; gap: 14px; flex: none; min-height: 112px; box-sizing: border-box; padding: 24px 22px 24px 26px; border: 0; color: #fff;
+    background: var(--eph-teal-a) right 70px center / auto 84px no-repeat, var(--eph-teal-b) right 70px center / auto 84px no-repeat, var(--eph-blocks) right 70px center / auto 84px no-repeat, radial-gradient(90% 90% at 0% 100%, #14b8a638 0%, transparent 70%), linear-gradient(160deg, #0f1e3d 0%, #12306a 60%, #0f5f6b 100%); }
+  html[data-theme=dark]:root body .ird-card:not(#_):not(#_) > .ird-head { background: var(--eph-teal-a) right 70px center / auto 84px no-repeat, var(--eph-teal-b) right 70px center / auto 84px no-repeat, var(--eph-blocks) right 70px center / auto 84px no-repeat, radial-gradient(90% 90% at 0% 100%, #2dd4bf1f 0%, transparent 70%), linear-gradient(160deg, #0a1834 0%, #10264d 60%, #0f3b56 100%); }
+  html:root body .ird-card:not(#_):not(#_) > .ird-head > .ird-icon { display: none; }
+  html:root body .ird-card:not(#_):not(#_) .ird-head .ird-head-text { flex: 1; min-width: 0; padding-right: 150px; }
+  html:root body .ird-card:not(#_):not(#_) .ird-head .ird-eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #7fe3d0; }
+  html:root body .ird-card:not(#_):not(#_) .ird-head h3 { margin: 3px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -.025em; line-height: 1.25; color: #fff; }
+  html:root body .ird-card:not(#_):not(#_) .ird-head .ird-status { position: absolute; left: 26px; bottom: 16px; display: inline-flex; align-items: center; margin: 0; padding: 5px 11px; border: 0; border-radius: 999px; background: #ffffff1f; color: #fff; font-size: 12px; font-weight: 700; }
+  html:root body .ird-card:not(#_):not(#_) .ird-head .ird-status::before { background: var(--fd-dot); }
+  html:root body .ird-card:not(#_):not(#_) > .ird-head:has(.ird-status) { padding-bottom: 54px; }
+  html:root body .ird-card:not(#_):not(#_) .ird-head .ird-close { align-self: flex-start; border: 0; background: #ffffff1f; color: #fff; box-shadow: none; }
+  html:root body .ird-card:not(#_):not(#_) .ird-head .ird-close:hover { background: #ffffff33; color: #fff; }
+  html:root body .ird-card:not(#_):not(#_) .ird-head .ird-close:focus-visible { outline: 2px solid #7fe3d0; outline-offset: 2px; }
+  /* the steps: one white strip */
+  html:root body .ird-card:not(#_):not(#_) .ird-steps { margin: 0; padding: 14px 8px; border: 0; border-radius: 14px; background: var(--fd-box); box-shadow: inset 0 0 0 1px var(--fd-line); }
+  html:root body .ird-card:not(#_):not(#_) .ird-step strong { color: var(--fd-ink); }
+  html:root body .ird-card:not(#_):not(#_) .ird-step.upcoming strong { color: var(--fd-muted); }
+  html:root body .ird-card:not(#_):not(#_) .ird-step small { color: var(--fd-muted); }
+  html:root body .ird-card:not(#_):not(#_) .ird-step.done .ird-step-dot { border-color: var(--fd-navy); background: var(--fd-navy); box-shadow: inset 0 0 0 3px var(--fd-box); }
+  html:root body .ird-card:not(#_):not(#_) .ird-step.current .ird-step-dot { border-color: var(--fd-navy); background: var(--fd-box); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fd-navy) 16%, transparent); }
+  html:root body .ird-card:not(#_):not(#_) .ird-step:is(.done, .current)::after, html:root body .ird-card:not(#_):not(#_) .ird-step:is(.done, .current):not(:first-child)::before { background: var(--fd-navy); }
+  /* the boxes */
+  html:root body .ird-card:not(#_):not(#_) .ird-body { gap: 12px; padding: 18px 22px 22px; background: transparent; }
+  html:root body .ird-card:not(#_):not(#_) :is(.ird-tile, .ird-block:not(.ird-reply)) { padding: 12px 14px; border: 1px solid var(--fd-line); border-radius: 14px; background: var(--fd-box); box-shadow: none; }
+  html:root body .ird-card:not(#_):not(#_) :is(.ird-tile dt, .ird-block:not(.ird-reply) h4) { margin: 0 0 3px; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fd-muted); }
+  html:root body .ird-card:not(#_):not(#_) .ird-tile dd { font-size: 14.5px; font-weight: 750; color: var(--fd-ink); }
+  html:root body .ird-card:not(#_):not(#_) .ird-block:not(.ird-reply) p:not(.is-muted):not(.ld-file-note) { font-size: 14px; line-height: 1.55; color: var(--fd-ink); }
+  html:root body .ird-card:not(#_):not(#_) .ird-verdict { border-radius: 14px; }
+
+  /* ----- My overtime (.od-*) ----- */
+  html:root body .od-card:not(#_):not(#_) { --fd-dot: #fcd34d; --fd-ink: #0f1e3d; --fd-muted: #5b6b84; --fd-box: #fff; --fd-line: #dde5f0; --fd-navy: #10264d; border: 0; background: #eef3fb; color: var(--fd-ink); overflow: hidden; }
+  html[data-theme=dark]:root body .od-card:not(#_):not(#_) { --fd-ink: #eef3ff; --fd-muted: #9db0cc; --fd-box: #13244a; --fd-line: #2b4470; --fd-navy: #7fe3d0; background: #0d1c3b; }
+  html:root body .od-card:is([data-tone="approved"]):not(#_):not(#_) { --fd-dot: #7fe3d0; }
+  html:root body .od-card:is([data-tone="rejected"], [data-tone="declined"]):not(#_):not(#_) { --fd-dot: #ffb3c4; }
+  html:root body .od-card[data-tone="cancelled"]:not(#_):not(#_) { --fd-dot: #cbd5e1; }
+  /* the top */
+  html:root body .od-card:not(#_):not(#_) > .od-head { position: relative; display: flex; align-items: center; gap: 14px; flex: none; min-height: 112px; box-sizing: border-box; padding: 24px 22px 24px 26px; border: 0; color: #fff;
+    background: var(--eph-teal-a) right 70px center / auto 84px no-repeat, var(--eph-teal-b) right 70px center / auto 84px no-repeat, var(--eph-blocks) right 70px center / auto 84px no-repeat, radial-gradient(90% 90% at 0% 100%, #14b8a638 0%, transparent 70%), linear-gradient(160deg, #0f1e3d 0%, #12306a 60%, #0f5f6b 100%); }
+  html[data-theme=dark]:root body .od-card:not(#_):not(#_) > .od-head { background: var(--eph-teal-a) right 70px center / auto 84px no-repeat, var(--eph-teal-b) right 70px center / auto 84px no-repeat, var(--eph-blocks) right 70px center / auto 84px no-repeat, radial-gradient(90% 90% at 0% 100%, #2dd4bf1f 0%, transparent 70%), linear-gradient(160deg, #0a1834 0%, #10264d 60%, #0f3b56 100%); }
+  html:root body .od-card:not(#_):not(#_) > .od-head > .od-icon { display: none; }
+  html:root body .od-card:not(#_):not(#_) .od-head .od-head-text { flex: 1; min-width: 0; padding-right: 150px; }
+  html:root body .od-card:not(#_):not(#_) .od-head .od-eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #7fe3d0; }
+  html:root body .od-card:not(#_):not(#_) .od-head h3 { margin: 3px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -.025em; line-height: 1.25; color: #fff; }
+  html:root body .od-card:not(#_):not(#_) .od-head .od-status { position: absolute; left: 26px; bottom: 16px; display: inline-flex; align-items: center; margin: 0; padding: 5px 11px; border: 0; border-radius: 999px; background: #ffffff1f; color: #fff; font-size: 12px; font-weight: 700; }
+  html:root body .od-card:not(#_):not(#_) .od-head .od-status::before { background: var(--fd-dot); }
+  html:root body .od-card:not(#_):not(#_) > .od-head:has(.od-status) { padding-bottom: 54px; }
+  html:root body .od-card:not(#_):not(#_) .od-head .od-close { align-self: flex-start; border: 0; background: #ffffff1f; color: #fff; box-shadow: none; }
+  html:root body .od-card:not(#_):not(#_) .od-head .od-close:hover { background: #ffffff33; color: #fff; }
+  html:root body .od-card:not(#_):not(#_) .od-head .od-close:focus-visible { outline: 2px solid #7fe3d0; outline-offset: 2px; }
+  /* the steps: one white strip */
+  html:root body .od-card:not(#_):not(#_) .od-steps { margin: 0; padding: 14px 8px; border: 0; border-radius: 14px; background: var(--fd-box); box-shadow: inset 0 0 0 1px var(--fd-line); }
+  html:root body .od-card:not(#_):not(#_) .od-step strong { color: var(--fd-ink); }
+  html:root body .od-card:not(#_):not(#_) .od-step.upcoming strong { color: var(--fd-muted); }
+  html:root body .od-card:not(#_):not(#_) .od-step small { color: var(--fd-muted); }
+  html:root body .od-card:not(#_):not(#_) .od-step.done .od-step-dot { border-color: var(--fd-navy); background: var(--fd-navy); box-shadow: inset 0 0 0 3px var(--fd-box); }
+  html:root body .od-card:not(#_):not(#_) .od-step.current .od-step-dot { border-color: var(--fd-navy); background: var(--fd-box); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fd-navy) 16%, transparent); }
+  html:root body .od-card:not(#_):not(#_) .od-step:is(.done, .current)::after, html:root body .od-card:not(#_):not(#_) .od-step:is(.done, .current):not(:first-child)::before { background: var(--fd-navy); }
+  /* the boxes */
+  html:root body .od-card:not(#_):not(#_) .od-body { gap: 12px; padding: 18px 22px 22px; background: transparent; }
+  html:root body .od-card:not(#_):not(#_) :is(.od-tile, .od-block:not(.od-reply)) { padding: 12px 14px; border: 1px solid var(--fd-line); border-radius: 14px; background: var(--fd-box); box-shadow: none; }
+  html:root body .od-card:not(#_):not(#_) :is(.od-tile dt, .od-block:not(.od-reply) h4) { margin: 0 0 3px; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fd-muted); }
+  html:root body .od-card:not(#_):not(#_) .od-tile dd { font-size: 14.5px; font-weight: 750; color: var(--fd-ink); }
+  html:root body .od-card:not(#_):not(#_) .od-block:not(.od-reply) p:not(.is-muted):not(.ld-file-note) { font-size: 14px; line-height: 1.55; color: var(--fd-ink); }
+  html:root body .od-card:not(#_):not(#_) .od-verdict { border-radius: 14px; }
+
+  /* ----- Leave history (.ld-*) ----- */
+  html:root body .ld-card:not(#_):not(#_) { --fd-dot: #fcd34d; --fd-ink: #0f1e3d; --fd-muted: #5b6b84; --fd-box: #fff; --fd-line: #dde5f0; --fd-navy: #10264d; border: 0; background: #eef3fb; color: var(--fd-ink); overflow: hidden; }
+  html[data-theme=dark]:root body .ld-card:not(#_):not(#_) { --fd-ink: #eef3ff; --fd-muted: #9db0cc; --fd-box: #13244a; --fd-line: #2b4470; --fd-navy: #7fe3d0; background: #0d1c3b; }
+  html:root body .ld-card:is([data-tone="approved"]):not(#_):not(#_) { --fd-dot: #7fe3d0; }
+  html:root body .ld-card:is([data-tone="rejected"], [data-tone="declined"]):not(#_):not(#_) { --fd-dot: #ffb3c4; }
+  html:root body .ld-card[data-tone="cancelled"]:not(#_):not(#_) { --fd-dot: #cbd5e1; }
+  /* the top */
+  html:root body .ld-card:not(#_):not(#_) > .ld-head { position: relative; display: flex; align-items: center; gap: 14px; flex: none; min-height: 112px; box-sizing: border-box; padding: 24px 22px 24px 26px; border: 0; color: #fff;
+    background: var(--eph-teal-a) right 70px center / auto 84px no-repeat, var(--eph-teal-b) right 70px center / auto 84px no-repeat, var(--eph-blocks) right 70px center / auto 84px no-repeat, radial-gradient(90% 90% at 0% 100%, #14b8a638 0%, transparent 70%), linear-gradient(160deg, #0f1e3d 0%, #12306a 60%, #0f5f6b 100%); }
+  html[data-theme=dark]:root body .ld-card:not(#_):not(#_) > .ld-head { background: var(--eph-teal-a) right 70px center / auto 84px no-repeat, var(--eph-teal-b) right 70px center / auto 84px no-repeat, var(--eph-blocks) right 70px center / auto 84px no-repeat, radial-gradient(90% 90% at 0% 100%, #2dd4bf1f 0%, transparent 70%), linear-gradient(160deg, #0a1834 0%, #10264d 60%, #0f3b56 100%); }
+  html:root body .ld-card:not(#_):not(#_) > .ld-head > .ld-icon { display: none; }
+  html:root body .ld-card:not(#_):not(#_) .ld-head .ld-head-text { flex: 1; min-width: 0; padding-right: 150px; }
+  html:root body .ld-card:not(#_):not(#_) .ld-head .ld-eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #7fe3d0; }
+  html:root body .ld-card:not(#_):not(#_) .ld-head h3 { margin: 3px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -.025em; line-height: 1.25; color: #fff; }
+  html:root body .ld-card:not(#_):not(#_) .ld-head .ld-status { position: absolute; left: 26px; bottom: 16px; display: inline-flex; align-items: center; margin: 0; padding: 5px 11px; border: 0; border-radius: 999px; background: #ffffff1f; color: #fff; font-size: 12px; font-weight: 700; }
+  html:root body .ld-card:not(#_):not(#_) .ld-head .ld-status::before { background: var(--fd-dot); }
+  html:root body .ld-card:not(#_):not(#_) > .ld-head:has(.ld-status) { padding-bottom: 54px; }
+  html:root body .ld-card:not(#_):not(#_) .ld-head .ld-close { align-self: flex-start; border: 0; background: #ffffff1f; color: #fff; box-shadow: none; }
+  html:root body .ld-card:not(#_):not(#_) .ld-head .ld-close:hover { background: #ffffff33; color: #fff; }
+  html:root body .ld-card:not(#_):not(#_) .ld-head .ld-close:focus-visible { outline: 2px solid #7fe3d0; outline-offset: 2px; }
+  /* the steps: one white strip */
+  html:root body .ld-card:not(#_):not(#_) .ld-steps { margin: 0; padding: 14px 8px; border: 0; border-radius: 14px; background: var(--fd-box); box-shadow: inset 0 0 0 1px var(--fd-line); }
+  html:root body .ld-card:not(#_):not(#_) .ld-step strong { color: var(--fd-ink); }
+  html:root body .ld-card:not(#_):not(#_) .ld-step.upcoming strong { color: var(--fd-muted); }
+  html:root body .ld-card:not(#_):not(#_) .ld-step small { color: var(--fd-muted); }
+  html:root body .ld-card:not(#_):not(#_) .ld-step.done .ld-step-dot { border-color: var(--fd-navy); background: var(--fd-navy); box-shadow: inset 0 0 0 3px var(--fd-box); }
+  html:root body .ld-card:not(#_):not(#_) .ld-step.current .ld-step-dot { border-color: var(--fd-navy); background: var(--fd-box); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fd-navy) 16%, transparent); }
+  html:root body .ld-card:not(#_):not(#_) .ld-step:is(.done, .current)::after, html:root body .ld-card:not(#_):not(#_) .ld-step:is(.done, .current):not(:first-child)::before { background: var(--fd-navy); }
+  /* the boxes */
+  html:root body .ld-card:not(#_):not(#_) .ld-body { gap: 12px; padding: 18px 22px 22px; background: transparent; }
+  html:root body .ld-card:not(#_):not(#_) :is(.ld-tile, .ld-block:not(.ld-reply)) { padding: 12px 14px; border: 1px solid var(--fd-line); border-radius: 14px; background: var(--fd-box); box-shadow: none; }
+  html:root body .ld-card:not(#_):not(#_) :is(.ld-tile dt, .ld-block:not(.ld-reply) h4) { margin: 0 0 3px; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fd-muted); }
+  html:root body .ld-card:not(#_):not(#_) .ld-tile dd { font-size: 14.5px; font-weight: 750; color: var(--fd-ink); }
+  html:root body .ld-card:not(#_):not(#_) .ld-block:not(.ld-reply) p:not(.is-muted):not(.ld-file-note) { font-size: 14px; line-height: 1.55; color: var(--fd-ink); }
+  html:root body .ld-card:not(#_):not(#_) .ld-verdict { border-radius: 14px; }
+  /* (overtime's buttons: the strip under the boxes) */
+  html:root body .od-card:not(#_):not(#_) > .od-foot { border-color: var(--fd-line); background: var(--fd-box); }
+}
+/* (Leave's close button draws its × as a picture (close-buttons.css): a white one on the navy) */
+@media (min-width: 701px) {
+  html:root body .ld-card:not(#_):not(#_) .ld-head button.ld-close:not(#_),
+  html:root body .ld-card:not(#_):not(#_) .ld-head button.ld-close:not(#_):is(:hover, :active, .is-spinning, .is-spun) {
+    border: 0; color: #fff; box-shadow: none;
+    background: #ffffff1f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  }
+  html:root body .ld-card:not(#_):not(#_) .ld-head button.ld-close:not(#_):hover { background-color: #ffffff33; }
+}

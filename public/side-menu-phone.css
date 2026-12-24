@@ -1,0 +1,76 @@
+/* ===== Phones: the side menu redesigned (owner, 2026-12-22, a picture of the phone side menu: "redesign this on the
+   mobile version make it look modern and professional look and have a impact when the employee use this one"; then
+   "Build it" on the drawing) =====
+   Employee pages, phones only (700px and under). A navy band at the top with a big logo and the 3D blocks (owner, later the same day: "removed the workspace and the make
+   the hris big"; (--as-blocks, --as-teal-a and --as-teal-b from account-sheets-phone.css)); each page with its icon in a tile;
+   the page you are on with a mint tile, a mint outline and an arrow; the version line in a small pill. It opens and
+   closes as before; computers keep theirs. ===== */
+@media (max-width: 700px) {
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) {
+    padding: 0 0 16px; border-right: 1px solid #1a2b4d; color: #d8e3f2;
+    background: radial-gradient(120% 60% at 0 100%, #0f334633 0, transparent 60%), linear-gradient(180deg, #081429, #0a1834);
+  }
+
+  /* (the navy band) */
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) > .brand {
+    position: relative; display: block; margin: 0 0 6px; padding: calc(22px + env(safe-area-inset-top, 0px)) 100px 22px 18px;
+    border: 0; border-bottom: 1px solid #ffffff14; overflow: hidden;
+    background:
+      var(--as-teal-a) right 10px center / 92px auto no-repeat, var(--as-teal-b) right 10px center / 92px auto no-repeat,
+      var(--as-blocks) right 10px center / 92px auto no-repeat,
+      radial-gradient(70% 120% at 100% 0, #14b8a633 0, transparent 65%),
+      linear-gradient(160deg, #0f1e3d, #12306a 60%, #0f5f6b);
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) > .brand .brand-link,
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) > .brand .brand-link:hover { display: grid; justify-content: start; width: 152px; padding: 0; background: transparent; border: 0; box-shadow: none; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) > .brand .sidebar-logo { width: 152px; max-width: 100%; height: auto; margin: 0; }
+
+  /* (the list) */
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav { gap: 4px; padding: 12px 12px 0; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) .sidebar-section-label {
+    padding: 0 8px 6px; font-size: 0; letter-spacing: 0;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) .sidebar-section-label::before {
+    content: "Go to"; font-size: 11.5px; font-weight: 650; color: #7f97b8;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a,
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a:hover {
+    display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 10px; border-radius: 15px;
+    border: 1px solid transparent; background: transparent; box-shadow: none; transform: none;
+    color: #c9d6ea; font-size: 15px; font-weight: 600;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a { -webkit-tap-highlight-color: transparent; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a:not(.active):is(:hover, :focus, :active) { background: transparent; border-color: transparent; box-shadow: none; outline: none; }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a .nav-icon {
+    box-sizing: border-box; width: 36px; height: 36px; padding: 8px; flex: 0 0 36px; border-radius: 11px;
+    background: #12264a; border: 1px solid #1f3764; color: #7fe3d0; transform: none; box-shadow: none;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a::before { display: none; }
+
+  /* (the page you are on) */
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a.active,
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a.active:hover {
+    background: linear-gradient(115deg, #123566, #0f4f5c); border-color: #2dd4bf66; color: #fff; font-weight: 750;
+    box-shadow: 0 8px 22px -10px #2dd4bf80;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a.active .nav-icon {
+    background: linear-gradient(135deg, #14b8a6, #2dd4bf); border-color: #5eead4; color: #042f2e; box-shadow: 0 0 16px -4px #2dd4bf99;
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a.active::after {
+    content: ""; width: 8px; height: 8px; margin: 0 4px 0 auto; flex: none;
+    border: solid #7fe3d0; border-width: 2px 2px 0 0; transform: rotate(45deg);
+  }
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* (the version, in a pill) */
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) > .sidebar-version {
+    align-self: flex-start; margin: auto 0 0 14px !important; padding: 5px 11px !important; border-radius: 999px;
+    background: #12264a; border: 1px solid #1f3764; color: #9fb0c8 !important; opacity: 1 !important; font-size: 11px !important;
+  }
+}
+@media (max-width: 340px) {
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) > .brand { padding-right: 84px; background-size: 76px auto, 76px auto, 76px auto, auto, auto; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html:root body .app-shell > .sidebar.workspace-sidebar:not(#_):not(#_) nav a { transition: background .18s, border-color .18s, color .18s; }
+}

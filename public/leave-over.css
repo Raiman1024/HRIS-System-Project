@@ -1,0 +1,45 @@
+/* More days than are left (owner 2026-10-28, "add it the warning"): Sick, Vacation or Service Incentive Leave asked
+   beyond the days left. A warning only - the request can still be sent and the admin decides.
+   - the employee's leave form: a note under the day count (app.js showOver; the days already waiting count too)
+   - the admin's Leave & Filings: "Only 1 left" under the request's dates, a note in its window (admin-leaves.js overLeft)
+   Amber, on phones and computers, light and dark. */
+html:root body.leave-workspace #leaveForm .lf-over:not(#_) {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-items: start;
+  margin: 0; padding: 11px 14px; border-radius: 12px; border: 1px solid #f1cf8a; background: #fff7e6; color: #7a4f00;
+  animation: lfIn .22s ease both;
+}
+html:root body.leave-workspace #leaveForm .lf-over[hidden]:not(#_) { display: none; }
+html:root body.leave-workspace #leaveForm .lf-over:not(#_)::before {
+  content: "!"; grid-row: 1 / 3; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: #d48806; color: #fff; font-size: 13px; font-weight: 800; line-height: 1;
+}
+html:root body.leave-workspace #leaveForm .lf-over:not(#_) > b { font-size: 13px; font-weight: 750; line-height: 22px; color: inherit; }
+html:root body.leave-workspace #leaveForm .lf-over:not(#_) > span { font-size: 12.5px; font-weight: 550; line-height: 1.45; color: #8a6420; }
+html[data-theme=dark]:root body.leave-workspace #leaveForm .lf-over:not(#_) { border-color: #6b5121; background: #33270f; color: #fcd34d; }
+html[data-theme=dark]:root body.leave-workspace #leaveForm .lf-over:not(#_)::before { background: #f0b429; color: #1b2230; }
+html[data-theme=dark]:root body.leave-workspace #leaveForm .lf-over:not(#_) > span { color: #e8c77a; }
+
+html:root body.admin-leaves-page #leaveRequestList .leave-request-row .leave-review-dates > .leave-over-tag:not(#_):not(#_) {
+  display: inline-flex; align-items: center; gap: 5px; width: fit-content; margin: 2px 0 0; padding: 2px 9px 2px 3px; border-radius: 999px;
+  background: #fff3d6; color: #8a5a00; font-size: 11.5px; font-style: normal; font-weight: 750; line-height: 1.5; white-space: nowrap;
+}
+html:root body.admin-leaves-page #leaveRequestList .leave-request-row .leave-review-dates > .leave-over-tag:not(#_):not(#_)::before {
+  content: "!"; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #d48806; color: #fff; font-size: 10px; font-weight: 800; line-height: 1;
+}
+html[data-theme=dark]:root body.admin-leaves-page #leaveRequestList .leave-request-row .leave-review-dates > .leave-over-tag:not(#_):not(#_) { background: #3d2f12; color: #fcd34d; }
+html[data-theme=dark]:root body.admin-leaves-page #leaveRequestList .leave-request-row .leave-review-dates > .leave-over-tag:not(#_):not(#_)::before { background: #f0b429; color: #1b2230; }
+
+html:root body.admin-leaves-page .leave-request-dialog .leave-over-note:not(#_):not(#_) {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-items: start;
+  margin: 12px 0 0; padding: 11px 14px; border-radius: 12px; border: 1px solid #f1cf8a; background: #fff7e6; color: #7a4f00;
+}
+html:root body.admin-leaves-page .leave-request-dialog .leave-over-note:not(#_):not(#_)::before {
+  content: "!"; grid-row: 1 / 3; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: #d48806; color: #fff; font-size: 13px; font-weight: 800; line-height: 1;
+}
+html:root body.admin-leaves-page .leave-request-dialog .leave-over-note:not(#_):not(#_) > b { font-size: 13px; font-weight: 750; line-height: 22px; color: inherit; }
+html:root body.admin-leaves-page .leave-request-dialog .leave-over-note:not(#_):not(#_) > span { font-size: 12.5px; font-weight: 550; line-height: 1.45; color: #8a6420; }
+html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog .leave-over-note:not(#_):not(#_) { border-color: #6b5121; background: #33270f; color: #fcd34d; }
+html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog .leave-over-note:not(#_):not(#_)::before { background: #f0b429; color: #1b2230; }
+html[data-theme=dark]:root body.admin-leaves-page .leave-request-dialog .leave-over-note:not(#_):not(#_) > span { color: #e8c77a; }
+@media (prefers-reduced-motion: reduce) { html:root body.leave-workspace #leaveForm .lf-over:not(#_) { animation: none; } }

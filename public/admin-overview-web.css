@@ -1,0 +1,698 @@
+/* ===== Web (wider than 700px): the admin Overview =====
+   Redesigned 2026-10-30 ("more modern and professional and easy to understand"), and again 2026-12-04: the owner sent a
+   picture of a dark dashboard, "the style of it like this one but the function is the same and the color as well the same
+   on the current one". So, top to bottom, with the same numbers, links and windows as before and the navy and teal colours:
+   · The hero: today's date with a running clock, "Good morning, Ana" and the sign-in page's 3D picture on the right
+     (login-scene.js). (Taken out the same day: the modules as chips, owner: "removed it", the side menu has them; then the
+     line on the day, "4 of 12 in today · 2 leave requests to review", "also this one", the cards below show the numbers.)
+   · Needs your review: the leave requests and incident reports waiting, and posting an announcement.
+   · Six number cards: Total employees, Present, Late, Absent, Pending leave, Pending incidents (Present / Late / Absent
+     open their people in a window, the others their page).
+   · The lists, one at a time, chosen with two switch cards (each an icon tile, its title and a line: "4 of 12 in today",
+     "3 current posts"): Employee attendance (a "Live" mark - follow-hr.js redraws it - one
+     card per person, late / absent / not in yet first, one note on a morning with nobody in) and Events & announcements
+     (the current posts as cards, each with its date: events from today on, announcements from the last 30 days).
+     (Tabs until the owner's "redesign this ... make the button of employee attendance and events & announcement change
+     separate each other", 2026-12-04: "Two switch cards", "Person cards"; the count chips out, "removed this one"; the
+     calendar out, "only see the current announcements and events and then showing the date on it".)
+   The note and the current posts (.oc-now) are hidden until this file shows them (the month and its list are the phones'); the
+   hero, the review cards and the tabs are the computers' and hidden on phones (the hidden attribute). Phones keep
+   admin-dashboard-mobile.css and events-calendar-mobile.css, and their heading (.overview-heading). */
+@media (min-width: 701px) {
+  html body.admin-dashboard-page .admin-overview {
+    --ow-ink: #0f1e3d; --ow-text: #334155; --ow-muted: #64748b; --ow-faint: #a0abbd;
+    --ow-line: #e4e9f1; --ow-surface: #fff; --ow-soft: #f6f8fb; --ow-weekend: #f1f4f8; --ow-track: #e8edf4;
+    --ow-shadow: 0 1px 2px #0f1e3d0a, 0 12px 28px -20px #1e293b40;
+    --ow-accent: #0d9488; --ow-tile-calendar: #0d9488; --ow-tile-attendance: #0f9488;
+    --ow-green: #059669; --ow-amber: #d97706; --ow-rose: #e11d48; --ow-slate: #94a3b8; --ow-violet: #2563eb; --ow-orange: #ea580c; --ow-sky: #0284c7;
+  }
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview {
+    --ow-ink: #edf2fb; --ow-text: #c3cee0; --ow-muted: #8ea2c2; --ow-faint: #52668a;
+    --ow-line: #1c2e52; --ow-surface: #0f1d3a; --ow-soft: #13244a; --ow-weekend: #0d1934; --ow-track: #1a2c50;
+    --ow-shadow: 0 16px 34px -24px #000;
+    --ow-accent: #2dd4bf; --ow-tile-calendar: #2563eb; --ow-tile-attendance: #0d9488;
+    --ow-green: #34d399; --ow-amber: #fbbf24; --ow-rose: #fb7185; --ow-slate: #5b6f92; --ow-violet: #60a5fa; --ow-orange: #fb923c; --ow-sky: #38bdf8;
+  }
+
+  /* ----- The hero: navy in both modes, as the page banners (page-hero.css); the date and clock, the greeting; the
+     sign-in page's 3D picture on the right (login-scene.js), its teal boxes floating; the
+     logo's two stripes at the bottom left. The phones' heading (.overview-heading) gives way to it. ----- */
+  html:root body.admin-dashboard-page .admin-overview > .overview-heading.page-hero:not(#_):not(#_):not(#_) { display: none; }
+  /* (the top bar on the Overview: no "Good morning" with the date and no clock - the hero says both; owner 2026-12-04, a
+     picture of the top bar: "removed the good morning ... and the time", chose "Top bar, Overview only") */
+  html body.admin-dashboard-page .app-shell .topbar :is(.topbar-greeting, .topbar-meta):not(#_):not(#_) { display: none !important; }
+  html:root body.admin-dashboard-page .admin-overview > .ov-hero:not(#_):not(#_),
+  html:root body.admin-dashboard-page .admin-overview > .ov-hero[hidden]:not(#_):not(#_) {
+    position: relative; isolation: isolate; overflow: hidden; container: ov-hero / inline-size; display: flex; align-items: center; box-sizing: border-box;
+    min-height: 236px; margin: 24px 0 0 !important; padding: 34px 40px 38px; border-radius: 26px; color: #fff;
+    background: radial-gradient(60% 140% at 92% 0%, #2dd4bf3d 0, transparent 62%), radial-gradient(50% 120% at 0% 100%, #3b82f62e 0, transparent 60%), linear-gradient(118deg, #0f1e3d 0%, #12306a 52%, #0f4f63 100%);
+    box-shadow: 0 22px 44px -30px #0f1e3d;
+  }
+  html:root[data-theme=dark] body.admin-dashboard-page .admin-overview > .ov-hero:not(#_):not(#_) {
+    background: radial-gradient(60% 140% at 92% 0%, #2dd4bf2e 0, transparent 62%), radial-gradient(50% 120% at 0% 100%, #3b82f624 0, transparent 60%), linear-gradient(118deg, #0c1d40 0%, #10264d 52%, #0f3b56 100%);
+    box-shadow: inset 0 0 0 1px #ffffff14;
+  }
+  html body.admin-dashboard-page .admin-overview .ov-hero::after {
+    content: ''; position: absolute; left: 40px; bottom: 0; z-index: 1; width: 120px; height: 5px; border-radius: 5px 5px 0 0;
+    background: linear-gradient(90deg, #2dd4bf 0 64%, transparent 64% 70%, #3b82f6 70%);
+  }
+  html body.admin-dashboard-page .admin-overview .ov-hero-text { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; max-width: 640px; }
+  html body.admin-dashboard-page .admin-overview .ov-hero-when {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 13px; font-weight: 650; letter-spacing: .01em; line-height: 1.4; color: #a9bfdc; font-variant-numeric: tabular-nums;
+  }
+  html body.admin-dashboard-page .admin-overview .ov-hero-when > #ovHeroClock { display: inline-flex; align-items: center; gap: 12px; color: #5eead4; }
+  html body.admin-dashboard-page .admin-overview .ov-hero-when > #ovHeroClock::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: #5f7aa3; }
+  html body.admin-dashboard-page .admin-overview .ov-hero-when > #ovHeroClock:empty { display: none; }
+  html body.admin-dashboard-page .admin-overview .ov-hero h1.ov-hero-greeting { margin: 10px 0 0; font-size: 34px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; color: #fff; }
+  /* the picture: the right part of the hero, fading in from the left so the words stay clear */
+  html body.admin-dashboard-page .admin-overview .ov-hero-scene {
+    position: absolute; top: 0; right: 0; bottom: 0; z-index: 0; width: 60%; overflow: hidden; pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 30%); mask-image: linear-gradient(90deg, transparent 0, #000 30%);
+  }
+  html body.admin-dashboard-page .admin-overview .ov-hero-scene svg { position: absolute; top: -22px; right: -64px; width: 680px; height: auto; overflow: visible; }
+
+  /* ----- Needs your review: leave requests and incident reports waiting (their counts), and posting an announcement ----- */
+  html body.admin-dashboard-page .admin-overview .ov-review,
+  html body.admin-dashboard-page .admin-overview .ov-review[hidden] { display: block; margin: 22px 0 0; }
+  html body.admin-dashboard-page .admin-overview .ov-review > h2 { margin: 0 0 12px; font-size: 15px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; color: var(--ow-ink); }
+  html body.admin-dashboard-page .admin-overview .ov-review-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  html body.admin-dashboard-page .admin-overview .ov-review-card,
+  html body.admin-dashboard-page .admin-overview .ov-review-card:is(:hover, :focus, :active) {
+    --tone: var(--ow-violet);
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; column-gap: 14px; min-width: 0; min-height: 78px; box-sizing: border-box;
+    margin: 0; padding: 14px 16px; border: 0; border-radius: 18px; background: var(--ow-surface); color: var(--ow-ink); text-decoration: none; transform: none;
+    box-shadow: inset 0 0 0 1px var(--ow-line), var(--ow-shadow); transition: background-color .15s ease, box-shadow .15s ease;
+  }
+  html body.admin-dashboard-page .admin-overview .ov-review-card.is-incident { --tone: var(--ow-orange); }
+  html body.admin-dashboard-page .admin-overview .ov-review-card.is-post { --tone: var(--ow-accent); }
+  /* something waiting: a tint and a bar in its colour at the left */
+  html body.admin-dashboard-page .admin-overview .ov-review-card[data-count]:not([data-count="0"]) {
+    background: linear-gradient(100deg, color-mix(in srgb, var(--tone) 8%, var(--ow-surface)), var(--ow-surface) 65%);
+    box-shadow: inset 3px 0 0 var(--tone), inset 0 0 0 1px color-mix(in srgb, var(--tone) 24%, var(--ow-line)), var(--ow-shadow);
+  }
+  html body.admin-dashboard-page .admin-overview .ov-review-card:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 45%, var(--ow-line)), 0 14px 30px -22px var(--tone); }
+  html body.admin-dashboard-page .admin-overview .ov-review-card[data-count]:not([data-count="0"]):hover {
+    box-shadow: inset 3px 0 0 var(--tone), inset 0 0 0 1px color-mix(in srgb, var(--tone) 50%, var(--ow-line)), 0 14px 30px -22px var(--tone);
+  }
+  html body.admin-dashboard-page .admin-overview .ov-review-card:focus:not(:focus-visible) { outline: none; }
+  html body.admin-dashboard-page .admin-overview .ov-review-card:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+  html body.admin-dashboard-page .admin-overview .ov-review-icon { position: relative; width: 44px; height: 44px; border-radius: 13px; background: color-mix(in srgb, var(--tone) 14%, transparent); }
+  html body.admin-dashboard-page .admin-overview .ov-review-icon::before {
+    content: ''; position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; background: var(--tone);
+    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+  }
+  html body.admin-dashboard-page .admin-overview .ov-review-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  html body.admin-dashboard-page .admin-overview .ov-review-text strong { font-size: 14.5px; font-weight: 750; line-height: 1.3; color: var(--ow-ink); }
+  html body.admin-dashboard-page .admin-overview .ov-review-text strong b { font-weight: 800; color: color-mix(in srgb, var(--tone) 82%, var(--ow-ink)); }
+  html body.admin-dashboard-page .admin-overview .ov-review-text small { font-size: 12.5px; font-weight: 550; line-height: 1.35; color: var(--ow-muted); }
+  html body.admin-dashboard-page .admin-overview .ov-review-go {
+    display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px; border-radius: 999px; background: var(--tone); color: #fff;
+    font-size: 12.5px; font-weight: 700; white-space: nowrap; transition: filter .15s ease;
+  }
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .ov-review-go { color: #0b1530; }
+  html body.admin-dashboard-page .admin-overview .ov-review-card:hover .ov-review-go { filter: brightness(1.08); }
+  html body.admin-dashboard-page .admin-overview .ov-review-go > span { transition: transform .15s ease; }
+  html body.admin-dashboard-page .admin-overview .ov-review-card:hover .ov-review-go > span { transform: translateX(2px); }
+  /* nothing waiting: a quiet button */
+  html body.admin-dashboard-page .admin-overview .ov-review-card[data-count="0"] .ov-review-go { background: var(--ow-soft); color: var(--ow-muted); box-shadow: inset 0 0 0 1px var(--ow-line); }
+  html body.admin-dashboard-page .admin-overview .ov-review-card.is-leave { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4'/%3E%3C/svg%3E"); }
+  html body.admin-dashboard-page .admin-overview .ov-review-card.is-incident { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 2.4 17.6a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E"); }
+  html body.admin-dashboard-page .admin-overview .ov-review-card.is-post { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10v4a1 1 0 0 0 1 1h3l5 4V5L8 9H5a1 1 0 0 0-1 1Z'/%3E%3Cpath d='M17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E"); }
+
+  /* ----- The six number cards: Total employees, Present, Late, Absent, Pending leave, Pending incidents. Each: its name and
+     an icon tile in its colour, the number, (Present / Late / Absent) its share of the team as a bar, and where it leads.
+     Present / Late / Absent open their people in a window (below); the others open their page. Six in a row on wide
+     screens, three otherwise. (#overviewToday, the phones' summary, stays hidden.) ----- */
+  html body.admin-dashboard-page .admin-overview .overview-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+  html body.admin-dashboard-page .admin-overview .overview-metrics > .overview-today { display: none; }
+  html body.admin-dashboard-page .admin-overview .overview-metric,
+  html body.admin-dashboard-page .admin-overview .overview-metric:is(:hover, :focus-visible) {
+    --tone: var(--ow-accent);
+    position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; box-sizing: border-box; margin: 0; padding: 18px 18px 16px; overflow: hidden;
+    border: 0; border-radius: 18px; background: var(--ow-surface); color: var(--ow-ink); text-decoration: none; transform: none;
+    box-shadow: inset 0 0 0 1px var(--ow-line), var(--ow-shadow); transition: box-shadow .15s ease;
+  }
+  html body.admin-dashboard-page .admin-overview .overview-metric:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 45%, var(--ow-line)), 0 14px 30px -22px var(--tone); }
+  html body.admin-dashboard-page .admin-overview .overview-metric[href*="stat=all"] { order: 1; }
+  html body.admin-dashboard-page .admin-overview .overview-metric[href*="stat=present"] { --tone: var(--ow-green); order: 2; }
+  html body.admin-dashboard-page .admin-overview .overview-metric[href*="stat=late"] { --tone: var(--ow-amber); order: 3; }
+  html body.admin-dashboard-page .admin-overview .overview-metric[href*="stat=absent"] { --tone: var(--ow-rose); order: 4; }
+  html body.admin-dashboard-page .admin-overview .overview-metric[href="/admin-leaves.html"] { --tone: var(--ow-violet); order: 5; }
+  html body.admin-dashboard-page .admin-overview .overview-metric[href="/admin-incidents.html"] { --tone: var(--ow-orange); order: 6; }
+  html body.admin-dashboard-page .admin-overview .overview-metric::after { content: none; }
+  html body.admin-dashboard-page .admin-overview .overview-metric:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+  /* the name on the left, the icon tile on the right */
+  html body.admin-dashboard-page .admin-overview .overview-metric .overview-metric-label {
+    order: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 0; margin: 0;
+    font-size: 13px; font-weight: 650; line-height: 1.35; color: var(--ow-muted);
+  }
+  html body.admin-dashboard-page .admin-overview .overview-metric .overview-symbol,
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .overview-metric .overview-symbol {
+    position: relative; display: block; flex: none; order: 0; width: 40px; height: 40px; margin: -4px -4px 0 0; border-radius: 12px;
+    font-size: 0; color: transparent; background: color-mix(in srgb, var(--tone) 14%, transparent); box-shadow: none;
+  }
+  /* (the drawing is laid over the middle of the tile: the tile's own symbol - ✓, ◷, ! - is still there for screen readers, at size 0) */
+  html body.admin-dashboard-page .admin-overview .overview-metric .overview-symbol::before {
+    content: ''; position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; background: var(--tone);
+    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+  }
+  html body.admin-dashboard-page .admin-overview .overview-metric[href*="stat=all"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20'/%3E%3Ccircle cx='10' cy='8' r='3.5'/%3E%3Cpath d='M20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.6a3.5 3.5 0 0 1 0 6.8'/%3E%3C/svg%3E"); }
+  html body.admin-dashboard-page .admin-overview .overview-metric[href*="stat=present"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='m8.5 12.2 2.4 2.4 4.6-4.9'/%3E%3C/svg%3E"); }
+  html body.admin-dashboard-page .admin-overview .overview-metric[href*="stat=late"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E"); }
+  html body.admin-dashboard-page .admin-overview .overview-metric[href*="stat=absent"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 3 18.5V20'/%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='m16.5 8.5 4 4M20.5 8.5l-4 4'/%3E%3C/svg%3E"); }
+  html body.admin-dashboard-page .admin-overview .overview-metric[href="/admin-leaves.html"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4'/%3E%3C/svg%3E"); }
+  html body.admin-dashboard-page .admin-overview .overview-metric[href="/admin-incidents.html"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 2.4 17.6a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E"); }
+  /* the number */
+  html body.admin-dashboard-page .admin-overview .overview-metric > strong {
+    order: 1; display: block; margin: 2px 0 0; font-size: 32px; font-weight: 800; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: var(--ow-ink);
+  }
+  html body.admin-dashboard-page .admin-overview .overview-metrics > .overview-metric[href] > strong[data-count="0"] { color: var(--ow-faint); }
+  /* Present / Late / Absent: their share of the team (admin-overview.js sets --share) */
+  html body.admin-dashboard-page .admin-overview .overview-metric:is([href*="stat=present"], [href*="stat=late"], [href*="stat=absent"])::after {
+    content: ''; order: 2; position: static; display: block; width: auto; height: 4px; margin: 14px 0 0; border: 0; border-radius: 99px; opacity: 1;
+    background: linear-gradient(90deg, var(--tone) var(--share, 0%), var(--ow-track) var(--share, 0%));
+  }
+  /* where it leads, at the foot of the card; the arrow moves on hover */
+  html body.admin-dashboard-page .admin-overview .overview-metric > small {
+    order: 3; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: auto 0 0; padding: 12px 0 0; border: 0; background: none;
+    font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--ow-muted); transition: color .15s ease;
+  }
+  html body.admin-dashboard-page .admin-overview .overview-metric > small > span { font-size: 13px; line-height: 1; transition: transform .15s ease; }
+  html body.admin-dashboard-page .admin-overview .overview-metric:hover > small { color: color-mix(in srgb, var(--tone) 85%, var(--ow-ink)); }
+  html body.admin-dashboard-page .admin-overview .overview-metric:hover > small > span { transform: translate(2px, -2px); }
+
+  /* ----- The two lists, one at a time, chosen with two switch cards side by side (owner 2026-12-04: "make the button of
+     employee attendance and events & announcement change separate each other", chose "Two switch cards"; admin-overview.js
+     switches them): each its icon tile, its title and a line (admin-overview.js: "4 of 12 in today", "3 posts this
+     month"); the chosen one has a teal edge, a filled tile and a filled mark on the right. The chosen list is a card of
+     its own under them. ----- */
+  html body.admin-dashboard-page .admin-overview .overview-panels { display: block; margin-top: 22px; }
+  html body.admin-dashboard-page .admin-overview .overview-panels[data-show="attendance"] > .overview-panel:not(.overview-attendance),
+  html body.admin-dashboard-page .admin-overview .overview-panels[data-show="events"] > .overview-panel.overview-attendance { display: none; }
+  html body.admin-dashboard-page .admin-overview .ov-tabs,
+  html body.admin-dashboard-page .admin-overview .ov-tabs[hidden] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0 0 14px; padding: 0; }
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [role="tab"],
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [role="tab"]:is(:hover, :focus, :active) {
+    position: relative; display: flex; align-items: center; gap: 14px; width: auto; height: auto; min-width: 0; min-height: 78px; margin: 0; padding: 14px 54px 14px 16px;
+    border: 0; border-radius: 18px; background: var(--ow-surface); box-shadow: inset 0 0 0 1px var(--ow-line), var(--ow-shadow); color: var(--ow-ink);
+    font: inherit; line-height: 1.3; text-align: left; transform: none; cursor: pointer; transition: background-color .15s ease, box-shadow .15s ease;
+  }
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [role="tab"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [data-show="events"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E"); }
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [role="tab"]:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ow-accent) 40%, var(--ow-line)), var(--ow-shadow); }
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [aria-selected="true"],
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [aria-selected="true"]:is(:hover, :focus, :active) {
+    background: color-mix(in srgb, var(--ow-accent) 5%, var(--ow-surface)); box-shadow: inset 0 0 0 1.5px var(--ow-accent), 0 14px 30px -22px var(--ow-accent); cursor: default;
+  }
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [role="tab"]:focus:not(:focus-visible) { outline: none; }
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [role="tab"]:focus-visible { outline: 2px solid var(--ow-accent); outline-offset: 3px; }
+  /* the icon tile: a light teal tile; the chosen card's filled teal with a white symbol */
+  html body.admin-dashboard-page .admin-overview .ov-tabs .ov-tab-icon {
+    position: relative; flex: none; width: 46px; height: 46px; border-radius: 14px; background: color-mix(in srgb, var(--ow-accent) 13%, transparent);
+    transition: background-color .15s ease, box-shadow .15s ease;
+  }
+  html body.admin-dashboard-page .admin-overview .ov-tabs .ov-tab-icon::before {
+    content: ''; position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; background: var(--ow-accent);
+    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+  }
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [aria-selected="true"] .ov-tab-icon { background: linear-gradient(135deg, #0f766e, #14b8a6); box-shadow: 0 8px 18px -8px #0d9488; }
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [aria-selected="true"] .ov-tab-icon::before { background: #fff; }
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .ov-tabs > [aria-selected="true"] .ov-tab-icon { background: linear-gradient(135deg, #14b8a6, #2dd4bf); box-shadow: 0 0 18px -4px #2dd4bf80; }
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .ov-tabs > [aria-selected="true"] .ov-tab-icon::before { background: #042f2e; }
+  /* the title and its line */
+  html body.admin-dashboard-page .admin-overview .ov-tabs .ov-tab-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  html body.admin-dashboard-page .admin-overview .ov-tabs .ov-tab-text > strong {
+    overflow: hidden; font-size: 15px; font-weight: 750; letter-spacing: -.01em; color: var(--ow-ink); text-overflow: ellipsis; white-space: nowrap;
+  }
+  html body.admin-dashboard-page .admin-overview .ov-tabs .ov-tab-text > small {
+    overflow: hidden; font-size: 12.5px; font-weight: 600; color: var(--ow-muted); text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [aria-selected="true"] .ov-tab-text > small { color: color-mix(in srgb, var(--ow-accent) 80%, var(--ow-ink)); }
+  /* the mark on the right: an empty ring; the chosen card's filled teal with a dot */
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [role="tab"]::after {
+    content: ''; position: absolute; top: 50%; right: 20px; box-sizing: border-box; width: 20px; height: 20px; margin-top: -10px; border: 2px solid var(--ow-line); border-radius: 50%;
+    background: var(--ow-surface); transition: border-color .15s ease, background-color .15s ease;
+  }
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [role="tab"]:hover::after { border-color: color-mix(in srgb, var(--ow-accent) 50%, var(--ow-line)); }
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [aria-selected="true"]::after,
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [aria-selected="true"]:hover::after { border: 0; background: radial-gradient(circle, #fff 0 3.5px, transparent 4px), var(--ow-accent); }
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .ov-tabs > [aria-selected="true"]::after { background: radial-gradient(circle, #042f2e 0 3.5px, transparent 4px), var(--ow-accent); }
+  /* the chosen list: a card of its own under the switch cards; its heading's line (what it shows, "Live") at its top (the
+     title is the switch card's) */
+  html body.admin-dashboard-page .admin-overview .overview-panel,
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .overview-panel {
+    display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 18px 22px 22px; border: 0; border-radius: 20px;
+    background: var(--ow-surface); box-shadow: inset 0 0 0 1px var(--ow-line), var(--ow-shadow);
+  }
+  html body.admin-dashboard-page .admin-overview .overview-panel > header,
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .overview-panel > header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none;
+    margin: 0 0 16px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  html body.admin-dashboard-page .admin-overview .overview-panel > header > div { display: block; min-width: 0; }
+  html body.admin-dashboard-page .admin-overview .overview-panel > header > div::before { content: none; display: none; }
+  html body.admin-dashboard-page .admin-overview .overview-panel h2,
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .overview-panel h2 {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  html body.admin-dashboard-page .admin-overview .overview-panel h2::before { content: none; display: none; }
+  html body.admin-dashboard-page .admin-overview .overview-panel header p,
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .overview-panel header p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ow-muted); }
+  /* "Live": the list follows every Time In and Time Out (follow-hr.js) */
+  html body.admin-dashboard-page .admin-overview .overview-attendance > header::after {
+    content: 'Live'; flex: none; padding: 4px 10px 4px 22px; border-radius: 999px; font-size: 11.5px; font-weight: 700; line-height: 1.4;
+    color: color-mix(in srgb, var(--ow-green) 78%, var(--ow-ink));
+    background: radial-gradient(circle at 12px 50%, var(--ow-green) 0 3.5px, color-mix(in srgb, var(--ow-green) 30%, transparent) 4px 6px, transparent 6.5px), color-mix(in srgb, var(--ow-green) 11%, transparent);
+  }
+
+  /* ----- Events & announcements: the current posts (owner 2026-12-04, after the calendar: "only see the current
+     announcements and events and then showing the date on it", chose "Not over + last 30 days" and "Date-tile cards"):
+     events from today on and announcements from the last 30 days (overview-calendar.js, currentList), as cards three to a
+     row, each with a date tile (month, day, weekday), when in plain words, its kind, the title, its dates and the start of
+     the message; a click opens it. Nothing current: a dashed space with "Post an announcement". The month and its list are
+     the phones' (they stay hidden here), as is the line over the panel, "Select a date to see team updates.". ----- */
+  html body.admin-dashboard-page .admin-overview #ovPanelEvents { padding-top: 22px; }
+  html body.admin-dashboard-page .admin-overview #ovPanelEvents > header { margin: 0; }
+  html body.admin-dashboard-page .admin-overview #ovPanelEvents > header p { display: none; }
+  html body.admin-dashboard-page .admin-overview .overview-panel:not(.overview-attendance) { container: ow-calendar / inline-size; }
+  html body.admin-dashboard-page .admin-overview .overview-calendar { display: block; flex: 1 1 auto; min-height: 0; }
+  html body.admin-dashboard-page .admin-overview .overview-calendar > :not(.oc-now) { display: none; }
+  html body.admin-dashboard-page .admin-overview .overview-calendar > .oc-now[hidden] { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  html body.admin-dashboard-page .admin-overview .oc-now-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  html body.admin-dashboard-page .admin-overview .oc-now-titles { min-width: 0; }
+  html body.admin-dashboard-page .admin-overview .oc-now-titles h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; color: var(--ow-ink); }
+  html body.admin-dashboard-page .admin-overview .oc-now-titles p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ow-muted); }
+  html body.admin-dashboard-page .admin-overview .oc-now-all {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; line-height: 1.2;
+    color: color-mix(in srgb, var(--ow-accent) 82%, var(--ow-ink)); text-decoration: none; background: color-mix(in srgb, var(--ow-accent) 9%, transparent);
+    transition: background-color .15s ease;
+  }
+  html body.admin-dashboard-page .admin-overview .oc-now-all::after { content: '›'; font-size: 17px; line-height: 1; }
+  html body.admin-dashboard-page .admin-overview .oc-now-all:hover { background: color-mix(in srgb, var(--ow-accent) 16%, transparent); }
+  html body.admin-dashboard-page .admin-overview .oc-now-all:focus-visible { outline: 2px solid var(--ow-accent); outline-offset: 2px; }
+  /* the cards (the list scrolls past about three rows) */
+  html body.admin-dashboard-page .admin-overview .oc-now-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-height: 640px; margin: -4px; padding: 4px; overflow: auto;
+    scrollbar-width: thin; scrollbar-color: var(--ow-track) transparent;
+  }
+  html body.admin-dashboard-page .admin-overview .oc-now-card {
+    --tone: #e08a1e;
+    position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 16px 15px; border-radius: 16px;
+    background: var(--ow-surface); box-shadow: inset 0 3px 0 var(--tone), inset 0 0 0 1px var(--ow-line), 0 1px 2px #0f1e3d0a;
+    color: var(--ow-ink); text-decoration: none; transition: transform .18s ease, box-shadow .18s ease;
+  }
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .oc-now-card { --tone: #f5b453; background: var(--ow-soft); }
+  html body.admin-dashboard-page .admin-overview .oc-now-card.is-event { --tone: var(--ow-accent); }
+  html body.admin-dashboard-page .admin-overview .oc-now-card:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 3px 0 var(--tone), inset 0 0 0 1px color-mix(in srgb, var(--tone) 40%, var(--ow-line)), 0 16px 28px -20px #0f1e3d66;
+  }
+  html body.admin-dashboard-page .admin-overview .oc-now-card:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+  html body.admin-dashboard-page .admin-overview .oc-now-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+  /* the date tile: month, day, weekday; today's (or an event going on now) navy */
+  html body.admin-dashboard-page .admin-overview .oc-now-tile {
+    flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 60px; height: 66px; border-radius: 14px;
+    background: color-mix(in srgb, var(--tone) 11%, var(--ow-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 26%, transparent);
+  }
+  html body.admin-dashboard-page .admin-overview .oc-now-tile b { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; line-height: 1.2; color: color-mix(in srgb, var(--tone) 78%, var(--ow-ink)); }
+  html body.admin-dashboard-page .admin-overview .oc-now-tile strong { font-size: 23px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--ow-ink); }
+  html body.admin-dashboard-page .admin-overview .oc-now-tile small { font-size: 9.5px; font-weight: 750; letter-spacing: .07em; line-height: 1.3; color: var(--ow-muted); }
+  html body.admin-dashboard-page .admin-overview .oc-now-card.is-today .oc-now-tile {
+    background: linear-gradient(140deg, #0f1e3d 0%, #12306a 60%, #0f5f6b 100%); box-shadow: 0 8px 16px -10px #0f1e3d99;
+  }
+  html body.admin-dashboard-page .admin-overview .oc-now-card.is-today .oc-now-tile b { color: #5eead4; }
+  html body.admin-dashboard-page .admin-overview .oc-now-card.is-today .oc-now-tile strong { color: #fff; }
+  html body.admin-dashboard-page .admin-overview .oc-now-card.is-today .oc-now-tile small { color: #c3d3ea; }
+  /* beside it: when ("Today", "In 3 days", "5 days ago", "On now") and the kind */
+  html body.admin-dashboard-page .admin-overview .oc-now-side { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; min-width: 0; }
+  html body.admin-dashboard-page .admin-overview .oc-now-when {
+    padding: 3px 10px; border-radius: 999px; background: var(--ow-soft); box-shadow: inset 0 0 0 1px var(--ow-line); color: var(--ow-text);
+    font-size: 11.5px; font-weight: 750; line-height: 1.4; white-space: nowrap;
+  }
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .oc-now-when { background: var(--ow-surface); }
+  html body.admin-dashboard-page .admin-overview .oc-now-card.is-today .oc-now-when {
+    background: color-mix(in srgb, var(--ow-accent) 14%, transparent); box-shadow: none; color: color-mix(in srgb, var(--ow-accent) 80%, var(--ow-ink));
+  }
+  html body.admin-dashboard-page .admin-overview .oc-now-kinds { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+  html body.admin-dashboard-page .admin-overview .oc-now-chip {
+    padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--tone) 14%, transparent); color: color-mix(in srgb, var(--tone) 75%, var(--ow-ink));
+    font-size: 10.5px; font-weight: 750; line-height: 1.6;
+  }
+  html body.admin-dashboard-page .admin-overview .oc-now-chip.is-poll { --tone: var(--ow-violet); }
+  html body.admin-dashboard-page .admin-overview .oc-now-title {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 14.5px; font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; color: var(--ow-ink);
+  }
+  /* its dates, after a small calendar */
+  html body.admin-dashboard-page .admin-overview .oc-now-date { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; line-height: 1.4; color: var(--ow-muted); }
+  html body.admin-dashboard-page .admin-overview .oc-now-date::before {
+    content: ''; flex: none; width: 13px; height: 13px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.admin-dashboard-page .admin-overview .oc-now-text {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; color: var(--ow-text);
+  }
+  /* nothing current: a dashed space with the calendar icon, the words and "Post an announcement" */
+  html body.admin-dashboard-page .admin-overview .oc-now-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 240px; padding: 28px 20px;
+    border: 1.5px dashed color-mix(in srgb, var(--ow-muted) 32%, transparent); border-radius: 16px; text-align: center;
+  }
+  html body.admin-dashboard-page .admin-overview .oc-now-empty::before {
+    content: ''; width: 46px; height: 46px; margin-bottom: 6px; border-radius: 14px; background: color-mix(in srgb, var(--ow-accent) 14%, transparent)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314b8a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / 22px no-repeat;
+  }
+  html body.admin-dashboard-page .admin-overview .oc-now-empty strong { font-size: 14px; font-weight: 750; color: var(--ow-ink); }
+  html body.admin-dashboard-page .admin-overview .oc-now-empty span { font-size: 12.5px; color: var(--ow-muted); }
+  html body.admin-dashboard-page .admin-overview .oc-now-go,
+  html body.admin-dashboard-page .admin-overview .oc-now-go:is(:hover, :focus, :active) {
+    display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 9px 16px 9px 13px; border-radius: 11px;
+    background: var(--ow-accent); color: #fff; font-size: 12.5px; font-weight: 700; line-height: 1.2; text-decoration: none; box-shadow: 0 8px 18px -10px var(--ow-accent);
+    transition: background-color .15s ease, transform .15s ease;
+  }
+  html body.admin-dashboard-page .admin-overview .oc-now-go:hover { background: color-mix(in srgb, var(--ow-accent) 86%, #000); transform: translateY(-1px); }
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .oc-now-go,
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .oc-now-go:is(:hover, :focus, :active) { color: #042f2e; }
+  html body.admin-dashboard-page .admin-overview .oc-now-go::before { content: '+'; font-size: 17px; font-weight: 600; line-height: 1; }
+  html body.admin-dashboard-page .admin-overview .oc-now-go:focus-visible { outline: 2px solid var(--ow-accent); outline-offset: 2px; }
+
+  /* ----- Attendance: one card per person (owner 2026-12-04 chose "Person cards") ----- */
+  html body.admin-dashboard-page .admin-overview #overviewAttendance { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; font-size: 13px; color: var(--ow-muted); }
+  html body.admin-dashboard-page .admin-overview .overview-attendance-scroll {
+    flex: 1 1 auto; min-height: 0; max-height: 620px; margin: 0 -8px 0 -2px; padding: 2px 8px 2px 2px; overflow: auto; border-radius: 0;
+    scrollbar-width: thin; scrollbar-color: var(--ow-track) transparent;
+  }
+  /* nobody in yet: one note above the list (its second line is this file's) */
+  html body.admin-dashboard-page .admin-overview #overviewAttendance[data-idle] > .overview-attendance-idle[hidden] {
+    order: -1; display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; align-items: center;
+    margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--ow-soft); box-shadow: inset 0 0 0 1px var(--ow-line);
+    color: var(--ow-ink); font-size: 13.5px; font-weight: 700; line-height: 1.35;
+  }
+  html body.admin-dashboard-page .admin-overview #overviewAttendance > .overview-attendance-idle::before {
+    content: ''; grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--ow-accent) 14%, transparent)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b7ff0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / 20px no-repeat;
+  }
+  html body.admin-dashboard-page .admin-overview #overviewAttendance > .overview-attendance-idle::after {
+    content: 'Time ins show up here the moment people arrive.'; grid-column: 2; font-size: 12px; font-weight: 500; color: var(--ow-muted);
+  }
+  html body.admin-dashboard-page .admin-overview #overviewAttendance[data-rest] > .overview-attendance-idle::after { content: 'Enjoy the rest day.'; }
+  /* the people: one card each, three to a row (four on a wide list, two or one on a narrow one - below): the photo with its
+     status dot, the name, the status chip, then the time in and the time out side by side. Issues first (late, absent, not
+     in yet, half day / undertime, on leave, on time), as on phones; late and absent cards tinted in their colour. (It is
+     still the table admin-overview.js draws - its column names stay for screen readers; phones keep their own rows.) */
+  html body.admin-dashboard-page .admin-overview .overview-attendance table { display: block; width: 100%; margin: 0; border: 0; border-spacing: 0; font-size: 13px; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance thead {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody tr,
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody tr:nth-child(even) {
+    --st: var(--ow-slate); order: 2;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "who who" "in out"; align-items: center; gap: 12px 8px;
+    padding: 14px; border-radius: 16px; background: var(--ow-surface); box-shadow: inset 0 0 0 1px var(--ow-line);
+    transition: background-color .15s ease, box-shadow .15s ease;
+  }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody tr[data-status=late] { --st: var(--ow-amber); order: 0; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody tr[data-status=absent] { --st: var(--ow-rose); order: 1; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody tr:is([data-status=half-day], [data-status=undertime]) { --st: var(--ow-sky); order: 3; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody tr[data-status=leave] { --st: var(--ow-violet); order: 4; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody tr[data-status=present] { --st: var(--ow-green); order: 5; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody tr:is([data-status=late], [data-status=absent]) {
+    background: color-mix(in srgb, var(--st) 6%, var(--ow-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st) 35%, var(--ow-line));
+  }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody tr:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st) 45%, var(--ow-line)), 0 12px 26px -20px var(--st); }
+  /* a morning with nobody in: the waiting cards a little quieter */
+  html body.admin-dashboard-page .admin-overview #overviewAttendance[data-idle] tbody tr:not(:hover) { opacity: .8; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody :is(th, td),
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .overview-attendance tbody :is(th, td),
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody tr:hover > *,
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .overview-attendance tbody tr:hover > * {
+    min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ow-ink);
+  }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody th { grid-area: who; font-weight: 650; text-align: left; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance-person { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance-avatar,
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .overview-attendance-avatar {
+    position: relative; overflow: visible; width: 42px; height: 42px; flex: 0 0 42px; border: 0; border-radius: 50%; font-size: 12.5px; font-weight: 750;
+    background: color-mix(in srgb, var(--st) 18%, var(--ow-surface)); color: color-mix(in srgb, var(--st) 75%, var(--ow-ink)); box-shadow: none;
+  }
+  html body.admin-dashboard-page .admin-overview .overview-attendance-avatar img { border-radius: 50%; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance-avatar::after {
+    content: ''; position: absolute; right: -1px; bottom: -1px; z-index: 1; width: 12px; height: 12px; border-radius: 50%; background: var(--st); box-shadow: 0 0 0 2.5px var(--ow-surface);
+  }
+  /* the name, and the status under it */
+  html body.admin-dashboard-page .admin-overview .overview-attendance-person > span:last-child {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 5px; flex: 1 1 auto; min-width: 0;
+    font-size: 14px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere;
+  }
+  html body.admin-dashboard-page .admin-overview .overview-attendance-person > span:last-child::after {
+    content: 'Not in yet'; flex: none; display: inline-flex; align-items: center; padding: 0 9px 0 18px; border-radius: 999px; white-space: nowrap;
+    background: radial-gradient(circle at 9.5px 50%, var(--st) 0 3px, transparent 3.5px), color-mix(in srgb, var(--st) 14%, transparent);
+    color: color-mix(in srgb, var(--st) 72%, var(--ow-ink)); font-size: 11px; font-weight: 700; line-height: 1.9;
+  }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tr[data-status=present][data-holiday] .overview-attendance-person > span:last-child::after { content: 'Present'; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tr[data-status=present]:not([data-holiday]) .overview-attendance-person > span:last-child::after { content: 'On time'; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tr[data-status=late] .overview-attendance-person > span:last-child::after { content: 'Late'; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tr[data-status=absent] .overview-attendance-person > span:last-child::after { content: 'Absent'; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tr[data-status=leave] .overview-attendance-person > span:last-child::after { content: 'On leave'; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tr[data-status=half-day] .overview-attendance-person > span:last-child::after { content: 'Half day'; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tr[data-status=undertime] .overview-attendance-person > span:last-child::after { content: 'Undertime'; }
+  html body.admin-dashboard-page .admin-overview #overviewAttendance[data-rest] tr[data-status=none] .overview-attendance-person > span:last-child::after { content: 'Rest day'; }
+  /* the time in and the time out: two small boxes side by side, each with its name; a missing time is a quiet dash */
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody td:has(> .attendance-time):not(#_) {
+    display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 8px 11px; border-radius: 11px; background: var(--ow-soft);
+  }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody td:has(> .time-in) { grid-area: in; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody td:has(> .time-out) { grid-area: out; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody td:has(> .attendance-time)::before {
+    content: 'Time in'; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; line-height: 1.3; text-transform: uppercase; color: var(--ow-muted);
+  }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody td:has(> .time-out)::before { content: 'Time out'; }
+  html body.admin-dashboard-page .admin-overview .overview-attendance .attendance-time,
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .overview-attendance .attendance-time {
+    display: block; padding: 0; border-radius: 0; background: none; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ow-ink);
+  }
+  html body.admin-dashboard-page .admin-overview .overview-attendance tr:is([data-status=present], [data-status=late]) .attendance-time.time-in:not([data-empty]) { color: color-mix(in srgb, var(--st) 80%, var(--ow-ink)); }
+  html body.admin-dashboard-page .admin-overview .overview-attendance .attendance-time[data-empty],
+  html[data-theme=dark] body.admin-dashboard-page .admin-overview .overview-attendance .attendance-time[data-empty] { font-weight: 500; color: var(--ow-faint); }
+  html body.admin-dashboard-page .admin-overview .overview-attendance-note { margin: 12px 2px 0; font-size: 12px; color: var(--ow-muted); }
+}
+
+/* Wide (the page 1300px and wider): the six number cards in one row */
+@container module (min-width: 1300px) {
+  html body.admin-dashboard-page .admin-overview .overview-metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+/* Narrower computers: the review cards' button only an arrow (their words keep to a line), then no icon tile, then the
+   cards one under another */
+@container module (max-width: 1099px) {
+  html body.admin-dashboard-page .admin-overview .ov-review-go { justify-content: center; width: 34px; height: 34px; padding: 0; font-size: 0; }
+  html body.admin-dashboard-page .admin-overview .ov-review-go > span { font-size: 15px; }
+}
+@container module (max-width: 899px) {
+  html body.admin-dashboard-page .admin-overview .ov-review-card,
+  html body.admin-dashboard-page .admin-overview .ov-review-card:is(:hover, :focus, :active) { grid-template-columns: minmax(0, 1fr) auto; padding-left: 18px; }
+  html body.admin-dashboard-page .admin-overview .ov-review-icon { display: none; }
+}
+@container module (max-width: 759px) {
+  html body.admin-dashboard-page .admin-overview .ov-review-list { grid-template-columns: minmax(0, 1fr); }
+  html body.admin-dashboard-page .admin-overview .ov-review-card,
+  html body.admin-dashboard-page .admin-overview .ov-review-card:is(:hover, :focus, :active) { grid-template-columns: 44px minmax(0, 1fr) auto; padding-left: 16px; }
+  html body.admin-dashboard-page .admin-overview .ov-review-icon { display: block; }
+  html body.admin-dashboard-page .admin-overview .ov-review-go { width: auto; padding: 0 13px; font-size: 12.5px; }
+  html body.admin-dashboard-page .admin-overview .ov-review-go > span { font-size: inherit; }
+}
+/* A narrower hero: the picture further right and quieter; then (no room beside the words) only the colours */
+@container ov-hero (max-width: 960px) {
+  html body.admin-dashboard-page .admin-overview .ov-hero-scene { opacity: .7; }
+  html body.admin-dashboard-page .admin-overview .ov-hero-scene svg { right: -190px; }
+}
+@container ov-hero (max-width: 760px) {
+  html body.admin-dashboard-page .admin-overview .ov-hero-scene { display: none; }
+  html body.admin-dashboard-page .admin-overview .ov-hero h1.ov-hero-greeting { font-size: 28px; }
+}
+/* The current posts: two to a row in a narrower panel, one in a narrow one (its "See all" then under the title) */
+@container ow-calendar (max-width: 820px) {
+  html body.admin-dashboard-page .admin-overview .oc-now-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container ow-calendar (max-width: 480px) {
+  html body.admin-dashboard-page .admin-overview .oc-now-grid { grid-template-columns: minmax(0, 1fr); }
+  html body.admin-dashboard-page .admin-overview .oc-now-head { flex-direction: column; align-items: flex-start; }
+}
+/* The attendance cards: three to a row; four on a wide list (big screens); two, then one, on a narrow one */
+@media (min-width: 701px) {
+  html body.admin-dashboard-page .admin-overview .overview-panel.overview-attendance { container: ow-attendance / inline-size; }
+}
+@container ow-attendance (min-width: 1280px) {
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container ow-attendance (max-width: 760px) {
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container ow-attendance (max-width: 460px) {
+  html body.admin-dashboard-page .admin-overview .overview-attendance tbody { grid-template-columns: minmax(0, 1fr); }
+}
+/* Narrow computers: the switch cards' mark on the right gives its room to the words */
+@container module (max-width: 759px) {
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [role="tab"],
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [role="tab"]:is(:hover, :focus, :active) { gap: 12px; padding-right: 16px; }
+  html body.admin-dashboard-page .admin-overview .ov-tabs > [role="tab"]::after { display: none; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.admin-dashboard-page .admin-overview :is(.overview-metric, .overview-metric > small, .overview-metric > small > span, .oc-day-cell, .oc-post, .oc-a-item, .oc-a-chevron, .overview-attendance tbody tr, .ov-review-card, .ov-review-go, .ov-review-go > span, .ov-tabs > [role="tab"], .ov-tabs > [role="tab"]::after) { transition: none; }
+  html body.admin-dashboard-page .admin-overview :is(.overview-metric:hover > small > span, .oc-post:hover, .oc-a-item:hover .oc-a-chevron, .ov-review-card:hover .ov-review-go > span) { transform: none; }
+  html body.admin-dashboard-page .admin-overview :is(.oc-now-card, .oc-now-go):hover { transform: none; }
+}
+/* Phones: the web-only calendar controls stay hidden (phones have their own month card) */
+@media (max-width: 700px) {
+  .overview-calendar .oc-web-nav { display: none; }
+  /* (the people window's × is for computers: a phone's sheet is pulled down to close) */
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-x { display: none; }
+}
+
+/* ===== Computers, Overview: Present / Late / Absent today open their people in a window (owner 2026-11-11, a picture of the
+   three cells: "in the web version is clickable when they click it will see the present and their time in, in late the same
+   and on the absent only the absent today"; chose "Centered window"). It is the phones' list (admin-overview.js:
+   dialog.ov-sheet, "Team groups") in a window in the middle of the page: a header in the cell's colour (icon, title, how
+   many, the × in its corner, staying on top while the list scrolls), then the people grouped by position, each group one
+   rounded card on a quiet grey; a dot on the photo in the list's colour. Present and Late: the Time In on the right,
+   earliest first; Late also how late. Absent: the names only. Esc, the × or a click outside closes it; no blur behind it.
+   In the dashboard's theme (owner 2026-11-11, a picture of the orange Late today window: "make it like the dashboard theme on
+   it on the web version of it"): the header is the page heading's indigo-violet, as every other window on computers
+   (page-hero.css: Payroll, Leave & Filings, Incident Reports, Employees); the body and the group cards take the Overview's own
+   colours (its --ow- grey, white cards with a hairline, its green / amber / rose for the dots, times and counts). ===== */
+@keyframes ovWinIn { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+@media (min-width: 701px) {
+  html body.admin-dashboard-page dialog.ov-sheet {
+    --ovs-ink: #0f1e3d; --ovs-muted: #64748b; --ovs-line: #e4e9f1; --ovs-team-bg: #f6f8fb; --ovs-team-card: #ffffff;
+    --ovs-card-edge: inset 0 0 0 1px #e4e9f1, 0 1px 2px #0f1e3d0a, 0 12px 28px -20px #1e293b40;
+    --ovs-g: radial-gradient(circle at 100% 0, #ffffff24 0 110px, transparent 111px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%);
+    --ovs-tone: #0d9488; --ovs-dot: #94a3b8;
+    box-sizing: border-box; width: min(540px, calc(100vw - 48px)); max-width: none; height: fit-content; max-height: min(80vh, 760px); margin: auto; padding: 0;
+    border: 0; border-radius: 22px; background: var(--ovs-team-bg); color: var(--ovs-ink); box-shadow: 0 32px 70px -26px #0b142b80, 0 0 0 1px #0f1e3d0f;
+    overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  }
+  html body.admin-dashboard-page dialog.ov-sheet::-webkit-scrollbar { display: none; }
+  html[data-theme=dark] body.admin-dashboard-page dialog.ov-sheet {
+    --ovs-ink: #edf2fb; --ovs-muted: #8ea2c2; --ovs-line: #1c2e52; --ovs-team-bg: #0b1530; --ovs-team-card: #0f1d3a; --ovs-tone: #2dd4bf; --ovs-dot: #5b6f92;
+    --ovs-card-edge: inset 0 0 0 1px #1c2e52, 0 16px 34px -24px #000;
+    --ovs-g: radial-gradient(circle at 100% 0, #ffffff1a 0 110px, transparent 111px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%);
+    box-shadow: 0 32px 70px -26px #000, 0 0 0 1px #ffffff14;
+  }
+  /* each list's own colour - the Overview's green / amber / rose - on the dots, the times, the counts and the late chip */
+  html body.admin-dashboard-page dialog.ov-sheet[data-kind="present"] { --ovs-tone: #059669; --ovs-dot: #059669; }
+  html body.admin-dashboard-page dialog.ov-sheet[data-kind="late"] { --ovs-tone: #d97706; --ovs-dot: #d97706; }
+  html body.admin-dashboard-page dialog.ov-sheet[data-kind="absent"] { --ovs-tone: #e11d48; --ovs-dot: #e11d48; }
+  html[data-theme=dark] body.admin-dashboard-page dialog.ov-sheet[data-kind="present"] { --ovs-tone: #34d399; --ovs-dot: #34d399; }
+  html[data-theme=dark] body.admin-dashboard-page dialog.ov-sheet[data-kind="late"] { --ovs-tone: #fbbf24; --ovs-dot: #fbbf24; }
+  html[data-theme=dark] body.admin-dashboard-page dialog.ov-sheet[data-kind="absent"] { --ovs-tone: #fb7185; --ovs-dot: #fb7185; }
+  html body.admin-dashboard-page dialog.ov-sheet[open] { animation: ovWinIn .22s cubic-bezier(.2, .8, .2, 1); }
+  html body.admin-dashboard-page dialog.ov-sheet.is-closing { opacity: 0; transform: translateY(8px) scale(.985); transition: opacity .15s ease, transform .15s ease; }
+  html body.admin-dashboard-page dialog.ov-sheet::backdrop { background: #0b142b6b; }
+
+  /* header: icon, title, how many; the × sits in its corner (close-buttons.css) */
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-head {
+    position: sticky; top: 0; z-index: 2; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; column-gap: 14px;
+    margin: 0; padding: 22px 76px 22px 24px; background: var(--ovs-g); color: #fff;
+  }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-head::after { content: none; }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-icon {
+    position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; background: #ffffff26; box-shadow: inset 0 0 0 1px #ffffff40, 0 10px 20px -14px #0a1430;
+    font-size: 22px; font-weight: 800; line-height: 1; color: #fff;
+  }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-head h2 { margin: 0; font-size: 20px; line-height: 25px; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-head p { margin: 2px 0 0; font-size: 13px; line-height: 18px; font-weight: 700; color: #ffffffd9; }
+
+  /* the groups: the position and how many, then one rounded card */
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-teams { display: grid; gap: 18px; padding: 20px 22px 24px; }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-team { min-width: 0; margin: 0; }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-team-head {
+    display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0 4px 8px;
+    font-size: 11.5px; line-height: 18px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ovs-muted);
+  }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-team-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-team-count {
+    flex: none; box-sizing: border-box; min-width: 20px; padding: 0 7px; border-radius: 999px; text-align: center;
+    font-size: 11px; line-height: 18px; letter-spacing: 0; font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, var(--ovs-tone) 14%, var(--ovs-team-card)); color: var(--ovs-tone);
+  }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-list { display: block; margin: 0; padding: 0; list-style: none; }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-list > li { margin: 0; padding: 0; }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-list.is-team { overflow: hidden; border-radius: 18px; background: var(--ovs-team-card); box-shadow: var(--ovs-card-edge); }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-row {
+    position: relative; box-sizing: border-box; display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; column-gap: 14px;
+    min-height: 62px; padding: 10px 16px;
+  }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-list.is-team > li + li .ov-sheet-row::before { content: ''; position: absolute; top: 0; left: 72px; right: 0; height: 1px; background: var(--ovs-line); }
+  /* the photo (or the initials) with its status dot */
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-face { position: relative; display: block; width: 42px; height: 42px; }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-avatar {
+    position: relative; display: grid; place-items: center; width: 42px; height: 42px; overflow: hidden; border-radius: 50%;
+    background: color-mix(in srgb, var(--ovs-tone) 14%, var(--ovs-team-card)); font-size: 12.5px; font-weight: 800; letter-spacing: .02em; color: var(--ovs-tone);
+  }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-dot { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: var(--ovs-dot); box-shadow: 0 0 0 2.5px var(--ovs-team-card); }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-lines { display: grid; gap: 2px; min-width: 0; }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-name { display: block; overflow-wrap: anywhere; font-size: 14.5px; line-height: 19px; font-weight: 750; letter-spacing: -.01em; color: var(--ovs-ink); }
+  /* under the name: a holiday's name (a holiday counts everyone present) */
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-note {
+    display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12px; line-height: 16px; font-weight: 650; color: color-mix(in srgb, var(--ovs-tone) 82%, var(--ovs-ink));
+  }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-note::before {
+    content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1.5px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5.5' width='16' height='14.5' rx='2.5'/%3E%3Cpath d='M4 10.5h16M8.5 3.5v4M15.5 3.5v4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5.5' width='16' height='14.5' rx='2.5'/%3E%3Cpath d='M4 10.5h16M8.5 3.5v4M15.5 3.5v4'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  /* on the right: the Time In, and how late */
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-side { display: grid; justify-items: end; gap: 4px; white-space: nowrap; }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-clock { font-size: 14.5px; line-height: 19px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--ovs-tone); }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-side .ov-sheet-tag { margin: 0; padding: 1px 8px; border-radius: 999px; font-size: 11px; line-height: 16px; font-weight: 750; white-space: nowrap; }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-side .ov-sheet-tag[data-chip="late"] { background: var(--ovs-tone); color: #fff; }
+  html[data-theme=dark] body.admin-dashboard-page dialog.ov-sheet .ov-sheet-side .ov-sheet-tag[data-chip="late"] { color: #2a1a02; }
+  /* no one in the list: "Empty card" (owner 2026-11-11, a picture of an empty Present today window: "redesign this on the web
+     version of it make it more modern and professional look of it") - a rounded card like a group's, a round icon in the list's
+     colour (Present: a clock, it is still to come; Late / Absent: a check, nothing wrong), a bold line and a quieter one.
+     (The li rule's weight is raised: `.ov-sheet-list > li` above set its padding to 0 - the empty line sat under the header.) */
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-list.is-inbox { padding: 20px 22px 24px; }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-list > li.ov-sheet-empty {
+    display: grid; justify-items: center; gap: 6px; padding: 34px 28px 32px; border-radius: 18px; text-align: center;
+    background: var(--ovs-team-card); box-shadow: var(--ovs-card-edge); color: var(--ovs-muted);
+  }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-empty-icon {
+    position: relative; display: grid; place-items: center; width: 60px; height: 60px; margin: 0 0 10px; border-radius: 50%;
+    background: color-mix(in srgb, var(--ovs-tone) 12%, var(--ovs-team-card)); box-shadow: 0 0 0 8px color-mix(in srgb, var(--ovs-tone) 5%, var(--ovs-team-card));
+  }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-empty-icon::before {
+    content: ''; width: 28px; height: 28px; background: var(--ovs-tone);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='m8.5 12.2 2.4 2.4 4.6-4.9'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='m8.5 12.2 2.4 2.4 4.6-4.9'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.admin-dashboard-page dialog.ov-sheet[data-kind="present"] .ov-sheet-empty-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E"); }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-empty-title { display: block; font-size: 16px; line-height: 22px; font-weight: 800; letter-spacing: -.01em; color: var(--ovs-ink); }
+  html body.admin-dashboard-page dialog.ov-sheet .ov-sheet-empty-note { display: block; max-width: 300px; font-size: 13px; line-height: 19px; font-weight: 600; color: var(--ovs-muted); }
+  html body.admin-dashboard-page dialog.ov-sheet[open] .ov-sheet-empty-icon { animation: ovEmptyPop .4s cubic-bezier(.3, 1.5, .5, 1) .08s both; }
+}
+@keyframes ovEmptyPop { from { opacity: 0; transform: scale(.6); } }
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.admin-dashboard-page dialog.ov-sheet[open] { animation: none; }
+  html body.admin-dashboard-page dialog.ov-sheet[open] .ov-sheet-empty-icon { animation: none; }
+  html body.admin-dashboard-page dialog.ov-sheet.is-closing { transition: none; }
+}
+
+/* ===== Opening (2026-12-03, the navy and teal look, owner chose "short opening motion"): when the page opens, the
+   attendance cards and then the two panels rise in once (under half a second all told); the numbers already count up
+   (admin-overview.js). Only the first draw: the cards stay in the page when follow-hr.js redraws what is in them.
+   "backwards" only, so nothing keeps a transform afterwards. Nothing moves with "reduce motion".
+   Since 2026-12-04: the hero's words, the review cards, the number cards and the lists' card, one after another; the
+   hero's picture drops into place as on the sign-in page (back rows first, the teal boxes last), then only its teal boxes
+   float. (The lists' card rises as a whole, so changing tabs moves nothing.) ===== */
+@keyframes ovRise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ovDrop { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: none; } }
+@keyframes ovDropTeal { 0% { opacity: 0; transform: translateY(-60px); } 70% { opacity: 1; transform: translateY(4px); } 100% { opacity: 1; transform: none; } }
+@keyframes ovFloat { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  html body.admin-dashboard-page .admin-overview .ov-hero-text { animation: ovRise .42s cubic-bezier(.2, .8, .2, 1) .02s backwards; }
+  html body.admin-dashboard-page .admin-overview .ov-review { animation: ovRise .38s cubic-bezier(.2, .8, .2, 1) .08s backwards; }
+  html body.admin-dashboard-page .admin-overview .overview-metrics { animation: ovRise .38s cubic-bezier(.2, .8, .2, 1) .13s backwards; }
+  html body.admin-dashboard-page .admin-overview .overview-panels { animation: ovRise .38s cubic-bezier(.2, .8, .2, 1) .18s backwards; }
+  html body.admin-dashboard-page .admin-overview .ov-hero-scene .login-block { animation: ovDrop .55s cubic-bezier(.2, .8, .25, 1) both; animation-delay: calc(var(--d, 0ms) * .5); }
+  html body.admin-dashboard-page .admin-overview .ov-hero-scene .login-block-teal { animation-name: ovDropTeal; animation-duration: .7s; }
+  html body.admin-dashboard-page .admin-overview .ov-hero-scene .login-float { animation: ovFloat var(--fl, 1.8s) ease-in-out var(--fd, 1.2s) infinite alternate both; }
+}

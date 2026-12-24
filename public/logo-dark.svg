@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="286" viewBox="0 0 720 286" role="img" aria-label="HRIS">
+  <title>HRIS</title>
+  <g transform="translate(95.90 15.70) scale(1.9)">
+    <g fill="#FFFFFF" fill-rule="evenodd">
+      <path transform="translate(0 0)" d="M0 0H24V38H52V0H76V100H52V62H24V100H0Z"/>
+      <path transform="translate(86 0)" d="M0 0H58A18 18 0 0 1 76 18V42A18 18 0 0 1 58 60L76 100H52L34 60H24V100H0ZM24 22V38H46A6 6 0 0 0 52 32V28A6 6 0 0 0 46 22Z"/>
+      <path transform="translate(172 0)" d="M0 0H24V100H0Z"/>
+      <path transform="translate(206 0)" d="M18 0H72V22H24V39H54A18 18 0 0 1 72 57V82A18 18 0 0 1 54 100H0V78H48V61H18A18 18 0 0 1 0 43V18A18 18 0 0 1 18 0Z"/>
+    </g>
+    <rect x="0" y="112" width="278" height="8" rx="4" fill="#2DD4BF"/>
+    <rect x="0" y="126" width="278" height="8" rx="4" fill="#3B82F6"/>
+  </g>
+</svg>

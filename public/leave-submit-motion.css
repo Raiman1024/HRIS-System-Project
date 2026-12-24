@@ -1,0 +1,50 @@
+/* Filings → Leave: the "Submit request" animation on computers, like "Submit report" and "File overtime" (owner asked
+   2026-10-22). leave-submit-motion.js sets data-lsm on the button: "sending" - a spinner in front of "Sending…" (at
+   least 1.4 s, no second click; the message under the button waits); "sent" - green, a check that draws itself,
+   "Request sent"; "back" - "Submit request →" fades back in; "error" - one gentle shake. The green line under the
+   button after sending is not shown (the button says it); a message that something went wrong still shows. Phones keep
+   the button as it is. */
+.lf-submit .lsm-icon { display: none; }
+@media (min-width: 701px) {
+  html:root body.leave-workspace #leaveSubmit:not(#_) { transition: background .35s ease, box-shadow .35s ease, transform .15s ease; }
+  html:root body.leave-workspace #leaveSubmit[data-lsm]:not(#_) { opacity: 1; gap: 9px; justify-content: center; transform: none; }
+  html:root body.leave-workspace #leaveSubmit:is([data-lsm=sending], [data-lsm=sent]) > .lsm-icon:not(#_) {
+    display: inline-grid; flex: none; place-items: center; width: 16px; height: 16px; color: inherit;
+  }
+  html:root body.leave-workspace #leaveSubmit .lsm-icon > * { grid-area: 1 / 1; }
+  html:root body.leave-workspace #leaveSubmit .lsm-spin { display: none; width: 15px; height: 15px; box-sizing: border-box; border: 2px solid #ffffff59; border-top-color: #fff; border-radius: 50%; }
+  html:root body.leave-workspace #leaveSubmit .lsm-check { display: none; width: 16px; height: 16px; stroke-dasharray: 24; stroke-dashoffset: 24; }
+  /* the arrow steps aside while the spinner / the check shows */
+  html:root body.leave-workspace #leaveSubmit:is([data-lsm=sending], [data-lsm=sent]) > span[aria-hidden="true"]:not(.lsm-icon):not(#_) { display: none; }
+
+  /* sending: the spinner turns; no second click; the message waits */
+  html:root body.leave-workspace #leaveSubmit[data-lsm=sending]:not(#_) { cursor: progress; pointer-events: none; }
+  html:root body.leave-workspace #leaveSubmit[data-lsm=sending] .lsm-spin { display: block; animation: lsmFade .25s both, lsmSpin .7s linear infinite; }
+  html:root body.leave-workspace #leaveSubmit[data-lsm=sending] .lf-submit-text { animation: lsmWordsA .25s ease both; }
+  html:root body.leave-workspace .lf-message.lsm-hold:not(#_) { visibility: hidden; }
+
+  /* sent: green, the check draws itself */
+  html:root body.leave-workspace #leaveSubmit[data-lsm=sent]:not(#_) { background: linear-gradient(110deg, #11986f, #2fbf8f); box-shadow: 0 12px 24px -12px #13a27d; cursor: default; }
+  html:root body.leave-workspace #leaveSubmit[data-lsm=sent] .lsm-check { display: block; animation: lsmDraw .4s .05s cubic-bezier(.65, 0, .35, 1) forwards; }
+  html:root body.leave-workspace #leaveSubmit[data-lsm=sent] > .lsm-icon { animation: lsmPop .45s cubic-bezier(.34, 1.56, .64, 1); }
+  html:root body.leave-workspace #leaveSubmit[data-lsm=sent] .lf-submit-text { animation: lsmWordsB .3s ease both; }
+
+  /* back: "Submit request →" fades back in; error: one gentle shake */
+  html:root body.leave-workspace #leaveSubmit[data-lsm=back] > span:not(.lsm-icon) { animation: lsmWordsA .3s ease both; }
+  html:root body.leave-workspace #leaveSubmit[data-lsm=error]:not(#_) { animation: lsmShake .45s ease; }
+
+  /* the line under the button after sending: the button says it */
+  html:root body.leave-workspace .lf-message[data-tone="success"]:not(#_) { display: none; }
+}
+@keyframes lsmSpin { to { transform: rotate(360deg); } }
+@keyframes lsmFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lsmDraw { to { stroke-dashoffset: 0; } }
+@keyframes lsmPop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+@keyframes lsmWordsA { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes lsmWordsB { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes lsmShake { 0%, 100% { transform: none; } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.leave-workspace #leaveSubmit[data-lsm] :is(.lsm-spin, .lsm-check, .lsm-icon, .lf-submit-text, span),
+  html:root body.leave-workspace #leaveSubmit[data-lsm]:not(#_) { animation: none; }
+  html:root body.leave-workspace #leaveSubmit[data-lsm=sent] .lsm-check { stroke-dashoffset: 0; }
+}

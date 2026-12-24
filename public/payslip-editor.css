@@ -1,0 +1,212 @@
+/* ===== Admin payslip editor: "Attendance this period" (absences, lates, leave, holidays detected from attendance),
+   deductions itemized as Absences + Late (auto-filled, editable) + Other, and the computed total. Light and dark.
+   The dialog shell itself (.payslip-dialog, .payslip-editor-head, .payslip-amount-grid, …) is styled in styles.css. ===== */
+.leave-request-dialog.payslip-editor-dialog { width: min(620px, calc(100vw - 32px)); }
+/* the dialog is longer now: Cancel / Save stay in reach while scrolling */
+.payslip-editor-dialog .payslip-editor-footer { position: sticky; bottom: 0; z-index: 2; }
+/* focus and validation scrolling keep the field above the sticky footer (74–78px tall) */
+.leave-request-dialog.payslip-editor-dialog { scroll-padding-top: 16px; scroll-padding-bottom: 96px; }
+/* save feedback sits beside the buttons, so "Saved." is seen without scrolling */
+.payslip-editor-dialog .payslip-editor-footer { align-items: center; }
+.payslip-editor-dialog .payslip-editor-footer .payslip-feedback { flex: 1 1 auto; min-width: 0; margin: 0 auto 0 0; line-height: 1.45; }
+@media (max-width: 440px) { .payslip-editor-dialog .payslip-editor-footer { flex-wrap: wrap; } .payslip-editor-dialog .payslip-editor-footer .payslip-feedback { flex-basis: 100%; } }
+html[data-theme=dark] .payslip-editor-dialog .payslip-feedback { color: #b4c4da; }
+
+/* ---------- Attendance this period ---------- */
+.payslip-att { margin: 0 0 24px; padding: 14px 16px 16px; border: 1px solid #e4ebf4; border-radius: 12px; background: #f8fafd; }
+.payslip-att-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.payslip-att-head > div { min-width: 0; }
+.payslip-att-head h4 { margin: 0; font-size: 12px; font-weight: 600; color: #435873; }
+.payslip-att-period { margin: 4px 0 0; font-size: 11px; line-height: 1.5; color: #7a8aa0; }
+.payslip-att-period:empty { display: none; }
+.payslip-att-period b { font-weight: 600; color: #3f5572; }
+.payslip-att-period span { display: block; }
+.payslip-att-period em { font-style: normal; color: #94600c; }
+.payslip-dialog .payslip-refresh {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; padding: 7px 11px;
+  border: 1px solid #d6e1f0; border-radius: 7px; background: #fff; color: #315eaa; font-size: 11px; font-weight: 600; line-height: 1.2;
+  box-shadow: none; white-space: nowrap;
+}
+.payslip-dialog .payslip-refresh:hover { background: #f0f5ff; border-color: #b8cbea; transform: none; box-shadow: none; }
+.payslip-dialog .payslip-refresh:focus-visible, .payslip-dialog .payslip-link:focus-visible { outline: 2px solid #8fb0ea; outline-offset: 2px; }
+.payslip-refresh svg { width: 13px; height: 13px; flex-shrink: 0; }
+.payslip-refresh[aria-busy="true"] svg { animation: payslipSpin .9s linear infinite; }
+/* busy: still focusable (aria-disabled), clicks ignored */
+.payslip-dialog [data-refresh-attendance][aria-disabled="true"] { opacity: .6; cursor: progress; }
+@keyframes payslipSpin { to { transform: rotate(360deg); } }
+
+.payslip-att-status { margin: 8px 0 0; font-size: 11px; line-height: 1.5; color: #4b6a99; }
+.payslip-att-status:empty { display: none; }
+.payslip-att-status[data-tone="changed"] { color: #17694a; font-weight: 600; }
+.payslip-att-status[data-tone="error"] { color: #a33b3b; }
+
+/* the two key facts: Absent and Late, each with its dates */
+.payslip-att-facts { display: grid; gap: 8px; margin-top: 12px; }
+.payslip-att-fact { --k: #a3354f; --kbg: #fceff2; padding: 10px 12px; border: 1px solid #e8edf5; border-radius: 9px; background: #fff; }
+.payslip-att-fact[data-kind="late"] { --k: #8f5c0a; --kbg: #fcf4e6; }
+.payslip-att-fact-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.payslip-att-fact-head b { display: inline-flex; align-items: center; gap: 6px; min-width: 54px; font-size: 11px; font-weight: 600; color: #5d6f88; }
+.payslip-att-fact-head b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--k); }
+.payslip-att-fact-head strong { min-width: 0; font-size: 13px; font-weight: 650; color: #213650; }
+.payslip-att-fact-head span { margin-left: auto; font-size: 12px; font-weight: 650; color: var(--k); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.payslip-att-fact:not(:has(.payslip-att-dates)) .payslip-att-fact-head :is(strong, span) { font-weight: 500; color: #8a98ab; }
+.payslip-att-fact-head span.is-zero { font-weight: 500; color: #8a98ab; } /* ₱0.00, e.g. no daily rate set */
+.payslip-att-dates { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0; padding: 0; list-style: none; }
+.payslip-att-dates li { padding: 3px 8px; border-radius: 999px; background: var(--kbg); color: var(--k); font-size: 10.5px; font-weight: 550; line-height: 1.45; white-space: nowrap; }
+.payslip-att-dates li span { font-weight: 450; opacity: .85; }
+.payslip-att-dates li[title] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 32%, transparent); } /* marked by an admin override */
+
+/* the quieter lines: approved leave, holidays, undertime, missing time-in, start date */
+.payslip-att-minor { display: grid; gap: 4px; margin: 12px 0 0; }
+.payslip-att-minor > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; font-size: 11px; line-height: 1.5; }
+.payslip-att-minor dt { color: #8392a7; }
+.payslip-att-minor dd { margin: 0; color: #4b5f7a; overflow-wrap: anywhere; }
+.payslip-att-minor [data-warn] dd { color: #94600c; }
+.payslip-att-rate { margin: 10px 0 0; font-size: 10.5px; color: #8392a7; font-variant-numeric: tabular-nums; }
+.payslip-att-warn { margin: 12px 0 0; padding: 9px 12px; border: 1px solid #f1d9a8; border-radius: 8px; background: #fff8e9; color: #7a4d06; font-size: 11.5px; line-height: 1.5; }
+.payslip-att-warn b { font-weight: 650; }
+.payslip-att-quiet { margin: 12px 0 0; padding: 10px 12px; border: 1px dashed #d6e0ec; border-radius: 8px; font-size: 11.5px; line-height: 1.55; color: #62748d; }
+
+/* ---------- Notices: attendance changed since saving / older payslip without a breakdown ---------- */
+.payslip-notice { margin: 12px 0 0; padding: 10px 12px; border: 1px solid #cfdcf2; border-radius: 8px; background: #f1f6fe; color: #2f4d7a; font-size: 11.5px; line-height: 1.55; }
+.payslip-notice[hidden] { display: none; }
+.payslip-notice[data-notice="stale"] { border-color: #f1d9a8; background: #fff8e9; color: #6f4705; }
+.payslip-notice b { font-weight: 650; }
+.payslip-dialog .payslip-link {
+  display: inline; width: auto; margin: 0 0 0 2px; padding: 0; border: 0; border-radius: 3px; background: none; box-shadow: none;
+  color: #2158c9; font-size: inherit; font-weight: 600; line-height: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap;
+}
+.payslip-dialog .payslip-link:hover { color: #1a47a6; transform: none; box-shadow: none; }
+
+/* ---------- Earnings and deductions ---------- */
+.payslip-dialog .payslip-amount-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.payslip-deductions-label { margin-top: 24px; }
+.payslip-field { min-width: 0; }
+.payslip-field .leave-admin-reply > span:first-child { align-items: center; gap: 6px; min-width: 0; min-height: 19px; }
+.payslip-auto-badge { flex-shrink: 0; padding: 2px 7px; border-radius: 999px; background: #e9f0fc; color: #3b62a3; font-size: 9.5px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+.payslip-auto-badge[data-state="edited"] { background: #fcf2df; color: #87560a; }
+.payslip-auto-badge[data-state="saved"] { background: #eef1f5; color: #4b5f7a; }
+.payslip-auto-badge[hidden] { display: none; }
+.payslip-auto-hint { margin: 6px 0 0; font-size: 10.5px; line-height: 1.45; color: #87560a; }
+.payslip-auto-hint[hidden] { display: none; }
+.payslip-flash input { animation: payslipFlash 1.6s ease-out; }
+@keyframes payslipFlash { 0%, 35% { box-shadow: 0 0 0 3px #f4d27a; border-color: #e0b44a; } 100% { box-shadow: 0 0 0 3px transparent; } }
+.payslip-total-deductions {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 11px 14px;
+  border: 1px solid #edf1f6; border-radius: 9px; background: #f7f9fc; font-size: 12px; font-weight: 600; color: #435873;
+}
+.payslip-total-deductions output { font-size: 15px; font-weight: 650; color: #213650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: right; }
+
+@media (prefers-reduced-motion: reduce) {
+  .payslip-refresh[aria-busy="true"] svg { animation: none; }
+  .payslip-flash input { animation: none; box-shadow: 0 0 0 3px #f4d27a; }
+}
+@media (max-width: 520px) {
+  .payslip-dialog .payslip-amount-grid-3 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 440px) {
+  .payslip-att { padding: 12px; }
+  .payslip-att-head { flex-wrap: wrap; }
+  .payslip-att-minor > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .payslip-att-fact-head { flex-wrap: wrap; }
+}
+
+/* ---------- Dark ---------- */
+html[data-theme=dark] .payslip-att { background: #1f2c3f; border-color: #33445c; }
+html[data-theme=dark] .payslip-att-head h4 { color: #dfe9f8; }
+html[data-theme=dark] .payslip-att-period { color: #a9bad2; }
+html[data-theme=dark] .payslip-att-period b { color: #d3e0f3; }
+html[data-theme=dark] .payslip-att-period em { color: #ebc27a; }
+html[data-theme=dark] .payslip-dialog .payslip-refresh { background: #25354c; border-color: #3d5271; color: #b7cff5; }
+html[data-theme=dark] .payslip-dialog .payslip-refresh:hover { background: #2c3f5b; border-color: #5673a0; }
+html[data-theme=dark] .payslip-att-status { color: #a9c4ee; }
+html[data-theme=dark] .payslip-att-status[data-tone="changed"] { color: #7fd6ac; }
+html[data-theme=dark] .payslip-att-status[data-tone="error"] { color: #f0a3a3; }
+html[data-theme=dark] .payslip-att-fact { --k: #f3a5b7; --kbg: #3a2532; background: #1b2636; border-color: #33445c; }
+html[data-theme=dark] .payslip-att-fact[data-kind="late"] { --k: #efc47d; --kbg: #3a3021; }
+html[data-theme=dark] .payslip-att-fact-head b { color: #b4c4da; }
+html[data-theme=dark] .payslip-att-fact-head strong { color: #e6eefb; }
+html[data-theme=dark] .payslip-att-fact:not(:has(.payslip-att-dates)) .payslip-att-fact-head :is(strong, span) { color: #8fa3bf; }
+html[data-theme=dark] .payslip-att-fact-head span.is-zero { color: #8fa3bf; }
+html[data-theme=dark] .payslip-att-minor dt, html[data-theme=dark] .payslip-att-rate { color: #9fb2cc; }
+html[data-theme=dark] .payslip-att-minor dd { color: #cdd9ea; }
+html[data-theme=dark] .payslip-att-minor [data-warn] dd { color: #ebc27a; }
+html[data-theme=dark] :is(.payslip-att-warn, .payslip-notice[data-notice="stale"]) { background: #372d1d; border-color: #6a5426; color: #f1d9a6; }
+html[data-theme=dark] .payslip-att-quiet { border-color: #3d5068; color: #b4c4da; }
+html[data-theme=dark] .payslip-notice { background: #1f3150; border-color: #3a5480; color: #c9dbf6; }
+html[data-theme=dark] .payslip-dialog .payslip-link { color: #9cc0ff; }
+html[data-theme=dark] .payslip-dialog .payslip-link:hover { color: #c3d8ff; }
+html[data-theme=dark] .payslip-auto-badge { background: #263b5a; color: #a9c7f7; }
+html[data-theme=dark] .payslip-auto-badge[data-state="edited"] { background: #3d321f; color: #f0c883; }
+html[data-theme=dark] .payslip-auto-badge[data-state="saved"] { background: #2a3547; color: #b3c2d8; }
+html[data-theme=dark] .payslip-auto-hint { color: #ebc27a; }
+html[data-theme=dark] .payslip-total-deductions { background: #202e41; border-color: #33445c; color: #c7daf5; }
+html[data-theme=dark] .payslip-total-deductions output { color: #e6eefb; }
+
+/* ---------- Government contributions + loans (tick a loan to deduct it; an unticked loan never shows) ---------- */
+.payslip-contrib-label, .payslip-loans-label { margin-top: 22px; }
+.payslip-dialog .payslip-loans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+.payslip-loan { padding: 12px 14px; border: 1px solid #e4ebf4; border-radius: 10px; background: #f8fafd; transition: border-color .15s ease, background-color .15s ease; }
+.payslip-loan.is-on { border-color: #b8cbea; background: #f2f6fe; }
+.payslip-dialog .payslip-loan-check { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 12.5px; font-weight: 600; color: #435873; cursor: pointer; }
+.payslip-dialog .payslip-loan-check input[type=checkbox] {
+  appearance: none; -webkit-appearance: none; display: grid; place-items: center; flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0;
+  border: 1.5px solid #b9c6d8; border-radius: 6px; background: #fff; box-shadow: none; cursor: pointer; transition: background-color .15s ease, border-color .15s ease;
+}
+.payslip-dialog .payslip-loan-check input[type=checkbox]:checked { border-color: #2563eb; background: #2563eb; }
+.payslip-dialog .payslip-loan-check input[type=checkbox]:checked::after { content: ''; width: 9px; height: 5px; margin-top: -2px; border: solid #fff; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.payslip-dialog .payslip-loan-check input[type=checkbox]:focus-visible { outline: 2px solid #8fb0ea; outline-offset: 2px; }
+.payslip-loan-amount { display: block; margin-top: 10px; }
+.payslip-loan-amount[hidden] { display: none; }
+html[data-theme=dark] .payslip-loan { border-color: #33445c; background: #1c2a3d; }
+html[data-theme=dark] .payslip-loan.is-on { border-color: #4a6a9a; background: #213450; }
+html[data-theme=dark] .payslip-dialog .payslip-loan-check { color: #c7daf5; }
+html[data-theme=dark] .payslip-dialog .payslip-loan-check input[type=checkbox] { border-color: #52667f; background: #16202e; }
+html[data-theme=dark] .payslip-dialog .payslip-loan-check input[type=checkbox]:checked { border-color: #3b82f6; background: #3b82f6; }
+@media (max-width: 520px) { .payslip-dialog .payslip-loans { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .payslip-loan, .payslip-dialog .payslip-loan-check input[type=checkbox] { transition: none; } }
+
+/* ---------- Daily rate: shown with Change; when missing, set it right here (saved as the employee's Salary / Day) ---------- */
+.payslip-rate .payslip-att-rate { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.payslip-rate .payslip-att-rate b { font-weight: 650; color: #435873; }
+.payslip-rate .payslip-att-rate[hidden] { display: none; }
+.payslip-rate-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 10px 0 0; padding: 12px; border: 1px solid #e4ebf4; border-radius: 10px; background: #fff; }
+.payslip-rate-form[hidden] { display: none; }
+.payslip-rate-form label { display: grid; gap: 6px; flex: 1 1 180px; margin: 0; font-size: 11px; font-weight: 600; color: #5d6f88; }
+.payslip-dialog .payslip-rate-form .payslip-currency-input input { height: 40px; }
+.payslip-rate-actions { display: flex; align-items: center; gap: 12px; }
+.payslip-dialog .payslip-rate-save { width: auto; margin: 0; padding: 10px 16px; border: 1px solid #2563eb; border-radius: 8px; background: #2563eb; color: #fff; font-size: 12px; font-weight: 600; box-shadow: none; }
+.payslip-dialog .payslip-rate-save:hover { background: #1d4fd8; transform: none; }
+.payslip-dialog .payslip-rate-save:disabled { opacity: .6; cursor: progress; }
+.payslip-rate-status { flex-basis: 100%; margin: 0; font-size: 11.5px; color: #4b6a99; }
+.payslip-rate-status:empty { display: none; }
+.payslip-rate-status[data-tone="error"] { color: #a33b3b; }
+.payslip-rate.is-missing .payslip-rate-form { border-color: #f1d9a8; background: #fffdf7; }
+html[data-theme=dark] .payslip-rate .payslip-att-rate b { color: #c7daf5; }
+html[data-theme=dark] .payslip-rate-form { border-color: #33445c; background: #1c2a3d; }
+html[data-theme=dark] .payslip-rate.is-missing .payslip-rate-form { border-color: #6b5327; background: #2a2518; }
+html[data-theme=dark] .payslip-rate-form label { color: #aebfd7; }
+html[data-theme=dark] .payslip-rate-status { color: #9fb8dd; }
+html[data-theme=dark] .payslip-rate-status[data-tone="error"] { color: #f19999; }
+
+/* Daily rate motion: Save rate presses in and spins while saving; the saved rate line flashes green and its amount pops
+   (the box itself opens / closes with an eased height in payslips.js) */
+.payslip-dialog .payslip-rate-save { display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .15s ease, filter .15s ease; }
+.payslip-dialog .payslip-rate-save:active { transform: scale(.95); }
+.payslip-dialog .payslip-rate-save[aria-busy="true"]::before {
+  content: ''; flex: none; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid #ffffff66; border-top-color: #fff; border-radius: 50%;
+  animation: payslipSpin .8s linear infinite;
+}
+.payslip-rate .payslip-link[data-rate-edit], .payslip-rate .payslip-link[data-rate-cancel] { transition: transform .15s ease; }
+.payslip-rate .payslip-link[data-rate-edit]:active, .payslip-rate .payslip-link[data-rate-cancel]:active { transform: scale(.94); }
+.payslip-rate .payslip-att-rate.is-saved { margin-left: -8px; margin-right: -8px; padding: 6px 8px; border-radius: 10px; animation: payslipRateSaved 1.4s ease-out; }
+.payslip-rate .payslip-att-rate.is-saved b { display: inline-block; animation: payslipRatePop .55s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes payslipRateSaved { 0%, 25% { background: #22c55e2e; box-shadow: 0 0 0 3px #22c55e33; } 100% { background: transparent; box-shadow: 0 0 0 3px transparent; } }
+@keyframes payslipRatePop { 0% { transform: scale(.7); } 60% { transform: scale(1.18); color: #16a34a; } 100% { transform: none; } }
+html[data-theme=dark] .payslip-rate .payslip-att-rate.is-saved b { animation-name: payslipRatePopDark; }
+@keyframes payslipRatePopDark { 0% { transform: scale(.7); } 60% { transform: scale(1.18); color: #6fd0a8; } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .payslip-dialog .payslip-rate-save, .payslip-rate .payslip-link[data-rate-edit], .payslip-rate .payslip-link[data-rate-cancel] { transition: none; }
+  .payslip-dialog .payslip-rate-save[aria-busy="true"]::before { animation: none; }
+  .payslip-rate .payslip-att-rate.is-saved, .payslip-rate .payslip-att-rate.is-saved b { animation: none; }
+}

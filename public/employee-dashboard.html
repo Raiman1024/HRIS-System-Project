@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="/auth-guard.js?v=same-person-1"></script>
+    <title>HRIS</title><link rel="icon" type="image/png" href="/favicon.png?v=teal-1" /><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=teal-1" />
+    <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme.js?v=instant-switch-1"></script><link rel="stylesheet" href="/theme.css?v=look-3" />
+  <link rel="stylesheet" href="/close-buttons.css" />
+  <link rel="stylesheet" href="/admin-overview.css" />
+  <link rel="stylesheet" href="/employee-dashboard.css?v=look-3" />
+  <link rel="stylesheet" href="/events-calendar-mobile.css?v=events-7" />
+  <link rel="stylesheet" href="/dashboard-leaves-mobile.css?v=look-1" />
+<link rel="stylesheet" href="/employee-mobile-header.css?v=look-3" /><link rel="stylesheet" href="/dashboard-desktop.css?v=look-1" /><link rel="stylesheet" href="/employee-dashboard-web.css?v=line-up-1" /><link rel="stylesheet" href="/overview-day-dialog.css?v=look-1" /><link rel="stylesheet" href="/topbar.css?v=no-box-1" /><script src="/work-schedule.js?v=no-satpay-3"></script><script src="/work-schedule-changes.js"></script><link rel="stylesheet" href="/employee-page-head.css?v=heads-4" /><link rel="stylesheet" href="/notification-panel-web.css?v=no-satpay-1" /><link rel="stylesheet" href="/profile-menu-web.css?v=look-4" /><link rel="stylesheet" href="/dashboard-modules.css?v=command-6" /><link rel="stylesheet" href="/overview-phone.css?v=phone-16" /><link rel="stylesheet" href="/login-announcements.css?v=look-2" /><link rel="stylesheet" href="/page-switch.css?v=2" /><link rel="stylesheet" href="/leave-cancelled.css?v=no-satpay-1" /><script src="/page-switch.js?v=2"></script>
+<link rel="stylesheet" href="/side-menu-phone.css?v=3" /><!-- (phones: the side menu, owner 2026-12-22) --><link rel="stylesheet" href="/side-menu-web.css?v=2" /><!-- (computers: the side menu, owner 2026-12-22) -->
+<link rel="stylesheet" href="/account-sheets-phone.css?v=menu-straight-1" /><!-- (phones: the account sheets in navy + white cards, owner 2026-12-09) -->
+</head>
+  <body class="employee-dashboard-page employee-mobile-header">
+    <div class="app-shell">
+      <aside class="sidebar workspace-sidebar">
+        <div class="brand">
+          <a href="/employee-dashboard.html" class="brand-link" aria-label="Go to dashboard">
+            <img src="/logo.png?v=teal-1" alt="HRIS logo" class="sidebar-logo" />
+          </a>
+        </div>
+        <nav><div class="sidebar-section-label">WORKSPACE</div>
+          <a href="/employee-dashboard.html" class="active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <path d="M3 12l9-9 9 9" />
+              <path d="M4 10v10h16V10" />
+            </svg>
+            Dashboard
+          </a>
+          <a href="/employee-attendance.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 8v4l3 2" />
+            </svg>
+            Attendance
+          </a>
+          <a href="/employee-payroll.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="M2 10h20" />
+              <path d="M6 14h4" />
+            </svg>
+            Payroll
+          </a>
+          <a href="/announcements.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <path d="M4 5h16" />
+              <path d="M4 10h10" />
+              <path d="M4 15h16" />
+              <path d="M4 20h8" />
+            </svg>
+            Announcements
+          </a>
+          <a href="/leave-requests.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4" />
+              <path d="M8 2v4" />
+              <path d="M3 10h18" />
+            </svg>
+            Filings
+          </a>
+        </nav>
+      </aside>
+      <main class="main-content">
+        <div class="dashboard page-shell" data-mobile-tab="overview">
+          <div class="topbar">
+            <div class="topbar-header-row">
+              <div class="topbar-left-actions">
+                <button id="sidebarToggle" class="icon-button icon-button-compact" type="button" aria-label="Toggle sidebar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 17h16" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="topbar-user topbar-user-compact">
+                <div class="topbar-meta">
+                  <div class="topbar-pill topbar-pill-outline">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4" />
+                        <path d="M8 2v4" />
+                        <path d="M3 10h18" />
+                      </svg>
+                      Today
+                    </span>
+                    <strong id="currentDate">Loading...</strong>
+                  </div>
+                  <div class="topbar-pill-divider" aria-hidden="true"></div>
+                  <div class="topbar-pill topbar-pill-outline topbar-pill-clock">
+                    <span class="topbar-pill-label">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                      Time
+                    </span>
+                    <strong id="liveClock">00:00:00</strong>
+                  </div>
+                </div>
+                <div class="notification-menu-wrapper">
+                  <button id="notificationToggle" class="icon-button" type="button" aria-label="Open notifications" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span class="notification-dot is-hidden"></span>
+                  </button>
+                  <div id="notificationDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Notifications</div>
+                    <a class="notification-item" href="/announcements.html?message=company-policy">
+                      <strong>New Announcement</strong>
+                      <span>New Company Policy has been published.</span>
+                    </a>
+                    <a class="notification-item" href="/announcements.html?message=leave-approved">
+                      <strong>Leave Approved</strong>
+                      <span>Your leave request for May 20–22 was approved by the admin.</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div class="profile-menu-wrapper">
+                  <button id="profileMenuToggle" class="avatar avatar-user" type="button" aria-label="Open profile menu" aria-haspopup="true" aria-expanded="false"></button>
+                  <div id="profileDropdown" class="notification-dropdown" hidden>
+                    <div class="notification-dropdown-title">Profile Menu</div>
+                    <a href="/employee-profile.html">Edit Profile Info</a>
+                    <a href="/login.html">Logout</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-row">
+              <div class="hero-card hero-welcome">
+                <span class="dashboard-eyebrow">YOUR WORKSPACE</span>
+                <span class="hero-welcome-avatar avatar-user" aria-hidden="true">E</span>
+                <span class="hero-welcome-art" aria-hidden="true"></span><!-- (the 3D blocks: phones overview-phone.css, computers dashboard-modules.css) -->
+                <h1 id="dashboardGreeting">Welcome back!</h1>
+                <span class="hero-welcome-meta" id="dmWelcomeMeta" hidden></span>
+                <div class="dm-today" id="dmToday" data-state="idle" aria-label="Today's attendance"><span class="dm-today-state"><i aria-hidden="true"></i><span id="dmTodayState">Not clocked in yet</span></span><a class="dm-time" href="/attendance-time.html?mode=in"><span>Time in</span><strong id="dmTodayIn" class="is-empty">--:--</strong></a><a class="dm-time" href="/attendance-time.html?mode=out"><span>Time out</span><strong id="dmTodayOut" class="is-empty">--:--</strong></a></div>
+                <p>Here’s your workday at a glance. Manage your time, plan your leave, and stay up to date.</p>
+                <!-- (computers, the Overview's "Command center" - owner, 2026-12-10, chose it: the greeting by the time of day, the
+                     clock, today's next step as one big button, four figures; dashboard-modules.js fills them from the page) -->
+                <span class="ov-hello" id="ovHello">Welcome</span>
+                <div class="ov-now" id="ovNow" data-state="idle" data-next="in">
+                  <div class="ov-clock"><strong id="ovClock">--:--</strong><span class="ov-state"><i aria-hidden="true"></i><span id="ovState">Not clocked in yet</span></span></div>
+                  <a class="ov-action" id="ovAction" href="/attendance-time.html?mode=in"><span class="ov-action-icon" id="ovActionIcon" aria-hidden="true"></span><span class="ov-action-text"><b id="ovActionText">Time in now</b><small id="ovActionNote"></small></span></a>
+                </div>
+                <!-- (phones, 2026-12-10, owner chose "A · Navy Today card": this header is the day's card there - the clock, the
+                     button and these In / Out chips; overview-phone.css) -->
+                <div class="ov-times" id="ovTimes">
+                  <a class="ov-time" data-kind="in" href="/attendance-time.html?mode=in"><span class="ov-time-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>In</span><strong id="ovTimeIn" class="is-empty">--:--</strong><small id="ovTimeInNote">Not yet</small></a>
+                  <a class="ov-time" data-kind="out" href="/attendance-time.html?mode=out"><span class="ov-time-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Out</span><strong id="ovTimeOut" class="is-empty">--:--</strong><small id="ovTimeOutNote">Not yet</small></a>
+                </div>
+                <div class="ov-figures" id="ovFigures">
+                  <a class="ov-fig" data-k="today" href="/employee-attendance.html" style="--i:0"><span>Today</span><strong id="ovFigToday">Not timed in</strong><small id="ovFigTodayNote">No time in yet</small></a>
+                  <a class="ov-fig" data-k="payday" href="/employee-payroll.html" style="--i:1"><span>Next payday</span><strong id="ovFigPayday">—</strong><small id="ovFigPaydayNote"></small></a>
+                  <a class="ov-fig" data-k="ontime" href="/employee-attendance.html" style="--i:2"><span>On time this period</span><strong id="ovFigOnTime">—</strong><small id="ovFigOnTimeNote"></small></a>
+                  <a class="ov-fig" data-k="pay" href="/employee-payroll.html" style="--i:3"><span>Last take-home</span><strong id="ovFigPay">—</strong><small id="ovFigPayNote"></small></a>
+                </div>
+                <!-- (part 3 of the Command center, 2026-12-10: "You're in, on time" over this header for a moment after Time In; dashboard-modules.js) -->
+                <div class="ov-moment" id="ovMoment" role="status" aria-live="polite" hidden>
+                  <span class="ov-moment-mark" aria-hidden="true"><span class="ov-moment-burst"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i></span><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" pathLength="100"/><path d="m20.5 33 8 8 15.5-17" pathLength="100"/></svg></span>
+                  <span class="ov-moment-text"><strong id="ovMomentTitle"></strong><span id="ovMomentNote"></span></span>
+                </div>
+              </div>
+
+              <nav class="dashboard-mobile-tabs" role="tablist" aria-label="Dashboard sections">
+                <button type="button" role="tab" id="dashboardTabOverview" data-tab="overview" aria-selected="true">Overview</button>
+                <button type="button" role="tab" id="dashboardTabEvents" data-tab="events" aria-selected="false" tabindex="-1">Events</button>
+              </nav>
+
+              <div class="hero-card hero-profile">
+                <div class="hero-profile-top">
+                  <span class="hero-profile-avatar avatar-user" id="dashboardEmployeeAvatar" aria-hidden="true">E</span>
+                  <div>
+                    <span class="hero-profile-eyebrow">MY PROFILE</span>
+                    <h3 id="dashboardEmployeeName">Employee</h3>
+                  </div>
+                </div>
+
+                <div class="hero-profile-grid">
+                  <div class="hero-profile-item">
+                    <span>Employee number</span>
+                    <strong id="dashboardEmployeeNumber">Not assigned</strong>
+                  </div>
+                  <div class="hero-profile-separator" aria-hidden="true"></div>
+                  <div class="hero-profile-item">
+                    <span>Date hired</span>
+                    <strong id="dashboardEmployeeDateHired">Not assigned</strong>
+                  </div>
+                  <div class="hero-profile-separator" aria-hidden="true"></div>
+                  <div class="hero-profile-item">
+                    <span>Role</span>
+                    <strong id="dashboardEmployeeRole">Not specified</strong>
+                  </div>
+                  <div class="hero-profile-separator" aria-hidden="true"></div>
+                  <div class="hero-profile-item">
+                    <span>Position</span>
+                    <strong id="dashboardEmployeePosition">Not assigned</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Computers: a summary of every module (dashboard-modules.js / .css); phones keep their Dashboard -->
+          <!-- (computers: what needs the employee - payslips to sign - and what waits for the admin, as chips; dashboard-modules.js) -->
+          <div class="ov-needs" id="ovNeeds" aria-label="Your to-do"></div>
+          <section class="dm-modules" id="dmModules" aria-label="Your modules">
+            <article class="dm-card" data-module="attendance">
+              <header class="dm-head"><span class="dm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h2>Attendance</h2><p id="dmAttPeriod">This pay period</p></div></header>
+              <!-- (part 2 of the Command center, 2026-12-10: the period as a ring - on time, late, absent, on leave - with its share on time in the middle) -->
+              <div class="dm-att"><div class="dm-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="dm-ring-track" cx="60" cy="60" r="50" pathLength="100"/><g id="dmAttArcs" transform="rotate(-90 60 60)"></g></svg><div class="dm-ring-text"><strong id="dmAttRate">—</strong><span>on time</span></div></div>
+                <ul class="dm-legend"><li data-k="on-time"><i aria-hidden="true"></i><span>On time</span><strong id="dmAttOnTime">—</strong></li><li data-k="late"><i aria-hidden="true"></i><span>Late</span><strong id="dmAttLate">—</strong></li><li data-k="absent"><i aria-hidden="true"></i><span>Absent</span><strong id="dmAttAbsent">—</strong></li><li data-k="leave"><i aria-hidden="true"></i><span>On leave</span><strong id="dmAttLeave">—</strong></li></ul></div>
+              <p class="dm-note" id="dmAttNote" hidden></p>
+              <a class="dm-open" href="/employee-attendance.html">Open Attendance <span aria-hidden="true">›</span></a>
+            </article>
+            <article class="dm-card" data-module="payroll">
+              <header class="dm-head"><span class="dm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/></svg></span><div><h2>Payroll</h2><p>Your pay and payslips</p></div></header>
+              <!-- (part 2: the next payday big, with a bar of the days since the last one) -->
+              <div class="dm-payday"><div class="dm-payday-top"><div><span>Next payday</span><strong id="dmPayNext">—</strong></div><b class="dm-payday-in" id="dmPayNextIn"></b></div><div class="dm-bar" aria-hidden="true"><i id="dmPayBar"></i></div><div class="dm-payday-ends"><small id="dmPayFrom"></small><small id="dmPayTo"></small></div></div>
+              <dl class="dm-rows"><div><dt>Last take-home</dt><dd><strong id="dmPayLast">—</strong><small id="dmPayLastWhich"></small></dd></div><div><dt>To sign</dt><dd><strong id="dmPaySign">—</strong></dd></div></dl>
+              <a class="dm-open" href="/employee-payroll.html">Open Payroll <span aria-hidden="true">›</span></a>
+            </article>
+            <article class="dm-card" data-module="filings">
+              <header class="dm-head"><span class="dm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><div><h2>Filings</h2><p>Leave, overtime and incident reports</p></div></header>
+              <p class="dm-sub">Leave credits</p>
+              <!-- (part 2: each credit as a bar of the days left of the year's allowance) -->
+              <ul class="dm-credit-bars"><li data-k="sick"><div><span>Sick</span><b><strong id="dmLeaveSick">—</strong><small id="dmLeaveSickOf"></small></b></div><span class="dm-bar" aria-hidden="true"><i id="dmLeaveSickBar"></i></span></li><li data-k="vacation"><div><span>Vacation</span><b><strong id="dmLeaveVacation">—</strong><small id="dmLeaveVacationOf"></small></b></div><span class="dm-bar" aria-hidden="true"><i id="dmLeaveVacationBar"></i></span></li><li data-k="sil"><div><span>SIL</span><b><strong id="dmLeaveSil">—</strong><small id="dmLeaveSilOf"></small></b></div><span class="dm-bar" aria-hidden="true"><i id="dmLeaveSilBar"></i></span></li></ul>
+              <dl class="dm-rows"><div><dt>Leave requests</dt><dd><strong id="dmWaitLeave">—</strong></dd></div><div><dt>Overtime</dt><dd><strong id="dmWaitOvertime">—</strong></dd></div><div><dt>Incident reports</dt><dd><strong id="dmWaitIncident">—</strong></dd></div></dl>
+              <a class="dm-open" href="/leave-requests.html">Open Filings <span aria-hidden="true">›</span></a>
+            </article>
+            <article class="dm-card" data-module="announcements">
+              <header class="dm-head"><span class="dm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 17-6v16L3 14v-4Zm4 5 2 6h3l-2-5"/></svg></span><div><h2>Announcements</h2><p>The latest from the company</p></div></header>
+              <ul class="dm-news" id="dmNews"><li class="dm-news-empty">Loading…</li></ul>
+              <a class="dm-open" href="/announcements.html">Open Announcements <span aria-hidden="true">›</span></a>
+            </article>
+          </section>
+
+          <div class="stats-row">
+            <a class="stat-card stat-card-timein" href="/attendance-time.html?mode=in">
+              <h3>Time In</h3>
+              <strong id="dashboardTimeInValue" class="is-empty">--:--</strong>
+              <span id="dashboardTimeInDate">No record yet</span>
+              <div class="stat-card-icon stat-card-icon-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </div>
+            </a>
+            <a class="stat-card stat-card-timeout" href="/attendance-time.html?mode=out">
+              <h3>Time Out</h3>
+              <strong id="dashboardTimeOutValue" class="is-empty">--:--</strong>
+              <span id="dashboardTimeOutDate">No record yet</span>
+              <div class="stat-card-icon stat-card-icon-purple" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12h18" />
+                  <path d="M12 3v18" />
+                  <path d="M7 7l10 10" />
+                </svg>
+              </div>
+            </a>
+            <a class="stat-card stat-card-leaves" href="/leave-requests.html">
+              <h3>Leave Totals</h3>
+              <strong id="dashboardLeaveTotals">— / — / —</strong>
+              <span>Sick • Vacation • SIL</span>
+              <div class="stat-card-icon stat-card-icon-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 4h4v4" />
+                  <path d="M8 20H4v-4" />
+                  <path d="M16 20h4v-4" />
+                  <path d="M8 4H4v4" />
+                  <path d="M12 8v8" />
+                </svg>
+              </div>
+            </a>
+          </div>
+
+          <!-- Phones: Overview tab (desktop keeps the KPI row above) -->
+          <div class="mobile-overview">
+            <article class="mo-card mo-today" data-state="idle" data-next="in" aria-label="Today's attendance">
+              <header class="mo-head">
+                <h2 id="moDate">Today</h2>
+                <time class="mo-clock" id="moClock" aria-label="Current time"></time>
+              </header>
+              <span class="mo-state"><i aria-hidden="true"></i><span id="moStateText">Not clocked in yet</span></span>
+              <div class="mo-now" aria-live="polite">
+                <span class="mo-now-icon" id="moNowIcon" aria-hidden="true"></span>
+                <strong id="moNowTitle">You haven't timed in yet</strong>
+                <small id="moNowNote"></small>
+              </div>
+              <a class="mo-action" id="moAction" href="/attendance-time.html?mode=in"><span id="moActionIcon" aria-hidden="true"></span><span id="moActionText">Time in now</span></a>
+              <div class="mo-times">
+                <a class="mo-time" data-kind="in" href="/attendance-time.html?mode=in">
+                  <span class="mo-time-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>In</span>
+                  <strong id="moTimeIn" class="is-empty">--:--</strong>
+                  <small id="moTimeInNote">Not yet</small>
+                </a>
+                <span class="mo-times-line" aria-hidden="true"></span>
+                <a class="mo-time" data-kind="out" href="/attendance-time.html?mode=out">
+                  <span class="mo-time-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Out</span>
+                  <strong id="moTimeOut" class="is-empty">--:--</strong>
+                  <small id="moTimeOutNote">Not yet</small>
+                </a>
+              </div>
+            </article>
+
+            <!-- (phones, part 2 of the navy Today card: the next payday, on time this period and the last take-home; dashboard-modules.js) -->
+            <div class="mo-figs" aria-label="Your figures">
+              <a class="mo-fig" data-k="payday" href="/employee-payroll.html" style="--i:0"><span>Payday</span><strong id="pfPayday">—</strong><small id="pfPaydayNote"></small><span class="mo-fig-bar" aria-hidden="true"><i id="pfPaydayBar"></i></span></a>
+              <a class="mo-fig" data-k="ontime" href="/employee-attendance.html" style="--i:1"><span>On time</span><strong id="pfOnTime">—</strong><small id="pfOnTimeNote"></small></a>
+              <a class="mo-fig" data-k="pay" href="/employee-payroll.html" style="--i:2"><span>Take-home</span><strong id="pfPay">—</strong><small id="pfPayNote"></small></a>
+            </div>
+            <article class="mo-card mo-leave" aria-label="Leave balance">
+              <header class="mo-head">
+                <h2>Leave credits</h2>
+                <a class="mo-link" href="/leave-requests.html">Request leave <span aria-hidden="true">›</span></a>
+              </header>
+              <!-- (phones, part 2 of the navy Today card, 2026-12-10: each credit as a bar of the days left of the year's allowance) -->
+              <ul class="mo-credit-bars">
+                <li data-type="sick"><span class="mo-cb-name">Sick</span><span class="mo-bar" aria-hidden="true"><i id="pfLeaveSickBar"></i></span><b><strong id="dashboardLeaveSick">—</strong><small id="pfLeaveSickOf"></small></b></li>
+                <li data-type="vacation"><span class="mo-cb-name">Vacation</span><span class="mo-bar" aria-hidden="true"><i id="pfLeaveVacationBar"></i></span><b><strong id="dashboardLeaveVacation">—</strong><small id="pfLeaveVacationOf"></small></b></li>
+                <li data-type="sil"><span class="mo-cb-name">SIL</span><span class="mo-bar" aria-hidden="true"><i id="pfLeaveSilBar"></i></span><b><strong id="dashboardLeaveSil">—</strong><small id="pfLeaveSilOf"></small></b></li>
+              </ul>
+            </article>
+          </div>
+
+          <section class="admin-overview employee-overview">
+            <div class="overview-panels">
+              <section class="overview-panel" id="dashboardPanelEvents"><header><div><h2>Events &amp; announcements</h2><p>Select a date to see company updates.</p></div></header><div id="employeeOverviewCalendar" class="overview-calendar">Loading announcements…</div></section>
+              <section class="overview-panel employee-overview-leaves" id="dashboardPanelLeaves"><header><div><h2>Leave requests</h2><p>Your latest filings and their status.</p></div><a href="/leave-requests.html?tab=history" class="text-link">View all</a></header><div id="dashboardLeaveList" class="card-list"></div></section>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="/philippine-holidays.js"></script>
+    <script src="/payroll-calendar.js?v=sat-work-1"></script>
+    <script>
+      (() => {
+        function getCurrentEmployeeId() {
+          try {
+            const raw = localStorage.getItem('hr-platform-current-user');
+            const user = raw ? JSON.parse(raw) : null;
+            const id = user?.id ?? user?.employee_id;
+            return (id !== undefined && id !== null) ? String(id) : '1';
+          } catch {
+            return '1';
+          }
+        }
+        const currentEmployeeId = getCurrentEmployeeId();
+
+        const cutoffSelect = document.getElementById('dashboardAttendanceCutoffSelect');
+        const donutChart = document.getElementById('dashboardAttendanceDonutChart');
+        const donutTotal = document.getElementById('dashboardAttendanceDonutTotal');
+        const breakdown = document.getElementById('dashboardAttendanceBreakdown');
+        let selectedCutoffView = 'first';
+
+        function getStoredAttendanceEntries() {
+          try {
+            const raw = localStorage.getItem('hr-platform-attendance-entries');
+            return raw ? JSON.parse(raw) : [];
+          } catch {
+            return [];
+          }
+        }
+
+        function getDateKeyFromTimestamp(timestamp) {
+          const date = new Date(timestamp);
+          if (Number.isNaN(date.getTime())) return null;
+          return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+        }
+
+        function getEntryDateKey(entry) {
+          return getDateKeyFromTimestamp(entry.timestamp || entry.createdAt || entry.created_at);
+        }
+
+        function createAbsentRawEntry(date) {
+          const timestamp = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 21, 0, 0).toISOString();
+          return {
+            timestamp,
+            attendance_type: 'Absent',
+            attendanceType: 'Absent',
+            employee_id: currentEmployeeId,
+            employeeId: currentEmployeeId,
+            full_name: 'Employee',
+            employeeName: 'Employee',
+            department: 'People Operations'
+          };
+        }
+
+        // fromServer: what the server holds is the record. The copies this device kept (a time as it was before HR changed
+        // it, an "absent" from before HR added the day's times) are used only when the server cannot be reached, and
+        // nothing more is kept on the device.
+        function ensureAutoAbsentEntries(rawEntries, fromServer) {
+          const localEntries = fromServer ? [] : getStoredAttendanceEntries().filter((entry) => String(entry.employee_id ?? entry.employeeId ?? '') === currentEmployeeId);
+          const allEntries = Array.isArray(rawEntries) ? [...rawEntries, ...localEntries] : [...localEntries];
+          const existingDateKeys = new Set(allEntries.map(getEntryDateKey).filter(Boolean));
+
+          const now = new Date();
+          const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          const startDate = getCutoffRange().start; // (the pay period the chart shows; it was the 1st of the month)
+          const absentEntries = [], holidayEntries = [];
+
+          for (let cursor = new Date(startDate); cursor <= today; cursor.setDate(cursor.getDate() + 1)) {
+            if (!WorkSchedule.isWorkday(WorkSchedule.localYmd(cursor))) continue; // a rest day (work-schedule.js)
+            if (cursor > today) continue;
+            const dateKey = `${cursor.getFullYear()}-${cursor.getMonth() + 1}-${cursor.getDate()}`;
+            // a non-working holiday reads Present with nothing to do (owner 2026-11-03; only shown, as on the Attendance page)
+            const holiday = window.PhilippineHolidays && window.PhilippineHolidays[WorkSchedule.localYmd(cursor)];
+            if (holiday && holiday.nonWorking) {
+              if (!existingDateKeys.has(dateKey)) { holidayEntries.push({ ...createAbsentRawEntry(cursor), attendance_type: 'Holiday', attendanceType: 'Holiday' }); existingDateKeys.add(dateKey); }
+              continue;
+            }
+            if (cursor < today) { // a day with no attendance is absent once its 24 hours are over
+              if (!existingDateKeys.has(dateKey)) {
+                const absentEntry = createAbsentRawEntry(cursor);
+                absentEntries.push(absentEntry);
+                existingDateKeys.add(dateKey);
+              }
+            }
+          }
+
+          if (absentEntries.length > 0 && !fromServer) {
+            try {
+              localStorage.setItem('hr-platform-attendance-entries', JSON.stringify([...getStoredAttendanceEntries(), ...absentEntries]));
+              absentEntries.forEach((entry) => {
+                window.dispatchEvent(new CustomEvent('attendance-entry-saved', { detail: entry }));
+              });
+            } catch {
+              // ignore storage failures
+            }
+          }
+
+          return [...allEntries, ...absentEntries, ...holidayEntries];
+        }
+
+        // Only the days the page shows: from the start of the pay period on - today and the chart (2026-10-22: every record
+        // the employee ever made, again every 30 seconds; with 1000 employees, 3 months in, 26 KB a read and 33 reads a second)
+        async function loadAttendanceOverviewEntries() {
+          try {
+            const response = await fetch('/api/attendance-history?from=' + WorkSchedule.localYmd(getCutoffRange().start) + '&photos=0', { cache: 'no-store' });
+            const data = await response.json();
+            if (Array.isArray(data)) {
+              return ensureAutoAbsentEntries(data, true);
+            }
+          } catch {
+            // Fall back to local storage.
+          }
+          return ensureAutoAbsentEntries(getStoredAttendanceEntries());
+        }
+
+        function formatAttendanceTime(value) {
+          if (!value) return '';
+          const date = new Date(value);
+          return Number.isNaN(date.getTime()) ? '' : date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatAttendanceDate(value) {
+          if (!value) return '';
+          const date = new Date(value);
+          return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function isLateTimeIn(timestamp) {
+          if (!timestamp) return false;
+          const date = new Date(timestamp);
+          if (Number.isNaN(date.getTime())) return false;
+          // after the grace period (work-schedule.js, by date: from 08:11 since Sep 28, 2026; from 08:06 before)
+          return WorkSchedule.isLate(WorkSchedule.localYmd(date), date.getHours(), date.getMinutes());
+        }
+
+        function normalizeAttendanceEntries(rawEntries) {
+          const entries = Array.isArray(rawEntries) ? rawEntries : [];
+          return entries
+            .filter((entry) => entry && (entry.timestamp || entry.createdAt || entry.created_at))
+            .map((entry) => {
+              const timestamp = entry.timestamp || entry.createdAt || entry.created_at;
+              const date = new Date(timestamp);
+              const monthKey = date.toLocaleDateString('en-US', { month: 'short' });
+              const day = String(date.getDate()).padStart(2, '0');
+              const monthLabel = date.toLocaleDateString('en-US', { month: 'long' });
+              const year = date.getFullYear();
+              const type = entry.attendance_type || entry.attendanceType || entry.type || 'Time In';
+              const photoValue = entry.imageData || entry.image_data || entry.photo || entry.image || '';
+              return {
+                timestamp,
+                monthKey,
+                monthLabel,
+                day,
+                year,
+                attendanceType: type,
+                photo: photoValue,
+                time: formatAttendanceTime(timestamp)
+              };
+            });
+        }
+
+        function buildDayRecord(entry) {
+          const isAbsentEntry = String(entry.attendanceType || '').toLowerCase().includes('absent');
+          const isLateEntry = entry.attendanceType === 'Time In' && isLateTimeIn(entry.timestamp);
+          return {
+            date: `${entry.monthKey} ${entry.day}`,
+            status: isAbsentEntry ? 'absent' : (isLateEntry ? 'late' : 'present'),
+            timeIn: entry.attendanceType === 'Time In' ? entry.time : '',
+            timeOut: entry.attendanceType === 'Time Out' ? entry.time : '',
+            photo: entry.photo || ''
+          };
+        }
+
+        function buildDashboardRecords(normalizedEntries) {
+          const grouped = new Map();
+
+          normalizedEntries.forEach((entry) => {
+            const key = `${entry.year}-${entry.monthKey}-${entry.day}`;
+            if (!grouped.has(key)) {
+              grouped.set(key, buildDayRecord(entry));
+            } else {
+              const record = grouped.get(key);
+              const isAbsentEntry = String(entry.attendanceType || '').toLowerCase().includes('absent');
+
+              if (entry.attendanceType === 'Time In') {
+                record.timeIn = entry.time;
+                if (record.status !== 'absent') {
+                  record.status = isLateTimeIn(entry.timestamp) ? 'late' : 'present';
+                }
+              } else if (entry.attendanceType === 'Time Out') {
+                record.timeOut = entry.time;
+              }
+
+              if (isAbsentEntry) {
+                record.status = 'absent';
+              }
+
+              if (entry.photo) {
+                record.photo = entry.photo;
+              }
+            }
+          });
+
+          const cutoffRange = getCutoffRange();
+          return Array.from(grouped.values()).filter((record) => {
+            const [monthKey, dayText] = record.date.split(' ');
+            const now = new Date();
+            const year = now.getFullYear();
+            const monthIndex = new Date(`${monthKey} 1, ${year}`).getMonth();
+            const entryDate = new Date(year, monthIndex, Number(dayText));
+            return entryDate >= cutoffRange.start && entryDate <= cutoffRange.end && isWorkday(entryDate);
+          });
+        }
+
+        // Phones: the "Today" card — live clock, time in / out, hours worked, and the next action
+        let mobileTodayData = { timeIn: null, timeOut: null, absent: false, byHr: '' }; // byHr: the status HR set for today, if any
+        let mobileTodayTimer = null;
+        function renderMobileToday(data) {
+          if (data) mobileTodayData = data;
+          const card = document.querySelector('.mo-today');
+          if (!card) return;
+          const byId = (id) => document.getElementById(id);
+          const now = new Date();
+          const clock = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+          byId('moDate').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+          tickMobileClock();
+
+          const { timeIn, timeOut, absent, byHr } = mobileTodayData;
+          const inAt = timeIn ? new Date(timeIn) : null;
+          const outAt = timeOut ? new Date(timeOut) : null;
+          // (a status HR set for today wins over the clock, as on HR's side)
+          const late = byHr ? byHr === 'late' : Boolean(timeIn) && isLateTimeIn(timeIn);
+          const hrWord = { present: 'On time', late: 'Late', 'half day': 'Half day', undertime: 'Undertime' }[byHr] || '';
+          // (the shift's start from today's rule - the admin can change the hours from a day, 2026-12-09)
+          const [startHour, startMinute] = String(WorkSchedule.rulesFor(WorkSchedule.localYmd(now)).shiftStart || '08:00').split(':').map(Number);
+          const startsLater = now.getHours() * 60 + now.getMinutes() < startHour * 60 + startMinute;
+          let state = 'idle', stateText = startsLater ? `Shift starts at ${startHour % 12 || 12}:${String(startMinute).padStart(2, '0')} ${startHour < 12 ? 'AM' : 'PM'}` : 'Not clocked in yet';
+          if (absent) { state = 'absent'; stateText = 'Marked absent today'; }
+          else if (inAt && outAt) { state = 'done'; stateText = 'Shift complete'; }
+          else if (inAt) { state = late ? 'late' : 'working'; stateText = late ? 'On the clock · Late' : 'On the clock'; }
+          card.dataset.state = state;
+          byId('moStateText').textContent = stateText;
+
+          const setTime = (id, date) => { const el = byId(id); el.textContent = date ? clock(date) : '--:--'; el.classList.toggle('is-empty', !date); };
+          setTime('moTimeIn', inAt);
+          setTime('moTimeOut', outAt);
+          byId('moTimeInNote').textContent = absent ? 'Absent' : hrWord || (inAt ? (late ? 'Late' : 'On time') : 'Not yet');
+          byId('moTimeOutNote').textContent = outAt ? 'Recorded' : (inAt ? 'In progress' : 'Not yet');
+
+          // the day in one plain sentence and ONE button for the next step (owner 2026-10-26, "One big action button")
+          const WS = window.WorkSchedule, ymd = WS ? WS.localYmd(now) : '', rule = WS ? WS.rulesFor(ymd) : null;
+          const hm = (value) => { const [h, m] = String(value).split(':').map(Number); return new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m); };
+          const shiftFrom = rule && rule.shiftStart ? hm(rule.shiftStart) : null, shiftTo = rule && rule.shiftEnd ? hm(rule.shiftEnd) : null;
+          const workday = !WS || WS.isWorkday(ymd);
+          const holidayToday = window.PhilippineHolidays && window.PhilippineHolidays[ymd] && window.PhilippineHolidays[ymd].nonWorking ? window.PhilippineHolidays[ymd] : null;
+          const worked = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; };
+          const NEXT = { in: ['/attendance-time.html?mode=in', 'Time in now'], out: ['/attendance-time.html?mode=out', 'Time out'], view: ['/employee-attendance.html', 'See my attendance'] };
+          let title, note, next, icon;
+          if (absent) { title = 'Marked absent today'; note = 'Talk to the admin if this is not right'; next = 'view'; icon = 'absent'; }
+          else if (inAt && outAt) { title = 'Done for today'; note = 'Worked ' + worked(outAt - inAt) + ' · ' + clock(inAt) + ' – ' + clock(outAt); next = 'view'; icon = 'done'; }
+          else if (inAt) { title = "You're on the clock"; note = 'Timed in at ' + clock(inAt) + ' · ' + (hrWord || (late ? 'Late' : 'On time')); next = 'out'; icon = late ? 'late' : 'working'; }
+          else if (!workday) { title = 'No work today'; note = 'It is your rest day'; next = 'view'; icon = 'rest'; }
+          else if (holidayToday) { title = 'Holiday today'; note = holidayToday.name + ' · You are marked present'; next = 'view'; icon = 'rest'; }
+          else if (shiftFrom && now < shiftFrom) { title = 'Your shift starts at ' + clock(shiftFrom); note = 'Time in when you arrive'; next = 'in'; icon = 'idle'; }
+          else { title = "You haven't timed in yet"; note = shiftFrom && shiftTo ? 'Shift ' + clock(shiftFrom) + ' – ' + clock(shiftTo) : ''; next = 'in'; icon = 'idle'; }
+          card.dataset.next = next;
+          byId('moNowTitle').textContent = title;
+          byId('moNowNote').textContent = note;
+          byId('moNowNote').hidden = !note;
+          const action = byId('moAction');
+          action.href = NEXT[next][0];
+          byId('moActionText').textContent = NEXT[next][1];
+          if (byId('moNowIcon').dataset.icon !== icon) { byId('moNowIcon').innerHTML = mobileTodaySvg(MOBILE_TODAY_ICONS[icon]); byId('moNowIcon').dataset.icon = icon; }
+          if (byId('moActionIcon').dataset.icon !== next) { byId('moActionIcon').innerHTML = mobileTodaySvg(MOBILE_TODAY_ICONS['go-' + next]); byId('moActionIcon').dataset.icon = next; }
+
+          if (!mobileTodayTimer) mobileTodayTimer = setInterval(() => renderMobileToday(), 30000);
+        }
+        // the Today card's icons: the day (idle, working, late, done, absent, rest) and the button's next step
+        const MOBILE_TODAY_ICONS = {
+          idle: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+          working: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/>',
+          late: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4M12 16.5h.01M5 3 2 6m17-3 3 3"/>',
+          done: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/>',
+          absent: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
+          rest: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+          'go-in': '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>',
+          'go-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+          'go-view': '<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>'
+        };
+        const mobileTodaySvg = (paths) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+        // Live clock (hours and minutes; looked at every second, lined up to the start of each second)
+        function tickMobileClock() {
+          const el = document.getElementById('moClock');
+          if (el) el.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        }
+        (function startMobileClock() {
+          tickMobileClock();
+          setTimeout(startMobileClock, 1000 - (Date.now() % 1000) + 5);
+        })();
+        renderMobileToday();
+
+        function updateDashboardTimeCards(normalizedEntries, absentByNow) {
+          const today = new Date();
+          const todayMonthKey = getMonthKey(today);
+          const todayDay = String(today.getDate()).padStart(2, '0');
+          const todayYear = today.getFullYear();
+          const todayKey = `${todayYear}-${todayMonthKey}-${todayDay}`;
+
+          const todayEntries = normalizedEntries.filter((entry) => {
+            const entryKey = `${entry.year}-${entry.monthKey}-${entry.day}`;
+            return entryKey === todayKey;
+          });
+
+          const todayAbsent = absentByNow === true || todayEntries.some((entry) => String(entry.attendanceType || '').toLowerCase().includes('absent'));
+          // the status HR set for today, when there is one
+          const todayByHr = todayEntries.map((entry) => String(entry.attendanceType || '').toLowerCase()).find((type) => Object.prototype.hasOwnProperty.call(HR_DAY_STATUS, type)) || '';
+          // the day's FIRST time in (and, below, its last time out): the ones HR's Employees module and payroll count
+          const todayTimeIn = todayEntries
+            .filter((entry) => entry.attendanceType === 'Time In')
+            .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))[0];
+          const todayTimeOut = todayEntries
+            .filter((entry) => entry.attendanceType === 'Time Out')
+            .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+
+          const timeInValue = document.getElementById('dashboardTimeInValue');
+          const timeInDate = document.getElementById('dashboardTimeInDate');
+          const timeOutValue = document.getElementById('dashboardTimeOutValue');
+          const timeOutDate = document.getElementById('dashboardTimeOutDate');
+
+          const dateLabel = formatAttendanceDate(today.toISOString()) || 'Today';
+          const absentLabel = 'Absent';
+          const noRecordLabel = 'No record yet';
+
+          if (timeInValue) {
+            timeInValue.textContent = todayAbsent
+              ? absentLabel
+              : (todayTimeIn ? formatAttendanceTime(todayTimeIn.timestamp) || '--:--' : '--:--');
+          }
+          if (timeInDate) {
+            timeInDate.textContent = todayAbsent
+              ? dateLabel
+              : (todayTimeIn ? formatAttendanceDate(todayTimeIn.timestamp) || dateLabel : noRecordLabel);
+          }
+          if (timeOutValue) {
+            timeOutValue.textContent = todayAbsent
+              ? absentLabel
+              : (todayTimeOut ? formatAttendanceTime(todayTimeOut.timestamp) || '--:--' : '--:--');
+          }
+          if (timeOutDate) {
+            timeOutDate.textContent = todayAbsent
+              ? dateLabel
+              : (todayTimeOut ? formatAttendanceDate(todayTimeOut.timestamp) || dateLabel : noRecordLabel);
+          }
+          // No punch yet: the web cards show the dashes as a quiet placeholder
+          [timeInValue, timeOutValue].forEach((el) => el && el.classList.toggle("is-empty", el.textContent.trim() === "--:--"));
+          renderMobileToday({ timeIn: todayTimeIn?.timestamp || null, timeOut: todayTimeOut?.timestamp || null, absent: todayAbsent, byHr: todayByHr });
+        }
+
+        function getMonthKey(date) {
+          return date.toLocaleDateString('en-US', { month: 'short' });
+        }
+
+        function getMonthName(date) {
+          return date.toLocaleDateString('en-US', { month: 'long' });
+        }
+
+        // Monday to Friday from Sep 28, 2026; Monday to Saturday before (work-schedule.js)
+        function isWorkday(date) {
+          return WorkSchedule.isWorkday(WorkSchedule.localYmd(date));
+        }
+
+        function countWorkdaysInRange(startDate, endDate) {
+          let count = 0;
+          const cursor = new Date(startDate);
+          while (cursor <= endDate) {
+            if (isWorkday(cursor)) {
+              count += 1;
+            }
+            cursor.setDate(cursor.getDate() + 1);
+          }
+          return count;
+        }
+
+        // The pay period the chart shows: the one today is in, as payroll counts it - payroll-calendar.js with the cutoffs the
+        // admin saved (/api/payroll-dates), as on the Payroll page. Until 2026-10-22 it was always the 14th to the 27th of
+        // this month: not payroll's days, and from the 28th to the 13th a period that had not started (an empty chart).
+        let payrollOverrides = [];
+        // (the latest read is kept on window.hrPayrollDates: the computer's summary cards use it - dashboard-modules.js)
+        const loadPayrollDates = () => (window.hrPayrollDates = fetch('/api/payroll-dates', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null))
+          .then((rows) => { if (Array.isArray(rows)) payrollOverrides = rows; });
+        const localDay = (utc) => new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate()); // (payroll-calendar.js dates are UTC midnights)
+        function getCutoffRange() {
+          const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          const year = today.getFullYear(), month = today.getMonth() + 1;
+          // (today can be in a period paid next month: the days after this month's second cutoff)
+          const periods = [...PayrollCalendar.schedule(year, month, payrollOverrides), ...PayrollCalendar.schedule(month === 12 ? year + 1 : year, month === 12 ? 1 : month + 1, payrollOverrides)];
+          const current = periods.map((period) => ({ start: localDay(period.periodStart), end: localDay(period.end) })).find((period) => period.start <= today && today <= period.end);
+          return current || { start: today, end: today };
+        }
+
+        // Each day is read the way HR's Employees module and payroll read it (owner, 2026-10-12: the employee's side must
+        // show what HR's side shows): a status HR set for the day wins; otherwise the day's FIRST time in decides on time
+        // or late, and a day with only a time out counts present. (Half Day and Undertime count with Present in this chart.)
+        const HR_DAY_STATUS = { present: 'present', late: 'late', 'half day': 'present', undertime: 'present', absent: 'absent' };
+        function buildDashboardRecords(normalizedEntries) {
+          const grouped = new Map();
+
+          normalizedEntries.slice().sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)).forEach((entry) => {
+            const key = `${entry.year}-${entry.monthKey}-${entry.day}`;
+            if (!grouped.has(key)) grouped.set(key, { date: `${entry.monthKey} ${entry.day}`, status: '', byHr: false, timeIn: '', timeOut: '', photo: '' });
+            const record = grouped.get(key);
+            const type = String(entry.attendanceType || '').toLowerCase();
+            if (type === 'time in') {
+              if (!record.timeIn) {
+                record.timeIn = entry.time;
+                if (!record.byHr) record.status = isLateTimeIn(entry.timestamp) ? 'late' : 'present';
+              }
+            } else if (type === 'time out') {
+              record.timeOut = entry.time;
+              if (!record.status) record.status = 'present';
+            } else if (Object.prototype.hasOwnProperty.call(HR_DAY_STATUS, type)) {
+              record.status = HR_DAY_STATUS[type];
+              record.byHr = true;
+            } else if (!record.status) {
+              record.status = 'present';
+            }
+            if (entry.photo) {
+              record.photo = entry.photo;
+            }
+          });
+
+          const cutoffRange = getCutoffRange();
+          // (each day by its own year, from its key: a pay period can run from December into January)
+          return Array.from(grouped).filter(([key]) => {
+            const [year, monthKey, dayText] = key.split('-');
+            const monthIndex = new Date(`${monthKey} 1, ${year}`).getMonth();
+            const entryDate = new Date(Number(year), monthIndex, Number(dayText));
+            return entryDate >= cutoffRange.start && entryDate <= cutoffRange.end && isWorkday(entryDate);
+          }).map(([, record]) => record);
+        }
+
+        // Today with nothing recorded once the shift is over - 6:00 PM (owner's rule, 2026-10-12) - is absent, as on the
+        // Attendance page and on HR's side; unless today is a rest day, a holiday or a day of approved leave. The holidays
+        // and the leave are asked only then, and when either cannot be read the card says nothing rather than "absent".
+        async function isAbsentByNow(normalizedEntries) {
+          const now = new Date(), ymd = WorkSchedule.localYmd(now), end = WorkSchedule.shiftEnd(ymd);
+          if (!end || !WorkSchedule.isWorkday(ymd)) return false;
+          const [hour, minute] = end.split(':').map(Number);
+          if (now.getHours() * 60 + now.getMinutes() < hour * 60 + minute) return false;
+          const todayKey = `${now.getFullYear()}-${getMonthKey(now)}-${String(now.getDate()).padStart(2, '0')}`;
+          if (normalizedEntries.some((entry) => `${entry.year}-${entry.monthKey}-${entry.day}` === todayKey)) return false;
+          const manilaDay = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? String(value)
+            : Number.isNaN(new Date(value).getTime()) ? '' : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value)));
+          try {
+            const [holidays, leaves] = await Promise.all([
+              fetch('/api/holidays', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+              fetch('/api/leave-requests', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null))
+            ]);
+            if (!holidays || !Array.isArray(holidays.holidays) || !Array.isArray(leaves)) return false;
+            if (holidays.holidays.some((day) => day.date === ymd)) return false;
+            return !leaves.some((leave) => String(leave.employee_id) === currentEmployeeId && String(leave.status).toLowerCase() === 'approved'
+              && manilaDay(leave.start_date) <= ymd && ymd <= manilaDay(leave.end_date || leave.start_date));
+          } catch {
+            return false;
+          }
+        }
+
+        async function updateDashboardAttendanceOverview() {
+          await loadPayrollDates(); // (the pay period first: the days to read start with it)
+          const rawEntries = await loadAttendanceOverviewEntries();
+          const normalizedEntries = normalizeAttendanceEntries(rawEntries);
+          updateDashboardTimeCards(normalizedEntries, await isAbsentByNow(normalizedEntries));
+          // (phones read their Overview's figures only once this page's own reads are done - dashboard-modules.js)
+          window.hrOverviewDrawn = true;
+          window.dispatchEvent(new Event('hr-overview-drawn'));
+
+          const cutoffRecords = buildDashboardRecords(normalizedEntries);
+          const cutoffRange = getCutoffRange();
+          const totalDays = countWorkdaysInRange(cutoffRange.start, cutoffRange.end);
+          const present = cutoffRecords.filter((entry) => entry.status === 'present').length;
+          const late = cutoffRecords.filter((entry) => entry.status === 'late').length;
+          const absent = cutoffRecords.filter((entry) => entry.status === 'absent').length;
+          const leave = cutoffRecords.filter((entry) => entry.status === 'leave').length;
+          const hasAttendanceRecords = cutoffRecords.length > 0;
+          const presentPercent = !hasAttendanceRecords || totalDays === 0 ? 0 : Math.round((present / totalDays) * 100);
+          const latePercent = !hasAttendanceRecords || totalDays === 0 ? 0 : Math.round((late / totalDays) * 100);
+          const absentPercent = !hasAttendanceRecords || totalDays === 0 ? 0 : Math.round((absent / totalDays) * 100);
+          const leavePercent = !hasAttendanceRecords || totalDays === 0 ? 0 : Math.round((leave / totalDays) * 100);
+
+          if (donutChart) {
+            donutChart.classList.toggle('no-data', !hasAttendanceRecords);
+            donutChart.style.setProperty('--present', presentPercent);
+            donutChart.style.setProperty('--late', latePercent);
+            donutChart.style.setProperty('--absent', absentPercent);
+            donutChart.style.setProperty('--leave', leavePercent);
+          }
+          if (donutTotal) {
+            donutTotal.textContent = String(totalDays);
+          }
+          if (cutoffSelect) {
+            const firstRange = getCutoffRange('first');
+            const secondRange = getCutoffRange('second');
+            const firstOption = cutoffSelect.querySelector('option[value="first"]');
+            const secondOption = cutoffSelect.querySelector('option[value="second"]');
+            const formatRange = (range) => `${range.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${range.end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+            if (firstOption) {
+              firstOption.textContent = `1st cut-off • ${formatRange(firstRange)}`;
+            }
+            if (secondOption) {
+              secondOption.textContent = `2nd cut-off • ${formatRange(secondRange)}`;
+            }
+          }
+          if (breakdown) {
+            breakdown.innerHTML = `
+              <button class="attendance-breakdown-item" type="button" disabled><span class="attendance-breakdown-label"><span class="attendance-breakdown-dot attendance-breakdown-dot-present"></span><span>Present</span></span><strong>${present} days</strong></button>
+              <button class="attendance-breakdown-item" type="button" disabled><span class="attendance-breakdown-label"><span class="attendance-breakdown-dot attendance-breakdown-dot-late"></span><span>Late</span></span><strong>${late} days</strong></button>
+              <button class="attendance-breakdown-item" type="button" disabled><span class="attendance-breakdown-label"><span class="attendance-breakdown-dot attendance-breakdown-dot-absent"></span><span>Absent</span></span><strong>${absent} days</strong></button>
+              <button class="attendance-breakdown-item" type="button" disabled><span class="attendance-breakdown-label"><span class="attendance-breakdown-dot attendance-breakdown-dot-leave"></span><span>On Leave</span></span><strong>${leave} days</strong></button>
+            `;
+          }
+        }
+
+        if (cutoffSelect) {
+          cutoffSelect.addEventListener('change', (event) => {
+            selectedCutoffView = event.target.value;
+            updateDashboardAttendanceOverview();
+          });
+        }
+
+        window.addEventListener('attendance-entry-saved', () => {
+          updateDashboardAttendanceOverview();
+        });
+        window.addEventListener('storage', (event) => {
+          if (event.key === 'hr-platform-attendance-entries') {
+            updateDashboardAttendanceOverview();
+          }
+        });
+
+        updateDashboardAttendanceOverview();
+
+        // The dashboard follows HR (owner asked 2026-10-12): HR can change a day's status or time at any moment, so it reads
+        // again when something changed (hr-data-changed, from app.js), whenever it is looked at again, and once a minute
+        // while it is on screen as a safety net (it was every 30 seconds, changed or not, until 2026-10-22). Never two
+        // reads at once: one asked meanwhile runs after.
+        let following = false, followAgain = false;
+        const followHr = async () => {
+          if (document.hidden) return;
+          if (following) { followAgain = true; return; }
+          following = true;
+          try { await updateDashboardAttendanceOverview(); } finally { following = false; if (followAgain) { followAgain = false; followHr(); } }
+        };
+        window.addEventListener('hr-data-changed', followHr);
+        document.addEventListener('visibilitychange', followHr);
+        window.addEventListener('focus', followHr);
+        window.addEventListener('pageshow', (event) => { if (event.persisted) followHr(); });
+        setInterval(followHr, 60000);
+      })();
+    </script>
+    <script src="/app.js?v=slide-down-1"></script>
+    <script src="/overview-calendar.js?v=slide-down-1"></script>
+    <script src="/employee-overview.js?v=overview-anim-1"></script>
+    <script src="/payroll-calendar.js?v=sat-work-1"></script>
+    <script src="/dashboard-modules.js?v=phone-3"></script>
+  </body>
+</html>

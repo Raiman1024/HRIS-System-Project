@@ -1,0 +1,138 @@
+/* ===== Phones, Filings: the Leave and Incidents forms in the File overtime look (2026-10-26) =====
+   Owner asked: "can you make the same design on the new request on the overtime and on the incidents on the filing
+   mobile", and chose "Overtime's look on all". Leave's "New request" (leave-requests.html) and Incidents' "New report"
+   (employee-leaves.html) take employee-overtime-phone.css's look:
+   - the heading: the 48px purple tile beside the title, 14px apart, the title centred on it, 19px bold in dark ink, 14px
+     to the form; on Incidents the "NEW REPORT" pill and the line under the title are not shown and the title says
+     "New report";
+   - numbered steps: a 24px purple circle with the number, the name 15px bold, small words beside it in grey ("Optional",
+     the description's count), 8px to the box, 16px between steps - Leave: Type, Dates, Reason, Attachments; Incidents:
+     Date and time, Category, Description, Parties involved, Evidence.
+   The boxes and buttons stay as they are. Computers keep their own names: the phone words are hidden there. */
+@media (min-width: 701px) {
+  html body.leave-workspace #leaveForm [data-phone],
+  html body.incident-page :is(#incidentForm, .ir-card-head) [data-phone] { display: none !important; }
+}
+@media (max-width: 700px) {
+  html body.leave-workspace #leaveForm [data-web] { display: none !important; }
+
+  /* ---- Leave: the heading ---- */
+  html:root body.leave-workspace .lf-heading:not(#_) { gap: 14px; align-items: center; margin-bottom: 14px; }
+  html:root body.leave-workspace .lf-heading:not(#_) h3 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.01em; line-height: 1.5; color: #0f1e3d; }
+  html[data-theme=dark]:root body.leave-workspace .lf-heading:not(#_) h3 { color: #eef3ff; }
+
+  /* ---- Leave: the steps (their names were for screen readers only on phones) ---- */
+  html:root body.leave-workspace #leaveForm.lf-form:not(#_) { gap: 16px; }
+  html:root body.leave-workspace #leaveForm:not(#_) > .lf-section { gap: 8px; margin: 0; }
+  html:root body.leave-workspace #leaveForm:not(#_) legend.lf-label {
+    position: static; display: flex; align-items: center; gap: 9px; width: auto; height: auto; margin: 0; padding: 0 0 8px; overflow: visible; clip: auto;
+    white-space: normal; line-height: 24px; font-size: 15px; font-weight: 800; letter-spacing: 0; color: #0f1e3d;
+  }
+  html[data-theme=dark]:root body.leave-workspace #leaveForm:not(#_) legend.lf-label { color: #eef3ff; }
+  html:root body.leave-workspace #leaveForm:not(#_) .lf-step {
+    display: grid; place-items: center; flex: 0 0 24px; width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(135deg, #1e40af, #0d9488); color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1;
+  }
+  html:root body.leave-workspace #leaveForm:not(#_) legend.lf-label small { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 12px; font-weight: 700; color: #5b6b84; }
+  html[data-theme=dark]:root body.leave-workspace #leaveForm:not(#_) legend.lf-label small { color: #8fa3c0; }
+
+  /* ---- Incidents: the heading ---- */
+  html:root body.incident-page .ir-card-head:not(#_) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; margin-bottom: 14px; }
+  html:root body.incident-page .ir-card-head:not(#_) > :is(.ir-badge, p) { display: none; }
+  html:root body.incident-page .ir-card-head:not(#_) > .ir-card-icon { grid-column: 1; grid-row: 1; width: 48px; height: 48px; border-radius: 14px; }
+  html:root body.incident-page .ir-card-head:not(#_) > .ir-card-icon svg { width: 22px; height: 22px; }
+  html:root body.incident-page .ir-card-head:not(#_) > h2 { grid-column: 2; grid-row: 1; margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.01em; line-height: 1.5; color: #0f1e3d; }
+  html[data-theme=dark]:root body.incident-page .ir-card-head:not(#_) > h2 { color: #eef3ff; }
+
+  /* ---- Incidents: the steps ---- */
+  html:root body.incident-page #incidentForm:not(#_) { gap: 16px; counter-reset: ir-step; }
+  html:root body.incident-page #incidentForm:not(#_) .ir-field { gap: 8px; }
+  html:root body.incident-page #incidentForm:not(#_) .ir-label {
+    display: flex; align-items: center; justify-content: flex-start; gap: 9px; font-size: 15px; font-weight: 800; letter-spacing: 0; text-transform: none;
+    line-height: 24px; color: #0f1e3d;
+  }
+  html[data-theme=dark]:root body.incident-page #incidentForm:not(#_) .ir-label { color: #eef3ff; }
+  html:root body.incident-page #incidentForm:not(#_) .ir-label::before {
+    counter-increment: ir-step; content: counter(ir-step); flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(135deg, #1e40af, #0d9488); color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1;
+  }
+  html:root body.incident-page #incidentForm:not(#_) .ir-label :is(em, small) { font-size: 12px; font-weight: 700; font-style: normal; letter-spacing: 0; opacity: 1; color: #5b6b84; }
+  html[data-theme=dark]:root body.incident-page #incidentForm:not(#_) .ir-label :is(em, small) { color: #8fa3c0; }
+}
+
+/* ===== Phones, Incidents: the category with an icon on every category, like Leave's type picker (2026-10-26) =====
+   Owner asked: "in the incidents, in the category can you add a icon on every category just like on the leave". The icon
+   menu computers have (incident-report-web.js .ir-catmenu) shows on phones too, in Leave's picker look (leave-workspace.css
+   .lf-typepick): the box like "Sick Leave" - a 36px tile in the category's colour, the name, the arrow in that colour;
+   the list like Leave's panel - a card per category with its icon tile, its name and a round tick. Each category has its
+   own colour (--cat / --cat-tint, set by the script); "Choose a category" is grey. The form's own drop-down is hidden
+   and kept in step; app.js says "Choose the incident category." when none is chosen. */
+@media (max-width: 700px) {
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-input-wrap:has(#incidentCategory) { display: none; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-field:has(#incidentCategory) { gap: 0; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu { position: relative; margin-top: -8px; }
+  /* the box */
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-box,
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-box:is(:hover, :focus, :active) {
+    position: relative; display: flex; align-items: center; gap: 11px; width: 100%; min-height: 0; margin: 0; padding: 12px 40px 12px 12px; box-sizing: border-box;
+    border: 1px solid #dfe6f2; border-radius: 14px; background: #fff; box-shadow: none; transform: none; color: #1a3358;
+    font: inherit; font-size: 13px; font-weight: 700; line-height: normal; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: border-color .18s ease, background-color .18s ease;
+  }
+  html[data-theme=dark]:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-box,
+  html[data-theme=dark]:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-box:is(:hover, :focus, :active) { border-color: #2b4470; background: #1c2e52; color: #e6eefb; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu.is-open .ir-catmenu-box { border-color: var(--cat); }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-box:focus-visible { outline: 3px solid var(--cat); outline-offset: 2px; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu.is-missing .ir-catmenu-box { border-color: #d45c78; box-shadow: 0 0 0 4px color-mix(in srgb, #d45c78 14%, transparent); }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-box > i { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px; background: var(--cat-tint); color: var(--cat); box-shadow: none; }
+  html[data-theme=dark]:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-box > i { background: color-mix(in srgb, var(--cat) 26%, #1c2e52); color: color-mix(in srgb, var(--cat) 45%, #ffffff); }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-box > i svg { width: 18px; height: 18px; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-box > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-box.is-empty > span { color: #677b97; font-weight: 600; }
+  html[data-theme=dark]:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-box.is-empty > span { color: #92a5c0; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-box > b {
+    position: absolute; right: 16px; top: 50%; width: 9px; height: 9px; margin-top: -7px; box-sizing: content-box; background: none; -webkit-mask: none; mask: none;
+    border-right: 2.2px solid var(--cat); border-bottom: 2.2px solid var(--cat); transform: rotate(45deg); transition: transform .2s ease, margin-top .2s ease; pointer-events: none;
+  }
+  html[data-theme=dark]:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-box > b { border-color: color-mix(in srgb, var(--cat) 45%, #ffffff); }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu.is-open .ir-catmenu-box > b { transform: rotate(-135deg); margin-top: -3px; }
+  /* the list */
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list {
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 40; display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 6px;
+    list-style: none; border: 1px solid #dfe6f2; border-radius: 14px; background: #fff; outline: none;
+    box-shadow: 0 20px 40px -22px rgba(22, 37, 66, .5); max-height: 60dvh; overflow: auto; animation: irCatPhoneIn .18s ease both;
+  }
+  html[data-theme=dark]:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list { border-color: #2b4470; background: #1c2e52; box-shadow: 0 20px 40px -22px #000; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list[hidden] { display: none; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li {
+    position: relative; display: flex; align-items: center; gap: 11px; flex: none; min-width: 0; margin: 0; padding: 10px 34px 10px 10px;
+    border: 1px solid transparent; border-radius: 10px; background: #fff; color: #1a3358; font-size: 13px; font-weight: 700; line-height: normal;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .18s ease, background-color .18s ease;
+  }
+  html[data-theme=dark]:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li { background: #1c2e52; color: #e6eefb; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li > i { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px; background: var(--cat-tint); color: var(--cat); }
+  html[data-theme=dark]:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li > i { background: color-mix(in srgb, var(--cat) 26%, #1c2e52); color: color-mix(in srgb, var(--cat) 45%, #ffffff); }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li > i svg { width: 18px; height: 18px; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li::after {
+    content: ""; position: absolute; right: 12px; top: 50%; width: 16px; height: 16px; margin-top: -8px; box-sizing: border-box; border: 2px solid #d3dce9; border-radius: 50%;
+    background: none; -webkit-mask: none; mask: none; transition: all .18s ease;
+  }
+  html[data-theme=dark]:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li::after { border-color: #4a607e; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li.is-active { border-color: var(--cat); }
+  html[data-theme=dark]:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li.is-active { border-color: color-mix(in srgb, var(--cat) 45%, #ffffff); }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li[aria-selected="true"] { border-color: var(--cat); background: var(--cat-tint); box-shadow: 0 0 0 1px var(--cat) inset; color: #1a3358; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li[aria-selected="true"] > i { background: var(--cat); color: #fff; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li[aria-selected="true"]::after { border-color: var(--cat); background: var(--cat); box-shadow: inset 0 0 0 3px #fff; }
+  html[data-theme=dark]:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li[aria-selected="true"] {
+    --ink: color-mix(in srgb, var(--cat) 45%, #ffffff);
+    border-color: var(--ink); background: color-mix(in srgb, var(--cat) 26%, #1c2e52); box-shadow: 0 0 0 1px var(--ink) inset; color: #e6eefb;
+  }
+  html[data-theme=dark]:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li[aria-selected="true"] > i { background: var(--ink); color: #0a1834; }
+  html[data-theme=dark]:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list > li[aria-selected="true"]::after { border-color: var(--ink); background: var(--ink); box-shadow: inset 0 0 0 3px #1c2e52; }
+}
+@keyframes irCatPhoneIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) .ir-catmenu-list { animation: none; }
+  html:root body.incident-page #incidentForm.has-cat-menu:not(#_) :is(.ir-catmenu-box, .ir-catmenu-box > b, .ir-catmenu-list > li, .ir-catmenu-list > li::after) { transition: none; }
+}

@@ -1,0 +1,33 @@
+/* Admin modules on computers: the banner stays (owner 2026-11-03: "change the animation when clicking the module in the
+   admin panel what i want a smooth transition of it only on the web version"; chose "Banner stays"). On top of
+   page-switch.css, on the admin pages only:
+   - the side menu, the top bar and the purple banner keep their place; only the banner's words change;
+   - the page under them fades over and rises 10px, 0.28 s in all. The old page stays solid until the new one has covered
+     it: fading both out and in by hand drops the browser's even blend, and the screen dimmed on the way (about 15% in the
+     dark theme);
+   - the rise is on the transition's picture of the page, not on the page's own parts (page-switch.css), because the
+     banner is one of those parts and would move with them.
+   Nothing waits for it: the click opens the next page at once. Phones keep page-switch.css as it is. A page clicked from
+   further down has its banner elsewhere, so it is left out (admin-page-switch.js). */
+@media (min-width: 701px) {
+  /* (the scrollbar's place is kept: a page has none until its list has loaded, and everything, the banner too, narrowed
+     15px just then, as on Filings, filings-tabs.css) */
+  html { scrollbar-gutter: stable; }
+  html.page-switching:not(.admin-switch-scrolled) :is(.page-hero, .ot-hero) { view-transition-name: admin-switch-banner; }
+  ::view-transition-group(page-switch-menu),
+  ::view-transition-group(page-switch-bar),
+  ::view-transition-group(admin-switch-banner),
+  ::view-transition-group(root) { animation-duration: .28s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) { animation: admin-switch-in .28s cubic-bezier(.4, 0, .2, 1) both; }
+  @keyframes admin-switch-in { from { opacity: 0; transform: translateY(10px); } }
+  /* the parts that stay: the same, without the rise. The browser's own blend adds the two pictures together, and now and
+     then, for a frame, it added them to what is behind as well: the menu, the bar and the banner flashed too bright */
+  ::view-transition-old(page-switch-menu), ::view-transition-old(page-switch-bar), ::view-transition-old(admin-switch-banner) { animation: none; }
+  ::view-transition-new(page-switch-menu), ::view-transition-new(page-switch-bar), ::view-transition-new(admin-switch-banner) { animation: admin-switch-words .28s cubic-bezier(.4, 0, .2, 1) both; }
+  @keyframes admin-switch-words { from { opacity: 0; } }
+  /* (a banner with nothing to change into: the page it is leaving was scrolled, or the next has none) */
+  ::view-transition-old(admin-switch-banner):only-child { animation: admin-switch-gone .2s ease both; }
+  @keyframes admin-switch-gone { to { opacity: 0; } }
+  html.page-switched .page-shell > :not(.topbar, .modal, .modal-overlay, dialog, .pa-status-menu) { animation: none; }
+}

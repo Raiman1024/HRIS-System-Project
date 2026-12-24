@@ -1,0 +1,1018 @@
+/* ===== HR's Overtime page, redesigned (owner asked 2026-10-14: "redesign this make it modern look and professional
+   make it more vibrant"). Computers only (701px and wider): a vivid heading card with the three steps an overtime goes
+   through, KPI cards with icons that open their tab, tabs with counts and a sliding pill, and the requests as a table -
+   one line each under a header, the reason under its line; in a narrower window each request becomes a compact card.
+   Phones keep the page exactly as it was: everything new is marked data-web and hidden there. Shared looks (the cards
+   on phones, the decision window, the employee's page) stay in overtime.css. Script: admin-overtime.js. ===== */
+
+@media (max-width: 700px) {
+  html body.admin-overtime-page [data-web] { display: none !important; }
+}
+
+@media (min-width: 701px) {
+  html:root body.admin-overtime-page {
+    --ot-gap: 14px;
+    --ot-hero: radial-gradient(circle at 86% -20%, #ffffff30 0 170px, transparent 171px), radial-gradient(circle at 70% 135%, #ffffff1f 0 210px, transparent 211px), linear-gradient(118deg, #0f1e3d 0%, #12306a 52%, #0f4f63 100%);
+    --ot-pill: linear-gradient(120deg, #1e40af 0%, #0d9488 100%);
+    --ot-go: linear-gradient(120deg, #12b886 0%, #0ca678 100%);
+    --ot-row-hover: #f4f7fb;
+  }
+  html:root[data-theme=dark] body.admin-overtime-page {
+    --ot-hero: radial-gradient(circle at 86% -20%, #ffffff17 0 170px, transparent 171px), radial-gradient(circle at 70% 135%, #ffffff0f 0 210px, transparent 211px), linear-gradient(118deg, #0c1d40 0%, #10264d 52%, #0f3b56 100%);
+    --ot-pill: linear-gradient(120deg, #1d4ed8 0%, #0f766e 100%);
+    --ot-go: linear-gradient(120deg, #13916c 0%, #0f7f63 100%);
+    --ot-row-hover: #13244a;
+  }
+  /* the columns of the table (header and rows alike); the buttons' column as wide as the buttons it holds (since
+     2026-10-30 every row opens - its arrow at the end - and a waiting one has Decline and Approve, no Review) */
+  html:root body.admin-overtime-page .ot-panel { --ot-act: 288px; --ot-cols: 44px minmax(128px, 1fr) minmax(176px, 1.2fr) minmax(116px, .8fr) minmax(146px, 1fr) var(--ot-act); }
+  html:root body.admin-overtime-page .ot-panel[data-actions="narrow"] { --ot-act: 158px; }
+  html:root body.admin-overtime-page .ot-panel[data-actions="none"] { --ot-act: 0px; }
+
+  /* ---- the heading: a vivid card, the icon, the three steps ---- */
+  html:root body.admin-overtime-page .ot-hero,
+  html:root[data-theme=dark] body.admin-overtime-page .ot-hero {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; padding: 24px 30px; border-radius: 26px;
+    background: var(--ot-hero); color: #fff; box-shadow: 0 22px 44px -30px #0f1e3d;
+  }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-hero { box-shadow: inset 0 0 0 1px #ffffff14; }
+  html:root body.admin-overtime-page .ot-hero-icon { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 18px; background: #ffffff26; box-shadow: inset 0 0 0 1px #ffffff40, 0 12px 24px -14px #061226; color: #fff; }
+  html:root body.admin-overtime-page .ot-hero-icon svg { width: 28px; height: 28px; }
+  html:root body.admin-overtime-page .ot-hero-text { min-width: 0; }
+  html:root body.admin-overtime-page .ot-hero h1 { margin: 0; color: #fff; font-size: 32px; line-height: 1.15; }
+  /* (since 2026-12-03 the banner is also a page-hero, for the navy colours and the 3D blocks of the other pages; this page
+     already spaces it - its grid's gap and margin - so the margins page-hero.css gives a banner are not added here) */
+  html:root body.admin-overtime-page .ot-hero.page-hero:not(#_):not(#_) { margin-top: 0 !important; margin-bottom: 0 !important; }
+
+  /* ---- the KPI cards: the same cards as the Employees page (owner asked 2026-10-14: "the kpi cards on the overtime is
+     like the same on the employees") - the label with a solid icon tile beside it, a big number in the card's colour, the
+     caption under a hairline, a soft wash of the colour; a click opens that tab. Violet = to approve, blue = filed,
+     green = approved, rose = declined. ---- */
+  html:root body.admin-overtime-page {
+    --ot-k-shadow: 0 1px 2px #0f1e3d0a, 0 14px 30px -24px #0f1e3d66;
+    --ot-k-violet: #7c5ce6; --ot-k-blue: #2563eb; --ot-k-green: #059669; --ot-k-rose: #e11d48;
+  }
+  html:root[data-theme=dark] body.admin-overtime-page {
+    --ot-k-shadow: none;
+    --ot-k-violet: #b9a8f7; --ot-k-blue: #60a5fa; --ot-k-green: #34d399; --ot-k-rose: #fb7185;
+  }
+  html:root body.admin-overtime-page .ot-page { container: otpage / inline-size; }
+  html:root body.admin-overtime-page .ot-tiles { gap: 16px; }
+  /* (when the page is too narrow for four cards, two by two) */
+  @container otpage (max-width: 1060px) { html:root body.admin-overtime-page .ot-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  html:root body.admin-overtime-page .ot-tile,
+  html:root[data-theme=dark] body.admin-overtime-page .ot-tile {
+    --tone: var(--ot-k-violet);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label icon" "value value" "caption caption"; align-items: center; gap: 12px 12px;
+    min-width: 0; padding: 20px 20px 16px; border: 0; border-radius: 20px; color: var(--ot-ink); cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;
+    background: linear-gradient(150deg, color-mix(in srgb, var(--tone) 12%, var(--ot-surface)) 0%, var(--ot-surface) 62%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, var(--ot-line)), var(--ot-k-shadow);
+    transition: transform .18s ease, box-shadow .2s ease;
+  }
+  html:root body.admin-overtime-page .ot-tile[data-tone="blue"] { --tone: var(--ot-k-blue); }
+  html:root body.admin-overtime-page .ot-tile[data-tone="green"] { --tone: var(--ot-k-green); }
+  html:root body.admin-overtime-page .ot-tile[data-tone="grey"] { --tone: var(--ot-k-rose); }
+  html:root body.admin-overtime-page .ot-tile::after { content: none; }
+  /* (the card whose list is shown is marked the same way - as on the Employees page) */
+  html:root body.admin-overtime-page .ot-tile:is(:hover, :focus-visible, .is-active),
+  html:root[data-theme=dark] body.admin-overtime-page .ot-tile:is(:hover, :focus-visible, .is-active) {
+    transform: translateY(-3px);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--tone) 17%, var(--ot-surface)) 0%, var(--ot-surface) 65%);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 50%, transparent), 0 18px 34px -22px var(--tone);
+  }
+  html:root body.admin-overtime-page .ot-tile:focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+  html:root body.admin-overtime-page .ot-tile > span { grid-area: label; min-width: 0; overflow: hidden; color: var(--ot-text); font-size: 13.5px; font-weight: 700; letter-spacing: -.005em; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.admin-overtime-page .ot-tile-ico,
+  html:root[data-theme=dark] body.admin-overtime-page .ot-tile-ico {
+    grid-area: icon; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; color: #fff;
+    background: linear-gradient(145deg, var(--tone), color-mix(in srgb, var(--tone) 68%, #fff)); box-shadow: 0 8px 16px -10px var(--tone);
+  }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-tile-ico { background: linear-gradient(145deg, color-mix(in srgb, var(--tone) 85%, #000), color-mix(in srgb, var(--tone) 60%, #000)); box-shadow: none; }
+  html:root body.admin-overtime-page .ot-tile-ico svg { width: 20px; height: 20px; }
+  html:root body.admin-overtime-page .ot-tile > strong { grid-area: value; min-width: 0; margin: 0; color: color-mix(in srgb, var(--tone) 78%, var(--ot-ink)); font-size: 40px; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-tile > strong { color: var(--tone); }
+  html:root body.admin-overtime-page .ot-tile > strong em { margin-left: 6px; font-size: 16px; font-weight: 750; letter-spacing: 0; opacity: .85; }
+  html:root body.admin-overtime-page .ot-tile > small { grid-area: caption; display: block; min-width: 0; margin: 2px 0 0; padding-top: 12px; overflow: hidden; border-top: 1px solid color-mix(in srgb, var(--tone) 18%, var(--ot-line)); color: var(--ot-muted); font-size: 12px; font-weight: 650; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---- the requests card, its tabs (a pill slides to the chosen one) and the search ---- */
+  html:root body.admin-overtime-page .ot-panel { gap: 18px; padding: 24px; border-radius: 26px; }
+  html:root body.admin-overtime-page .ot-panel-head { align-items: center; }
+  html:root body.admin-overtime-page .ot-panel-head h2 { font-size: 20px; }
+  html:root body.admin-overtime-page .ot-count:not(:empty) { padding: 6px 13px; border-radius: 999px; background: color-mix(in srgb, var(--ot-brand) 12%, transparent); color: var(--ot-brand); font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  html:root body.admin-overtime-page .ot-toolbar { justify-content: flex-start; }
+  html:root body.admin-overtime-page .ot-search { flex: 0 1 340px; }
+  html:root body.admin-overtime-page .ot-search input,
+  html:root[data-theme=dark] body.admin-overtime-page .ot-search input { height: 46px; border-radius: 14px; }
+
+  /* ---- the table ---- */
+  html:root body.admin-overtime-page .ot-table { container: ottable / inline-size; overflow: hidden; border: 1px solid var(--ot-line); border-radius: 20px; background: var(--ot-surface); }
+  html:root body.admin-overtime-page .ot-thead:not([hidden]) {
+    display: grid; grid-template-columns: var(--ot-cols); column-gap: var(--ot-gap); align-items: center; padding: 13px 20px 13px 23px; border-bottom: 1px solid var(--ot-line);
+    background: var(--ot-soft); color: var(--ot-muted); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  }
+  html:root body.admin-overtime-page .ot-thead span:first-child { grid-column: span 2; }
+  html:root body.admin-overtime-page .ot-list { gap: 0; }
+  html:root body.admin-overtime-page .ot-card,
+  html:root[data-theme=dark] body.admin-overtime-page .ot-card {
+    grid-template-columns: var(--ot-cols); grid-template-areas: "av who when hours state actions" ". why why why why why"; column-gap: var(--ot-gap); row-gap: 10px; align-items: center;
+    padding: 16px 20px 16px 23px; border-radius: 0; background: var(--ot-surface); box-shadow: inset 3px 0 0 var(--s); transition: background-color .15s ease;
+    animation: ot-row-in .32s ease both;
+  }
+  html:root body.admin-overtime-page .ot-card + .ot-card { border-top: 1px solid var(--ot-line); }
+  html:root body.admin-overtime-page .ot-card:hover { background: var(--ot-row-hover); }
+  html:root body.admin-overtime-page .ot-card[data-status="approved"] { --s: #13a27d; }
+  html:root body.admin-overtime-page .ot-card[data-status="declined"] { --s: #9aa7ba; }
+  @keyframes ot-row-in { from { opacity: 0; transform: translateY(6px); } }
+  html:root body.admin-overtime-page .ot-card :is(.ot-facts, .ot-reason, .ot-chip.is-source),
+  html:root body.admin-overtime-page .ot-card .ot-actions > span:not(.ot-error) { display: none; }
+  /* employee */
+  html:root body.admin-overtime-page .ot-avatar { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%); color: #fff; box-shadow: 0 8px 16px -10px #0d9488; }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-avatar { background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%); box-shadow: none; }
+  html:root body.admin-overtime-page .ot-who strong { font-size: 14.5px; }
+  html:root body.admin-overtime-page .ot-who span { font-size: 12.5px; }
+  /* date and times */
+  html:root body.admin-overtime-page .ot-when { grid-area: when; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  html:root body.admin-overtime-page .ot-when-tile { display: grid; place-items: center; align-content: center; flex: none; width: 44px; height: 48px; border-radius: 13px; background: color-mix(in srgb, var(--ot-brand) 10%, var(--ot-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ot-brand) 22%, transparent); line-height: 1; }
+  html:root body.admin-overtime-page .ot-when-tile small { color: var(--ot-brand); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  html:root body.admin-overtime-page .ot-when-tile b { margin-top: 4px; color: var(--ot-ink); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  html:root body.admin-overtime-page .ot-when-text { display: grid; gap: 3px; min-width: 0; }
+  html:root body.admin-overtime-page .ot-when-text > b { overflow: hidden; color: var(--ot-ink); font-size: 14px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.admin-overtime-page .ot-when-text > small { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; color: var(--ot-muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
+  html:root body.admin-overtime-page .ot-when-text > small svg { flex: none; width: 13px; height: 13px; color: var(--ot-brand); }
+  /* asked / found */
+  html:root body.admin-overtime-page .ot-hours { grid-area: hours; display: flex; gap: 16px; min-width: 0; }
+  html:root body.admin-overtime-page .ot-hours > span { display: grid; gap: 3px; }
+  html:root body.admin-overtime-page .ot-hours small { color: var(--ot-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+  html:root body.admin-overtime-page .ot-hours b { color: var(--ot-ink); font-size: 14.5px; font-weight: 800; white-space: nowrap; }
+  html:root body.admin-overtime-page .ot-hours .is-key b { color: var(--ot-brand); }
+  /* the decision */
+  html:root body.admin-overtime-page .ot-state { display: grid; justify-items: start; justify-content: start; gap: 5px; min-width: 0; }
+  html:root body.admin-overtime-page .ot-state .ot-chip { gap: 5px; padding: 5px 10px 5px 8px; font-size: 12.5px; font-weight: 800; background: linear-gradient(120deg, #efe9ff, #f6e8ff); color: #5b21b6; box-shadow: inset 0 0 0 1px #c4b5fd; }
+  html:root body.admin-overtime-page .ot-state .ot-chip.is-approved { background: linear-gradient(120deg, #dcfce7, #d1fae5); color: #0f7a5c; box-shadow: inset 0 0 0 1px #86efac; }
+  html:root body.admin-overtime-page .ot-state .ot-chip.is-declined { background: #f1f5f9; color: #64748b; box-shadow: inset 0 0 0 1px #cbd5e1; }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-state .ot-chip { background: #33295a; color: #cbbcff; box-shadow: inset 0 0 0 1px #5b4bb0; }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-state .ot-chip.is-approved { background: #173d33; color: #8fe0bd; box-shadow: inset 0 0 0 1px #2a6b55; }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-state .ot-chip.is-declined { background: #26344a; color: #8fa3c0; box-shadow: inset 0 0 0 1px #3a4a63; }
+  html:root body.admin-overtime-page .ot-chip svg { flex: none; width: 13px; height: 13px; stroke-width: 2.6; }
+  html:root body.admin-overtime-page .ot-meta { color: var(--ot-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+  /* the buttons */
+  html:root body.admin-overtime-page .ot-card .ot-actions { justify-content: flex-end; flex-wrap: nowrap; gap: 8px; min-width: 0; }
+  html:root body.admin-overtime-page .ot-card .ot-btn,
+  html:root body.admin-overtime-page .ot-card .ot-btn:is(:hover, :focus, :focus-visible, :active),
+  html:root[data-theme=dark] body.admin-overtime-page .ot-card .ot-btn { flex: none; gap: 5px; height: 38px; padding: 0 11px; border-radius: 11px; font-size: 13px; transition: transform .15s ease, box-shadow .15s ease, color .15s ease, filter .15s ease; }
+  html:root body.admin-overtime-page .ot-card .ot-btn svg { width: 15px; height: 15px; color: var(--ot-muted); transition: color .15s ease; }
+  html:root body.admin-overtime-page .ot-card .ot-btn:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ot-brand) 45%, var(--ot-line)), 0 8px 16px -12px #0f1e3d; }
+  html:root body.admin-overtime-page .ot-card .ot-btn:hover svg { color: var(--ot-brand); }
+  html:root body.admin-overtime-page .ot-card .ot-btn.is-decline:hover { color: var(--ot-rose); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ot-rose) 45%, var(--ot-line)); }
+  html:root body.admin-overtime-page .ot-card .ot-btn.is-decline:hover svg { color: var(--ot-rose); }
+  html:root body.admin-overtime-page .ot-card .ot-btn.is-primary,
+  html:root body.admin-overtime-page .ot-card .ot-btn.is-primary:is(:hover, :focus, :focus-visible, :active),
+  html:root[data-theme=dark] body.admin-overtime-page .ot-card .ot-btn.is-primary { background: var(--ot-go); color: #fff; box-shadow: 0 10px 20px -12px #0ca678; }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-card .ot-btn.is-primary { box-shadow: none; }
+  html:root body.admin-overtime-page .ot-card .ot-btn.is-primary svg { color: #fff; stroke-width: 2.8; }
+  html:root body.admin-overtime-page .ot-card .ot-btn.is-primary:hover { filter: brightness(1.06); box-shadow: 0 14px 24px -12px #0ca678; }
+  html:root body.admin-overtime-page .ot-card .ot-btn:focus-visible { outline: 2px solid var(--ot-brand); outline-offset: 2px; }
+  html:root body.admin-overtime-page .ot-card .ot-btn:active { transform: scale(.96); }
+  html:root body.admin-overtime-page .ot-card .ot-error { flex: 1 1 auto; min-width: 0; font-size: 12.5px; }
+  /* the reason and HR's note, under the row */
+  html:root body.admin-overtime-page .ot-why { grid-area: why; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  html:root body.admin-overtime-page .ot-why > span { display: inline-flex; align-items: baseline; gap: 8px; max-width: 100%; padding: 7px 13px 7px 11px; border-radius: 12px; background: var(--ot-soft); box-shadow: inset 0 0 0 1px var(--ot-line); color: var(--ot-text); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+  html:root body.admin-overtime-page .ot-why > span.is-note { background: color-mix(in srgb, var(--ot-brand) 7%, var(--ot-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ot-brand) 22%, transparent); }
+  html:root body.admin-overtime-page .ot-why svg { flex: none; align-self: center; width: 14px; height: 14px; color: var(--ot-brand); }
+  html:root body.admin-overtime-page .ot-why b { flex: none; color: var(--ot-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  /* nothing to show */
+  html:root body.admin-overtime-page .ot-table .ot-empty { gap: 8px; padding: 46px 20px; border-radius: 0; background: var(--ot-surface); box-shadow: none; }
+  html:root body.admin-overtime-page .ot-empty-ico { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 4px; border-radius: 18px; background: var(--ot-pill); color: #fff; box-shadow: 0 14px 26px -16px #0d9488; }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-empty-ico { box-shadow: none; }
+  html:root body.admin-overtime-page .ot-empty-ico svg { width: 26px; height: 26px; }
+  html:root body.admin-overtime-page .ot-table .ot-load { padding: 34px 20px; }
+
+  /* a narrower window (the table under 1050px): the header goes and each request is a compact card -
+     name and decision on top, the date and the hours under them, then the reason and the buttons */
+  @container ottable (max-width: 1049px) {
+    html:root body.admin-overtime-page .ot-thead:not([hidden]) { display: none; }
+    html:root body.admin-overtime-page .ot-card,
+    html:root[data-theme=dark] body.admin-overtime-page .ot-card {
+      grid-template-columns: 44px minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "av who state" "av when hours" "av why why" "av actions actions"; row-gap: 12px; align-items: center; padding: 16px 18px 16px 21px;
+    }
+    html:root body.admin-overtime-page .ot-avatar { align-self: start; }
+    html:root body.admin-overtime-page .ot-state { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; }
+    html:root body.admin-overtime-page .ot-state .ot-meta { order: -1; }
+    html:root body.admin-overtime-page .ot-card .ot-actions { flex-wrap: wrap; justify-content: flex-end; padding-top: 2px; }
+    /* only decided requests on show (one "Change" button each): the button sits beside the hours */
+    html:root body.admin-overtime-page .ot-panel:is([data-actions="narrow"], [data-actions="none"]) .ot-card,
+    html:root[data-theme=dark] body.admin-overtime-page .ot-panel:is([data-actions="narrow"], [data-actions="none"]) .ot-card { grid-template-columns: 44px minmax(0, 1.15fr) minmax(0, 1fr) auto; grid-template-areas: "av who who state" "av when hours actions" "av why why why"; }
+    html:root body.admin-overtime-page .ot-panel:is([data-actions="narrow"], [data-actions="none"]) .ot-card .ot-actions { padding-top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html:root body.admin-overtime-page :is(.ot-tile, .ot-card) { transition: none; animation: none; }
+    html:root body.admin-overtime-page .ot-tile:is(:hover, :focus-visible, .is-active) { transform: none; }
+  }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  html:root body.admin-overtime-page .ot-hero:not(#_) { padding: 22px 26px; } /* (:not(#_): in the dark theme too, as the other banners) */
+}
+
+/* ===== An approved request opens with a click on its row (2026-10-14): the employee's message, HR's note, the hours
+   paid and the day's times. Computers and phones alike (on phones the window rises from the bottom, as the decision
+   window does). ===== */
+html body.admin-overtime-page .ot-card[data-ot-open] { cursor: pointer; }
+html body.admin-overtime-page .ot-card[data-ot-open]:focus { outline: none; }
+@media (min-width: 701px) {
+  html:root body.admin-overtime-page .ot-card[data-ot-open]:focus-visible { box-shadow: inset 3px 0 0 var(--s), inset 0 0 0 2px color-mix(in srgb, var(--ot-brand) 45%, transparent); }
+  html:root body.admin-overtime-page .ot-card[data-ot-open]:hover .ot-why > span { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ot-brand) 35%, var(--ot-line)); }
+  html body.admin-overtime-page dialog.ot-dialog.ot-view { width: min(540px, calc(100vw - 48px)); }
+}
+html body.admin-overtime-page .ot-view .ot-dialog-body { gap: 12px; padding: 18px 20px 22px; }
+@media (max-width: 700px) { html body.admin-overtime-page .ot-view .ot-dialog-body { padding-bottom: calc(22px + env(safe-area-inset-bottom)); } }
+html body.admin-overtime-page .ot-view-paid { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(120deg, #e3f8ef, #eefbf5); box-shadow: inset 0 0 0 1px #a7e3c8; }
+html[data-theme=dark] body.admin-overtime-page .ot-view-paid { background: linear-gradient(120deg, #173d33, #16352e); box-shadow: inset 0 0 0 1px #2a6b55; }
+html body.admin-overtime-page .ot-view-paid > span { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(145deg, #13a27d, #4fc59f); color: #fff; box-shadow: 0 8px 16px -10px #13a27d; }
+html[data-theme=dark] body.admin-overtime-page .ot-view-paid > span { background: linear-gradient(145deg, #13865f, #0f6b51); box-shadow: none; }
+html body.admin-overtime-page .ot-view-paid svg { width: 19px; height: 19px; stroke-width: 2.8; }
+html body.admin-overtime-page .ot-view-paid > div { display: grid; gap: 1px; min-width: 0; }
+html body.admin-overtime-page .ot-view-paid b { color: #0f7a5c; font-size: 15.5px; font-weight: 800; }
+html[data-theme=dark] body.admin-overtime-page .ot-view-paid b { color: #8fe0bd; }
+html body.admin-overtime-page .ot-view-paid small { color: var(--ot-muted); font-size: 12.5px; font-weight: 600; }
+html body.admin-overtime-page .ot-view-msg { display: grid; gap: 8px; min-width: 0; padding: 14px 16px; border-radius: 16px; background: var(--ot-soft); box-shadow: inset 0 0 0 1px var(--ot-line); }
+html body.admin-overtime-page .ot-view-msg.is-note { background: color-mix(in srgb, var(--ot-brand) 6%, var(--ot-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ot-brand) 22%, var(--ot-line)); }
+html body.admin-overtime-page .ot-view-msg header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-width: 0; }
+html body.admin-overtime-page .ot-view-msg header i { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 9px; background: color-mix(in srgb, var(--ot-brand) 14%, transparent); color: var(--ot-brand); }
+html body.admin-overtime-page .ot-view-msg header svg { width: 15px; height: 15px; }
+html body.admin-overtime-page .ot-view-msg header b { min-width: 0; color: var(--ot-ink); font-size: 13.5px; font-weight: 800; overflow-wrap: anywhere; }
+html body.admin-overtime-page .ot-view-msg header small { margin-left: auto; color: var(--ot-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+html body.admin-overtime-page .ot-view-msg p { max-height: 38vh; margin: 0; overflow: auto; color: var(--ot-ink); font-size: 14.5px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+html body.admin-overtime-page .ot-view-msg.is-empty p { color: var(--ot-muted); font-size: 13.5px; }
+html body.admin-overtime-page .ot-view .ot-facts { margin-top: 2px; }
+
+/* ===== No tab bar (2026-10-14): the KPI cards choose the list. On phones the chosen card gets a ring in its colour. ===== */
+html body.admin-overtime-page .ot-tile { cursor: pointer; }
+html body.admin-overtime-page .ot-tile:focus { outline: none; }
+@media (max-width: 700px) {
+  html body.admin-overtime-page .ot-tile.is-active { box-shadow: inset 0 0 0 2px var(--tone); }
+}
+
+/* ===== The heading card is only the title now (2026-10-14: no "Overtime · Approvals" line, no sentence, no steps) ===== */
+html body.admin-overtime-page .ot-hero h1 { margin: 0; }
+
+/* ===== A click on a KPI card (2026-10-14): a ripple in its colour, a quick press, the icon's bounce, the chosen mark
+   gliding over, and the list coming in row by row. Computers and phones; nothing moves with "reduce motion". ===== */
+html body.admin-overtime-page .ot-tile { overflow: hidden; isolation: isolate; }
+html body.admin-overtime-page .ot-tile .ot-ripple { position: absolute; z-index: -1; top: 0; left: 0; width: var(--d, 300px); height: var(--d, 300px); margin: calc(var(--d, 300px) / -2) 0 0 calc(var(--d, 300px) / -2); border-radius: 50%; background: var(--tone); opacity: 0; pointer-events: none; animation: ot-ripple .65s cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes ot-ripple { from { opacity: .28; transform: scale(0); } to { opacity: 0; transform: scale(1); } }
+html body.admin-overtime-page .ot-tile.is-pressed { animation: ot-press .42s cubic-bezier(.3, .7, .3, 1); }
+@keyframes ot-press { 30% { scale: .965; } 70% { scale: 1.012; } }
+html body.admin-overtime-page .ot-tile.is-pressed .ot-tile-ico { animation: ot-ico-pop .55s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ot-ico-pop { 40% { scale: 1.16; rotate: -8deg; } }
+html body.admin-overtime-page .ot-tile { transition: transform .25s cubic-bezier(.3, .8, .3, 1), box-shadow .3s ease, background-color .3s ease; }
+html body.admin-overtime-page .ot-panel.is-switching :is(#otListTitle, #otListNote) { animation: ot-switch-in .36s cubic-bezier(.2, .7, .3, 1) both; }
+html body.admin-overtime-page .ot-panel.is-switching #otListNote { animation-delay: .04s; }
+html body.admin-overtime-page .ot-panel.is-switching .ot-count:not(:empty) { animation: ot-count-pop .45s cubic-bezier(.3, 1.5, .5, 1) both; }
+html:root body.admin-overtime-page .ot-panel.is-switching .ot-card,
+html:root[data-theme=dark] body.admin-overtime-page .ot-panel.is-switching .ot-card { animation: ot-switch-in .38s cubic-bezier(.2, .7, .3, 1) both; animation-delay: calc(var(--i, 0) * 45ms + 60ms); }
+html body.admin-overtime-page .ot-panel.is-switching :is(.ot-empty, .ot-thead:not([hidden])) { animation: ot-switch-in .36s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes ot-switch-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ot-count-pop { from { opacity: 0; scale: .7; } }
+@media (prefers-reduced-motion: reduce) {
+  html:root body.admin-overtime-page :is(.ot-tile, .ot-tile.is-pressed, .ot-tile .ot-tile-ico, .ot-panel.is-switching .ot-card, .ot-panel.is-switching #otListTitle, .ot-panel.is-switching #otListNote, .ot-panel.is-switching .ot-count, .ot-panel.is-switching .ot-empty, .ot-panel.is-switching .ot-thead) { animation: none; transition: none; }
+  html body.admin-overtime-page .ot-tile .ot-ripple { display: none; }
+}
+
+/* ===== The requests list, redesigned (2026-10-14: "redesign this part make it professional and modern look of it").
+   Computers only. The card's head in one row (title and count, search on the right); a wide table gets a Reason
+   column so each request sits on one line; tighter rows, a softer header, an arrow on the rows that open. ===== */
+@media (min-width: 701px) {
+  /* the head: the title with its count, the search on the right */
+  html:root body.admin-overtime-page .ot-panel { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head tools" "table table"; align-items: center; gap: 18px 20px; }
+  html:root body.admin-overtime-page .ot-panel > .ot-panel-head { grid-area: head; display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "title count ." "note note note"; align-items: center; justify-content: start; gap: 4px 12px; }
+  html:root body.admin-overtime-page .ot-panel > .ot-panel-head > div { display: contents; }
+  html:root body.admin-overtime-page .ot-panel > .ot-panel-head h2 { grid-area: title; min-width: 0; }
+  html:root body.admin-overtime-page .ot-panel > .ot-panel-head p { grid-area: note; margin: 0; }
+  html:root body.admin-overtime-page .ot-panel > .ot-panel-head .ot-count { grid-area: count; }
+  html:root body.admin-overtime-page .ot-panel > .ot-panel-head .ot-count:not(:empty) { padding: 4px 11px; font-size: 12px; }
+  html:root body.admin-overtime-page .ot-panel > .ot-toolbar { grid-area: tools; justify-content: flex-end; }
+  html:root body.admin-overtime-page .ot-panel > .ot-toolbar .ot-search { flex: 0 1 320px; width: 320px; max-width: 100%; }
+  html:root body.admin-overtime-page .ot-panel > .ot-table { grid-area: table; }
+  @container otpage (max-width: 860px) {
+    html:root body.admin-overtime-page .ot-panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "tools" "table"; }
+    html:root body.admin-overtime-page .ot-panel > .ot-toolbar { justify-content: flex-start; }
+  }
+  /* the header and the rows */
+  html:root body.admin-overtime-page .ot-table { border-radius: 18px; }
+  html:root body.admin-overtime-page .ot-thead:not([hidden]) { padding-top: 11px; padding-bottom: 11px; font-size: 10.5px; letter-spacing: .11em; }
+  html:root body.admin-overtime-page .ot-thead .ot-th-why { display: none; }
+  html:root body.admin-overtime-page .ot-card,
+  html:root[data-theme=dark] body.admin-overtime-page .ot-card { padding-top: 14px; padding-bottom: 14px; }
+  html:root body.admin-overtime-page .ot-avatar { width: 40px; height: 40px; border-radius: 13px; }
+  html:root body.admin-overtime-page .ot-when-tile { width: 40px; height: 44px; border-radius: 12px; }
+  html:root body.admin-overtime-page .ot-when-tile b { font-size: 17px; }
+  html:root body.admin-overtime-page .ot-why-text { font-style: normal; }
+  /* a row that opens (an approved request): an arrow at its end, nudged on hover */
+  html:root body.admin-overtime-page .ot-panel[data-actions="none"] { --ot-act: 34px; }
+  html:root body.admin-overtime-page .ot-card[data-ot-open] .ot-actions::after {
+    content: ''; flex: none; width: 30px; height: 30px; margin-left: auto; border-radius: 10px; background-color: color-mix(in srgb, var(--ot-brand) 10%, transparent);
+    background-image: linear-gradient(var(--ot-brand), var(--ot-brand)); background-size: 100% 100%;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m10 7 5 5-5 5'/%3E%3C/svg%3E") center / 16px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m10 7 5 5-5 5'/%3E%3C/svg%3E") center / 16px no-repeat;
+    opacity: .55; transition: transform .18s ease, opacity .18s ease;
+  }
+  html:root body.admin-overtime-page .ot-card[data-ot-open]:hover .ot-actions::after { opacity: 1; transform: translateX(3px); }
+
+  /* a wide table: the reason in a column of its own, each request on one line */
+  @container ottable (min-width: 1250px) {
+    html:root body.admin-overtime-page :is(.ot-thead, .ot-card) { --ot-cols: 40px minmax(170px, 1.05fr) minmax(200px, 1fr) minmax(128px, .62fr) minmax(220px, 1.7fr) minmax(168px, .85fr) var(--ot-act); }
+    html:root body.admin-overtime-page .ot-thead .ot-th-why { display: block; }
+    html:root body.admin-overtime-page .ot-card,
+    html:root[data-theme=dark] body.admin-overtime-page .ot-card { grid-template-areas: "av who when hours why state actions"; }
+    html:root body.admin-overtime-page .ot-why { display: grid; gap: 4px; align-self: center; }
+    html:root body.admin-overtime-page .ot-why > span,
+    html:root body.admin-overtime-page .ot-why > span.is-note { display: flex; align-items: flex-start; gap: 7px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ot-ink); font-size: 13.5px; line-height: 1.45; }
+    html:root body.admin-overtime-page .ot-card[data-ot-open]:hover .ot-why > span { box-shadow: none; }
+    html:root body.admin-overtime-page .ot-why > span > svg { margin-top: 3px; }
+    html:root body.admin-overtime-page .ot-why > span:not(.is-note) > b { display: none; }
+    html:root body.admin-overtime-page .ot-why-text { display: -webkit-box; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+    html:root body.admin-overtime-page .ot-why > span.is-note { color: var(--ot-muted); font-size: 12.5px; }
+    html:root body.admin-overtime-page .ot-why > span.is-note > b { margin-top: 2px; font-size: 9.5px; white-space: nowrap; }
+    html:root body.admin-overtime-page .ot-why > span.is-note .ot-why-text { -webkit-line-clamp: 1; }
+  }
+}
+
+/* ===== An approved row, clicked (2026-10-15): a green ripple from the spot clicked and the row lit while its window is
+   open; the window grows open from that spot (rises from the bottom on a phone), its parts come in one after another,
+   the check pops; it shrinks away when it closes. Nothing moves with "reduce motion". ===== */
+html body.admin-overtime-page .ot-card[data-ot-open] { position: relative; overflow: hidden; isolation: isolate; }
+html body.admin-overtime-page .ot-card .ot-row-ripple { position: absolute; z-index: -1; display: block; border-radius: 50%; background: #13a27d; opacity: 0; pointer-events: none; animation: ot-row-ripple .7s cubic-bezier(.2, .7, .3, 1) forwards; }
+html[data-theme=dark] body.admin-overtime-page .ot-card .ot-row-ripple { background: #5fd1a5; }
+@keyframes ot-row-ripple { from { opacity: .2; transform: scale(0); } to { opacity: 0; transform: scale(1); } }
+html:root body.admin-overtime-page .ot-card[data-ot-open].is-opened,
+html:root[data-theme=dark] body.admin-overtime-page .ot-card[data-ot-open].is-opened { background: color-mix(in srgb, #13a27d 7%, var(--ot-surface)); }
+/* (a waiting or declined row, clicked on a computer, 2026-10-30: the same, in the page's violet - it opens the review) */
+html body.admin-overtime-page .ot-card:not([data-status="approved"]) .ot-row-ripple { background: var(--ot-brand); }
+html:root body.admin-overtime-page .ot-card[data-ot-open]:not([data-status="approved"]).is-opened,
+html:root[data-theme=dark] body.admin-overtime-page .ot-card[data-ot-open]:not([data-status="approved"]).is-opened { background: color-mix(in srgb, var(--ot-brand) 8%, var(--ot-surface)); }
+html body.admin-overtime-page dialog.ot-view[open] { animation: ot-view-in .36s cubic-bezier(.2, .8, .25, 1) both; }
+html body.admin-overtime-page dialog.ot-view[open]::backdrop { animation: ot-view-fade-in .3s ease both; }
+html body.admin-overtime-page dialog.ot-view.is-closing { animation: ot-view-out .22s cubic-bezier(.4, 0, .8, .4) forwards; }
+html body.admin-overtime-page dialog.ot-view.is-closing::backdrop { animation: ot-view-fade-out .22s ease forwards; }
+@keyframes ot-view-in { from { opacity: 0; transform: translateY(12px) scale(.94); } }
+@keyframes ot-view-out { to { opacity: 0; transform: translateY(8px) scale(.96); } }
+@keyframes ot-view-fade-in { from { opacity: 0; } }
+@keyframes ot-view-fade-out { to { opacity: 0; } }
+html body.admin-overtime-page dialog.ot-view[open] .ot-dialog-body > * { animation: ot-view-part .42s cubic-bezier(.2, .8, .25, 1) both; }
+html body.admin-overtime-page dialog.ot-view[open] .ot-dialog-body > :nth-child(1) { animation-delay: .06s; }
+html body.admin-overtime-page dialog.ot-view[open] .ot-dialog-body > :nth-child(2) { animation-delay: .11s; }
+html body.admin-overtime-page dialog.ot-view[open] .ot-dialog-body > :nth-child(3) { animation-delay: .16s; }
+html body.admin-overtime-page dialog.ot-view[open] .ot-dialog-body > :nth-child(4) { animation-delay: .21s; }
+@keyframes ot-view-part { from { opacity: 0; transform: translateY(10px); } }
+html body.admin-overtime-page dialog.ot-view[open] .ot-view-paid > span { animation: ot-view-check .55s .16s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes ot-view-check { from { opacity: 0; scale: .4; rotate: -20deg; } }
+/* (Computers, a row clicked - 2026-10-30, "a animation when clicking the row": its quick press and the ripple are played by
+   admin-overtime.js rowRipple; the review window opens from the spot clicked. Nothing moves with "reduce motion".) */
+
+/* ===== Computers: the review window is Leave & Filings' leave request window (2026-10-30, asked: "redesign this like the
+   same on the leave & filings also removed the found"), as Incident Reports' is. leave-request-window.css draws it
+   (admin-overtime.html loads it; the page carries admin-leaves-page for it - no other file here uses that class); its
+   colours are Leave & Filings' (admin-leaves-desktop.css, not loaded here: its page-wide rules would restyle this page).
+   This page's own parts: the tiles' icons (the day, the times, the hours asked), the hours to pay as a card under the
+   reason, Remove decision at the foot, a red word when a decision was not saved. ===== */
+@media (min-width: 701px) {
+  html body.admin-overtime-page {
+    --al-ink: #0f1e3d; --al-text: #3d4b63; --al-muted: #64748b; --al-border: #dde5f0; --al-surface: #fff; --al-soft: #f4f7fb;
+  }
+  html[data-theme=dark] body.admin-overtime-page {
+    --al-ink: #eef3ff; --al-text: #c9d6ea; --al-muted: #8fa3c0; --al-border: #1c2e52; --al-surface: #0f1d3a; --al-soft: #13244a;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .leave-dialog-fields > div:nth-child(2) dt::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .leave-dialog-fields > div:last-child dt::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M9.5 2.5h5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M9.5 2.5h5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  /* the hours to pay: a card like the reason's - a tile, the label over its line, the hours (locked, or − / +) at the end */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .ot-dialog-row {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; margin: 12px 0 0; padding: 14px 16px 14px 18px;
+    border: 1px solid var(--ldx-line); border-radius: 16px; background: var(--ldx-surface);
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .ot-dialog-row::before {
+    content: ''; grid-area: 1 / 1; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--ldx-brand) 13%, var(--ldx-surface));
+    -webkit-mask: none; box-shadow: none;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .ot-dialog-row > span { grid-column: 2; display: grid; gap: 2px; color: var(--al-ink); font-size: 14px; font-weight: 800; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .ot-dialog-row > span small { color: var(--al-muted); font-size: 12px; font-weight: 600; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .ot-dialog-row::after {
+    content: ''; grid-area: 1 / 1; width: 40px; height: 40px; background: var(--ldx-brand);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='6' width='19' height='12' rx='2.5'/%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3Cpath d='M6 12h.01M18 12h.01'/%3E%3C/svg%3E") center / 20px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='6' width='19' height='12' rx='2.5'/%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3Cpath d='M6 12h.01M18 12h.01'/%3E%3C/svg%3E") center / 20px no-repeat;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .ot-dialog-row > :is(.ot-hours-fixed, .ot-stepper) { grid-column: 3; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .ot-stepper { grid-template-columns: 38px minmax(76px, auto) 38px; padding: 4px; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .ot-stepper button,
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .ot-stepper button:is(:hover, :focus, :focus-visible, :active) { width: 38px; height: 38px; }
+  /* the foot: Remove decision as a quiet word before Keep declined / Approve; a decision not saved, in red */
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .leave-dialog-footer .ldx-cancel,
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .leave-dialog-footer .ldx-cancel:is(:hover, :focus, :focus-visible, :active) {
+    display: inline-flex; align-items: center; width: auto; height: 42px; min-height: 42px; margin: 0; padding: 0 12px; border: 0; border-radius: 12px; outline: none;
+    background: transparent; color: var(--al-muted); box-shadow: none; font: inherit; font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; transform: none;
+  }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .leave-dialog-footer .ldx-cancel:hover:not(:disabled) { background: var(--ldx-soft); color: var(--al-ink); }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .leave-dialog-footer .ldx-cancel:focus-visible { outline: 2px solid var(--ldx-brand); outline-offset: 2px; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .leave-dialog-footer button:disabled { opacity: .55; cursor: progress; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .leave-dialog-feedback { min-height: 0; }
+  html:root body.admin-leaves-page .leave-request-dialog.leave-detail-redesign.ot-review-web:not(#_) .leave-dialog-feedback[data-tone="error"]:not(:empty) { color: var(--ldx-rejected); }
+}
+
+/* ===== Overtime an employee filed is paid as filed (2026-10-30): in the review window its hours are shown locked, with
+   "As filed by the employee" under the label, in place of the − / + (computers and phones) ===== */
+html body.admin-overtime-page .ot-dialog-row.is-fixed > span { display: grid; gap: 2px; }
+html body.admin-overtime-page .ot-dialog-row.is-fixed > span small { font-size: 12px; font-weight: 600; color: var(--ot-muted); }
+html body.admin-overtime-page .ot-hours-fixed {
+  display: inline-flex; align-items: center; gap: 8px; flex: none; height: 44px; padding: 0 18px 0 14px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ot-brand) 9%, var(--ot-soft)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ot-brand) 22%, var(--ot-line));
+  color: var(--ot-ink); font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+html body.admin-overtime-page .ot-hours-fixed svg { width: 15px; height: 15px; color: var(--ot-brand); }
+@media (max-width: 700px) {
+  html body.admin-overtime-page dialog.ot-view[open] { animation-name: ot-sheet-in; animation-duration: .34s; }
+  html body.admin-overtime-page dialog.ot-view.is-closing { animation-name: ot-sheet-out; }
+  @keyframes ot-sheet-in { from { transform: translateY(100%); } }
+  @keyframes ot-sheet-out { to { transform: translateY(100%); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body.admin-overtime-page :is(dialog.ot-view[open], dialog.ot-view.is-closing, dialog.ot-view[open] .ot-dialog-body > *, dialog.ot-view[open] .ot-view-paid > span) { animation: none; }
+  html body.admin-overtime-page dialog.ot-view[open]::backdrop { animation: none; }
+  html body.admin-overtime-page .ot-card .ot-row-ripple { display: none; }
+}
+
+/* ===== Three cards (2026-10-20) =====
+   Only filed overtime is overtime now (owner's request): the "Filed by employees" card is gone, and To approve, Approved
+   and Declined share the row (in a narrow page To approve takes the first row, the other two the second). */
+@media (min-width: 701px) {
+  html:root body.admin-overtime-page .ot-tiles.is-three:not(#_) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @container otpage (max-width: 760px) {
+    html:root body.admin-overtime-page .ot-tiles.is-three:not(#_) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html:root body.admin-overtime-page .ot-tiles.is-three:not(#_) > .ot-tile:first-child { grid-column: 1 / -1; }
+  }
+}
+
+/* ===== The month switch in the heading (2026-10-20) =====
+   Owner asked, with a picture of Payroll's switch: "add like this one on the overtime". Computers only: on the right of
+   the heading card, < VIEWING MONTH October 2026 > in a white chip (in dark, a see-through one) with two square arrows,
+   as on Payroll. In a narrower window it goes under the title. */
+@media (min-width: 701px) {
+  html:root body.admin-overtime-page .ot-hero:has(.ot-month-switch):not(#_) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  html:root body.admin-overtime-page .ot-month-switch {
+    display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 18px; background: #fff; box-shadow: 0 12px 26px -18px #0c2240;
+  }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-month-switch { background: #ffffff1c; box-shadow: inset 0 0 0 1px #ffffff26; }
+  html:root body.admin-overtime-page .ot-month-step,
+  html:root body.admin-overtime-page .ot-month-step:is(:hover, :focus, :active) {
+    display: grid; place-items: center; flex: none; width: 42px; height: 42px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 13px;
+    background: #fff; color: #0f766e; box-shadow: inset 0 0 0 1px #e3e6f0; transform: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: transform .15s ease, background-color .15s ease;
+  }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-month-step,
+  html:root[data-theme=dark] body.admin-overtime-page .ot-month-step:is(:hover, :focus, :active) { background: #13244a; color: #2dd4bf; box-shadow: inset 0 0 0 1px #ffffff14; }
+  html:root body.admin-overtime-page .ot-month-step:hover:not(:disabled) { background: #e7f6f3; }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-month-step:hover:not(:disabled) { background: #1a3358; }
+  html:root body.admin-overtime-page .ot-month-step:active:not(:disabled) { transform: scale(.92); }
+  html:root body.admin-overtime-page .ot-month-step:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+  html:root body.admin-overtime-page .ot-month-step:disabled { opacity: .4; cursor: default; }
+  html:root body.admin-overtime-page .ot-month-step svg { width: 18px; height: 18px; }
+  html:root body.admin-overtime-page .ot-month-current { display: grid; justify-items: center; gap: 1px; min-width: 170px; padding: 4px 12px; }
+  html:root body.admin-overtime-page .ot-month-current > span { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #64748b; }
+  html:root body.admin-overtime-page .ot-month-current > strong { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: #0f1e3d; white-space: nowrap; }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-month-current > span { color: #b3c0d6; }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-month-current > strong { color: #fff; }
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  html:root body.admin-overtime-page .ot-hero:has(.ot-month-switch):not(#_) { grid-template-columns: auto minmax(0, 1fr); row-gap: 16px; }
+  html:root body.admin-overtime-page .ot-month-switch { grid-column: 1 / -1; justify-self: start; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-overtime-page .ot-month-step { transition: none; }
+}
+
+/* ===== Phones: the Overtime title card in the Pay setup window's background (2026-10-28) =====
+   Owner: "can you do in all module of the employee change the background just like on the announcement mobile version of it" (the admin's modules) - as every admin module's card on
+   phones (page-hero.css): Pay setup's gradient and corner circle, white title. Computers keep the banner. */
+@media (max-width: 700px) {
+  html:root body.admin-overtime-page .ot-hero:not(#_) { color: #fff; box-shadow: none; background: radial-gradient(circle at 100% 0, #ffffff24 0 110px, transparent 111px), linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-hero:not(#_) { background: radial-gradient(circle at 100% 0, #ffffff1a 0 110px, transparent 111px), linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.admin-overtime-page .ot-hero:not(#_) h1 { color: #fff; }
+}
+
+/* ===== Phones: the cards as one switch, like the employee Leave's "New request | Leave history" (2026-10-28) =====
+   Owner, with pictures of both: "on the overtime in the admin what i want is the 1st picture design the 2nd picture is the
+   current one". leave-workspace.css .leave-mobile-switch and filings-tabs.css (the gliding pill, .22s, and the purple
+   waiting badge), as admin Incident Reports' status switch (admin-incidents-mobile.css): a rounded track, the chosen list
+   on the gradient pill (the track's ::before, moved by which side is pressed), grey words (a shade darker than Leave's,
+   4.8:1) / white on the pill; "To approve" shows how many wait in the badge (white with purple words when chosen; none
+   when nothing waits - data-hot). The hours, captions, icons, dot and the cards' ripple and bounce go. */
+@media (max-width: 700px) {
+  html:root body.admin-overtime-page #otTiles:not(#_) {
+    position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: none; gap: 6px;
+    padding: 5px; border: 1px solid #dce3f0; border-radius: 14px; background: #edf1f9; box-shadow: none;
+  }
+  html[data-theme=dark]:root body.admin-overtime-page #otTiles:not(#_) { border-color: #3c4b66; background: #13244a; }
+  html:root body.admin-overtime-page #otTiles:not(#_)::before {
+    content: ''; position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 22px) / 3); border-radius: 10px;
+    background: linear-gradient(110deg, #1e40af, #0d9488); transition: transform .22s cubic-bezier(.22, .61, .36, 1); pointer-events: none;
+  }
+  html:root body.admin-overtime-page #otTiles:not(#_):has(> [data-ot-go="approved"][aria-pressed="true"])::before { transform: translateX(calc(100% + 6px)); }
+  html:root body.admin-overtime-page #otTiles:not(#_):has(> [data-ot-go="declined"][aria-pressed="true"])::before { transform: translateX(calc(200% + 12px)); }
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile,
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile:is(:hover, :focus, :focus-visible, .is-active),
+  html[data-theme=dark]:root body.admin-overtime-page #otTiles:not(#_) .ot-tile,
+  html[data-theme=dark]:root body.admin-overtime-page #otTiles:not(#_) .ot-tile:is(:hover, :focus, :focus-visible, .is-active) {
+    grid-area: auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 0; margin: 0; padding: 12px 6px;
+    border: 0; border-radius: 10px; background: transparent; box-shadow: none; color: #586a82; text-align: center; transform: none;
+    transition: color .18s ease, transform .15s ease;
+  }
+  html[data-theme=dark]:root body.admin-overtime-page #otTiles:not(#_) .ot-tile { color: #c5d2e6; }
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile[aria-pressed="true"], html[data-theme=dark]:root body.admin-overtime-page #otTiles:not(#_) .ot-tile[aria-pressed="true"] { color: #fff; }
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile:active { transform: scale(.96); }
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile::before, html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile::after { content: none; display: none; }
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile :is(.ot-tile-ico, small) { display: none; }
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile > span, html[data-theme=dark]:root body.admin-overtime-page #otTiles:not(#_) .ot-tile > span {
+    min-width: 0; margin: 0; overflow: hidden; color: inherit; font-size: 13px; font-weight: 650; letter-spacing: 0; text-overflow: ellipsis; text-transform: none; white-space: nowrap;
+  }
+  /* how many wait: the purple badge on "To approve" only (white with purple words when chosen; none when nothing waits) */
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile > strong { display: none; }
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile[data-ot-go="pending"][data-hot] > strong, html[data-theme=dark]:root body.admin-overtime-page #otTiles:not(#_) .ot-tile[data-ot-go="pending"][data-hot] > strong {
+    display: inline-grid; place-items: center; flex: none; min-width: 20px; height: 20px; margin: 0; padding: 0 6px; box-sizing: border-box; border-radius: 999px;
+    background: linear-gradient(115deg, #5164d4, #8553bc); color: #fff; font-size: 11.5px; font-weight: 800; letter-spacing: 0; line-height: 1;
+  }
+  html[data-theme=dark]:root body.admin-overtime-page #otTiles:not(#_) .ot-tile[data-ot-go="pending"][data-hot] > strong { background: linear-gradient(115deg, #455bbc, #794faf); }
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile[data-ot-go="pending"][data-hot][aria-pressed="true"] > strong,
+  html[data-theme=dark]:root body.admin-overtime-page #otTiles:not(#_) .ot-tile[data-ot-go="pending"][data-hot][aria-pressed="true"] > strong { background: #fff; color: #5b4fd0; }
+  /* (the cards' click ripple and bounce: not on the switch) */
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile .ot-ripple { display: none; }
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile.is-pressed { animation: none; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-overtime-page #otTiles:not(#_)::before, html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile { transition: none; }
+  html:root body.admin-overtime-page #otTiles:not(#_) .ot-tile:active { transform: none; }
+}
+
+/* ===== Phones: each request in the admin Incident Reports cards' design (2026-10-29; the "Ticket card" of 2026-10-28
+   before it) =====
+   Owner, with a picture of an incident report card: "can you do on the overtime in the mobile version of it the same design
+   of the 1st picture"; chose "Exactly like Incident reports" (admin-incidents-mobile.css, after filings-cards-phone.css):
+   the day as a tile with the month in the status colour (amber waiting, green approved, rose declined) and the day of the
+   week, the hours as the title (green once approved), the times on one line, the reason and the admin's note as quotes
+   with a bar in the status colour, and under a line who filed it with Review / Change / View. admin-overtime.js draws the
+   parts (.otc-*); a tap on a waiting or declined card opens its review, an approved one opens as before. */
+.ot-list > .ot-card > [class^="otc-"] { display: none; }
+@media (max-width: 700px) {
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card, html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card:is(:hover, :focus), html[data-theme=dark]:root body.admin-overtime-page .ot-list:not(#_) > .ot-card, html[data-theme=dark]:root body.admin-overtime-page .ot-list:not(#_) > .ot-card:is(:hover, :focus) {
+    --st: #95600b; --fc-ink: #0f1e3d; --fc-muted: #5b6b82; --fc-tile: #fff; --fc-line: #e4e8f2;
+    position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-areas: none; column-gap: 12px; row-gap: 3px; align-items: start;
+    width: 100%; box-sizing: border-box; margin: 0; padding: 14px; border: 0; border-radius: 18px;
+    background: #f5f6fb; box-shadow: inset 0 0 0 1px var(--fc-line); color: var(--fc-ink); text-align: left; overflow: visible; cursor: pointer;
+  }
+  html[data-theme=dark]:root body.admin-overtime-page .ot-list:not(#_) > .ot-card, html[data-theme=dark]:root body.admin-overtime-page .ot-list:not(#_) > .ot-card:is(:hover, :focus) { --fc-ink: #eef3ff; --fc-muted: #a9b8cf; --fc-tile: #0f1d3a; --fc-line: #1c2e52; background: #13244a; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card[data-status="approved"] { --st: #17856d; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card[data-status="declined"] { --st: #b8465f; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card::before, html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card::after { content: none; display: none; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > :not([class^="otc-"]) { display: none; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > [class^="otc-"] { display: block; grid-area: auto; grid-column: 2; min-width: 0; margin: 0; }
+  /* the date tile */
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > .otc-date {
+    grid-column: 1; grid-row: 1 / span 3; display: grid; grid-template-rows: 18px 1fr auto; width: 48px; height: 64px; overflow: hidden; padding: 0;
+    border-radius: 13px; background: var(--fc-tile); box-shadow: inset 0 0 0 1px var(--fc-line); text-align: center;
+  }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > .otc-date small { display: grid; place-items: center; margin: 0; background: var(--st); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > .otc-date b { display: grid; place-items: center; margin: 0; color: var(--fc-ink); font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > .otc-date i { display: block; margin: 0; padding: 0 0 7px; color: var(--fc-muted); font-size: 9.5px; font-style: normal; font-weight: 800; letter-spacing: .08em; line-height: 1; text-transform: uppercase; }
+  /* the hours, the times */
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > .otc-title { color: var(--fc-ink); font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; overflow-wrap: anywhere; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > .otc-title span { color: var(--fc-muted); font-size: 13px; font-weight: 700; letter-spacing: 0; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card[data-status="approved"] > .otc-title { color: #0b7a5e; }
+  html[data-theme=dark]:root body.admin-overtime-page .ot-list:not(#_) > .ot-card[data-status="approved"] > .otc-title { color: #6cd6b6; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > .otc-line { color: var(--fc-muted); font-size: 13px; overflow-wrap: anywhere; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > .otc-line b { color: var(--fc-ink); font-weight: 800; }
+  /* the quotes */
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > .otc-quote {
+    position: relative; margin-top: 8px; padding: 1px 0 1px 13px; color: var(--fc-ink); font-size: 13.5px; font-weight: 400; line-height: 1.45;
+    overflow-wrap: anywhere; white-space: pre-line;
+  }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > .otc-quote::before { content: ''; position: absolute; left: 0; top: 2px; bottom: 2px; width: 3px; border-radius: 3px; background: var(--st); }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > .otc-quote + .otc-quote { margin-top: 10px; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > .otc-quote b { display: block; margin: 0 0 2px; color: var(--fc-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; line-height: 1.4; text-transform: uppercase; white-space: normal; }
+  /* who filed it, and Review / Change / View */
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card > .otc-foot {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--fc-line);
+  }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card .otc-avatar {
+    display: grid; place-items: center; flex: none; width: 32px; height: 32px; overflow: hidden; border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #0d9488); color: #fff; font-size: 11.5px; font-weight: 800; letter-spacing: .02em;
+  }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card .otc-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card .otc-who { display: grid; flex: 1 1 auto; min-width: 0; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card .otc-who strong { overflow: hidden; color: var(--fc-ink); font-size: 13.5px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card .otc-who small { color: var(--fc-muted); font-size: 12px; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card .otc-go, html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card .otc-go:is(:hover, :focus, :active) {
+    flex: none; display: inline-flex; align-items: center; gap: 4px; width: auto; min-height: 0; margin: 0; padding: 7px 12px; border: 0; border-radius: 999px;
+    background: color-mix(in srgb, var(--st) 12%, transparent); color: color-mix(in srgb, var(--st) 80%, #000); box-shadow: none;
+    font: inherit; font-size: 13px; font-weight: 800; line-height: 1.2; transform: none; cursor: pointer;
+  }
+  html[data-theme=dark]:root body.admin-overtime-page .ot-list:not(#_) > .ot-card .otc-go, html[data-theme=dark]:root body.admin-overtime-page .ot-list:not(#_) > .ot-card .otc-go:is(:hover, :focus, :active) { background: color-mix(in srgb, var(--st) 22%, transparent); color: color-mix(in srgb, var(--st) 45%, #fff); }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card .otc-go::after { content: '\203A'; font-size: 16px; line-height: 1; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card .otc-go:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card:active { transform: scale(.99); }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-overtime-page .ot-list:not(#_) > .ot-card:active { transform: none; }
+}
+
+/* ===== Phones: no heading, sentence or search box over the requests (2026-10-28) =====
+   Owner, with a picture of "Waiting for your decision", its sentence and the search box: "removed this on the mobile".
+   The switch above says which list it is. Computers keep them. */
+@media (max-width: 700px) {
+  html:root body.admin-overtime-page .ot-panel:not(#_) > :is(.ot-panel-head, .ot-toolbar) { display: none; }
+}
+
+/* ===== Phones: the review window slides up when a card is tapped and back down when it closes (2026-10-29) =====
+   Owner: "can you add a animation when clicking the row in the overtime in the mobile version of it just like on the
+   incident report" - as admin-incidents-mobile.css's sheet (up .34s, down .22s), the dim fading with it. It appeared at
+   once until now (the approved request's window, .ot-view, already slid). admin-overtime.js adds is-closing and closes
+   it after the slide. */
+@keyframes ot-review-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes ot-review-down { from { transform: none; } to { transform: translateY(100%); } }
+@media (max-width: 700px) {
+  html body.admin-overtime-page dialog.ot-dialog:not(.ot-view)[open] { animation: ot-review-up .34s cubic-bezier(.2, .8, .2, 1); }
+  html body.admin-overtime-page dialog.ot-dialog:not(.ot-view)[open]::backdrop { animation: ot-view-fade-in .34s ease; }
+  html body.admin-overtime-page dialog.ot-dialog:not(.ot-view)[open].is-closing { animation: ot-review-down .22s ease-in forwards; }
+  html body.admin-overtime-page dialog.ot-dialog:not(.ot-view)[open].is-closing::backdrop { animation: ot-view-fade-out .22s ease forwards; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html body.admin-overtime-page dialog.ot-dialog:not(.ot-view)[open], html body.admin-overtime-page dialog.ot-dialog:not(.ot-view)[open]::backdrop, html body.admin-overtime-page dialog.ot-dialog:not(.ot-view)[open].is-closing, html body.admin-overtime-page dialog.ot-dialog:not(.ot-view)[open].is-closing::backdrop { animation: none; }
+}
+
+/* ===== Phones: no × on the review and approved-request windows - pull them down to close (2026-10-29) =====
+   Owner, with a picture of the × on the window's header: "removed the x button on the mobile version of the overtime
+   instead do a slide down on it". As the incident report's sheet: a grab handle on the header (white on its colour);
+   admin-overtime.js moves the window with the finger and closes it. Esc and a tap outside still close it. */
+@media (max-width: 700px) {
+  html:root body.admin-overtime-page dialog.ot-dialog:not(#_) .ot-dialog-close { display: none !important; }
+  html body.admin-overtime-page dialog.ot-dialog::before {
+    content: ''; position: absolute; top: 8px; left: 50%; z-index: 5; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px;
+    background: #fff; opacity: .6; pointer-events: none;
+  }
+  html body.admin-overtime-page dialog.ot-dialog:focus { outline: none; }
+  html body.admin-overtime-page dialog.ot-dialog .ot-dialog-head { padding-top: 26px; }
+}
+
+/* ===== Phones: the inside of the review window as a "Story card" like the incident report window's (2026-10-29) =====
+   Owner, with a picture of the status, the Time in / Time out / Found / Asked boxes, the reason, Hours to pay, the note and
+   Decline / Approve: "redesign this on the admin mobile version make it more modern and professional and easy to
+   understand it and have a impact on it"; chose "Story card like Incidents" (admin-incidents-mobile.css). The status as a
+   pill with a dot (amber waiting, rose declined); the day and the times as two tiles side by side (the day's with a line
+   in the status colour); Asked / Found as chips; the reason as a quote in the status colour; the decision - its heading,
+   the hours stepper, the note - drawn as one card; Decline (rose outline, x) | Approve (green, a tick; #0d8264 for white
+   words at 4.8:1) pinned at the foot, "Remove decision" under them once decided. admin-overtime.js draws the parts
+   (.ots-*, hidden on computers) and gives the window its data-status. */
+.ot-dialog-body > [class^="ots-"] { display: none; }
+@media (max-width: 700px) {
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) { --ots: #95600b; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_)[data-status="approved"] { --ots: #17856d; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_)[data-status="declined"] { --ots: #b8465f; }
+  html[data-theme=dark]:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) { --ots: #f0c16c; }
+  html[data-theme=dark]:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_)[data-status="approved"] { --ots: #5fd1a5; }
+  html[data-theme=dark]:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_)[data-status="declined"] { --ots: #f58ea6; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-body { gap: 14px; padding: 18px 18px 10px; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-body > :is(.ot-facts, .ot-reason) { display: none; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-body > [class^="ots-"] { display: block; min-width: 0; }
+  /* the status */
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-body > .ot-chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 0; border-radius: 999px;
+    background: color-mix(in srgb, var(--ots) 13%, transparent); box-shadow: none; color: color-mix(in srgb, var(--ots) 82%, #000); font-size: 13px; font-weight: 800;
+  }
+  html[data-theme=dark]:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-body > .ot-chip { background: color-mix(in srgb, var(--ots) 16%, transparent); color: var(--ots); }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-body > .ot-chip::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  /* the day | the times */
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-body > .ots-when { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ots-tile { display: grid; gap: 2px; min-width: 0; padding: 12px 14px 13px; border-radius: 16px; background: var(--ot-soft); box-shadow: inset 0 0 0 1px var(--ot-line); }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ots-tile:first-child { box-shadow: inset 0 3px 0 var(--ots), inset 0 0 0 1px var(--ot-line); }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ots-label { color: var(--ot-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ots-tile strong { color: var(--ot-ink); font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ots-tile small { color: var(--ot-muted); font-size: 12.5px; font-weight: 650; }
+  /* Asked / Found */
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-body > .ots-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ots-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px;
+    background: var(--ot-soft); box-shadow: inset 0 0 0 1px var(--ot-line); color: var(--ot-muted); font-size: 13px; font-weight: 650;
+  }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ots-chip b { color: var(--ot-ink); font-weight: 800; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ots-chip.is-key { background: color-mix(in srgb, var(--ot-brand) 12%, var(--ot-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ot-brand) 26%, transparent); color: var(--ot-brand); }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ots-chip.is-key b { color: var(--ot-brand); }
+  /* the reason */
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-body > .ots-quote {
+    margin: 0; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--ots) 7%, var(--ot-surface));
+    box-shadow: inset 4px 0 0 var(--ots), inset 0 0 0 1px color-mix(in srgb, var(--ots) 16%, transparent);
+    color: var(--ot-ink); font-size: 15.5px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere;
+  }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ots-quote b { display: block; margin: 0 0 4px; color: var(--ot-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  /* the decision as one card: its heading, the hours, the note */
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-body > .ots-head {
+    margin: 4px 0 -14px; padding: 14px 16px 4px; border-radius: 18px 18px 0 0; background: var(--ot-soft);
+    box-shadow: inset 0 1px 0 var(--ot-line), inset 1px 0 0 var(--ot-line), inset -1px 0 0 var(--ot-line);
+    color: var(--ot-muted); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-body > .ot-dialog-row {
+    margin-bottom: -14px; padding: 10px 16px; background: var(--ot-soft); box-shadow: inset 1px 0 0 var(--ot-line), inset -1px 0 0 var(--ot-line);
+  }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-row > span { font-size: 15px; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-body > .ot-field {
+    padding: 8px 16px 16px; border-radius: 0 0 18px 18px; background: var(--ot-soft);
+    box-shadow: inset 0 -1px 0 var(--ot-line), inset 1px 0 0 var(--ot-line), inset -1px 0 0 var(--ot-line);
+  }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-field textarea, html[data-theme=dark]:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-field textarea, html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-row .ot-stepper { background: var(--ot-surface) !important; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-body > .ot-message:empty { display: none; }
+  /* Decline | Approve, pinned */
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions {
+    position: sticky; bottom: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px;
+    margin: 0; padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ot-line); background: var(--ot-surface);
+  }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions .ot-btn, html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions .ot-btn:is(:hover, :focus, :active) {
+    display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; height: 50px; margin: 0; padding: 0 12px; border: 0; border-radius: 15px;
+    font-size: 15px; font-weight: 750;
+  }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions [data-ot-do="declined"], html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions [data-ot-do="declined"]:is(:hover, :focus, :active) {
+    grid-column: 1; grid-row: 1; background: transparent; color: var(--ot-rose); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ot-rose) 40%, transparent);
+  }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions [data-ot-do="approved"], html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions [data-ot-do="approved"]:is(:hover, :focus, :active) {
+    grid-column: 2; grid-row: 1; background: linear-gradient(120deg, #0d8264, #0a6e55); color: #fff; box-shadow: 0 10px 22px -12px #0a6e55;
+  }
+  html[data-theme=dark]:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions [data-ot-do="approved"] { box-shadow: none; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions [data-ot-do="undo"], html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions [data-ot-do="undo"]:is(:hover, :focus, :active) {
+    grid-column: 1 / -1; grid-row: 2; height: 38px; background: none; box-shadow: none; color: var(--ot-muted); font-size: 13.5px;
+  }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions :is([data-ot-do="approved"], [data-ot-do="declined"])::before { content: ''; flex: none; width: 17px; height: 17px; background: currentColor; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions [data-ot-do="approved"]::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions [data-ot-do="declined"]::before { width: 15px; height: 15px; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions .ot-btn:active { transform: scale(.97); }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-overtime-page dialog.ot-dialog:not(.ot-view):not(#_) .ot-dialog-actions .ot-btn:active { transform: none; }
+}
+
+/* ===== Phones: the "Viewing month" switch under the cards' switch (2026-10-29) =====
+   Owner, with a picture of Leave & Filings' month card: "add this on the overtime in the overtime admin on the mobile
+   phone". admin-overtime.js moves the heading's month switch into a card of its own under To approve | Approved |
+   Declined on phones; drawn as Leave & Filings' (admin-leaves-mobile.css, after admin-incidents-month.css): the
+   gradient card, in it a see-through rounded box - 44px square arrows at both ends, VIEWING MONTH over the month. */
+.ot-month-card { display: none; }
+@media (max-width: 700px) {
+  html:root body.admin-overtime-page .ot-month-card:not(#_) {
+    --om-ink: #0f1e3d; --om-muted: #5b6b84; --om-line: #dde5f0; --om-surface: #fff; --om-brand: #0d9488;
+    display: block; margin: 0 0 16px; padding: 14px; border-radius: 22px; background: linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #fff0f6 100%); box-shadow: inset 0 0 0 1px #dff3f0;
+  }
+  html[data-theme=dark]:root body.admin-overtime-page .ot-month-card:not(#_) {
+    --om-ink: #eef3ff; --om-muted: #8fa3c0; --om-line: #1c2e52; --om-surface: #0f1d3a; --om-brand: #5eead4;
+    background: linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%); box-shadow: inset 0 0 0 1px #ffffff12;
+  }
+  html:root body.admin-overtime-page .ot-month-card:not(#_) .ot-month-switch {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 6px; margin: 0; padding: 6px; border-radius: 18px;
+    background: #ffffffb3; box-shadow: inset 0 0 0 1px #0d94881f, 0 8px 20px -16px #0f1e3d66;
+  }
+  html[data-theme=dark]:root body.admin-overtime-page .ot-month-card:not(#_) .ot-month-switch { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff17; }
+  html:root body.admin-overtime-page .ot-month-card:not(#_) .ot-month-step, html:root body.admin-overtime-page .ot-month-card:not(#_) .ot-month-step:is(:hover, :focus, :active) {
+    display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 13px; outline: none;
+    background: var(--om-surface); color: var(--om-brand); box-shadow: inset 0 0 0 1px var(--om-line); transform: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: transform .15s ease;
+  }
+  html:root body.admin-overtime-page .ot-month-card:not(#_) .ot-month-step svg { width: 18px; height: 18px; }
+  html:root body.admin-overtime-page .ot-month-card:not(#_) .ot-month-step:active:not(:disabled) { transform: scale(.92); }
+  html:root body.admin-overtime-page .ot-month-card:not(#_) .ot-month-step:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+  html:root body.admin-overtime-page .ot-month-card:not(#_) .ot-month-step:disabled { opacity: .4; cursor: default; }
+  html:root body.admin-overtime-page .ot-month-card:not(#_) .ot-month-current { display: grid; justify-items: center; gap: 1px; min-width: 0; padding: 4px 6px; text-align: center; }
+  html:root body.admin-overtime-page .ot-month-card:not(#_) .ot-month-current > span { color: var(--om-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase; }
+  html:root body.admin-overtime-page .ot-month-card:not(#_) .ot-month-current > strong { color: var(--om-ink); font-size: 17px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; white-space: nowrap; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-overtime-page .ot-month-card:not(#_) .ot-month-step { transition: none; }
+  html:root body.admin-overtime-page .ot-month-card:not(#_) .ot-month-step:active:not(:disabled) { transform: none; }
+}
+
+/* ===== Computers: the list as Leave & Filings' (2026-10-30, asked with pictures: the list's title, count, sentence and
+   search - "removed it"; the heading's month switch - "moved it just like on the leave & filings also the same design";
+   "also the background in the row as well the same on the leave & filings"). The box opens with Leave & Filings' month
+   control on the right (admin-overtime.js renderMonthBar; admin-incidents-month.css draws the control and its month grid,
+   its place and size are below, as Incident Reports' are); the heading keeps only its icon and title; the box, the
+   column headings and the rows take Leave & Filings' colours (--al-*, set above): plain rows on the box's colour, a line
+   between them, the status stripe, a hover in the status colour. Phones keep their heading, switch card and cards. ===== */
+@media (min-width: 701px) {
+  html:root body.admin-overtime-page .ot-panel:not(#_) {
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "table"; row-gap: 20px; padding: 26px 28px 28px; border-radius: 24px;
+    background: var(--al-surface); box-shadow: inset 0 0 0 1px var(--al-border);
+  }
+  html:root body.admin-overtime-page .ot-panel:not(#_) > :is(.ot-panel-head, .ot-toolbar) { display: none; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) > .ot-table { grid-area: table; border-color: var(--al-border); border-radius: 16px; background: var(--al-surface); }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-thead:not([hidden]) { border-bottom-color: var(--al-border); background: var(--al-soft); color: var(--al-muted); }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-card,
+  html:root[data-theme=dark] body.admin-overtime-page .ot-panel:not(#_) .ot-card { background: transparent; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-card + .ot-card { border-top-color: var(--al-border); }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-card:hover { background: color-mix(in srgb, var(--s) 7%, var(--al-surface)); }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-table .ot-empty { background: var(--al-surface); }
+
+  /* the month control: ← [📅 Month of overtime · October 2026 ▾] → on the right of the box's first row */
+  html body.admin-overtime-page #otMonthBar { grid-area: bar; justify-self: end; margin: 0; }
+  html body.admin-overtime-page #otMonthBar .lmp { display: flex; align-items: center; gap: 8px; }
+  html body.admin-overtime-page #otMonthBar .lmp-steps { display: contents; }
+  html body.admin-overtime-page #otMonthBar .lmp-step[data-month-step="-1"] { order: 0; }
+  html body.admin-overtime-page #otMonthBar .lmp-trigger { order: 1; }
+  html body.admin-overtime-page #otMonthBar .lmp-step[data-month-step="1"] { order: 2; }
+  html body.admin-overtime-page #otMonthBar .lmp-step,
+  html body.admin-overtime-page #otMonthBar .lmp-step:is(:hover, :focus, :active) {
+    display: grid; place-items: center; width: 44px; height: 44px; min-width: 0; margin: 0; padding: 0 0 2px; border: 1px solid var(--lmp-border); border-radius: 14px;
+    background: var(--lmp-surface); color: var(--lmp-ink); font: inherit; font-size: 17px; font-weight: 700; line-height: 1; box-shadow: 0 1px 2px #1018280a;
+    transform: none; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+  }
+  html body.admin-overtime-page #otMonthBar .lmp-step:hover:not(:disabled) { border-color: color-mix(in srgb, var(--lmp-accent) 45%, var(--lmp-border)); background: color-mix(in srgb, var(--lmp-accent) 7%, var(--lmp-surface)); }
+  html body.admin-overtime-page #otMonthBar .lmp-step:active:not(:disabled) { transform: scale(.94); }
+  html body.admin-overtime-page #otMonthBar .lmp-step:disabled { opacity: .4; cursor: default; }
+  html body.admin-overtime-page #otMonthBar .lmp-trigger { min-height: 52px; padding: 6px 14px 6px 6px; border-radius: 16px; grid-template-columns: 40px auto 14px; gap: 12px; }
+  html body.admin-overtime-page #otMonthBar .lmp-trigger-icon { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #1e40af 0%, #0d9488 60%, #2dd4bf 100%); box-shadow: 0 8px 16px -10px #0d9488; }
+  html body.admin-overtime-page #otMonthBar .lmp-trigger-text strong { font-size: 15.5px; }
+  html body.admin-overtime-page #otMonthBar .lmp-panel { left: auto; right: 0; z-index: 30; }
+  html body.admin-overtime-page #otMonthBar .lmp-month { cursor: pointer; }
+  html body.admin-overtime-page #otMonthBar .lmp-month:disabled { opacity: .45; cursor: default; }
+  html body.admin-overtime-page #otMonthBar .lmp-month:not([aria-pressed="true"]):not(:disabled):hover {
+    border-color: color-mix(in srgb, var(--lmp-accent) 50%, var(--lmp-border)); background: color-mix(in srgb, var(--lmp-accent) 8%, var(--lmp-soft)); transform: translateY(-1px);
+  }
+  html body.admin-overtime-page #otMonthBar .lmp-month[aria-pressed="true"] i { color: #fff; opacity: .8; }
+  html body.admin-overtime-page #otMonthBar .lmp-nav:hover:not(:disabled) { border-color: color-mix(in srgb, var(--lmp-accent) 45%, var(--lmp-border)); }
+  html body.admin-overtime-page #otMonthBar .lmp-nav:disabled { opacity: .4; cursor: default; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html body.admin-overtime-page #otMonthBar :is(.lmp-step, .lmp-month) { transition: none; transform: none; }
+}
+
+/* ===== Computers: the requests as Leave & Filings' table (2026-10-30, asked with a picture of Leave & Filings' list:
+   "the box is not the same on the overtime fix it what i want is look like on the picture"; leave-requests-table.css).
+   The box reaches the foot of the window, as Leave & Filings' does. Each request is one line under the headings -
+   Employee (the picture or initials with the status dot, the name), Overtime (the hours asked, as a badge), Date (the
+   day, the times under it), Reason (one line), Status (a waiting request's Decline / Approve, else its status) - all
+   but Employee in the middle of their columns, the status stripe on the left, › at the end; the whole of a request is in
+   its window (a click on the line). A narrower list: two lines a request and no headings, as Leave & Filings'. ===== */
+@media (min-width: 701px) {
+  html body.admin-overtime-page .dashboard.page-shell { display: flex; flex-direction: column; min-height: 100dvh; }
+  html body.admin-overtime-page .dashboard.page-shell > .topbar { flex-shrink: 0; }
+  html:root body.admin-overtime-page .ot-page:not(#_) { flex: 1 1 auto; margin-top: 2px; grid-template-rows: auto auto minmax(0, 1fr); } /* (2px: in the column the 22px under the top bar is not shared, so this puts the banner 24px under it, as on the other modules - page-hero.css) */
+  html:root body.admin-overtime-page .ot-panel:not(#_) {
+    --otl-st: 150px; --otl-cols: minmax(0, 1.15fr) minmax(0, .85fr) minmax(0, 1.35fr) minmax(0, 1.3fr) var(--otl-st) 16px;
+    grid-template-rows: auto auto; align-content: start;
+  }
+  html:root body.admin-overtime-page .ot-panel[data-actions="wide"]:not(#_) { --otl-st: 230px; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) > .ot-table { align-self: start; }
+  /* the headings */
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-thead:not([hidden]) {
+    display: grid; grid-template-columns: var(--otl-cols); column-gap: 16px; padding: 11px 18px 11px 21px; font-size: 11px; letter-spacing: .08em;
+  }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-thead > span { grid-column: auto; text-align: center; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-thead > span:first-child { text-align: left; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-thead .ot-th-why { display: block; }
+  /* one line per request */
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-card,
+  html:root[data-theme=dark] body.admin-overtime-page .ot-panel:not(#_) .ot-card {
+    grid-template-columns: var(--otl-cols); grid-template-areas: "emp hours when why status chev"; column-gap: 16px; row-gap: 3px; align-items: center;
+    min-height: 0; padding: 13px 18px 13px 21px;
+  }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-card > :is(.ot-facts, .ot-reason) { display: none; }
+  /* Employee: the picture (or initials) with the status dot, and the name */
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-avatar,
+  html:root[data-theme=dark] body.admin-overtime-page .ot-panel:not(#_) .ot-avatar {
+    grid-area: emp; justify-self: start; align-self: center; position: relative; width: 36px; height: 36px; overflow: visible; border-radius: 50%; box-shadow: none;
+    background: color-mix(in srgb, var(--ot-brand) 16%, var(--al-surface)); color: var(--ot-brand); font-size: 12px; font-weight: 800;
+  }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-avatar img { border-radius: 50%; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-avatar::after {
+    content: ''; position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: var(--s); box-shadow: 0 0 0 2px var(--al-surface);
+  }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-who { grid-area: emp; align-self: center; min-width: 0; padding-left: 48px; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-who strong { display: block; overflow: hidden; color: var(--al-ink); font-size: 14.5px; font-weight: 750; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-who > span { display: none; }
+  /* Overtime: the hours asked, as a badge (overtime nobody filed: "Not filed") */
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-hours { grid-area: hours; justify-self: center; display: flex; gap: 0; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-hours > span:not(:first-child) { display: none; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-hours > span:first-child {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px; white-space: nowrap;
+    background: color-mix(in srgb, var(--ot-brand) 13%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ot-brand) 28%, transparent); color: var(--ot-brand);
+  }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-hours > span:first-child::before {
+    content: ''; flex: none; width: 13px; height: 13px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M9.5 2.5h5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M9.5 2.5h5'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-hours > span:first-child small { display: none; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-hours > span:first-child b { color: inherit; font-size: 12.5px; font-weight: 750; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-hours > span:first-child:not(.is-key) { background: var(--al-soft); box-shadow: inset 0 0 0 1px var(--al-border); color: var(--al-muted); }
+  /* Date: the day, the times under it */
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-when { grid-area: when; justify-self: center; display: block; min-width: 0; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-when-tile { display: none; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-when-text { display: grid; gap: 2px; justify-items: center; text-align: center; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-when-text > b { color: var(--al-ink); font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-when-text > small { gap: 4px; color: var(--al-muted); font-size: 12px; font-weight: 600; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-when-text > small svg { width: 11px; height: 11px; color: currentColor; }
+  /* Reason: one line (the whole of it, and the admin's note, are in the window) */
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-why { grid-area: why; display: grid; justify-items: center; min-width: 0; gap: 0; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-why > span,
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-why > span.is-note { display: block; min-width: 0; max-width: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-why > span.is-note,
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-why > span > :is(svg, b) { display: none; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-why-text {
+    display: block; overflow: hidden; color: var(--al-text); font-size: 13.5px; font-style: normal; font-weight: 500; line-height: 1.35; text-align: center; text-overflow: ellipsis; white-space: nowrap; -webkit-line-clamp: unset;
+  }
+  /* Status: a waiting request's Decline / Approve; a decided one's status (a click on the line changes it) */
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-state { grid-area: status; justify-self: center; display: flex; gap: 6px; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-state > :is(.is-source, .ot-meta) { display: none; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-card[data-status="pending"] .ot-state,
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-card:not([data-status="pending"]) .ot-actions { display: none; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-actions { grid-area: status; justify-self: center; display: flex; flex-wrap: nowrap; gap: 8px; padding: 0; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-actions::after { content: none; display: none; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-actions .ot-btn,
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-actions .ot-btn:is(:hover, :focus, :active) { height: 34px; min-height: 0; padding: 0 12px; border-radius: 10px; font-size: 12.5px; }
+  /* › at the end */
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-list:not(#_) > .ot-card::after {
+    content: ''; display: block; grid-area: chev; justify-self: end; width: 16px; height: 16px; background: var(--al-muted); opacity: .55;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 16px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 16px no-repeat;
+    transition: opacity .15s ease, transform .15s ease;
+  }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-list:not(#_) > .ot-card:hover::after { opacity: 1; transform: translateX(2px); }
+}
+/* a narrower list: two lines a request - who, the hours, the day and the status; the reason (and a waiting request's
+   Decline / Approve) under them - and no headings, as Leave & Filings' */
+@container ottable (max-width: 880px) {
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-thead:not([hidden]) { display: none; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-card,
+  html:root[data-theme=dark] body.admin-overtime-page .ot-panel:not(#_) .ot-card {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr) minmax(0, 1fr) 150px 16px; grid-template-areas: "emp hours when status chev" "emp why why why chev"; row-gap: 6px;
+  }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-card[data-status="pending"],
+  html:root[data-theme=dark] body.admin-overtime-page .ot-panel:not(#_) .ot-card[data-status="pending"] { grid-template-areas: "emp hours when status chev" "emp why act act chev"; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-card[data-status="pending"] .ot-state { display: flex; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-actions { grid-area: act; justify-self: end; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) :is(.ot-hours, .ot-when, .ot-state) { justify-self: start; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) :is(.ot-when-text, .ot-why) { justify-items: start; text-align: left; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-why-text { text-align: left; }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-list:not(#_) > .ot-card::after { transition: none; }
+}
+/* (Decline / Approve in Leave & Filings' Reject / Approve colours, leave-request-window.css) */
+@media (min-width: 701px) {
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-actions .ot-btn.is-decline,
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-actions .ot-btn.is-decline:is(:hover, :focus, :active) {
+    border: 1px solid color-mix(in srgb, #d45c78 35%, transparent); background: color-mix(in srgb, #d45c78 9%, var(--al-surface)); color: #c14d6c; box-shadow: none;
+  }
+  html:root[data-theme=dark] body.admin-overtime-page .ot-panel:not(#_) .ot-actions .ot-btn.is-decline { color: #f08aa4; }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-actions .ot-btn.is-decline:hover:not(:disabled) { background: color-mix(in srgb, #d45c78 16%, var(--al-surface)); }
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-actions .ot-btn.is-primary,
+  html:root body.admin-overtime-page .ot-panel:not(#_) .ot-actions .ot-btn.is-primary:is(:hover, :focus, :active) {
+    border: 0; background: linear-gradient(115deg, #1fa77f, #13866a); color: #fff; box-shadow: 0 8px 18px -10px rgb(19 134 106 / .75);
+  }
+}
+
+/* ===== The three cards as the Overview's number cards (owner 2026-12-04: "can you do the same design on the overtime and
+   incident reports" - the Leave page's, 3e73d1b; chose Overtime first, and the bar as each card's share of the cards'
+   total) =====
+   A white card with a thin line (no wash of colour), the name on the left and a soft icon tile in the card's colour on
+   the right, the number big in ink (light grey at 0; Approved keeps its small "hrs"), and a slim bar in the card's
+   colour: its share of all the requests the three cards count (Approved by its requests, not its hours - admin-overtime.js,
+   renderTiles, sets --share and data-count). The cards still choose the list: a ring in its colour under the pointer, a
+   stronger one on the card chosen; no lift. Computers only; phones keep their cards. */
+@media (min-width: 701px) {
+  html:root body.admin-overtime-page #otTiles:not(#_) { --ok-faint: #a0abbd; --ok-track: #e8edf4; gap: 14px; }
+  html:root[data-theme=dark] body.admin-overtime-page #otTiles:not(#_) { --ok-faint: #52668a; --ok-track: #1a2c50; }
+  html:root body.admin-overtime-page #otTiles:not(#_) > .ot-tile,
+  html:root body.admin-overtime-page #otTiles:not(#_) > .ot-tile:is(:hover, :focus-visible, .is-active) {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; grid-template-areas: "label icon" "value value" "bar bar";
+    align-items: start; gap: 0 10px; padding: 18px 18px 16px; border-radius: 18px; background: var(--ot-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ot-muted) 22%, var(--ot-line)), var(--ot-k-shadow); transform: none;
+  }
+  html:root body.admin-overtime-page #otTiles:not(#_) > .ot-tile:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 45%, var(--ot-line)), 0 14px 30px -22px var(--tone); }
+  html:root body.admin-overtime-page #otTiles:not(#_) > .ot-tile.is-active,
+  html:root body.admin-overtime-page #otTiles:not(#_) > .ot-tile.is-active:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 55%, transparent), 0 14px 30px -22px var(--tone); }
+  html:root body.admin-overtime-page #otTiles:not(#_) > .ot-tile:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+  /* the name */
+  html:root body.admin-overtime-page #otTiles:not(#_) > .ot-tile > span { align-self: start; color: var(--ot-muted); font-size: 13px; font-weight: 650; line-height: 1.35; letter-spacing: 0; }
+  /* the icon tile: soft, the drawing in the card's colour */
+  html:root body.admin-overtime-page #otTiles:not(#_) > .ot-tile > .ot-tile-ico,
+  html:root[data-theme=dark] body.admin-overtime-page #otTiles:not(#_) > .ot-tile > .ot-tile-ico {
+    width: 40px; height: 40px; margin: -4px -4px 0 0; border-radius: 12px; background: color-mix(in srgb, var(--tone) 14%, transparent); box-shadow: none; color: var(--tone);
+  }
+  /* the number: ink, light grey at 0 */
+  html:root body.admin-overtime-page #otTiles:not(#_) > .ot-tile > strong,
+  html:root[data-theme=dark] body.admin-overtime-page #otTiles:not(#_) > .ot-tile > strong { margin: 2px 0 0; color: var(--ot-ink); font-size: 32px; letter-spacing: -.035em; }
+  html:root body.admin-overtime-page #otTiles:not(#_) > .ot-tile > strong[data-count="0"] { color: var(--ok-faint); }
+  html:root body.admin-overtime-page #otTiles:not(#_) > .ot-tile > strong em { margin-left: 5px; font-size: 14px; }
+  /* the slim bar: its share of the cards' requests */
+  html:root body.admin-overtime-page #otTiles:not(#_) > .ot-tile::after {
+    content: ''; grid-area: bar; align-self: end; position: static; display: block; width: auto; height: 4px; margin: 14px 0 0; border-radius: 99px; box-shadow: none;
+    background: linear-gradient(90deg, var(--tone) var(--share, 0%), var(--ok-track) var(--share, 0%));
+  }
+}
+
+/* ===== Pending review: no month switch (2026-12-10, owner: "can you removed the calendar in the pending review so all
+   the submitted will be there any date of it?"; chose "Leave + Overtime"): admin-overtime.js hides the computers' month
+   control and the phones' month card on that list, which shows every waiting request, as Incident Reports'. ===== */
+html body.admin-overtime-page :is(#otMonthBar, .ot-month-card)[hidden] { display: none !important; }

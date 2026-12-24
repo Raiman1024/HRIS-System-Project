@@ -1,0 +1,69 @@
+/* Announcement acknowledgements (owner, 2026-10-21): they replaced the comments, and this file replaced
+   announcement-comments.css. The employee's Acknowledge under an announcement (announcements.html), and the
+   admin's list of who acknowledged and who has not yet (admin-announcements.html, admin-dashboard.html). Colours come
+   from the announcement windows' own variables (announcement-pro.css, admin-announcement-sheet.css), dark mode too. */
+
+/* ===== The employee: one row - a line of text and the button; once acknowledged, a green tick and when ===== */
+/* (no Undo since 2026-11-09: once given it stays - owner) */
+/* (order 5: right after its heading on phones, where the window's parts are laid out in order - employee-announcements.css) */
+#announcementDetail .announcement-ack {
+  order: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  padding: 14px 16px; border: 1px solid var(--ap-line, #e4e7ec); border-radius: 14px; background: var(--ap-soft, #f5f6f8);
+}
+#announcementDetail .announcement-ack .announcement-ack-button { width: auto; flex: none; } /* (styles.css makes buttons full width) */
+#announcementDetail .announcement-ack-text { flex: 1 1 220px; margin: 0; font-size: 14px; line-height: 1.45; color: var(--ap-text, #344054); }
+#announcementDetail .announcement-ack[data-state="loading"] .announcement-ack-text { color: var(--ap-muted, #667085); }
+#announcementDetail .announcement-ack-button {
+  min-height: 44px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--ap-accent, #0d9488); color: #fff;
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 18px -10px var(--ap-accent, #0d9488);
+  transition: transform .15s ease, filter .15s ease;
+}
+#announcementDetail .announcement-ack-button:hover { filter: brightness(1.06); }
+#announcementDetail .announcement-ack-button:active { transform: scale(.98); }
+#announcementDetail .announcement-ack-button:focus-visible { outline: 2px solid var(--ap-accent, #0d9488); outline-offset: 2px; }
+#announcementDetail .announcement-ack-button:disabled { opacity: .6; cursor: progress; }
+#announcementDetail .announcement-ack[data-state="done"] { border-color: #b7e4d2; background: #edf9f3; }
+#announcementDetail .announcement-ack-done {
+  display: flex; align-items: center; gap: 10px; flex: 1 1 220px; margin: 0; font-size: 14px; font-weight: 600; color: #146c51;
+}
+/* (focus moves to this line once acknowledged - the button is gone - so keyboards and screen readers land on it; it is
+   not a button, so no box around it) */
+#announcementDetail .announcement-ack-done:focus { outline: none; }
+#announcementDetail .announcement-ack-check {
+  display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1f9d7c; color: #fff;
+  font-size: 13px; font-weight: 800;
+}
+#announcementDetail .announcement-ack-status { flex: 1 1 100%; margin: 0; font-size: 13px; color: var(--ap-danger, #b42318); }
+#announcementDetail .announcement-ack-status:empty { display: none; }
+/* changed by the admin after the employee acknowledged it: amber, "Acknowledge again" */
+#announcementDetail .announcement-ack[data-state="changed"] { border-color: #f1d29d; background: #fff8eb; }
+html[data-theme=dark] #announcementDetail .announcement-ack[data-state="done"] { border-color: #1f6b54; background: #12352c; }
+html[data-theme=dark] #announcementDetail .announcement-ack[data-state="changed"] { border-color: #6b4a1a; background: #33260f; }
+html[data-theme=dark] #announcementDetail .announcement-ack-done { color: #8be0c2; }
+@media (max-width: 600px) {
+  #announcementDetail .announcement-ack .announcement-ack-button { flex: 1 1 100%; }
+}
+
+/* ===== The admin: "12 of 40 employees acknowledged", a bar, then the people who did (with when) and who have not ===== */
+.admin-announcement-dialog .admin-announcement-ack-summary { margin: 0 0 8px; font-size: 14px; color: var(--ap-text, #334155); }
+.admin-announcement-dialog .admin-announcement-ack-summary strong { color: var(--ap-ink, #1e293b); }
+.admin-announcement-dialog .admin-announcement-acks .admin-announcement-poll-bar { margin-bottom: 4px; }
+.admin-announcement-dialog .admin-announcement-ack-label {
+  margin: 14px 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--as-muted, #64748b);
+}
+.admin-announcement-dialog .admin-announcement-ack-when { margin-left: 2px; font-size: 11px; font-weight: 500; color: var(--as-muted, #64748b); }
+.admin-announcement-dialog .admin-announcement-poll-voters.is-waiting .admin-announcement-poll-voter { border-style: dashed; opacity: .85; }
+.admin-announcement-dialog .admin-announcement-ack-changed { font-size: 12.5px; color: var(--ap-muted, #64748b); }
+/* Remind: one button, and when the last reminder went */
+.admin-announcement-dialog .admin-announcement-ack-remind { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; }
+.admin-announcement-dialog .admin-announcement-ack-remind .admin-announcement-ack-remind-button {
+  width: auto; min-height: 40px; padding: 0 16px; border: 1px solid var(--ap-line, #e5eaf1); border-radius: 10px; background: var(--ap-surface, #fff);
+  color: var(--ap-accent-ink, #0f766e); font: inherit; font-size: 13px; font-weight: 700; box-shadow: none; cursor: pointer;
+}
+.admin-announcement-dialog .admin-announcement-ack-remind .admin-announcement-ack-remind-button:hover:not(:disabled) { border-color: var(--ap-accent, #0d9488); }
+.admin-announcement-dialog .admin-announcement-ack-remind .admin-announcement-ack-remind-button:disabled { opacity: .6; cursor: default; }
+.admin-announcement-dialog .admin-announcement-ack-remind-note { font-size: 12.5px; color: var(--ap-muted, #64748b); }
+/* the section's heading: a tick in its badge, where the comments had a speech bubble */
+html body:is(.admin-dashboard-page, .admin-announcements-page) .leave-request-dialog.admin-announcement-dialog .announcement-replies-column > h4.admin-announcement-ack-heading::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.2 4.2L19 7'/%3E%3C/svg%3E") center / 15px 15px no-repeat, var(--as-grad);
+}

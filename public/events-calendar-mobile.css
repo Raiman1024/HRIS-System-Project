@@ -1,0 +1,440 @@
+/* Employee dashboard, phones: Events & announcements laid out like the attendance calendar —
+   a month card with a Sun–Sat week strip, then only the days that have announcements, each with a
+   date tile and a card per announcement. Desktop keeps the full month grid. */
+.oc-a { display: none; }
+
+@media (max-width: 700px) {
+  html body.employee-dashboard-page .overview-calendar {
+    --oca-event: #0f766e; --oca-announce: #3f63e8; --oca-ink: var(--ed-ink); --oca-muted: var(--ed-muted);
+    --oca-surface: var(--ed-surface); --oca-border: var(--ed-border); --oca-soft: var(--ed-soft);
+  }
+  html[data-theme=dark] body.employee-dashboard-page .overview-calendar { --oca-event: #14b8a6; --oca-announce: #8ea6ff; }
+  html body.employee-dashboard-page .overview-calendar > :is(.oc-toolbar, .oc-grid) { display: none; }
+  html body.employee-dashboard-page .overview-calendar > .oc-a { display: grid; gap: 14px; }
+
+  /* ----- Month card: title + arrows on top, the week strip below a hairline ----- */
+  html body.employee-dashboard-page .oc-a-card {
+    border-radius: 22px; overflow: hidden;
+    background: linear-gradient(135deg, #eaf3ff 0%, #ecf8f6 55%, #eef5ff 100%); box-shadow: inset 0 0 0 1px #dff3f0;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-card {
+    background: linear-gradient(135deg, #0b1a38 0%, #0c2240 55%, #0b2a40 100%); box-shadow: inset 0 0 0 1px #ffffff12;
+  }
+  html body.employee-dashboard-page .oc-a-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 14px 12px; border-bottom: 1px solid #0d94881f;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head { border-bottom-color: #ffffff14; }
+  html body.employee-dashboard-page .oc-a-title { display: flex; align-items: baseline; gap: 7px; min-width: 0; margin: 0; white-space: nowrap; }
+  html body.employee-dashboard-page .oc-a-month { font-size: clamp(22px, 6.9vw, 27px); font-weight: 800; letter-spacing: -.035em; line-height: 1.15; color: var(--oca-ink); }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-month { color: #fff; }
+  html body.employee-dashboard-page .oc-a-year { font-size: clamp(16px, 5.1vw, 20px); font-weight: 600; letter-spacing: -.02em; color: #5b6b84; }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-year { color: #ffffff8c; }
+  html body.employee-dashboard-page .oc-a-nav { display: flex; gap: 6px; flex: none; }
+  html body.employee-dashboard-page .oc-a-step,
+  html body.employee-dashboard-page .oc-a-step:is(:hover, :focus, :active) {
+    display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 12px;
+    background: #fff; color: #0f766e; font-size: 15px; line-height: 1; box-shadow: inset 0 0 0 1px #d3e2ef, 0 2px 6px -3px #0f766e33;
+    transform: none; -webkit-tap-highlight-color: transparent;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-step,
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-step:is(:hover, :focus, :active) {
+    background: #1a3358; color: #e6fffa; box-shadow: inset 0 0 0 1px #ffffff1f, 0 4px 10px -6px #000;
+  }
+  html body.employee-dashboard-page .oc-a-step:active { transform: scale(.92); }
+  html body.employee-dashboard-page .oc-a-step:focus:not(:focus-visible) { outline: none; }
+
+  html body.employee-dashboard-page .oc-a-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 12px 4px 10px; touch-action: pan-y; }
+  html body.employee-dashboard-page .oc-a-day,
+  html body.employee-dashboard-page .oc-a-day:is(:hover, :focus, :active) {
+    display: grid; justify-items: center; gap: 0; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0;
+    background: none; box-shadow: none; color: var(--oca-ink); transform: none; font: inherit; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html body.employee-dashboard-page .oc-a-day:focus:not(:focus-visible) { outline: none; }
+  html body.employee-dashboard-page .oc-a-day:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; border-radius: 12px; }
+  html body.employee-dashboard-page .oc-a-weekday { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--oca-muted); }
+  html body.employee-dashboard-page .oc-a-date {
+    display: grid; place-items: center; width: 40px; height: 40px; margin-top: 6px; border-radius: 14px;
+    font-size: 18px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+    transition: background .2s ease, color .2s ease;
+  }
+  html body.employee-dashboard-page .oc-a-day.is-today:not(.is-selected) .oc-a-date { color: #0f766e; box-shadow: inset 0 0 0 2px #14b8a6; }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-day.is-today:not(.is-selected) .oc-a-date { color: #cfe7e3; box-shadow: inset 0 0 0 2px #14b8a6; }
+  html body.employee-dashboard-page .oc-a-day.is-selected .oc-a-date {
+    color: #fff; background: linear-gradient(135deg, #2563eb 0%, #14b8a6 60%, #0d9488 100%);
+    box-shadow: 0 8px 18px -6px #0f766eb0, inset 0 1px 0 #ffffff40;
+  }
+  html body.employee-dashboard-page .oc-a-day.is-outside { opacity: .35; cursor: default; }
+  html body.employee-dashboard-page .oc-a-dot { width: 6px; height: 6px; margin-top: 6px; border-radius: 50%; background: transparent; }
+  html body.employee-dashboard-page .oc-a-day.has-events .oc-a-dot { background: var(--oca-announce); box-shadow: 0 0 0 3px color-mix(in srgb, var(--oca-announce) 22%, transparent); }
+  html body.employee-dashboard-page .oc-a-day.has-events .oc-a-dot.is-event { background: var(--oca-event); box-shadow: 0 0 0 3px color-mix(in srgb, var(--oca-event) 22%, transparent); }
+
+  /* ----- The days that have announcements: date tile + a card per announcement ----- */
+  html body.employee-dashboard-page .oc-a-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  html body.employee-dashboard-page .oc-a-row {
+    --tone: var(--oca-announce);
+    display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: start;
+    margin: 0; padding: 0; border-radius: 18px; scroll-margin: 16px;
+  }
+  html body.employee-dashboard-page .oc-a-row.has-event { --tone: var(--oca-event); }
+  html body.employee-dashboard-page .oc-a-when {
+    display: grid; align-content: center; justify-items: center; gap: 1px; min-height: 62px; padding: 6px 0; border-radius: 16px;
+    background: color-mix(in srgb, var(--tone) 14%, var(--oca-surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 28%, transparent);
+  }
+  html body.employee-dashboard-page .oc-a-when span { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--tone); }
+  html body.employee-dashboard-page .oc-a-when strong { font-size: 21px; font-weight: 800; line-height: 1.1; letter-spacing: -.03em; color: var(--oca-ink); font-variant-numeric: tabular-nums; }
+  html body.employee-dashboard-page .oc-a-row.is-today .oc-a-when { background: linear-gradient(145deg, #2563eb, #14b8a6 60%, #0d9488); box-shadow: 0 8px 18px -8px #0f766eb0; }
+  html body.employee-dashboard-page .oc-a-row.is-today .oc-a-when :is(span, strong) { color: #fff; }
+  html body.employee-dashboard-page .oc-a-events { display: grid; gap: 8px; min-width: 0; }
+
+  html body.employee-dashboard-page .oc-a-item {
+    --bar: var(--oca-announce);
+    position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 11px;
+    min-height: 62px; padding: 10px 12px 10px 14px; overflow: hidden; border-radius: 16px; text-decoration: none; color: var(--oca-ink);
+    background: linear-gradient(115deg, color-mix(in srgb, var(--bar) 15%, var(--oca-surface)) 0%, color-mix(in srgb, var(--bar) 5%, var(--oca-surface)) 100%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bar) 26%, transparent);
+    -webkit-tap-highlight-color: transparent; transition: transform .15s ease, box-shadow .2s ease;
+  }
+  html body.employee-dashboard-page .oc-a-item.is-event { --bar: var(--oca-event); }
+  /* The colour stripe down the left edge, like the attendance cards */
+  html body.employee-dashboard-page .oc-a-item::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background: linear-gradient(180deg, var(--bar), color-mix(in srgb, var(--bar) 55%, #fff));
+  }
+  html body.employee-dashboard-page .oc-a-item:active { transform: scale(.985); }
+  html body.employee-dashboard-page .oc-a-item:focus:not(:focus-visible) { outline: none; }
+  html body.employee-dashboard-page .oc-a-item:focus-visible { outline: 2px solid var(--bar); outline-offset: 2px; }
+  html body.employee-dashboard-page .oc-a-row.is-selected .oc-a-item { box-shadow: inset 0 0 0 1.5px var(--bar), 0 10px 22px -12px var(--bar); }
+  html body.employee-dashboard-page .oc-a-icon {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
+    background: var(--bar); color: #fff; box-shadow: 0 6px 14px -6px var(--bar);
+  }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-icon { color: #0a1834; }
+  html body.employee-dashboard-page .oc-a-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  html body.employee-dashboard-page .oc-a-text { display: grid; gap: 5px; min-width: 0; }
+  html body.employee-dashboard-page .oc-a-text strong {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+    font-size: 15px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; color: var(--oca-ink);
+  }
+  html body.employee-dashboard-page .oc-a-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  html body.employee-dashboard-page .oc-a-chip {
+    padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: color-mix(in srgb, var(--bar) 18%, transparent); color: color-mix(in srgb, var(--bar) 80%, var(--oca-ink));
+  }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-chip { color: var(--bar); }
+  html body.employee-dashboard-page .oc-a-chip.is-poll { background: #d98a2a24; color: #a8620f; }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-chip.is-poll { background: #f2b35a26; color: #f2c078; }
+  html body.employee-dashboard-page .oc-a-chevron { font-size: 22px; line-height: 1; color: color-mix(in srgb, var(--bar) 70%, var(--oca-muted)); }
+  html body.employee-dashboard-page .oc-a-empty {
+    margin: 0; padding: 18px 14px; border: 1.5px dashed var(--oca-border); border-radius: 16px;
+    font-size: 13px; font-weight: 600; color: var(--oca-muted); text-align: center;
+  }
+}
+
+@media (max-width: 370px) {
+  html body.employee-dashboard-page .oc-a-date { width: 36px; height: 36px; font-size: 16px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html body.employee-dashboard-page :is(.oc-a-date, .oc-a-item) { transition: none; }
+}
+
+/* Phones: the Events tab already says what it is — drop the "Events & announcements" header box so the calendar starts at the top */
+@media (max-width: 700px) {
+  html body.employee-dashboard-page #dashboardPanelEvents > header { display: none; }
+}
+
+/* Phones: no week strip on the Events tab — the month card is just the title and arrows, then the list */
+@media (max-width: 700px) {
+  html body.employee-dashboard-page .oc-a-week { display: none; }
+  html body.employee-dashboard-page .oc-a-head,
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head { border-bottom: 0; padding-bottom: 14px; }
+}
+
+/* ===== Phones: the Events tab as date tile cards (2026-10-26) =====
+   Owner asked, with a picture of the phone Events tab: "redesign this on the mobile version make it simple and easy to
+   understand by the user but make it attractive", and chose "Date tile cards" (like the Leave requests tab): no box
+   around the tab; one slim bar "‹ October 2026 ›"; a count ("1 event · 2 announcements"); each post a clean card - a
+   calendar-page date tile (the month on a band of purple for events, blue for announcements; the day big), the title,
+   its kind with the weekday, and when in plain words ("Today" in colour, "In 5 days", "2 weeks ago"). Today's post is
+   ringed. overview-calendar.js draws it (option tileCards, employee only). */
+@media (max-width: 700px) {
+  html body.employee-dashboard-page #dashboardPanelEvents.overview-panel,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardPanelEvents.overview-panel { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  html body.employee-dashboard-page .overview-calendar > .oc-a { gap: 10px; }
+
+  /* the month: one bar */
+  html body.employee-dashboard-page .oc-a-card,
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-card { border-radius: 16px; overflow: hidden; background: var(--oca-surface); box-shadow: inset 0 0 0 1px var(--oca-border); }
+  html body.employee-dashboard-page .oc-a-head.is-bar,
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar { display: grid; grid-template-columns: 50px minmax(0, 1fr) 50px; align-items: stretch; gap: 0; padding: 0; border: 0; }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step,
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:is(:hover, :focus, :active),
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step,
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:is(:hover, :focus, :active) {
+    width: 50px; height: 50px; border-radius: 0; background: none; box-shadow: none; color: #0f766e; font-size: 19px; font-weight: 700;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step { color: #cfe7e3; }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:first-child { border-right: 1px solid var(--oca-border); }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:last-child { border-left: 1px solid var(--oca-border); }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:active { background: var(--oca-soft); transform: none; }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-title { align-self: center; justify-content: center; gap: 6px; }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-month { font-size: 18px; letter-spacing: -.02em; }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-year { font-size: 15px; }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar .oc-a-month { color: var(--oca-ink); }
+
+  /* how many */
+  html body.employee-dashboard-page .oc-a-count { margin: 2px 4px 0; font-size: 13px; font-weight: 650; color: var(--oca-muted); }
+
+  /* each post: a card with its date tile */
+  html body.employee-dashboard-page .oc-a-list { gap: 10px; }
+  html body.employee-dashboard-page .oc-a-row { display: block; }
+  html body.employee-dashboard-page .oc-a-events { gap: 10px; }
+  html body.employee-dashboard-page .oc-a-item.is-tile,
+  html body.employee-dashboard-page .oc-a-row.is-selected .oc-a-item.is-tile {
+    display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 0; padding: 14px; border-radius: 18px;
+    background: var(--oca-surface); box-shadow: inset 0 0 0 1px var(--oca-border), 0 10px 24px -20px #13244a40;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-item.is-tile,
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-row.is-selected .oc-a-item.is-tile { box-shadow: inset 0 0 0 1px var(--oca-border); }
+  html body.employee-dashboard-page .oc-a-item.is-tile.is-today,
+  html body.employee-dashboard-page .oc-a-row.is-selected .oc-a-item.is-tile.is-today { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bar) 60%, transparent), 0 12px 26px -20px var(--bar); }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-item.is-tile.is-today { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bar) 60%, transparent); }
+  html body.employee-dashboard-page .oc-a-item.is-tile::before { content: none; display: none; }
+  html body.employee-dashboard-page .oc-a-tile {
+    display: grid; grid-template-rows: 20px 1fr; width: 58px; height: 62px; overflow: hidden; border-radius: 14px; text-align: center;
+    background: var(--oca-surface); box-shadow: 0 0 0 1px var(--oca-border), 0 6px 14px -10px #13244a59;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-tile { background: var(--oca-soft); box-shadow: 0 0 0 1px var(--oca-border); }
+  html body.employee-dashboard-page .oc-a-tile b { display: grid; place-items: center; background: color-mix(in srgb, var(--bar) 82%, #000); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-tile b { background: color-mix(in srgb, var(--bar) 55%, #000); }
+  html body.employee-dashboard-page .oc-a-tile strong { display: grid; place-items: center; font-size: 23px; font-weight: 800; line-height: 1; color: var(--oca-ink); font-variant-numeric: tabular-nums; }
+  html body.employee-dashboard-page .oc-a-item.is-tile .oc-a-text { gap: 3px; }
+  html body.employee-dashboard-page .oc-a-item.is-tile .oc-a-text strong { font-size: 15.5px; font-weight: 750; }
+  html body.employee-dashboard-page .oc-a-kind { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: color-mix(in srgb, var(--bar) 85%, var(--oca-ink)); }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-kind { color: var(--bar); }
+  html body.employee-dashboard-page .oc-a-kind i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--bar); }
+  html body.employee-dashboard-page .oc-a-kind .oc-a-chip { padding: 1px 7px; font-size: 10.5px; }
+  html body.employee-dashboard-page .oc-a-rel { font-size: 12.5px; font-weight: 600; color: var(--oca-muted); }
+  html body.employee-dashboard-page .oc-a-rel.is-today { font-weight: 800; color: color-mix(in srgb, var(--bar) 85%, var(--oca-ink)); }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-rel.is-today { color: var(--bar); }
+}
+
+/* ===== Phones: the Events month bar - a soft tint, the colour in its buttons (2026-10-26) =====
+   Owner asked first for the bar on the header gradient, then, with a picture of the "Welcome back" card above it:
+   "the welcome back and the month is the same background change it on the month or redesign the month", and chose
+   "Soft tint, colour in the buttons": a soft lavender bar (a quiet blue in dark mode), the month in dark ink with a
+   violet calendar icon and a violet year, and only the two round arrow buttons in the blue-violet gradient, with white
+   chevrons (their arrow characters hidden). The bar now reads as a control, the welcome card as the header. */
+@media (max-width: 700px) {
+  html body.employee-dashboard-page .oc-a-card:has(> .oc-a-head.is-bar) {
+    border-radius: 18px; background: #ecf8f6; box-shadow: inset 0 0 0 1px #cfe7e3;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-card:has(> .oc-a-head.is-bar) { background: #1c2e52; box-shadow: inset 0 0 0 1px #ffffff17; }
+  html body.employee-dashboard-page .oc-a-head.is-bar,
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar { grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 6px; padding: 8px; }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step,
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:is(:hover, :focus, :active),
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step,
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:is(:hover, :focus, :active) {
+    display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 50%;
+    background: linear-gradient(135deg, #1e40af, #0d9488); box-shadow: 0 8px 16px -10px #1e40af; color: #fff; font-size: 0;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step,
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:is(:hover, :focus, :active) { box-shadow: none; }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:is(:first-child, :last-child) { border: 0; }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step::before {
+    content: ''; width: 18px; height: 18px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:last-child::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E"); }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:active,
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:active { transform: scale(.94); }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-title { align-items: center; gap: 7px; color: #0d9488; }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar .oc-a-title { color: #14b8a6; }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-title::before {
+    content: ''; flex: none; width: 18px; height: 18px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-month,
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar .oc-a-month { font-size: 18px; color: var(--oca-ink); }
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-year { font-size: 15px; color: #0f766e; }
+  html[data-theme=dark] body.employee-dashboard-page .oc-a-head.is-bar .oc-a-year { font-size: 15px; color: #14b8a6; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html body.employee-dashboard-page .oc-a-head.is-bar .oc-a-step:active { transform: none; }
+}
+
+/* ===== Phones: no count under the Events month bar (2026-10-26) =====
+   Owner asked, with a picture of "1 event": "removed this". The cards follow the month bar directly. */
+@media (max-width: 700px) {
+  html body.employee-dashboard-page .oc-a-count { display: none; }
+}
+
+/* ===== Phones: the Events tab "Coming up + Earlier", part 1 of 2 (owner, 2026-12-10, a picture of the empty December:
+   "also this one overhaul it on the mobile version"; chose "Coming up + Earlier"): the month bar white (not navy: in
+   October the owner asked it to differ from the welcome card above it) with navy-to-teal round arrows, the month big
+   and under it "This month" - or "Back to this month" on another month; and an empty month as a card: a calendar icon,
+   "Nothing posted in December", and a button to the nearest month that has posts ("See November · 3 posts").
+   overview-calendar.js draws them (tile cards: the employee's Overview only). Part 2: the posts. ===== */
+@media (max-width: 700px) {
+  /* ----- the month bar ----- */
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-card:has(> .oc-a-head.is-bar) {
+    border-radius: 20px; background: var(--oca-surface); box-shadow: inset 0 0 0 1px var(--oca-border), 0 12px 26px -22px #13244a66;
+  }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-a-card:has(> .oc-a-head.is-bar) { background: var(--oca-surface); box-shadow: inset 0 0 0 1px var(--oca-border); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-head.is-bar { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; padding: 10px; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-head.is-bar .oc-a-step,
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-head.is-bar .oc-a-step:is(:hover, :focus, :active) {
+    width: 44px; height: 44px; background: linear-gradient(140deg, #12306a, #0f766e); box-shadow: 0 10px 18px -12px #12306a;
+  }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-a-head.is-bar .oc-a-step,
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-a-head.is-bar .oc-a-step:is(:hover, :focus, :active) { background: linear-gradient(140deg, #1e40af, #0d9488); box-shadow: none; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-center { display: grid; justify-items: center; gap: 5px; min-width: 0; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-head.is-bar .oc-a-title { margin: 0; outline: 0; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-head.is-bar .oc-a-month { font-size: 19px; font-weight: 800; letter-spacing: -.025em; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-head.is-bar .oc-a-year { font-size: 16px; font-weight: 700; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-sub {
+    display: inline-flex; align-items: center; width: auto; min-height: 22px; padding: 2px 10px; border: 0; border-radius: 999px; box-sizing: border-box;
+    background: #ccfbf1; color: #0f766e; font: inherit; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-a-sub { background: #2dd4bf24; color: #5eead4; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-sub.is-back { min-height: 28px; padding: 4px 12px; background: #eff4ff; color: #1d4ed8; cursor: pointer; letter-spacing: .02em; text-transform: none; font-size: 12px; -webkit-tap-highlight-color: transparent; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-sub.is-back::before { content: '↺'; margin-right: 5px; font-size: 13px; }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-a-sub.is-back { background: #8fa6ff24; color: #b4c3ff; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-sub.is-back:active { transform: scale(.96); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-sub.is-back:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+
+  /* ----- an empty month ----- */
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-empty.is-rich {
+    display: grid; justify-items: center; gap: 6px; margin: 0; padding: 26px 20px 22px; border: 0; border-radius: 20px; text-align: center;
+    background: var(--oca-surface); box-shadow: inset 0 0 0 1px var(--oca-border), 0 12px 26px -22px #13244a66;
+  }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-a-empty.is-rich { box-shadow: inset 0 0 0 1px var(--oca-border); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-empty-icon { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 6px; border-radius: 50%; background: #e6f7f4; color: #0f766e; box-shadow: 0 0 0 8px #e6f7f466; }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-a-empty-icon { background: #2dd4bf1f; color: #5eead4; box-shadow: 0 0 0 8px #2dd4bf0d; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-empty-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-empty.is-rich strong { color: var(--oca-ink); font-size: 16.5px; font-weight: 800; letter-spacing: -.015em; text-wrap: balance; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-empty.is-rich > small { max-width: 260px; color: var(--oca-muted); font-size: 13px; font-weight: 600; line-height: 1.45; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-go {
+    display: inline-flex; align-items: center; gap: 9px; width: auto; min-height: 42px; margin-top: 12px; padding: 8px 14px 8px 18px; border: 0; border-radius: 999px;
+    background: linear-gradient(140deg, #12306a, #0f766e); box-shadow: 0 12px 22px -14px #12306a; color: #fff; cursor: pointer;
+    font: inherit; font-size: 13.5px; font-weight: 750; -webkit-tap-highlight-color: transparent; transition: transform .15s ease;
+  }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-a-go { background: linear-gradient(140deg, #1e40af, #0d9488); box-shadow: none; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-go small { padding: 2px 8px; border-radius: 999px; background: #ffffff24; color: inherit; font-size: 11.5px; font-weight: 700; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-go i {
+    width: 16px; height: 16px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-go.is-back { padding: 8px 14px 8px 14px; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-go.is-back i { order: -1; transform: scaleX(-1); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-go:active { transform: scale(.97); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-go:focus-visible { outline: 2px solid #0f766e; outline-offset: 3px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-empty.is-rich > * { animation: ov-rise .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-empty.is-rich > .oc-a-empty-icon { animation: oc-a-pop .55s cubic-bezier(.2, 1.4, .4, 1) .05s backwards; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-empty.is-rich > strong { animation-delay: .12s; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-empty.is-rich > small { animation-delay: .18s; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-a-empty.is-rich > .oc-a-go { animation-delay: .26s; }
+}
+@keyframes oc-a-pop { from { opacity: 0; transform: scale(.6); } }
+
+/* ===== Phones: the Events tab "Coming up + Earlier", part 2 of 2 (owner, 2026-12-10: "Yes, do part 2"): the month's posts,
+   each once - in this month the next event (or else a post made today) first as a large teal-edged card ("Next up ·
+   Event", its date tile, title, day, and a countdown "In 5 days"); then "Coming up" (soonest first) and "Earlier this
+   month" (latest first) as slim rows in one white card each: the day, the title, its kind and when, and › - or "Today"
+   / "On now". Events teal, announcements blue. Lively: the large card rises with a sheen, the rows one after another.
+   overview-calendar.js draws them (tile cards: the employee's Overview only). ===== */
+@media (max-width: 700px) {
+  html:root body.employee-dashboard-page .overview-calendar :is(.oc-c-next, .oc-c-row).is-event { --k: var(--oca-event); }
+  html:root body.employee-dashboard-page .overview-calendar :is(.oc-c-next, .oc-c-row).is-announcement { --k: var(--oca-announce); }
+
+  /* ----- the next one ----- */
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-next {
+    position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr); grid-template-areas: "label label" "tile text" "tile foot";
+    column-gap: 14px; row-gap: 6px; overflow: hidden; padding: 14px 16px 16px; border-radius: 22px; color: var(--oca-ink); text-decoration: none;
+    background: linear-gradient(140deg, color-mix(in srgb, var(--k) 10%, var(--oca-surface)), var(--oca-surface) 65%);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--k) 45%, transparent), 0 18px 30px -26px var(--k);
+    -webkit-tap-highlight-color: transparent; transition: transform .15s ease;
+  }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-c-next { background: linear-gradient(140deg, color-mix(in srgb, var(--k) 16%, var(--oca-surface)), var(--oca-surface) 70%); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--k) 40%, transparent); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-next:active { transform: scale(.985); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-next:focus-visible { outline: 2px solid var(--k); outline-offset: 3px; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-label { grid-area: label; display: inline-flex; align-items: center; gap: 7px; margin-bottom: 4px; color: color-mix(in srgb, var(--k) 85%, var(--oca-ink)); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-c-label { color: var(--k); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-label i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k) 25%, transparent); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-tile {
+    grid-area: tile; align-self: start; display: grid; grid-template-rows: 21px 1fr; width: 62px; height: 68px; overflow: hidden; border-radius: 15px; text-align: center;
+    background: var(--oca-surface); box-shadow: 0 0 0 1px var(--oca-border), 0 8px 16px -12px #13244a66;
+  }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-c-tile { background: var(--oca-soft); box-shadow: 0 0 0 1px var(--oca-border); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-tile b { display: grid; place-items: center; background: color-mix(in srgb, var(--k) 85%, #000); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-c-tile b { background: color-mix(in srgb, var(--k) 55%, #000); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-tile strong { display: grid; place-items: center; color: var(--oca-ink); font-size: 26px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-next-text { grid-area: text; display: grid; gap: 3px; min-width: 0; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-next-text strong {
+    display: -webkit-box; overflow: hidden; color: var(--oca-ink); font-size: 17.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25;
+    -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere;
+  }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-next-text small { color: var(--oca-muted); font-size: 13px; font-weight: 600; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-foot { grid-area: foot; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-count { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; background: var(--k); color: #fff; font-size: 12.5px; font-weight: 800; }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-c-count { background: color-mix(in srgb, var(--k) 24%, transparent); color: var(--k); }
+
+  /* ----- the groups ----- */
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-group { display: grid; gap: 8px; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-head { margin: 6px 6px 0; color: var(--oca-muted); font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-list {
+    margin: 0; padding: 0; overflow: hidden; border-radius: 20px; list-style: none;
+    background: var(--oca-surface); box-shadow: inset 0 0 0 1px var(--oca-border), 0 12px 26px -22px #13244a66;
+  }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-c-list { box-shadow: inset 0 0 0 1px var(--oca-border); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-item + .oc-c-item { border-top: 1px solid var(--oca-border); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-row {
+    position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px 12px 16px;
+    color: var(--oca-ink); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: background-color .15s ease;
+  }
+  /* (richer rows, 2026-12-10, owner chose "Richer rows": an edge in the kind's colour, a small calendar tile, the message's first line) */
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-row::before { content: ''; position: absolute; top: 12px; bottom: 12px; left: 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--k); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-row:active { background: var(--oca-soft); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-row:focus-visible { outline: 2px solid var(--k); outline-offset: -2px; border-radius: 14px; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-row.is-now { background: color-mix(in srgb, var(--k) 6%, var(--oca-surface)); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-date {
+    display: grid; grid-template-rows: 16px auto auto; width: 46px; overflow: hidden; padding-bottom: 5px; border-radius: 12px; text-align: center;
+    background: var(--oca-surface); box-shadow: 0 0 0 1px var(--oca-border), 0 6px 12px -10px #13244a66;
+  }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-c-date { background: var(--oca-soft); box-shadow: 0 0 0 1px var(--oca-border); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-date b { display: grid; place-items: center; background: color-mix(in srgb, var(--k) 85%, #000); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-c-date b { background: color-mix(in srgb, var(--k) 55%, #000); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-date strong { margin-top: 3px; color: var(--oca-ink); font-size: 18px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-date small { color: var(--oca-muted); font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-text { display: grid; gap: 3px; min-width: 0; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-line { overflow: hidden; color: var(--oca-muted); font-size: 12.5px; font-weight: 500; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-text > strong { display: -webkit-box; overflow: hidden; color: var(--oca-ink); font-size: 14.5px; font-weight: 750; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin-top: 2px; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-kind { padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--k) 12%, transparent); color: color-mix(in srgb, var(--k) 88%, var(--oca-ink)); font-size: 10.5px; font-weight: 800; }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-c-kind { background: color-mix(in srgb, var(--k) 20%, transparent); color: var(--k); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-poll { padding: 1px 8px; border-radius: 999px; background: #fef3c7; color: #b45309; font-size: 10.5px; font-weight: 800; }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-c-poll { background: #f2b35a26; color: #f2c078; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-when { color: var(--oca-muted); font-size: 12px; font-weight: 600; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-chevron { color: var(--oca-muted); font-size: 22px; line-height: 1; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-today { padding: 4px 9px; border-radius: 999px; background: var(--k); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-c-today { background: color-mix(in srgb, var(--k) 24%, transparent); color: var(--k); }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-next { animation: ov-rise .55s cubic-bezier(.2, .8, .2, 1) .05s backwards; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-next::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-110%);
+    background: linear-gradient(105deg, transparent 30%, #ffffff8c 50%, transparent 70%); animation: oc-c-sheen 1.1s ease-out .45s both;
+  }
+  html[data-theme=dark]:root body.employee-dashboard-page .overview-calendar .oc-c-next::after { background: linear-gradient(105deg, transparent 30%, #ffffff1f 50%, transparent 70%); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-next.is-now .oc-c-label i { animation: oc-c-pulse 1.8s ease-in-out infinite; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-group > .oc-c-head { animation: ov-rise .45s cubic-bezier(.2, .8, .2, 1) .15s backwards; }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-item { animation: ov-rise .45s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(.2s + var(--i, 0) * .06s); }
+  html:root body.employee-dashboard-page .overview-calendar .oc-c-group.is-earlier .oc-c-item { animation-delay: calc(.3s + var(--i, 0) * .06s); }
+}
+@keyframes oc-c-sheen { to { transform: translateX(110%); } }
+@keyframes oc-c-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--k) 10%, transparent); } }

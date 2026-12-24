@@ -1,0 +1,418 @@
+/* Employee dashboard, phones: Leave requests as clean cards — a status icon tile (✓ / ✕ / clock, same as the
+   details sheet), the dates at a glance, a short reason, then the status and filing date. Desktop keeps its layout. */
+.dashboard-leave-card .dlc { display: none; }
+
+@media (max-width: 700px) {
+  /* The tab already names the section: no header row, no surrounding panel box */
+  html body.employee-dashboard-page #dashboardPanelLeaves > header,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardPanelLeaves > header { display: none; }
+  html body.employee-dashboard-page #dashboardPanelLeaves.overview-panel,
+  html[data-theme=dark] body.employee-dashboard-page #dashboardPanelLeaves.overview-panel {
+    padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  html body.employee-dashboard-page #dashboardLeaveList { display: grid; gap: 12px; max-height: none; overflow: visible; }
+
+  /* Card shell */
+  html body.employee-dashboard-page a.dashboard-leave-card,
+  html[data-theme=dark] body.employee-dashboard-page a.dashboard-leave-card,
+  html body.employee-dashboard-page a.dashboard-leave-card:is(:hover, :focus, :active),
+  html[data-theme=dark] body.employee-dashboard-page a.dashboard-leave-card:is(:hover, :focus, :active) {
+    position: relative; display: block; margin: 0; padding: 0; overflow: hidden;
+    border: 1px solid var(--ed-border); border-radius: 20px; text-decoration: none; color: var(--ed-ink); transform: none;
+    background: var(--ed-surface); box-shadow: 0 1px 2px #13244a0d, 0 10px 24px -20px #13244a40;
+    -webkit-tap-highlight-color: transparent; transition: transform .15s ease;
+  }
+  html[data-theme=dark] body.employee-dashboard-page a.dashboard-leave-card { box-shadow: 0 10px 24px -18px #000; }
+  html body.employee-dashboard-page a.dashboard-leave-card::before { display: none; }
+  html body.employee-dashboard-page a.dashboard-leave-card:active { transform: scale(.985); }
+  html body.employee-dashboard-page a.dashboard-leave-card:focus:not(:focus-visible) { outline: none; }
+  html body.employee-dashboard-page a.dashboard-leave-card:focus-visible { outline: 2px solid #14b8a6; outline-offset: 3px; }
+  html body.employee-dashboard-page a.dashboard-leave-card > .leave-record-content { display: none; }
+  html body.employee-dashboard-page a.dashboard-leave-card > .dlc { display: grid; }
+
+  /* Status colours */
+  html body.employee-dashboard-page .dlc { --tone: #a76a08; --tone-tint: #fff5df; gap: 12px; padding: 14px 14px 12px; }
+  html body.employee-dashboard-page .dlc[data-tone=approved] { --tone: #17856d; --tone-tint: #e8f7f1; }
+  html body.employee-dashboard-page .dlc[data-tone=rejected] { --tone: #c4546e; --tone-tint: #fdeef2; }
+  html[data-theme=dark] body.employee-dashboard-page .dlc { --tone: #f0c56a; --tone-tint: #3b3526; }
+  html[data-theme=dark] body.employee-dashboard-page .dlc[data-tone=approved] { --tone: #6cd6b6; --tone-tint: #203d39; }
+  html[data-theme=dark] body.employee-dashboard-page .dlc[data-tone=rejected] { --tone: #ef94ae; --tone-tint: #3d2b39; }
+
+  /* Top: icon tile | type + dates | chevron */
+  html body.employee-dashboard-page .dlc-top { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+  html body.employee-dashboard-page .dlc-icon {
+    display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px;
+    background: var(--tone-tint); color: var(--tone); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, transparent);
+  }
+  html body.employee-dashboard-page .dlc-icon svg { width: 24px; height: 24px; }
+  html body.employee-dashboard-page .dlc-main { display: grid; gap: 4px; min-width: 0; }
+  html body.employee-dashboard-page .dlc-title { font-size: 16px; font-weight: 750; letter-spacing: -.015em; line-height: 1.25; color: var(--ed-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body.employee-dashboard-page .dlc-when {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+    font-size: 12.5px; font-weight: 600; color: var(--ed-muted); font-variant-numeric: tabular-nums;
+  }
+  html body.employee-dashboard-page .dlc-length {
+    padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: var(--ed-soft); color: var(--ed-ink); box-shadow: inset 0 0 0 1px var(--ed-border);
+  }
+  html body.employee-dashboard-page .dlc-chevron { font-size: 24px; line-height: 1; color: var(--ed-muted); opacity: .7; }
+
+  /* Reason: one or two quiet lines */
+  html body.employee-dashboard-page .dlc-reason {
+    margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--ed-soft);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+    font-size: 13.5px; line-height: 1.45; color: var(--ed-ink);
+  }
+
+  /* Foot: status + filing date */
+  html body.employee-dashboard-page .dlc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  html body.employee-dashboard-page .dlc-status {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 750; background: var(--tone-tint); color: var(--tone);
+  }
+  html body.employee-dashboard-page .dlc-status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  html body.employee-dashboard-page .dlc[data-tone=pending] .dlc-status i { animation: dlcPulse 1.6s ease-in-out infinite; }
+  html body.employee-dashboard-page .dlc-filed { font-size: 11.5px; font-weight: 600; color: var(--ed-muted); }
+
+  html body.employee-dashboard-page #dashboardLeaveList .dashboard-leave-empty {
+    padding: 18px 14px; border: 1.5px dashed var(--ed-border); border-radius: 16px; text-align: center; font-size: 13px; font-weight: 600;
+  }
+}
+@keyframes dlcPulse { 50% { opacity: .35; } }
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html body.employee-dashboard-page a.dashboard-leave-card { transition: none; }
+  html body.employee-dashboard-page .dlc-status i { animation: none; }
+}
+
+/* ===== Phones: a leave request's details in a bottom sheet — the same design as the Leave Requests page
+   (type-tinted header, vertical Submitted → Under review → decision track, detail tiles, reason). ===== */
+@media (max-width: 700px) {
+  html body dialog.leave-request-dialog.dashboard-leave-sheet {
+    --dsv-ink: #1a3358; --dsv-muted: #8a98ad; --dsv-text: #34507e; --dsv-surface: #fff; --dsv-soft: #f7f9fd; --dsv-border: #e1e7f1;
+    --dsv-accent: var(--ld-accent); --dsv-tint: var(--ld-tint);
+    position: fixed; inset: auto 0 0 0; top: auto; display: flex; flex-direction: column; width: 100vw; max-width: 100vw; max-height: 90dvh;
+    margin: 0; padding: 0; border: 0; border-radius: 26px 26px 0 0; overflow: hidden; box-sizing: border-box; outline: none;
+    background: var(--dsv-surface); color: var(--dsv-ink); box-shadow: 0 -20px 50px -18px #06122680;
+    animation: notifSheetUp .3s cubic-bezier(.2,.8,.2,1) both; overscroll-behavior: contain;
+  }
+  html[data-theme=dark] body dialog.leave-request-dialog.dashboard-leave-sheet {
+    --dsv-ink: #eef3ff; --dsv-muted: #92a5c0; --dsv-text: #c5d3e8; --dsv-surface: #13244a; --dsv-soft: #1a3358; --dsv-border: #2b4470;
+    --dsv-accent: color-mix(in srgb, var(--ld-accent) 45%, #ffffff); --dsv-tint: color-mix(in srgb, var(--ld-accent) 26%, #13244a);
+  }
+  html body dialog.dashboard-leave-sheet:not([open]) { display: none; }
+  html body dialog.dashboard-leave-sheet::backdrop { background: #06122680; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+
+  /* Header: icon, eyebrow, title, status — on a wash of the leave type's colour */
+  html body dialog.dashboard-leave-sheet .dsv-head {
+    position: relative; display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: center; gap: 14px;
+    margin: 0; padding: 28px 18px 18px; border: 0; border-bottom: 1px solid var(--dsv-border);
+    background: linear-gradient(120deg, var(--dsv-tint), var(--dsv-surface) 85%); touch-action: none; cursor: grab;
+  }
+  html body dialog.dashboard-leave-sheet .dsv-head::before {
+    content: ''; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 44px; height: 5px; border-radius: 5px; background: #9aa9c2; opacity: .7;
+  }
+  html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-head::before { background: #6f809b; }
+  html body dialog.dashboard-leave-sheet .dsv-icon {
+    display: grid; place-items: center; width: 50px; height: 50px; border-radius: 15px;
+    background: var(--ld-accent); color: #fff; box-shadow: 0 10px 20px -10px var(--ld-accent);
+  }
+  html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-icon { background: var(--dsv-accent); color: #0a1834; box-shadow: 0 10px 22px -10px var(--dsv-accent); }
+  html body dialog.dashboard-leave-sheet .dsv-icon svg { width: 24px; height: 24px; }
+  html body dialog.dashboard-leave-sheet .dsv-head-text { display: grid; gap: 2px; min-width: 0; }
+  html body dialog.dashboard-leave-sheet .dsv-eyebrow { font-size: 10px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; color: var(--dsv-accent); }
+  html body dialog.dashboard-leave-sheet .dsv-head h3 { margin: 2px 0 6px; font-size: 21px; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; color: var(--dsv-ink); overflow-wrap: anywhere; }
+  html body dialog.dashboard-leave-sheet .dsv-status {
+    justify-self: start; display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  html body dialog.dashboard-leave-sheet .dsv-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  html body dialog.dashboard-leave-sheet .dsv-status-pending { background: #fff5df; color: #a76a08; }
+  html body dialog.dashboard-leave-sheet .dsv-status-approved { background: #e8f7f1; color: #17856d; }
+  html body dialog.dashboard-leave-sheet .dsv-status-rejected { background: #fdeef2; color: #c4546e; }
+  html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-status-pending { background: #3b3526; color: #f0c56a; }
+  html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-status-approved { background: #203d39; color: #6cd6b6; }
+  html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-status-rejected { background: #3d2b39; color: #ef94ae; }
+
+  /* Body */
+  html body dialog.dashboard-leave-sheet .dsv-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 16px; overflow-y: auto; overscroll-behavior: contain; }
+
+  /* Vertical track: Submitted → Under review → decision, each with its date */
+  html body dialog.dashboard-leave-sheet .dsv-steps { display: grid; gap: 0; margin: 0; padding: 2px 4px 0; list-style: none; }
+  html body dialog.dashboard-leave-sheet .dsv-step { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 12px; row-gap: 3px; padding: 0 0 18px; }
+  html body dialog.dashboard-leave-sheet .dsv-step:last-child { padding-bottom: 2px; }
+  html body dialog.dashboard-leave-sheet .dsv-step:not(:last-child)::after { content: ''; position: absolute; top: 22px; bottom: 4px; left: 8px; width: 2px; border-radius: 2px; background: var(--dsv-border); }
+  html body dialog.dashboard-leave-sheet .dsv-step.done:not(:last-child)::after { background: color-mix(in srgb, var(--dsv-accent) 55%, var(--dsv-border)); }
+  html body dialog.dashboard-leave-sheet .dsv-step-dot {
+    grid-column: 1; grid-row: 1 / 3; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; box-sizing: border-box;
+    border: 2px solid #d3dce9; background: var(--dsv-surface);
+  }
+  html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-step-dot { border-color: #46607f; }
+  html body dialog.dashboard-leave-sheet .dsv-step.done .dsv-step-dot { background: var(--dsv-accent); border-color: var(--dsv-accent); box-shadow: inset 0 0 0 3px var(--dsv-surface); }
+  html body dialog.dashboard-leave-sheet .dsv-step.current .dsv-step-dot { border-color: var(--dsv-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--dsv-accent) 18%, transparent); }
+  html body dialog.dashboard-leave-sheet .dsv-step.done.approved .dsv-step-dot { background: #17856d; border-color: #17856d; }
+  html body dialog.dashboard-leave-sheet .dsv-step.done.rejected .dsv-step-dot { background: #c4546e; border-color: #c4546e; }
+  html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-step.done.approved .dsv-step-dot { background: #6cd6b6; border-color: #6cd6b6; }
+  html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-step.done.rejected .dsv-step-dot { background: #ef94ae; border-color: #ef94ae; }
+  html body dialog.dashboard-leave-sheet .dsv-step strong { grid-column: 2; font-size: 13px; font-weight: 700; color: var(--dsv-ink); }
+  html body dialog.dashboard-leave-sheet .dsv-step small { grid-column: 2; font-size: 12px; line-height: 1.5; color: var(--dsv-muted); }
+  html body dialog.dashboard-leave-sheet .dsv-step.upcoming strong { color: var(--dsv-muted); }
+
+  /* Detail tiles: the first spans the row, the last value takes the leave type's colour */
+  html body dialog.dashboard-leave-sheet .dsv-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  html body dialog.dashboard-leave-sheet .dsv-tile { padding: 12px 14px; border: 1px solid var(--dsv-border); border-radius: 14px; background: var(--dsv-soft); min-width: 0; }
+  html body dialog.dashboard-leave-sheet .dsv-tile:first-child { grid-column: 1 / -1; }
+  html body dialog.dashboard-leave-sheet .dsv-tile dt { margin: 0 0 5px; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--dsv-muted); }
+  html body dialog.dashboard-leave-sheet .dsv-tile dd { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--dsv-ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  html body dialog.dashboard-leave-sheet .dsv-tile:last-child dd { color: var(--dsv-accent); }
+
+  /* Reason and admin reply */
+  html body dialog.dashboard-leave-sheet .dsv-block { padding: 14px 16px; border: 1px solid var(--dsv-border); border-radius: 14px; background: var(--dsv-soft); }
+  html body dialog.dashboard-leave-sheet .dsv-block h4 { margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--dsv-muted); }
+  html body dialog.dashboard-leave-sheet .dsv-block p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--dsv-text); overflow-wrap: anywhere; white-space: pre-line; }
+  html body dialog.dashboard-leave-sheet .dsv-reply { background: #ecf8f6; border-color: #cfe7e3; }
+  html body dialog.dashboard-leave-sheet .dsv-reply h4 { color: #0d9488; }
+  html body dialog.dashboard-leave-sheet .dsv-reply p { color: #0f766e; }
+  html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-reply { background: #12306a; border-color: #22385f; }
+  html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-reply h4 { color: #2dd4bf; }
+  html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-reply p { color: #cfe7e3; }
+
+  /* Footer: what happens next + a way to the full Leave Requests page */
+  html body dialog.dashboard-leave-sheet .dsv-foot {
+    flex: none; display: grid; gap: 10px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--dsv-border);
+  }
+  html body dialog.dashboard-leave-sheet .dsv-foot p { margin: 0; font-size: 11.5px; line-height: 1.5; text-align: center; color: var(--dsv-muted); }
+  html body dialog.dashboard-leave-sheet .dsv-link {
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 14px; text-decoration: none;
+    font-size: 14px; font-weight: 750; color: #fff; background: linear-gradient(120deg, #5267cf, #0f766e); box-shadow: 0 8px 18px -12px #5267cf99;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html body dialog.dashboard-leave-sheet .dsv-link:active { transform: scale(.98); }
+  html body dialog.dashboard-leave-sheet .dsv-link:focus:not(:focus-visible) { outline: none; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html body dialog.leave-request-dialog.dashboard-leave-sheet { animation: none; }
+}
+
+@media (max-width: 700px) {
+/* The admin's note on a decision — "Why it was approved / rejected" */
+html body dialog.dashboard-leave-sheet .dsv-verdict {
+  --v-tone: #a76a08; --v-tint: #fff8e8; --v-edge: #f1dfb4; --v-ink: #1a3358; --v-text: #34507e; --v-muted: #7a8aa1;
+  display: grid; gap: 10px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--v-edge);
+  background: linear-gradient(120deg, var(--v-tint), transparent 90%);
+}
+html body dialog.dashboard-leave-sheet .dsv-verdict.is-approved { --v-tone: #17856d; --v-tint: #ecf8f3; --v-edge: #bfe6d7; }
+html body dialog.dashboard-leave-sheet .dsv-verdict.is-rejected { --v-tone: #c4546e; --v-tint: #fdf0f3; --v-edge: #f1cbd5; }
+html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-verdict { --v-tone: #f0c56a; --v-tint: #3b3526; --v-edge: #574c30; --v-ink: #eef3ff; --v-text: #d5e0f0; --v-muted: #9fb1c9; }
+html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-verdict.is-approved { --v-tone: #6cd6b6; --v-tint: #1f3c37; --v-edge: #2f5a50; }
+html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-verdict.is-rejected { --v-tone: #ef94ae; --v-tint: #3d2b39; --v-edge: #5c3a4d; }
+html body dialog.dashboard-leave-sheet .dsv-verdict-head { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 10px; }
+html body dialog.dashboard-leave-sheet .dsv-verdict-icon {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; font-size: 14px; font-weight: 900; line-height: 1;
+  color: var(--v-tone); background: color-mix(in srgb, var(--v-tone) 16%, transparent);
+}
+html body dialog.dashboard-leave-sheet .dsv-verdict h4 { margin: 0; font-size: 13.5px; font-weight: 750; letter-spacing: 0; text-transform: none; color: var(--v-ink); }
+html body dialog.dashboard-leave-sheet .dsv-verdict small { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 600; color: var(--v-tone); }
+html body dialog.dashboard-leave-sheet .dsv-verdict p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--v-text); overflow-wrap: anywhere; white-space: pre-line; }
+html body dialog.dashboard-leave-sheet .dsv-verdict p.is-muted { color: var(--v-muted); font-style: italic; }
+}
+
+/* "Open in Leave Requests": the arrow nudges forward and the sheet's content slides out to the left, one row after another */
+@media (max-width: 700px) {
+  html body dialog.dashboard-leave-sheet.is-leaving .dsv-body > * { animation: dsvLeave .24s cubic-bezier(.4,0,.8,.4) both; }
+  html body dialog.dashboard-leave-sheet.is-leaving .dsv-body > :nth-child(2) { animation-delay: .03s; }
+  html body dialog.dashboard-leave-sheet.is-leaving .dsv-body > :nth-child(3) { animation-delay: .06s; }
+  html body dialog.dashboard-leave-sheet.is-leaving .dsv-body > :nth-child(n+4) { animation-delay: .09s; }
+  html body dialog.dashboard-leave-sheet.is-leaving .dsv-foot p { animation: dsvFadeOut .2s ease both; }
+  html body dialog.dashboard-leave-sheet .dsv-link span { display: inline-block; transition: transform .25s cubic-bezier(.3,.9,.3,1); }
+  html body dialog.dashboard-leave-sheet.is-leaving .dsv-link { transform: scale(.98); filter: brightness(1.08); }
+  html body dialog.dashboard-leave-sheet.is-leaving .dsv-link span { transform: translateX(6px); }
+}
+@keyframes dsvLeave { to { opacity: 0; transform: translateX(-22px); } }
+@keyframes dsvFadeOut { to { opacity: 0; } }
+
+/* Decided requests: a hint pointing to "Open in Leave Requests", where the admin's note is shown */
+@media (max-width: 700px) {
+  html body dialog.dashboard-leave-sheet .dsv-foot p.dsv-hint {
+    --hint: var(--ld-accent);
+    display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 14px; text-align: left; font-size: 12.5px; line-height: 1.45;
+    background: color-mix(in srgb, var(--hint) 9%, transparent); border: 1px solid color-mix(in srgb, var(--hint) 22%, transparent);
+    color: var(--dsv-text);
+  }
+  html[data-theme=dark] body dialog.dashboard-leave-sheet .dsv-foot p.dsv-hint { --hint: var(--dsv-accent); }
+  html body dialog.dashboard-leave-sheet .dsv-hint svg {
+    width: 30px; height: 30px; padding: 7px; box-sizing: border-box; border-radius: 10px;
+    background: color-mix(in srgb, var(--hint) 16%, transparent); color: var(--hint);
+  }
+  html body dialog.dashboard-leave-sheet .dsv-hint b { font-weight: 700; color: var(--hint); }
+}
+
+/* Leave cards carry their status colour: a tinted wash from the left, a coloured edge bar and a matching border
+   (amber = pending, green = approved, rose = rejected) */
+@media (max-width: 700px) {
+  html body.employee-dashboard-page a.dashboard-leave-card:has(> .dlc[data-tone]) {
+    border-color: color-mix(in srgb, var(--card-tone) 32%, var(--ed-border));
+    box-shadow: 0 1px 2px #13244a0d, 0 12px 26px -20px var(--card-tone);
+  }
+  html body.employee-dashboard-page a.dashboard-leave-card:has(> .dlc[data-tone=pending]) { --card-tone: #d99a1e; }
+  html body.employee-dashboard-page a.dashboard-leave-card:has(> .dlc[data-tone=approved]) { --card-tone: #1f9d7c; }
+  html body.employee-dashboard-page a.dashboard-leave-card:has(> .dlc[data-tone=rejected]) { --card-tone: #d45c78; }
+  html[data-theme=dark] body.employee-dashboard-page a.dashboard-leave-card:has(> .dlc[data-tone=pending]) { --card-tone: #f0c56a; }
+  html[data-theme=dark] body.employee-dashboard-page a.dashboard-leave-card:has(> .dlc[data-tone=approved]) { --card-tone: #6cd6b6; }
+  html[data-theme=dark] body.employee-dashboard-page a.dashboard-leave-card:has(> .dlc[data-tone=rejected]) { --card-tone: #ef94ae; }
+  html[data-theme=dark] body.employee-dashboard-page a.dashboard-leave-card:has(> .dlc[data-tone]) {
+    border-color: color-mix(in srgb, var(--card-tone) 30%, var(--ed-border)); box-shadow: 0 12px 26px -20px #000;
+  }
+
+  html body.employee-dashboard-page .dlc {
+    position: relative; padding-left: 18px;
+    background: linear-gradient(115deg, color-mix(in srgb, var(--tone) 13%, transparent), color-mix(in srgb, var(--tone) 3%, transparent) 60%, transparent);
+  }
+  html[data-theme=dark] body.employee-dashboard-page .dlc {
+    background: linear-gradient(115deg, color-mix(in srgb, var(--tone) 16%, transparent), color-mix(in srgb, var(--tone) 4%, transparent) 60%, transparent);
+  }
+  html body.employee-dashboard-page .dlc::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tone);
+  }
+  /* Reason box and icon pick up a little of the colour too */
+  html body.employee-dashboard-page .dlc-reason { background: color-mix(in srgb, var(--tone) 7%, var(--ed-soft)); }
+  html body.employee-dashboard-page .dlc-icon { background: color-mix(in srgb, var(--tone) 18%, var(--ed-surface)); }
+  html body.employee-dashboard-page .dlc-length { background: color-mix(in srgb, var(--tone) 8%, var(--ed-soft)); }
+}
+
+/* ===== Phones: Leave requests as date tile cards (2026-10-26) =====
+   Owner asked, with a picture of the phone list: "redesign this on the mobile version make it simple and easy to
+   understand by the user but make it attractive", and chose "Date tile cards": on top "4 requests · 2 waiting" and a
+   "+ Request leave" button; each request a clean card - a calendar-page date tile (the month on a band of the leave
+   type's colour, the day big), the type with its icon, the status as a pill, the dates in words with the days and the
+   reason in one quiet line (app.js dashboardLeaveCardMobile); "See all N requests" under them when there are more. The
+   status wash, the edge bar, the chevron and the filing date go. A tap still opens the details sheet. */
+.employee-dashboard-page :is(.dlc-summary, .dlc-all) { display: none; }
+@media (max-width: 700px) {
+  html body.employee-dashboard-page #dashboardLeaveList { gap: 10px; }
+  html body.employee-dashboard-page .dlc-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 2px 2px; font-size: 13px; font-weight: 650; color: var(--ed-muted); }
+  html body.employee-dashboard-page .dlc-new,
+  html body.employee-dashboard-page .dlc-new:is(:hover, :focus, :active) {
+    display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 12px; white-space: nowrap;
+    background: linear-gradient(120deg, #1e40af, #0d9488); color: #fff; font-size: 13.5px; font-weight: 750; text-decoration: none;
+    box-shadow: 0 8px 18px -12px #1e40af; -webkit-tap-highlight-color: transparent;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .dlc-new { box-shadow: none; }
+  html body.employee-dashboard-page .dlc-new span { font-size: 18px; font-weight: 600; line-height: 1; }
+  html body.employee-dashboard-page .dlc-new:active { transform: scale(.97); }
+
+  /* the card: clean, the colour only in the tile, the type's icon and the status */
+  html body.employee-dashboard-page a.dashboard-leave-card:has(> .dlc[data-tone]),
+  html body.employee-dashboard-page a.dashboard-leave-card:has(> .dlc[data-tone]):is(:hover, :focus, :active) { border-color: var(--ed-border); box-shadow: 0 1px 2px #13244a0d, 0 10px 24px -20px #13244a40; }
+  html[data-theme=dark] body.employee-dashboard-page a.dashboard-leave-card:has(> .dlc[data-tone]) { border-color: var(--ed-border); box-shadow: none; }
+  html body.employee-dashboard-page .dlc,
+  html[data-theme=dark] body.employee-dashboard-page .dlc { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px; background: none; }
+  html body.employee-dashboard-page .dlc::before { content: none; display: none; }
+  html body.employee-dashboard-page .dlc { --tone: #8f5b00; --tone-tint: #fff3d9; }
+  html body.employee-dashboard-page .dlc[data-tone=approved] { --tone: #0f6f5a; --tone-tint: #e3f6ef; }
+  html body.employee-dashboard-page .dlc[data-tone=rejected] { --tone: #a83a55; --tone-tint: #fdebf0; }
+  html body.employee-dashboard-page .dlc-tile {
+    display: grid; grid-template-rows: 20px 1fr; width: 58px; height: 62px; overflow: hidden; border-radius: 14px; text-align: center;
+    background: var(--ed-surface); box-shadow: 0 0 0 1px var(--ed-border), 0 6px 14px -10px #13244a59;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .dlc-tile { background: var(--ed-soft); box-shadow: 0 0 0 1px var(--ed-border); }
+  html body.employee-dashboard-page .dlc-tile b { display: grid; place-items: center; background: color-mix(in srgb, var(--type) 82%, #000); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; }
+  html body.employee-dashboard-page .dlc-tile strong { display: grid; place-items: center; font-size: 23px; font-weight: 800; line-height: 1; color: var(--ed-ink); font-variant-numeric: tabular-nums; }
+  html body.employee-dashboard-page .dlc-main { display: grid; gap: 4px; min-width: 0; }
+  html body.employee-dashboard-page .dlc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  html body.employee-dashboard-page .dlc-title { display: inline-flex; align-items: center; gap: 7px; min-width: 0; overflow: visible; white-space: normal; font-size: 15.5px; font-weight: 750; letter-spacing: -.01em; color: var(--ed-ink); }
+  html body.employee-dashboard-page .dlc-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body.employee-dashboard-page .dlc-type { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--type-tint); color: var(--type); }
+  html[data-theme=dark] body.employee-dashboard-page .dlc-type { background: color-mix(in srgb, var(--type) 24%, var(--ed-surface)); color: color-mix(in srgb, var(--type) 45%, #fff); }
+  html body.employee-dashboard-page .dlc-type svg { width: 14px; height: 14px; }
+  html body.employee-dashboard-page .dlc-status { flex: none; padding: 3px 9px; font-size: 11px; }
+  html body.employee-dashboard-page .dlc-when { display: block; font-size: 13px; font-weight: 650; color: var(--ed-ink); font-variant-numeric: tabular-nums; }
+  html body.employee-dashboard-page .dlc-reason,
+  html[data-theme=dark] body.employee-dashboard-page .dlc-reason {
+    display: block; margin: 0; padding: 0; border-radius: 0; background: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12.5px; line-height: 1.4; color: var(--ed-muted);
+  }
+  html body.employee-dashboard-page .dlc-all,
+  html body.employee-dashboard-page .dlc-all:is(:hover, :focus, :active) {
+    display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; font-size: 13.5px; font-weight: 700; color: #0f766e; text-decoration: none;
+  }
+  html[data-theme=dark] body.employee-dashboard-page .dlc-all { color: #5eead4; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html body.employee-dashboard-page .dlc-new:active { transform: none; }
+}
+
+/* ===== Phones: no "N requests · N waiting" above the leave cards (2026-10-26) =====
+   Owner asked, with a picture of "5 requests · 2 waiting": "removed this". The "+ Request leave" button stays, at the
+   right. */
+@media (max-width: 700px) {
+  html body.employee-dashboard-page .dlc-summary > span:first-child { display: none; }
+  html body.employee-dashboard-page .dlc-summary { justify-content: flex-end; }
+}
+
+/* ===== Phones: Pending | Approved | Rejected as tabs (2026-10-26) =====
+   Owner asked, with a picture of the list: "is it possible to separated the pending, rejected, aprproved on this?", and
+   chose "Status tabs": under "+ Request leave" a switch with the three statuses, each with a dot of its colour and its
+   count; only the chosen status's requests show (the newest five, then "See all N ..."), or "No ... requests." (app.js
+   draws every request with data-status; the list's data-show says which). Computers keep the newest three. */
+.employee-dashboard-page #dashboardLeaveList :is(.dlc-extra, .dlc-tabs, .dlc-none) { display: none; }
+@media (max-width: 700px) {
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card.dlc-extra { display: block; }
+  html body.employee-dashboard-page #dashboardLeaveList[data-show="pending"] a.dashboard-leave-card:not([data-status="pending"]),
+  html body.employee-dashboard-page #dashboardLeaveList[data-show="approved"] a.dashboard-leave-card:not([data-status="approved"]),
+  html body.employee-dashboard-page #dashboardLeaveList[data-show="rejected"] a.dashboard-leave-card:not([data-status="rejected"]),
+  html body.employee-dashboard-page #dashboardLeaveList a.dashboard-leave-card.dlc-more,
+  html body.employee-dashboard-page #dashboardLeaveList :is(.dlc-none, .dlc-all)[data-status] { display: none; }
+  html body.employee-dashboard-page #dashboardLeaveList[data-show="pending"] :is(.dlc-none, .dlc-all)[data-status="pending"],
+  html body.employee-dashboard-page #dashboardLeaveList[data-show="approved"] :is(.dlc-none, .dlc-all)[data-status="approved"],
+  html body.employee-dashboard-page #dashboardLeaveList[data-show="rejected"] :is(.dlc-none, .dlc-all)[data-status="rejected"] { display: flex; }
+
+  /* the switch */
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-tabs {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px;
+    background: var(--ed-soft); box-shadow: inset 0 0 0 1px var(--ed-border);
+  }
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button,
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button:is(:hover, :focus, :active) {
+    --tone: #8f5b00;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; height: 40px; margin: 0; padding: 0 6px; border: 0; border-radius: 10px;
+    background: none; box-shadow: none; color: var(--ed-muted); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
+  }
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button[data-status="approved"] { --tone: #0f6f5a; }
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button[data-status="rejected"] { --tone: #a83a55; }
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button { --tone: #f0c56a; }
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button[data-status="approved"] { --tone: #6cd6b6; }
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button[data-status="rejected"] { --tone: #ef94ae; }
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button b {
+    display: inline-grid; place-items: center; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 999px;
+    background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button[aria-selected="true"] {
+    background: var(--ed-surface); color: var(--ed-ink);
+    box-shadow: 0 4px 12px -8px #13244a59, inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 45%, var(--ed-border));
+  }
+  html[data-theme=dark] body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button[aria-selected="true"] { background: color-mix(in srgb, var(--tone) 16%, var(--ed-surface)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 50%, transparent); }
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+
+  /* none of a status */
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-none {
+    justify-content: center; margin: 0; padding: 18px 14px; border: 1.5px dashed var(--ed-border); border-radius: 16px;
+    font-size: 13px; font-weight: 600; color: var(--ed-muted); text-align: center;
+  }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-tabs button { transition: none; }
+}
+
+/* ===== Phones: "+ Request leave" under the list, full width (2026-10-26) =====
+   Owner asked, with a picture of the button alone at the top right: "can you moved this so it will feet the design of
+   the leave requests", and chose "Full width at the bottom": the status switch opens the list, the button comes last
+   (after the cards and "See all"), as wide as the cards. */
+@media (max-width: 700px) {
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-summary { order: 1; display: block; margin: 4px 0 0; }
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-summary .dlc-new,
+  html body.employee-dashboard-page #dashboardLeaveList .dlc-summary .dlc-new:is(:hover, :focus, :active) {
+    display: flex; justify-content: center; width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; font-size: 15px;
+  }
+}

@@ -1,0 +1,648 @@
+/* ===== Phones: the sheets of the account menus in navy + white cards (owner 2026-12-09, six pictures - Payslip
+   records' lists, the bell's Notifications, the profile menu, Change profile picture - "overhaul the design of this in
+   the mobile version"; chose "Navy header + white cards", for admins and employees) =====
+   Each sheet: a navy top with the 3D blocks on the right and their teal boxes floating, then a light body with white
+   cards; teal for what is chosen and for the buttons. Part 1 (Payslip records' lists) is in payroll-phone.css; parts 2
+   to 4 here: 2 the bell's Notifications panel, 3 the profile menu, 4 Change profile picture. Phones only (700px and
+   narrower): computers keep their look. Loaded last on every page with the bell. ===== */
+
+/* (the 3D blocks and the two teal boxes: a copy of blocks-picture.css's pictures, which employees' pages do not load) */
+@media (max-width: 700px) {
+  html:root { --as-blocks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-98.8 -68.4 197.6 168.8'%3E%3Cpolygon points='-16.8,-28.0 0.0,-19.6 0.0,18.4 -16.8,10.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='16.8,-28.0 0.0,-19.6 0.0,18.4 16.8,10.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-16.8,-9.0L0.0,-0.6L16.8,-9.0' fill='none' stroke='rgba(6,16,38,.55)' stroke-width='1.6'/%3E%3Cpolygon points='0.0,-36.4 16.8,-28.0 0.0,-19.6 -16.8,-28.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-8.4,-32.2L8.4,-23.8L8.4,-18.1' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-36.8,-18.0 -20.0,-9.6 -20.0,28.4 -36.8,20.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-3.2,-18.0 -20.0,-9.6 -20.0,28.4 -3.2,20.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-36.8,1.0L-20.0,9.4L-3.2,1.0' fill='none' stroke='rgba(6,16,38,.55)' stroke-width='1.6'/%3E%3Cpolygon points='-20.0,-26.4 -3.2,-18.0 -20.0,-9.6 -36.8,-18.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-28.4,-22.2L-11.6,-13.8L-11.6,-8.1' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='3.2,-18.0 20.0,-9.6 20.0,28.4 3.2,20.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='36.8,-18.0 20.0,-9.6 20.0,28.4 36.8,20.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M3.2,1.0L20.0,9.4L36.8,1.0' fill='none' stroke='rgba(6,16,38,.55)' stroke-width='1.6'/%3E%3Cpolygon points='20.0,-26.4 36.8,-18.0 20.0,-9.6 3.2,-18.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M11.6,-22.2L28.4,-13.8L28.4,-8.1' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-56.8,11.0 -40.0,19.4 -40.0,38.4 -56.8,30.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-23.2,11.0 -40.0,19.4 -40.0,38.4 -23.2,30.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-40.0,2.6 -23.2,11.0 -40.0,19.4 -56.8,11.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-48.4,6.8L-31.6,15.2L-31.6,20.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-16.8,11.0 0.0,19.4 0.0,38.4 -16.8,30.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='16.8,11.0 0.0,19.4 0.0,38.4 16.8,30.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='0.0,2.6 16.8,11.0 0.0,19.4 -16.8,11.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='0.0,4.6 12.8,11.0 0.0,17.4 -12.8,11.0' fill='rgba(4,12,30,.55)' stroke='none' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='23.2,11.0 40.0,19.4 40.0,38.4 23.2,30.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='56.8,11.0 40.0,19.4 40.0,38.4 56.8,30.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='40.0,2.6 56.8,11.0 40.0,19.4 23.2,11.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M31.6,6.8L48.4,15.2L48.4,20.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-76.8,21.0 -60.0,29.4 -60.0,48.4 -76.8,40.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-43.2,21.0 -60.0,29.4 -60.0,48.4 -43.2,40.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-60.0,12.6 -43.2,21.0 -60.0,29.4 -76.8,21.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-68.4,16.8L-51.6,25.2L-51.6,30.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-36.8,21.0 -20.0,29.4 -20.0,48.4 -36.8,40.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-3.2,21.0 -20.0,29.4 -20.0,48.4 -3.2,40.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-20.0,12.6 -3.2,21.0 -20.0,29.4 -36.8,21.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-28.4,16.8L-11.6,25.2L-11.6,30.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='3.2,21.0 20.0,29.4 20.0,48.4 3.2,40.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='36.8,21.0 20.0,29.4 20.0,48.4 36.8,40.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='20.0,12.6 36.8,21.0 20.0,29.4 3.2,21.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M11.6,16.8L28.4,25.2L28.4,30.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='43.2,21.0 60.0,29.4 60.0,48.4 43.2,40.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='76.8,21.0 60.0,29.4 60.0,48.4 76.8,40.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='60.0,12.6 76.8,21.0 60.0,29.4 43.2,21.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M51.6,16.8L68.4,25.2L68.4,30.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-16.8,31.0 0.0,39.4 0.0,58.4 -16.8,50.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='16.8,31.0 0.0,39.4 0.0,58.4 16.8,50.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='0.0,22.6 16.8,31.0 0.0,39.4 -16.8,31.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-8.4,26.8L8.4,35.2L8.4,40.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-36.8,41.0 -20.0,49.4 -20.0,68.4 -36.8,60.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-3.2,41.0 -20.0,49.4 -20.0,68.4 -3.2,60.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-20.0,32.6 -3.2,41.0 -20.0,49.4 -36.8,41.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-20.0,34.6 -7.2,41.0 -20.0,47.4 -32.8,41.0' fill='rgba(4,12,30,.55)' stroke='none' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='3.2,41.0 20.0,49.4 20.0,68.4 3.2,60.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='36.8,41.0 20.0,49.4 20.0,68.4 36.8,60.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='20.0,32.6 36.8,41.0 20.0,49.4 3.2,41.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M11.6,36.8L28.4,45.2L28.4,50.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='-16.8,51.0 0.0,59.4 0.0,78.4 -16.8,70.0' fill='%231d437f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='16.8,51.0 0.0,59.4 0.0,78.4 16.8,70.0' fill='%2315335f' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='0.0,42.6 16.8,51.0 0.0,59.4 -16.8,51.0' fill='%232a5aa0' stroke='rgba(125,180,255,.25)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M-8.4,46.8L8.4,55.2L8.4,60.9' fill='none' stroke='rgba(150,195,255,.3)' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  html:root { --as-teal-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-98.8 -68.4 197.6 168.8'%3E%3Cdefs%3E%3Cfilter id='g' x='-60%' y='-60%' width='220%' height='220%'%3E%3CfeGaussianBlur in='SourceGraphic' stdDeviation='6' result='b'/%3E%3CfeColorMatrix in='b' type='matrix' values='0 0 0 0 0.18  0 0 0 0 0.83  0 0 0 0 0.75  0 0 0 0.8 0' result='c'/%3E%3CfeMerge%3E%3CfeMergeNode in='c'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23g)'%3E%3Cpolygon points='-16.8,-8.0 0.0,0.4 0.0,19.4 -16.8,11.0' fill='%232dd4bf' stroke='rgba(255,255,255,.55)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='16.8,-8.0 0.0,0.4 0.0,19.4 16.8,11.0' fill='%2312a596' stroke='rgba(255,255,255,.55)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='0.0,-16.4 16.8,-8.0 0.0,0.4 -16.8,-8.0' fill='%235eead4' stroke='rgba(255,255,255,.55)' stroke-width='1' stroke-linejoin='round'/%3E%3C/g%3E%3Cpath d='M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18ZM12 7v5.5l3.5 2' fill='none' stroke='%23073b3c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' transform='matrix(0.644 0.000 0.000 0.322 -7.728 -11.864)'/%3E%3C/svg%3E"); }
+  html:root { --as-teal-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-98.8 -68.4 197.6 168.8'%3E%3Cdefs%3E%3Cfilter id='g' x='-60%' y='-60%' width='220%' height='220%'%3E%3CfeGaussianBlur in='SourceGraphic' stdDeviation='6' result='b'/%3E%3CfeColorMatrix in='b' type='matrix' values='0 0 0 0 0.18  0 0 0 0 0.83  0 0 0 0 0.75  0 0 0 0.8 0' result='c'/%3E%3CfeMerge%3E%3CfeMergeNode in='c'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23g)'%3E%3Cpolygon points='-36.8,22.0 -20.0,30.4 -20.0,49.4 -36.8,41.0' fill='%232dd4bf' stroke='rgba(255,255,255,.55)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-3.2,22.0 -20.0,30.4 -20.0,49.4 -3.2,41.0' fill='%2312a596' stroke='rgba(255,255,255,.55)' stroke-width='1' stroke-linejoin='round'/%3E%3Cpolygon points='-20.0,13.6 -3.2,22.0 -20.0,30.4 -36.8,22.0' fill='%235eead4' stroke='rgba(255,255,255,.55)' stroke-width='1' stroke-linejoin='round'/%3E%3C/g%3E%3Cpath d='M6.5 5h11A2.5 2.5 0 0 1 20 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5ZM4 10h16M8.5 3v4M15.5 3v4' fill='none' stroke='%23073b3c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' transform='matrix(0.644 0.000 0.000 0.322 -27.728 18.136)'/%3E%3C/svg%3E"); }
+}
+@keyframes as-float { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+
+/* ===== Part 2 of 4: the bell's Notifications panel (owner 2026-12-09, "Yes, do part 2") =====
+   - The top navy: "Notifications" large and white
+     with its "N new" pill in teal glass, "Clear all" a glass button under it; the 3D blocks on the right, their teal
+     boxes floating.
+   - The navy goes on under it to hold the tiles (Attendance, Leave, ...): each a glass tile, its icon in its colour,
+     the count white; the chosen one fills with its colour as before. Rounded at the foot.
+   - Under it, on a light ground, each notice a white card; a new one ringed in teal with a teal dot; an employee's
+     initials in a teal ring. Nothing to show: a white card with a navy bell tile.
+   Phones only; computers keep theirs. ===== */
+@media (max-width: 700px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) {
+    --as-card: #fff; --as-line: #e3e8f2; --as-ink: #0f1e3d; --as-muted: #5b6b84; --as-ok: #0f766e; --as-bg: #f3f6fb;
+    --npc-card: var(--as-card); --npc-ring: var(--as-line); --np-ink: var(--as-ink); --np-muted: var(--as-muted);
+    gap: 0; background: var(--as-bg);
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) { --as-card: #172131; --as-line: #2c3a50; --as-ink: #eef3ff; --as-muted: #9fb0c8; --as-ok: #5eead4; --as-bg: #0e1729; }
+
+  /* ----- the top: navy, the blocks on the right ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head {
+    --as-bw: clamp(64px, 21.4vw, 80px); --as-wb: right 16px top calc(16px + env(safe-area-inset-top)) / var(--as-bw) auto no-repeat;
+    position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px;
+    min-height: calc(var(--as-bw) * .854 + 30px + env(safe-area-inset-top)); margin: 0; padding: calc(20px + env(safe-area-inset-top)) calc(var(--as-bw) + 22px) 14px 20px; border: 0; border-radius: 0;
+    background: var(--as-blocks) var(--as-wb), radial-gradient(60% 100% at 100% 0%, #14b8a62e 0%, transparent 65%), linear-gradient(180deg, #0f1e3d 0%, #11285a 100%);
+    box-shadow: none;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head {
+    background: var(--as-blocks) var(--as-wb), radial-gradient(60% 100% at 100% 0%, #2dd4bf1a 0%, transparent 65%), linear-gradient(180deg, #0a1834 0%, #0f2347 100%);
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head::before,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head::before { content: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head::after,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head::after { content: ""; position: absolute; inset: 0; z-index: -1; display: block; width: auto; height: auto; margin: 0; border-radius: 0; background: var(--as-teal-a) var(--as-wb), var(--as-teal-b) var(--as-wb); opacity: 1; pointer-events: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head > div,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head > div { display: grid; gap: 5px; min-width: 0; }
+    html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-title,
+    html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; margin: 0; color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-title em,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-title em {
+    display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; white-space: nowrap;
+    background: linear-gradient(135deg, #14b8a64d, #14b8a61a); box-shadow: inset 0 0 0 1px #2dd4bf59; color: #99f6e4;
+    font-size: 11.5px; font-style: normal; font-weight: 800; letter-spacing: .01em; line-height: 1;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-head-actions,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-head-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-head-actions:not(:has(.notification-clear)),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-head-actions:not(:has(.notification-clear)) { display: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear:is(:hover, :focus, :focus-visible, :active) {
+    display: inline-flex; align-items: center; gap: 7px; width: auto; height: 32px; padding: 0 13px 0 11px; border: 0; border-radius: 999px;
+    background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; font-size: 13px; font-weight: 700; transform: none;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear:active,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear:active { background: #ffffff24; transform: scale(.97); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear:focus-visible,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear svg,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear svg { width: 16px; height: 16px; color: #5eead4; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear span,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head .notification-clear span { display: inline; }
+
+  /* ----- the tiles: the navy goes on; each a glass tile ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles {
+    margin: 0; padding: 0 16px 18px; border-radius: 0;
+    background: radial-gradient(80% 120% at 0% 100%, #14b8a638 0%, transparent 62%), linear-gradient(180deg, #11285a 0%, #12306a 55%, #0f4a68 100%);
+    box-shadow: 0 18px 30px -24px #0f1e3d;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles {
+    background: radial-gradient(80% 120% at 0% 100%, #2dd4bf1f 0%, transparent 62%), linear-gradient(180deg, #0f2347 0%, #10264d 55%, #0f3b56 100%);
+    box-shadow: none;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip { gap: 7px 6px; padding: 9px 10px; border-radius: 15px; background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff26; color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip-ico,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip-ico {
+    width: 30px; height: 30px; border-radius: 10px;
+    background: color-mix(in srgb, var(--g1) 24%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g1) 42%, transparent); color: color-mix(in srgb, var(--g1) 62%, #fff);
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip-ico svg,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip-ico svg { width: 17px; height: 17px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip > span,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip > span { color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip-name,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip-name { color: #b9c7dd; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip.is-zero:not([aria-pressed="true"]) > span,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip.is-zero:not([aria-pressed="true"]) > span { color: #ffffff73; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"],
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] { background: linear-gradient(140deg, var(--g1), var(--g2)); box-shadow: inset 0 1px 0 #ffffff38, 0 12px 22px -14px #000; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] .npanel-chip-ico,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] .npanel-chip-ico { background: #ffffff2e; box-shadow: inset 0 0 0 1px #ffffff40; color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] :is(.npanel-chip-name, span),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"] :is(.npanel-chip-name, span) { color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip:active,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip:active { background: #ffffff1f; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"]:active,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip[aria-pressed="true"]:active { background: linear-gradient(140deg, var(--g1), var(--g2)); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip:focus-visible,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* ----- the notices: white cards ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-list,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-list { padding: 6px 14px calc(18px + env(safe-area-inset-bottom)); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-group,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-group { margin: 18px 6px 9px; color: var(--as-ok); font-size: 10.5px; font-weight: 800; letter-spacing: .14em; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-item,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-item {
+    border-radius: 18px; background: var(--as-card); box-shadow: inset 0 0 0 1px var(--as-line), 0 8px 18px -16px #1e2a5a80;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-item { box-shadow: inset 0 0 0 1px var(--as-line); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-item.is-unread,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-item.is-unread { background: var(--as-card); box-shadow: inset 0 0 0 1.5px #14b8a6, 0 10px 22px -16px #0f766e; }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-item.is-unread { box-shadow: inset 0 0 0 1.5px #2dd4bf99; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-item:active,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-item:active { background: color-mix(in srgb, #14b8a6 8%, var(--as-card)); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-item:focus-visible,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-item:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-meta .npanel-dot,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-meta .npanel-dot { background: linear-gradient(135deg, #0f766e, #14b8a6); box-shadow: 0 0 0 3px #14b8a633; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-name,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-name { color: var(--as-ok); }
+  /* (an employee's initials or photo: a teal ring; the notice's icon on it ringed in the card's colour) */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-icon.npanel-person,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-icon.npanel-person { background: linear-gradient(135deg, #ccfbf1, #e6fffa); box-shadow: 0 0 0 2px var(--as-card), 0 0 0 3.5px #5eead4; color: #0f766e; }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-icon.npanel-person { background: linear-gradient(135deg, #134e4a, #0f2f3a); box-shadow: 0 0 0 2px var(--as-card), 0 0 0 3.5px #2dd4bf80; color: #5eead4; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-icon.npanel-person b,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-icon.npanel-person b { color: inherit; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-badge,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-badge { box-shadow: 0 0 0 2px var(--as-card); }
+
+  /* ----- nothing to show, or just cleared: a white card ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty {
+    gap: 6px; margin: 18px 2px 0; padding: 30px 22px 26px; border-radius: 20px;
+    background: var(--as-card); box-shadow: inset 0 0 0 1px var(--as-line), 0 10px 22px -18px #1e2a5a80;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty { box-shadow: inset 0 0 0 1px var(--as-line); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty > span,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty > span {
+    display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 8px; border-radius: 18px;
+    background: radial-gradient(70% 120% at 0% 100%, #14b8a647 0%, transparent 62%), linear-gradient(140deg, #0f1e3d, #12306a); box-shadow: 0 12px 22px -14px #0f1e3d; color: #5eead4;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty > span { box-shadow: inset 0 0 0 1px #ffffff1a; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty.is-cleared > span,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty.is-cleared > span { background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty strong,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty strong { color: var(--as-ink); font-size: 16px; font-weight: 800; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty p,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty p { color: var(--as-muted); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty .notification-undo,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty .notification-undo:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty .notification-undo,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty .notification-undo:is(:hover, :focus, :focus-visible, :active) {
+    height: 38px; margin-top: 10px; padding: 0 22px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #0f766e, #14b8a6);
+    box-shadow: 0 10px 22px -12px #0f766e, inset 0 1px 0 #ffffff2e; color: #fff; font-size: 13.5px; font-weight: 750;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty .notification-undo:focus-visible,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-empty .notification-undo:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+}
+@media (max-width: 340px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head { padding-left: 16px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-title,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-title { font-size: 21px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles { gap: 6px; padding-right: 12px; padding-left: 12px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip { padding-right: 8px; padding-left: 8px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip-name,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .npanel-chips.is-tiles .npanel-chip-name { font-size: 11.5px; letter-spacing: -.01em; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head::after,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) #notificationDropdown:not(#_):not(#_) .notification-feed-head::after { animation: as-float 2s ease-in-out .6s infinite alternate both; }
+}
+
+/* ===== Part 3 of 4: the profile menu (owner 2026-12-09, "Yes, do part 3") =====
+   - The top navy, the whole width of the sheet: the photo (or initials) large in a glowing teal ring, the 3D blocks on
+     the right with their teal boxes floating, the grab bar light; under them the name large and white, the role and
+     number in soft blue, an employee's hire date a teal glass pill; the light / dark button a glass circle.
+   - Under it, on a light ground, each row a white card with its coloured icon tile (Maintenance mode amber, the
+     employee-mode switch blue, Change profile picture teal) and its line of help in full; Logout soft rose.
+   Phones only; computers keep theirs. ===== */
+@media (max-width: 700px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) {
+    --ps-ink: #0f1e3d; --ps-muted: #5b6b84; --ps-surface: #fff; --ps-soft: #fff; --ps-border: #e3e8f2; --ps-accent: #0f766e; --ps-danger: #d6365c;
+    gap: 10px; padding: 0 14px calc(18px + env(safe-area-inset-bottom)); border: 0; border-radius: 26px 26px 0 0; background: #f3f6fb;
+    box-shadow: 0 -18px 40px -18px #0a142999;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) {
+    --ps-ink: #eef3ff; --ps-muted: #9fb0c8; --ps-surface: #172131; --ps-soft: #172131; --ps-border: #2c3a50; --ps-accent: #5eead4; --ps-danger: #fb7f99;
+    background: #0e1729; box-shadow: 0 -18px 40px -18px #000;
+  }
+
+  /* ----- the top: navy, one row - the photo in a teal ring, the name and role, the blocks small, the light / dark button ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading {
+    /* (owner 2026-12-09, three pictures in turn: the photo beside the name and role ("moved this beside the 2nd
+       picture"), then the blocks small, in the row between the name and the light / dark button ("make this small ...
+       and moved it on the red box"). The blocks have a column of their own, so the name never runs under them; they
+       sit in the middle of the row's height, level with the photo (an employee's hire date may go on under them).
+       --as-wx: from the right, the button (18 + 44) and the gap (12), less the picture's own clear edge) */
+    --as-bw: clamp(48px, 16vw, 60px); --as-wx: calc(74px - var(--as-bw) * .13); --as-wy: calc(50% + 5px);
+    --as-wb: right var(--as-wx) top var(--as-wy) / var(--as-bw) auto no-repeat;
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) calc(var(--as-bw) * .74) auto; grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+    grid-template-areas: "avatar . . moon" "avatar title . moon" "avatar sub . moon" "avatar hired hired moon" "avatar . . moon"; align-items: center; column-gap: 12px; row-gap: 0;
+    margin: 0 -14px 4px; padding: 32px 18px 22px 22px; border: 0; border-radius: 26px 26px 0 0;
+    /* (straight at its foot, as the other phone windows' navy tops: owner, 2026-12-09, a picture of its rounded foot,
+       "this one as well") */
+    background: var(--as-blocks) var(--as-wb), radial-gradient(70% 90% at 0% 100%, #14b8a647 0%, transparent 62%), radial-gradient(60% 100% at 100% 0%, #14b8a62e 0%, transparent 65%), linear-gradient(180deg, #0f1e3d 0%, #12306a 70%, #0f4f69 100%);
+    box-shadow: 0 18px 30px -24px #0f1e3d;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading {
+    background: var(--as-blocks) var(--as-wb), radial-gradient(70% 90% at 0% 100%, #2dd4bf24 0%, transparent 62%), radial-gradient(60% 100% at 100% 0%, #2dd4bf1a 0%, transparent 65%), linear-gradient(180deg, #0a1834 0%, #10264d 70%, #0f3b56 100%);
+    box-shadow: none;
+  }
+  /* (the grab bar, over the navy) */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading::before,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading::before { content: ""; position: absolute; top: 10px; left: 50%; z-index: 2; width: 42px; height: 5px; border-radius: 5px; background: #ffffff59; opacity: 1; transform: translateX(-50%); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading::after,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--as-teal-a) var(--as-wb), var(--as-teal-b) var(--as-wb); pointer-events: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading .profile-sheet-avatar,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading .profile-sheet-avatar {
+    grid-area: avatar; align-self: center; justify-self: start; width: 62px; height: 62px; min-width: 62px; margin: 0 6px 0 3px; padding: 0; border: 0; border-radius: 50%;
+    background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; font-size: 20px; font-weight: 800; letter-spacing: .01em;
+    outline: 2.5px solid #2dd4bf; outline-offset: 3px; box-shadow: 0 0 26px -2px #14b8a6a6;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading .profile-sheet-avatar img,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading .profile-sheet-avatar img { border: 0; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading .notification-dropdown-title,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading .notification-dropdown-title {
+    grid-area: title; align-self: end; min-width: 0; margin: 0; overflow: hidden; white-space: normal; text-overflow: clip; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+    color: #fff; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading .profile-sheet-subtitle,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading .profile-sheet-subtitle { grid-area: sub; align-self: start; min-width: 0; margin-top: 3px; overflow: visible; white-space: normal; color: #b9c7dd; font-size: 13px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading .profile-sheet-hired:not([hidden]),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading .profile-sheet-hired:not([hidden]) {
+    grid-area: hired; justify-self: start; margin-top: 9px; padding: 4px 10px; border-radius: 999px;
+    background: linear-gradient(135deg, #14b8a64d, #14b8a61a); box-shadow: inset 0 0 0 1px #2dd4bf59; color: #99f6e4;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading #themeToggle,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading #themeToggle:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading #themeToggle,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading #themeToggle:is(:hover, :focus, :focus-visible, :active) {
+    grid-area: moon; align-self: center; justify-self: end; width: 44px; height: 44px; border: 0; border-radius: 50%;
+    background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff2e; color: #99f6e4; transform: none;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading #themeToggle:active,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading #themeToggle:active { background: #ffffff24; transform: scale(.95); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading #themeToggle:focus-visible,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading #themeToggle:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+  /* ----- the rows: white cards ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a:is(:hover, :focus, :focus-visible, :active),
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > .maintenance-menu-toggle,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > .maintenance-menu-toggle:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > .maintenance-menu-toggle,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > .maintenance-menu-toggle:is(:hover, :focus, :focus-visible, :active) {
+    min-height: 66px; border-radius: 18px; background: var(--ps-soft); box-shadow: inset 0 0 0 1px var(--ps-border), 0 8px 18px -16px #1e2a5a80;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > .maintenance-menu-toggle,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > .maintenance-menu-toggle:is(:hover, :focus, :focus-visible, :active) { box-shadow: inset 0 0 0 1px var(--ps-border); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a:active,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > .maintenance-menu-toggle:active,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a:active,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > .maintenance-menu-toggle:active { background: color-mix(in srgb, var(--tone) 6%, var(--ps-soft)); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > :is(a, .maintenance-menu-toggle) .profile-row-icon,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > :is(a, .maintenance-menu-toggle) .profile-row-icon { width: 42px; height: 42px; border-radius: 14px; background: color-mix(in srgb, var(--tone) 14%, var(--ps-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, transparent); }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > :is(a, .maintenance-menu-toggle) .profile-row-icon { background: color-mix(in srgb, var(--tone) 20%, var(--ps-surface)); }
+  /* (each row's line of help in full, on two lines if it needs them) */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > :is(a, .maintenance-menu-toggle) .profile-row-text small,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > :is(a, .maintenance-menu-toggle) .profile-row-text small { overflow: visible; white-space: normal; text-overflow: clip; line-height: 1.35; }
+  /* (Logout: soft rose) */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a[href*="login"],
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a[href*="login"]:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a[href*="login"],
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a[href*="login"]:is(:hover, :focus, :focus-visible, :active) {
+    margin-top: 4px; background: color-mix(in srgb, var(--ps-danger) 7%, var(--ps-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-danger) 26%, transparent), 0 8px 18px -16px #be123c66;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a[href*="login"],
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a[href*="login"]:is(:hover, :focus, :focus-visible, :active) { background: color-mix(in srgb, var(--ps-danger) 12%, var(--ps-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-danger) 30%, transparent); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a[href*="login"]:active,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a[href*="login"]:active { background: color-mix(in srgb, var(--ps-danger) 13%, var(--ps-surface)); }
+}
+@media (max-width: 340px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading { --as-wx: calc(72px - var(--as-bw) * .13); padding-right: 16px; padding-left: 18px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading .notification-dropdown-title,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading .notification-dropdown-title { font-size: 18.5px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a:is(:hover, :focus, :focus-visible, :active),
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > .maintenance-menu-toggle,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > .maintenance-menu-toggle:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > a:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > .maintenance-menu-toggle,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) > .maintenance-menu-toggle:is(:hover, :focus, :focus-visible, :active) { gap: 11px; padding-right: 12px; padding-left: 10px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading::after,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) .app-shell .topbar #profileDropdown:not(#_):not(#_) .profile-theme-heading::after { animation: as-float 2s ease-in-out .6s infinite alternate both; }
+}
+
+/* ===== Part 4 of 4: Change profile picture and its crop window (owner 2026-12-09, "Yes, do part 4") =====
+   - The header navy: "YOUR ACCOUNT" / "PROFILE PHOTO" small in light teal, the title large and white, the grab bar
+     light, the 3D blocks on the right with their teal boxes floating.
+   - Under it, on a light ground, a white card: the photo (or "Your photo") in a glowing teal ring, the help line,
+     "Choose photo" a teal button, the kinds of picture allowed; in the crop window the round crop in the same ring,
+     the zoom slider a light track with a teal knob, "Reset crop" a soft teal pill.
+   - Save picture and Apply crop teal across the foot (Save grey until there is a picture to save).
+   Phones only; computers keep theirs. ===== */
+@media (max-width: 700px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) {
+    --as-card: #fff; --as-line: #e3e8f2; --as-ink: #0f1e3d; --as-muted: #5b6b84; --as-ok: #0f766e; --as-bg: #f3f6fb;
+    border: 0; border-radius: 26px 26px 0 0; background: var(--as-bg); color: var(--as-ink); box-shadow: 0 -18px 40px -18px #0a142999;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) { --as-card: #172131; --as-line: #2c3a50; --as-ink: #eef3ff; --as-muted: #9fb0c8; --as-ok: #5eead4; --as-bg: #0e1729; box-shadow: 0 -18px 40px -18px #000; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_)::backdrop,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_)::backdrop { background: #0a1429a6; }
+
+  /* ----- the header: navy, the blocks on the right ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head {
+    --as-bw: clamp(64px, 21.4vw, 80px); --as-wb: right 18px top 24px / var(--as-bw) auto no-repeat;
+    position: relative; isolation: isolate; overflow: hidden; display: block;
+    min-height: calc(var(--as-bw) * .854 + 34px); margin: 0; padding: 30px calc(var(--as-bw) + 30px) 22px 20px; border: 0; border-radius: 26px 26px 0 0;
+    /* (straight at its foot, as the other phone windows' navy tops: owner, 2026-12-09, a picture of its rounded foot) */
+    background: var(--as-blocks) var(--as-wb), radial-gradient(70% 120% at 0% 100%, #14b8a647 0%, transparent 62%), radial-gradient(60% 100% at 100% 0%, #14b8a62e 0%, transparent 65%), linear-gradient(180deg, #0f1e3d 0%, #12306a 70%, #0f4f69 100%);
+    box-shadow: 0 18px 30px -24px #0f1e3d;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head {
+    background: var(--as-blocks) var(--as-wb), radial-gradient(70% 120% at 0% 100%, #2dd4bf24 0%, transparent 62%), radial-gradient(60% 100% at 100% 0%, #2dd4bf1a 0%, transparent 65%), linear-gradient(180deg, #0a1834 0%, #10264d 70%, #0f3b56 100%);
+    box-shadow: none;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head::before,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head::before { content: ""; position: absolute; top: 9px; left: 50%; z-index: 2; width: 42px; height: 5px; margin: 0; border-radius: 5px; background: #ffffff59; opacity: 1; transform: translateX(-50%); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head::after,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head::after { content: ""; position: absolute; inset: 0; z-index: -1; display: block; width: auto; height: auto; margin: 0; border-radius: 0; background: var(--as-teal-a) var(--as-wb), var(--as-teal-b) var(--as-wb); opacity: 1; pointer-events: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head small,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head small { display: block; color: #99f6e4; font-size: 11px; font-weight: 800; letter-spacing: .12em; line-height: 1.3; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head h3,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head h3 { margin: 6px 0 0; color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+
+  /* ----- the white card ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-body,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .crop-editor-host,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-body,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .crop-editor-host {
+    margin: 14px 14px 0; padding: 24px 18px 20px; border-radius: 22px; background: var(--as-card);
+    box-shadow: inset 0 0 0 1px var(--as-line), 0 10px 22px -18px #1e2a5a80;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-body,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .crop-editor-host { box-shadow: inset 0 0 0 1px var(--as-line); }
+  /* (the photo in a glowing teal ring) */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-preview,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-preview {
+    width: 132px; height: 132px; margin: 4px 0 6px; border: 0; border-radius: 50%;
+    background: linear-gradient(135deg, #ccfbf1, #e6fffa); color: #0f766e; font-size: 14px; font-weight: 700;
+    outline: 3px solid #2dd4bf; outline-offset: 4px; box-shadow: 0 0 0 11px #14b8a61f, 0 16px 34px -10px #14b8a6a6;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-preview { background: linear-gradient(135deg, #134e4a, #0f2f3a); color: #5eead4; box-shadow: 0 0 0 11px #2dd4bf14, 0 16px 34px -12px #14b8a680; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-body > p:not(.photo-settings-status),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-body > p:not(.photo-settings-status) { max-width: 300px; color: var(--as-muted); font-size: 13.5px; line-height: 1.5; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-body > small,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-body > small { color: var(--as-muted); font-size: 12px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-status,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-status { color: var(--as-ok); font-size: 12.5px; font-weight: 650; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker:is(:hover, :focus, :focus-visible, :active) {
+    display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 50px; margin-top: 4px; padding: 0 18px; border: 0; border-radius: 15px;
+    background: linear-gradient(135deg, #0f766e, #14b8a6); box-shadow: 0 10px 22px -12px #0f766e, inset 0 1px 0 #ffffff2e; color: #fff; font-size: 15px; font-weight: 750;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker::before,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker::before { color: #fff; font-size: 19px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker:active,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker:active { filter: brightness(.95); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker:focus-within,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker:focus-within { outline: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker:has(input:focus-visible),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-picker:has(input:focus-visible) { outline: 2px solid #14b8a6; outline-offset: 3px; }
+  /* (the crop window: the round crop in the same ring, the slider teal, Reset a soft teal pill) */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor canvas,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor canvas { border-radius: 50%; background: #e6fffa; outline: 3px solid #2dd4bf; outline-offset: 4px; box-shadow: 0 0 0 11px #14b8a61f, 0 16px 34px -10px #14b8a6a6; }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor canvas { background: #0f2f3a; box-shadow: 0 0 0 11px #2dd4bf14, 0 16px 34px -12px #14b8a680; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor canvas:focus-visible,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor canvas:focus-visible { outline: 3px solid #5eead4; outline-offset: 4px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor p,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor p { margin-top: 10px; color: var(--as-muted) !important; font-size: 12px !important; line-height: 1.45; text-align: center; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor label,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor label { color: var(--as-ink); font-size: 13px; font-weight: 700; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range],
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range] { -webkit-appearance: none; appearance: none; height: 26px; margin: 0; padding: 0; border: 0; background: transparent !important; box-shadow: none; cursor: pointer; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]::-webkit-slider-runnable-track,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: #dfe7f1; }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]::-webkit-slider-runnable-track { background: #2c3a50; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]::-moz-range-track,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; background: #dfe7f1; }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]::-moz-range-track { background: #2c3a50; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]::-webkit-slider-thumb,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -8px; border: 0; border-radius: 50%; background: linear-gradient(135deg, #0f766e, #14b8a6); box-shadow: 0 0 0 3px var(--as-card), 0 4px 10px -2px #0f766e; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]::-moz-range-thumb,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: linear-gradient(135deg, #0f766e, #14b8a6); box-shadow: 0 0 0 3px var(--as-card), 0 4px 10px -2px #0f766e; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]:focus-visible,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]:focus-visible { outline: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]:focus-visible::-webkit-slider-thumb,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--as-card), 0 0 0 5px #14b8a6; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]:disabled,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor input[type=range]:disabled { opacity: .55; cursor: default; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor button,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor button:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor button,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor button:is(:hover, :focus, :focus-visible, :active) {
+    height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: #f0fdfa; box-shadow: inset 0 0 0 1px #c9f0e9; color: #0f766e; font-size: 13px; font-weight: 700;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor button,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .photo-crop-editor button:is(:hover, :focus, :focus-visible, :active) { background: #12303a; box-shadow: inset 0 0 0 1px #1f4a52; color: #5eead4; }
+
+  /* ----- the foot: Save picture / Apply crop teal ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-footer,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-footer { padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); border: 0; background: linear-gradient(to top, var(--as-bg) 82%, transparent); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-footer :is(.photo-settings-save, .crop-apply),
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-footer :is(.photo-settings-save, .crop-apply):is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-footer :is(.photo-settings-save, .crop-apply),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-footer :is(.photo-settings-save, .crop-apply):is(:hover, :focus, :focus-visible, :active) {
+    min-height: 52px; border: 0; border-radius: 16px; background: linear-gradient(135deg, #0f766e, #14b8a6); box-shadow: 0 10px 22px -12px #0f766e, inset 0 1px 0 #ffffff2e; color: #fff; font-size: 15.5px; font-weight: 750; opacity: 1;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .leave-dialog-footer .photo-settings-save:disabled,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .leave-dialog-footer .photo-settings-save:disabled:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .leave-dialog-footer .photo-settings-save:disabled,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .leave-dialog-footer .photo-settings-save:disabled:is(:hover, :focus, :focus-visible, :active) { background: #e3e9f2; box-shadow: inset 0 0 0 1px #d6deea; color: #8593a9; }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .leave-dialog-footer .photo-settings-save:disabled,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .leave-dialog-footer .photo-settings-save:disabled:is(:hover, :focus, :focus-visible, :active) { background: #1c2840; box-shadow: inset 0 0 0 1px #2c3a50; color: #7f8ea8; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-footer :is(.photo-settings-save, .crop-apply):focus-visible,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-footer :is(.photo-settings-save, .crop-apply):focus-visible { outline: 2px solid #14b8a6; outline-offset: 3px; }
+}
+@media (max-width: 340px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head { padding-left: 18px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head h3,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head h3 { font-size: 20px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-body,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .crop-editor-host,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-settings-dialog:not(#_):not(#_) .photo-settings-body,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog.photo-crop-dialog:not(#_):not(#_) .crop-editor-host { margin-right: 12px; margin-left: 12px; padding-right: 14px; padding-left: 14px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head::after,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.leave-request-dialog:is(.photo-settings-dialog, .photo-crop-dialog):not(#_):not(#_) .leave-dialog-head::after { animation: as-float 2s ease-in-out .6s infinite alternate both; }
+}
+
+/* ===== Admin screens part 1 of 8: the Maintenance mode window (owner 2026-12-09, eleven pictures of admin screens on a
+   phone, "overhaul the design of this on the mobile version"; chose "Navy header + white cards", "Part 1, in that order")
+   The window app.js opens from the profile menu's Maintenance mode switch and from the bar's "Turn off". On phones it
+   stays a card in the middle of the screen, now:
+   - the header navy: the wrench in an amber tile, the title large and white, the 3D blocks on the right with their teal
+     boxes floating;
+   - under it, on a light ground, the explanation in a white card; the message and "Back by" boxes together in one white
+     card ("(optional)" beside its words), the boxes soft with a thin line, teal when typing in them (16px words, so a
+     phone does not zoom in);
+   - Cancel a white card, Enable amber (it changes things for every employee), Turn off teal. An error a soft rose card.
+   Computers keep theirs (profile-menu-web.css). ===== */
+@media (max-width: 700px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) {
+    --as-card: #fff; --as-line: #e3e8f2; --as-ink: #0f1e3d; --as-muted: #5b6b84; --as-bg: #f3f6fb; --as-field: #f6f8fc;
+    width: min(420px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow-y: auto; overscroll-behavior: contain;
+    border: 0; border-radius: 26px; background: var(--as-bg); color: var(--as-ink); color-scheme: light;
+    box-shadow: 0 30px 60px -20px #0a142999;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) { --as-card: #172131; --as-line: #2c3a50; --as-ink: #eef3ff; --as-muted: #9fb0c8; --as-bg: #0e1729; --as-field: #0e1729; color-scheme: dark; box-shadow: 0 30px 60px -20px #000; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_)::backdrop,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_)::backdrop { background: #0a1429a6; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-card,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-card { gap: 12px; padding: 0 0 16px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-card > :not(.maintenance-dialog-head),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-card > :not(.maintenance-dialog-head) { margin-inline: 14px; }
+
+  /* ----- the header: navy, the wrench amber, the blocks on the right ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head {
+    --as-bw: clamp(64px, 21.4vw, 80px); --as-wb: right 16px center / var(--as-bw) auto no-repeat;
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; column-gap: 10px;
+    min-height: calc(var(--as-bw) * .854 + 36px); margin: 0; padding: 20px calc(var(--as-bw) + 14px) 20px 18px; border: 0; border-radius: 26px 26px 24px 24px;
+    background: var(--as-blocks) var(--as-wb), radial-gradient(70% 120% at 0% 100%, #14b8a647 0%, transparent 62%), radial-gradient(60% 100% at 100% 0%, #14b8a62e 0%, transparent 65%), linear-gradient(180deg, #0f1e3d 0%, #12306a 70%, #0f4f69 100%);
+    box-shadow: 0 18px 30px -24px #0f1e3d;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head {
+    background: var(--as-blocks) var(--as-wb), radial-gradient(70% 120% at 0% 100%, #2dd4bf24 0%, transparent 62%), radial-gradient(60% 100% at 100% 0%, #2dd4bf1a 0%, transparent 65%), linear-gradient(180deg, #0a1834 0%, #10264d 70%, #0f3b56 100%);
+    box-shadow: none;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head::after,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head::after { content: ""; position: absolute; inset: 0; z-index: -1; display: block; background: var(--as-teal-a) var(--as-wb), var(--as-teal-b) var(--as-wb); pointer-events: none; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-icon,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-icon {
+    justify-self: start; width: 44px; height: 44px; margin: 0; border-radius: 14px;
+    background: linear-gradient(135deg, #f59e0b, #e0761a); box-shadow: 0 8px 18px -8px #f59e0b, inset 0 1px 0 #ffffff40; color: #fff;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-icon svg,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-icon svg { width: 21px; height: 21px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) h3,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) h3 { margin: 0; color: #fff; font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-align: left; }
+
+  /* ----- the explanation: a white card ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-text,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-text {
+    margin-top: 2px; padding: 14px 16px; border-radius: 18px; background: var(--as-card); box-shadow: inset 0 0 0 1px var(--as-line), 0 8px 18px -16px #1e2a5a80;
+    color: var(--as-muted); font-size: 14px; line-height: 1.55; text-align: left;
+  }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-text { box-shadow: inset 0 0 0 1px var(--as-line); }
+
+  /* ----- the message and "Back by": one white card ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) label,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) label {
+    display: block; padding: 16px 16px 12px; border-radius: 18px 18px 0 0; background: var(--as-card);
+    box-shadow: inset 1px 0 0 var(--as-line), inset -1px 0 0 var(--as-line), inset 0 1px 0 var(--as-line);
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-when,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-when {
+    gap: 8px 10px; margin-top: -13px; padding: 5px 16px 16px; border-radius: 0 0 18px 18px; background: var(--as-card);
+    box-shadow: inset 1px 0 0 var(--as-line), inset -1px 0 0 var(--as-line), inset 0 -1px 0 var(--as-line);
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) :is(label, .maintenance-dialog-when > span),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) :is(label, .maintenance-dialog-when > span) { color: var(--as-ink); font-size: 13.5px; font-weight: 750; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-when > span,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-when > span { display: block; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) :is(label, .maintenance-dialog-when > span) small,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) :is(label, .maintenance-dialog-when > span) small { color: var(--as-muted); font-size: 12px; font-weight: 550; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) label textarea,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) label textarea { display: block; min-height: 92px; margin-top: 8px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input) {
+    min-height: 48px; padding: 11px 13px; border: 0; border-radius: 13px; background: var(--as-field); box-shadow: inset 0 0 0 1px var(--as-line);
+    color: var(--as-ink); font-size: 16px; font-weight: 500; line-height: 1.4;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input)::placeholder,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input)::placeholder { color: #8a97ad; opacity: 1; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input):focus,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input):focus { outline: none; box-shadow: inset 0 0 0 1.5px #14b8a6, 0 0 0 3px #14b8a62e; }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) :is(textarea, input)::placeholder { color: #71819b; }
+
+  /* ----- an error: a soft rose card ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-status,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-status { padding: 11px 14px; border-radius: 14px; background: #fff1f3; box-shadow: inset 0 0 0 1px #fecdd3; color: #be123c; font-size: 13px; font-weight: 600; }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-status { background: #3b1520; box-shadow: inset 0 0 0 1px #5c2333; color: #fda4af; }
+
+  /* ----- the buttons: Cancel a white card, Enable amber, Turn off teal ----- */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions { gap: 10px; margin-top: 2px; padding: 0; border: 0; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions button,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions button:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions button,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions button:is(:hover, :focus, :focus-visible, :active) { height: 52px; margin: 0; border-radius: 16px; font-size: 15.5px; font-weight: 750; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-cancel,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-cancel:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-cancel,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-cancel:is(:hover, :focus, :focus-visible, :active) { border: 0; background: var(--as-card); box-shadow: inset 0 0 0 1px var(--as-line), 0 8px 18px -16px #1e2a5a80; color: var(--as-ink); }
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-cancel,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-cancel:is(:hover, :focus, :focus-visible, :active) { box-shadow: inset 0 0 0 1px var(--as-line); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-cancel:active,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-cancel:active { background: var(--as-field); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:is(:hover, :focus, :focus-visible, :active) { border: 0; background: linear-gradient(135deg, #0f766e, #14b8a6); box-shadow: 0 10px 22px -12px #0f766e, inset 0 1px 0 #ffffff2e; color: #fff; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:has(.maintenance-dialog-when):not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm,
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:has(.maintenance-dialog-when):not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:is(:hover, :focus, :focus-visible, :active),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:has(.maintenance-dialog-when):not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:has(.maintenance-dialog-when):not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:is(:hover, :focus, :focus-visible, :active) { background: linear-gradient(135deg, #c95f0c, #f59e0b); box-shadow: 0 10px 22px -12px #e0761a, inset 0 1px 0 #ffffff2e; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:active:not(:disabled),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:active:not(:disabled) { filter: brightness(.95); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:disabled,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:disabled { opacity: .6; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions button:focus-visible,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-actions button:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:has(.maintenance-dialog-when):not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:focus-visible,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:has(.maintenance-dialog-when):not(#_):not(#_) .maintenance-dialog-actions .maintenance-dialog-confirm:focus-visible { outline-color: #f59e0b; }
+}
+@media (max-width: 340px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-card > :not(.maintenance-dialog-head),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-card > :not(.maintenance-dialog-head) { margin-inline: 12px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head { padding-left: 16px; column-gap: 10px; }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) h3,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) h3 { font-size: 18px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head::after,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head::after { animation: as-float 2s ease-in-out .6s infinite alternate both; }
+}
+
+/* ===== The Maintenance mode window a sheet from the bottom, pulled down to close (owner, 2026-12-09, a picture of it:
+   "make it slide down"; chose "Keep Cancel") =====
+   On phones it rises from the foot of the screen across its width, a grab bar on its navy top, the navy straight at its
+   foot as the other phone windows'. Pulling it down (app.js, attachSheetSwipe) closes it, as Cancel and a tap on the dim
+   area do; not while it saves. Computers keep their window in the middle. ===== */
+@media (max-width: 700px) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_),
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) {
+    position: fixed; inset: auto 0 0 0; top: auto; box-sizing: border-box; width: 100%; max-width: 100%; max-height: 92dvh; margin: 0;
+    border-radius: 26px 26px 0 0; box-shadow: 0 -18px 40px -18px #0a142999;
+    animation: as-sheet-up .3s cubic-bezier(.2, .8, .2, 1) both;
+  }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-card,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-card { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head {
+    padding-top: 30px; border-radius: 26px 26px 0 0; touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  /* (the grab bar, over the navy) */
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head::before,
+  html[data-theme=dark]:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) .maintenance-dialog-head::before { content: ""; position: absolute; top: 9px; left: 50%; z-index: 2; width: 42px; height: 5px; border-radius: 5px; background: #ffffff59; transform: translateX(-50%); pointer-events: none; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  html:root body:is(.employee-mobile-header, .app-mobile-header) dialog.maintenance-dialog:not(#_):not(#_) { animation: none; }
+}
+@keyframes as-sheet-up { from { transform: translateY(100%); } to { transform: none; } }

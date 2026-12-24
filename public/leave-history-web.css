@@ -1,0 +1,90 @@
+/* Employee Filings → Leave: the leave history on computers as a table like the Overtime tab's "My overtime" (owner asked
+   2026-10-22: "redesign this just look like on the overtime"). A header line (Leave · Dates · Days · Status), then a row
+   per request in one frame: a date tile, the leave and when it was filed, the dates, the days, the status chip (violet
+   while pending, green approved, grey rejected) with the same colour as a bar on the left; the reason and the admin's
+   note under the line, "View details" under the chip. A row still opens the request. Colours from overtime.css.
+   leave-history-web.js adds the parts; phones keep their cards. */
+.leave-workspace .lt-thead,
+.leave-workspace .leave-history-card > :is(.lt-date, .lt-who, .lt-when, .lt-days, .lt-state, .lt-notes, .lt-more) { display: none; }
+
+@media (min-width: 701px) {
+  html:root body.leave-workspace {
+    --lt-ink: #0f1e3d; --lt-text: #3d4b63; --lt-muted: #64748b; --lt-line: #e3e8f2; --lt-surface: #fff; --lt-soft: #f5f7fc; --lt-brand: #0d9488;
+    --lt-green: #127e64; --lt-green-bg: #dcfce7; --lt-violet: #1d4ed8; --lt-violet-bg: #dbeafe; --lt-violet-line: #3b82f6; /* (--lt-violet: the waiting chip, blue since the navy and teal look, 2026-12-03, like the admin Leave page's pending) */ --lt-grey: #64748b; --lt-grey-bg: #f1f5f9;
+    --lt-cols: 46px minmax(130px, 1.25fr) minmax(130px, 1.2fr) minmax(80px, .8fr) minmax(120px, 150px);
+  }
+  html:root[data-theme=dark] body.leave-workspace {
+    --lt-ink: #eef3ff; --lt-text: #c9d6ea; --lt-muted: #8fa3c0; --lt-line: #1c2e52; --lt-surface: #0f1d3a; --lt-soft: #13244a; --lt-brand: #5eead4;
+    --lt-green: #8fe0bd; --lt-green-bg: #1f4035; --lt-violet: #93c5fd; --lt-violet-bg: #132d55; --lt-violet-line: #3b82f6; --lt-grey: #8fa3c0; --lt-grey-bg: #1a3358;
+  }
+
+  /* the frame: the header line on top, the rows touching under it, rounded at the foot; no end-of-list line */
+  html:root body.leave-workspace #leaveHistoryList:has(> .lt-thead):not(#_) { gap: 0; }
+  html:root body.leave-workspace #leaveHistoryList:has(> .lt-thead):not(#_)::after { display: none; }
+  html:root body.leave-workspace #leaveHistoryList > .lt-thead:not(#_) {
+    display: grid; grid-template-columns: var(--lt-cols); column-gap: 14px; flex: none; padding: 12px 18px; border: 1px solid var(--lt-line); border-radius: 16px 16px 0 0;
+    background: var(--lt-soft); font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--lt-muted);
+  }
+  html:root body.leave-workspace #leaveHistoryList > .lt-thead:not(#_) > span:first-child { grid-column: 1 / span 2; }
+
+  /* a row */
+  html:root body.leave-workspace #leaveHistoryList > .leave-history-card:has(> .lt-who):not(#_),
+  html:root body.leave-workspace #leaveHistoryList > .leave-history-card:has(> .lt-who):is(:hover, :focus, .is-selected):not(#_) {
+    --s: var(--lt-violet-line);
+    display: grid; grid-template-columns: var(--lt-cols); align-items: center; gap: 8px 14px; width: 100%; margin: 0; padding: 14px 18px;
+    border: 1px solid var(--lt-line); border-top: 0; border-radius: 0; background: var(--lt-surface); box-shadow: inset 3px 0 0 var(--s);
+    color: var(--lt-text); text-align: left; transform: none; overflow: visible; cursor: pointer;
+  }
+  html:root body.leave-workspace #leaveHistoryList > .leave-history-card[data-tone=approved]:has(> .lt-who):not(#_) { --s: #13a27d; }
+  html:root body.leave-workspace #leaveHistoryList > .leave-history-card[data-tone=rejected]:has(> .lt-who):not(#_) { --s: #9aa7ba; }
+  html:root body.leave-workspace #leaveHistoryList > .leave-history-card:has(> .lt-who):last-child:not(#_) { border-radius: 0 0 16px 16px; }
+  html:root body.leave-workspace #leaveHistoryList > .leave-history-card:has(> .lt-who):is(:hover, .is-selected):not(#_) { background: var(--lt-soft); }
+  html:root body.leave-workspace #leaveHistoryList > .leave-history-card:has(> .lt-who):focus-visible:not(#_) { outline: 2px solid var(--lt-brand); outline-offset: -2px; }
+  html:root body.leave-workspace #leaveHistoryList > .leave-history-card:has(> .lt-who):not(#_)::before,
+  html:root body.leave-workspace #leaveHistoryList > .leave-history-card:has(> .lt-who):not(#_) > :is(.lh-icon, .lh-body) { display: none; }
+
+  /* its parts (all spans: ".panel-card span" must not grey them) */
+  html:root body.leave-workspace .leave-history-card > .lt-date:not(#_) {
+    display: grid; grid-column: 1; grid-row: 1; place-items: center; align-content: center; width: 44px; height: 46px; border-radius: 12px;
+    background: var(--lt-surface); box-shadow: inset 0 0 0 1px var(--lt-line); line-height: 1;
+  }
+  html:root body.leave-workspace .leave-history-card > .lt-date:not(#_) small { font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--lt-brand); }
+  html:root body.leave-workspace .leave-history-card > .lt-date:not(#_) b { margin-top: 4px; font-size: 19px; font-weight: 800; color: var(--lt-ink); font-variant-numeric: tabular-nums; }
+  html:root body.leave-workspace .leave-history-card > .lt-who:not(#_) { display: grid; grid-column: 2; grid-row: 1; gap: 2px; min-width: 0; }
+  html:root body.leave-workspace .leave-history-card > .lt-who:not(#_) strong { overflow: hidden; font-size: 14.5px; font-weight: 800; color: var(--lt-ink); text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.leave-workspace .leave-history-card > .lt-who:not(#_) span { overflow: hidden; font-size: 12.5px; color: var(--lt-muted); text-overflow: ellipsis; white-space: nowrap; }
+  html:root body.leave-workspace .leave-history-card > .lt-when:not(#_) { display: block; grid-column: 3; grid-row: 1; min-width: 0; font-size: 14px; font-weight: 750; color: var(--lt-ink); }
+  html:root body.leave-workspace .leave-history-card > .lt-days:not(#_) { display: block; grid-column: 4; grid-row: 1; min-width: 0; font-size: 14px; font-weight: 800; color: var(--lt-brand); }
+  html:root body.leave-workspace .leave-history-card > .lt-state:not(#_) { display: flex; grid-column: 5; grid-row: 1; justify-content: flex-start; min-width: 0; }
+  html:root body.leave-workspace .leave-history-card .lt-chip:not(#_) {
+    display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; background: var(--lt-violet-bg); color: var(--lt-violet);
+    box-shadow: inset 0 0 0 1px var(--lt-violet-line); font-size: 12px; font-weight: 750; white-space: nowrap;
+  }
+  html:root body.leave-workspace .leave-history-card .lt-chip.is-approved:not(#_) { background: var(--lt-green-bg); color: var(--lt-green); box-shadow: none; }
+  html:root body.leave-workspace .leave-history-card .lt-chip.is-rejected:not(#_) { background: var(--lt-grey-bg); color: var(--lt-grey); box-shadow: none; }
+  html:root body.leave-workspace .leave-history-card > .lt-notes:not(#_) { display: grid; grid-column: 2 / 5; grid-row: 2; gap: 4px; justify-items: start; min-width: 0; }
+  html:root body.leave-workspace .leave-history-card .lt-reason:not(#_) { display: block; font-size: 13px; line-height: 1.5; color: var(--lt-text); overflow-wrap: anywhere; }
+  html:root body.leave-workspace .leave-history-card .lt-reason:not(#_) b { font-weight: 750; color: var(--lt-ink); }
+  html:root body.leave-workspace .leave-history-card > .lt-more:not(#_) {
+    display: inline-flex; grid-column: 5; grid-row: 2; justify-self: start; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 10px;
+    background: var(--lt-surface); box-shadow: inset 0 0 0 1px var(--lt-line); color: var(--lt-ink); font-size: 12.5px; font-weight: 750; white-space: nowrap;
+  }
+  html:root body.leave-workspace .leave-history-card > .lt-more:not(#_) span { color: inherit; font-size: inherit; }
+  html:root body.leave-workspace .leave-history-card:hover > .lt-more:not(#_) { box-shadow: inset 0 0 0 1px var(--lt-violet-line); color: var(--lt-brand); }
+}
+
+/* The date tile as a calendar page, like the Overtime tab's (owner asked 2026-10-22; chose "Calendar page" for both):
+   the month in white on a purple band at the top, the day big and bold under it */
+@media (min-width: 701px) {
+  html:root body.leave-workspace { --lt-grad: linear-gradient(120deg, #0d9488, #14b8a6); }
+  html:root[data-theme=dark] body.leave-workspace { --lt-grad: linear-gradient(120deg, #1d4ed8, #0f766e); }
+  html:root body.leave-workspace .leave-history-card > .lt-date:not(#_):not(#_) {
+    grid-template-rows: 17px minmax(0, 1fr); place-items: stretch; align-content: stretch; width: 46px; height: 52px; overflow: hidden;
+    box-shadow: inset 0 0 0 1px var(--lt-line), 0 6px 12px -10px #0d9488;
+  }
+  html:root body.leave-workspace .leave-history-card > .lt-date:not(#_):not(#_) small {
+    display: grid; place-items: center; background: var(--lt-grad); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .12em;
+  }
+  html:root body.leave-workspace .leave-history-card > .lt-date:not(#_):not(#_) b { display: grid; place-items: center; margin: 0; font-size: 20px; letter-spacing: -.02em; }
+  html:root[data-theme=dark] body.leave-workspace .leave-history-card > .lt-date:not(#_):not(#_) { box-shadow: inset 0 0 0 1px var(--lt-line); }
+}

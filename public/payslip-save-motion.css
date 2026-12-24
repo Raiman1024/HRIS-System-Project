@@ -1,0 +1,32 @@
+/* ===== The payslip editor's "Save payslip" in motion (owner 2026-11-09, a picture of the editor: "when the user clicked
+   the save payslip it will have a circle loading and then saved and then closed"). payslips.js sets data-save on the
+   button: "saving" = a turning circle + "Saving…" (at least 1.4 s), "done" = green with a check that draws itself +
+   "Saved", then the editor closes by itself. Stopped (payroll check, a wrong item, an error) = one shake (.is-shaking).
+   Computers and phones; the same look and timing as the employee Filings' send buttons. ===== */
+html:root body.admin-payroll-page .payslip-editor-dialog .payslip-editor-footer button[type=submit][data-save]:not(#_)::before { display: none; }
+html:root body.admin-payroll-page .payslip-editor-dialog .payslip-editor-footer button[type=submit][data-save]:not(#_),
+html:root body.admin-payroll-page .payslip-editor-dialog .payslip-editor-footer button[type=submit][data-save]:not(#_):disabled { opacity: 1; filter: none; transform: none; cursor: progress; }
+html:root body.admin-payroll-page .payslip-editor-dialog .payslip-editor-footer button[type=submit][data-save]:not(#_) > span:not(.pse-spin) { display: inline; width: auto; }
+/* (saving: the circle) */
+html:root body.admin-payroll-page .payslip-editor-dialog .payslip-editor-footer button[type=submit]:not(#_) .pse-spin {
+  flex: none; display: inline-block; width: 18px; height: 18px; margin: 0; border-radius: 50%; box-sizing: border-box;
+  border: 2.6px solid #ffffff6b; border-top-color: #fff; border-right-color: #fff; animation: pseSpin .75s linear infinite;
+}
+@keyframes pseSpin { to { transform: rotate(360deg); } }
+/* (done: green, the check drawn) */
+html:root body.admin-payroll-page .payslip-editor-dialog .payslip-editor-footer button[type=submit][data-save=done]:not(#_),
+html[data-theme=dark]:root body.admin-payroll-page .payslip-editor-dialog .payslip-editor-footer button[type=submit][data-save=done]:not(#_) {
+  background: linear-gradient(120deg, #14a35c, #0e8f66); color: #fff; box-shadow: 0 10px 22px -12px #0e8f66; cursor: default; animation: pseDone .32s cubic-bezier(.2, .8, .2, 1);
+}
+html:root body.admin-payroll-page .payslip-editor-dialog .payslip-editor-footer button[type=submit]:not(#_) .pse-tick { flex: none; width: 18px; height: 18px; }
+html:root body.admin-payroll-page .payslip-editor-dialog .payslip-editor-footer button[type=submit]:not(#_) .pse-tick path { stroke-dasharray: 22; stroke-dashoffset: 22; animation: pseDraw .36s ease-out .06s forwards; }
+@keyframes pseDraw { to { stroke-dashoffset: 0; } }
+@keyframes pseDone { 0% { transform: scale(.96); } 60% { transform: scale(1.03); } 100% { transform: none; } }
+/* (stopped: one shake) */
+html:root body.admin-payroll-page .payslip-editor-dialog .payslip-editor-footer button[type=submit].is-shaking:not(#_) { animation: pseShake .5s cubic-bezier(.36, .07, .19, .97); }
+@keyframes pseShake { 0%, 100% { transform: none; } 18% { transform: translateX(-7px); } 36% { transform: translateX(6px); } 54% { transform: translateX(-4px); } 72% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  html:root body.admin-payroll-page .payslip-editor-dialog .payslip-editor-footer button[type=submit]:not(#_) .pse-spin { animation-duration: 1.6s; }
+  html:root body.admin-payroll-page .payslip-editor-dialog .payslip-editor-footer button[type=submit]:not(#_) .pse-tick path { animation: none; stroke-dashoffset: 0; }
+  html:root body.admin-payroll-page .payslip-editor-dialog .payslip-editor-footer button[type=submit]:not(#_):is([data-save=done], .is-shaking) { animation: none; }
+}

@@ -1,0 +1,476 @@
+/* ===== 13th month pay (2026-12-02): the basic pay earned in the year ÷ 12 - script thirteenth-month.js =====
+   The button beside Payslip records in the Payroll page's title card, and its window. The look (owner, 2026-12-02: "can
+   you make that simple design so it can be easy to understand it"; chose "Simple list + details"): the year and the rule
+   in one line ("How is it worked out?" opens the rest), the sending bar (the three tiles were removed - owner, 2026-12-02,
+   "removed this"), then ONE LINE PER PERSON (photo, name, where
+   counting starts, one status, the amount); a click opens the person's card with the sum step by step and the boxes to
+   type in. Save at the foot. The page's own colours (--py-*), so the dark theme follows by itself. */
+
+/* --- the button: a gift tile --- */
+html:root body.admin-payroll-page .payroll-head-btn.is-13th { --tile: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%); }
+html:root[data-theme=dark] body.admin-payroll-page .payroll-head-btn.is-13th { --tile: linear-gradient(135deg, #c2810f 0%, #b4470b 100%); }
+
+/* --- the window --- */
+html:root body.admin-payroll-page .leave-request-dialog.payroll-panel-dialog.is-13th { width: min(920px, calc(100vw - 48px)); height: min(860px, calc(100dvh - 48px)); max-height: calc(100dvh - 48px); }
+html:root body.admin-payroll-page .leave-request-dialog.payroll-panel-dialog.is-13th[open] { display: flex; flex-direction: column; overflow: hidden; }
+html:root body.admin-payroll-page .payroll-panel-dialog.is-13th .payroll-manage-head { flex: none; }
+html:root body.admin-payroll-page .payroll-panel-dialog.is-13th .payroll-panel-icon { background: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%); box-shadow: 0 10px 20px -12px #ea580c; }
+html:root[data-theme=dark] body.admin-payroll-page .payroll-panel-dialog.is-13th .payroll-panel-icon { background: linear-gradient(135deg, #c2810f 0%, #b4470b 100%); box-shadow: none; }
+html:root body.admin-payroll-page .payroll-panel-dialog.is-13th .payroll-panel-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 0; background: var(--py-soft); overflow-y: auto; }
+html:root body.admin-payroll-page #thirteenthMonthDialog { --tm-orange: #c2410c; --tm-indigo: #2563eb; --tm-green: #16a34a; --tm-amber: #b45309; --tm-red: #c2334d; --tm-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+html:root[data-theme=dark] body.admin-payroll-page #thirteenthMonthDialog { --tm-orange: #fdba74; --tm-indigo: #93c5fd; --tm-green: #6ee7b7; --tm-amber: #fcd34d; --tm-red: #f08a9b; --tm-shadow: none; }
+
+/* the top: the year, and the rule in one line */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 22px; border-bottom: 1px solid var(--py-line); background: var(--py-surface); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-year { flex: none; background: var(--py-soft); box-shadow: inset 0 0 0 1px var(--py-line); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-year .payroll-month-current,
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-year .payroll-month-current:hover { min-width: 150px; background: none; cursor: default; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-year .payroll-month-step:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 2px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rule { display: grid; gap: 4px; flex: 1 1 300px; min-width: 0; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rule p { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--py-ink); font-size: 14.5px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rule b { font-weight: 800; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rule-icon { display: grid; flex: none; width: 18px; height: 18px; color: var(--tm-orange); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rule-icon svg { width: 100%; height: 100%; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-how-btn,
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-how-btn:is(:hover, :focus, :active) {
+  display: inline-flex; align-items: center; gap: 4px; justify-self: start; width: auto; height: auto; min-height: 0; margin: 0 0 0 26px; padding: 0; border: 0; background: none; box-shadow: none;
+  color: var(--py-brand); font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; transform: none;
+}
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-how-btn span { display: grid; width: 14px; height: 14px; transition: transform .2s ease; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-how-btn span svg { width: 100%; height: 100%; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-how-btn[aria-expanded="true"] span { transform: rotate(180deg); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-how-btn:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 2px; border-radius: 4px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-how { flex: none; display: grid; gap: 6px; margin: 0; padding: 12px 22px 14px 46px; border-bottom: 1px solid var(--py-line); background: color-mix(in srgb, var(--tm-orange) 5%, var(--py-surface)); color: var(--py-muted); font-size: 13px; line-height: 1.5; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-how[hidden] { display: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-how b { color: var(--py-ink); }
+
+
+/* the list: one line per person */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-list { flex: 1 0 auto; margin: 12px 22px 16px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-list[aria-busy="true"] { opacity: .6; transition: opacity .2s ease; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-items { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item { border-radius: 16px; background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line), var(--tm-shadow); overflow: hidden; transition: box-shadow .18s ease; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item.is-open { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--py-brand) 45%, var(--py-line)), 0 10px 24px -18px rgba(16, 24, 40, .4); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-items.is-rising .tm-item { animation: tm-rise .42s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 30ms); }
+@keyframes tm-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item-head,
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item-head:is(:hover, :focus, :active) {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto 18px; align-items: center; gap: 14px; width: 100%; min-height: 0; margin: 0; padding: 12px 16px;
+  border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--py-ink); font: inherit; text-align: left; cursor: pointer; transform: none;
+}
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item-head:hover { background: color-mix(in srgb, var(--py-brand) 4%, transparent); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item-head:focus-visible { outline: 2px solid var(--py-brand); outline-offset: -2px; border-radius: 16px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-face { display: inline-grid; width: 40px; height: 40px; margin: 0; border-radius: 12px; overflow: hidden; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-face img { width: 100%; height: 100%; object-fit: cover; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-face.has-photo > span { display: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-who { display: grid; gap: 2px; min-width: 0; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-who b { overflow: hidden; font-size: 14.5px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-who small { color: var(--py-muted); font-size: 12.5px; font-weight: 600; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item-amount { color: var(--py-ink); font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item-caret { display: grid; width: 18px; height: 18px; color: var(--py-muted); transition: transform .2s ease; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item-caret svg { width: 100%; height: 100%; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item.is-open .tm-item-caret { transform: rotate(180deg); color: var(--py-brand); }
+/* the one status: a soft pill with a dot */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-chip { --c: var(--py-muted); display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px 0 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); font-size: 12px; font-weight: 800; white-space: nowrap; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-chip i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-chip[data-tone="good"] { --c: var(--tm-green); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-chip[data-tone="todo"] { --c: var(--tm-amber); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-chip[data-tone="warn"] { --c: var(--tm-orange); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-chip[data-tone="bad"] { --c: var(--tm-red); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-chip[data-tone="info"] { --c: var(--tm-indigo); }
+
+/* the card: the sum step by step */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-detail { padding: 2px 16px 16px; animation: tm-open .22s cubic-bezier(.2, .8, .2, 1); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-detail[hidden] { display: none; }
+@keyframes tm-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+/* (owner, 2026-12-02: "redesign this"; chose "Result first + receipt"; then "can you maximized the space on it": chose
+   "Full width" - the card spans the whole row, no gap under the photo or on the right): the 13th month pay big at the top, a receipt of
+   the parts with an icon each (the box to type in marked), the basic pay counted; the counting start and the payslip as
+   two chips at the foot */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-card { --tm-sky: #0369a1; border-radius: 16px; background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line), var(--tm-shadow); overflow: hidden; }
+html:root[data-theme=dark] body.admin-payroll-page #thirteenthMonthDialog .tm-card { --tm-sky: #7dd3fc; }
+/* the result */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 16px 18px; border-bottom: 1px solid var(--py-line); background: linear-gradient(120deg, color-mix(in srgb, #f59e0b 13%, var(--py-surface)) 0%, color-mix(in srgb, #ea580c 6%, var(--py-surface)) 100%); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%); box-shadow: 0 8px 16px -10px #ea580c; color: #fff; }
+html:root[data-theme=dark] body.admin-payroll-page #thirteenthMonthDialog .tm-result-icon { background: linear-gradient(135deg, #c2810f 0%, #b4470b 100%); box-shadow: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result-icon svg { width: 22px; height: 22px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result-text { display: grid; gap: 3px; min-width: 0; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result-label { color: var(--tm-orange); font-size: 11.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result-text small { color: var(--py-muted); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result-amount { display: grid; justify-items: end; gap: 4px; min-width: 0; text-align: right; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result-amount strong { color: var(--py-ink); font-size: 27px; font-weight: 850; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result-amount small { color: var(--py-muted); font-size: 12px; font-weight: 600; line-height: 1.4; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result .tm-box { width: 190px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result .tm-box input,
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result .tm-box input:focus { height: 46px; font-size: 19px; font-weight: 850; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result .tm-peso { font-size: 15px; }
+/* the receipt: one row per part */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-receipt { display: grid; margin: 0; padding: 6px 18px 4px; list-style: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc { --c: var(--py-muted); display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--py-line); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc[data-tone="slips"] { --c: var(--tm-indigo); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc[data-tone="coming"] { --c: var(--tm-sky); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc[data-tone="before"] { --c: var(--tm-amber); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc[data-tone="total"] { --c: var(--py-ink); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc-icon svg { width: 17px; height: 17px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc-text { display: grid; gap: 2px; min-width: 0; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc-text b { color: var(--py-ink); font-size: 13.5px; font-weight: 750; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc-text small { color: var(--py-muted); font-size: 12px; font-weight: 500; line-height: 1.4; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc-value { display: flex; align-items: center; gap: 6px; flex: none; color: var(--py-ink); font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-plus { color: var(--py-muted); font-weight: 800; }
+/* the box to type in: a marked row (amber while empty) */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc.is-input { margin: 6px -10px; padding: 10px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--py-brand) 6%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--py-brand) 22%, transparent); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc.is-input.is-todo { background: color-mix(in srgb, var(--tm-amber) 9%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tm-amber) 40%, transparent); }
+/* the basic pay counted: under a solid line */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc.is-total { margin-top: -1px; border-top: 2px solid var(--py-line); border-bottom: 0; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc.is-input + .tm-rc.is-total { margin-top: 0; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc.is-total .tm-rc-text b { font-weight: 800; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc.is-total .tm-rc-value b { font-size: 16px; font-weight: 850; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc.is-stale .tm-rc-value b { opacity: .45; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc.is-stale .tm-rc-text small { color: var(--tm-orange); font-weight: 700; }
+/* the money boxes: ₱ before the amount */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-box { position: relative; display: flex; align-items: center; width: 170px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-peso { position: absolute; left: 12px; color: var(--py-muted); font-size: 13.5px; font-weight: 700; pointer-events: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-box input,
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-box input:focus {
+  box-sizing: border-box; width: 100%; height: 38px; min-height: 0; margin: 0; padding: 0 12px 0 28px; border: 1.5px solid var(--py-line); border-radius: 11px;
+  background: var(--py-surface); box-shadow: none; color: var(--py-ink); font: inherit; font-size: 14px; font-weight: 750; text-align: right; font-variant-numeric: tabular-nums;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-box input::placeholder { color: var(--py-muted); font-weight: 600; opacity: .7; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-box input:hover { border-color: color-mix(in srgb, var(--py-brand) 35%, var(--py-line)); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-box input:focus { outline: 0; border-color: var(--py-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--py-brand) 16%, transparent); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result .tm-box input:not(:focus) { border-color: color-mix(in srgb, var(--tm-orange) 45%, var(--py-line)); color: var(--tm-orange); }
+/* still to type: amber, dashed; typed over the worked-out amount: orange; not an amount: red */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-box.is-todo input:not(:focus) { border-style: dashed; border-color: color-mix(in srgb, var(--tm-amber) 70%, var(--py-line)); background: color-mix(in srgb, var(--tm-amber) 7%, var(--py-surface)); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-box.is-changed input:not(:focus) { background: color-mix(in srgb, var(--tm-orange) 8%, var(--py-surface)); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-box.is-bad input, html:root body.admin-payroll-page #thirteenthMonthDialog .tm-box.is-bad input:focus { border-color: var(--tm-red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tm-red) 15%, transparent); }
+/* (dark theme: theme.css paints every box with !important, so these marks need it too) */
+html:root[data-theme=dark] body.admin-payroll-page #thirteenthMonthDialog .tm-box.is-todo input:not(:focus) { border-color: #a1782e !important; background: #2a2416 !important; }
+html:root[data-theme=dark] body.admin-payroll-page #thirteenthMonthDialog .tm-result .tm-box input:not(:focus) { border-color: #a35a2a !important; color: var(--tm-orange) !important; }
+html:root[data-theme=dark] body.admin-payroll-page #thirteenthMonthDialog .tm-box.is-changed input:not(:focus) { background: #2e1f16 !important; }
+html:root[data-theme=dark] body.admin-payroll-page #thirteenthMonthDialog .tm-box.is-bad input { border-color: var(--tm-red) !important; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-changed { display: inline-flex; align-items: center; height: 18px; margin-right: 4px; padding: 0 6px; border-radius: 5px; background: color-mix(in srgb, var(--tm-orange) 14%, transparent); color: var(--tm-orange); font-size: 10.5px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-use,
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-use:is(:hover, :focus, :active) { display: inline; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--py-brand); font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; transform: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-use:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 2px; border-radius: 3px; }
+/* the card's foot: two chips - the counting start, and the payslip it goes on */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-card-foot { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 14px; border-top: 1px solid var(--py-line); background: var(--py-soft); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-chip { --c: var(--tm-indigo); display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 2px 10px; flex: 1 1 250px; min-width: 0; padding: 8px 12px 8px 8px; border-radius: 12px; background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-icon { grid-row: span 2; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-icon svg { width: 16px; height: 16px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-chip.is-pay { --c: var(--py-muted); grid-template-rows: auto; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-chip.is-pay .tm-foot-icon { grid-row: auto; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-chip.is-pay:has([data-state="paid"]) { --c: var(--tm-green); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-chip.is-pay:has([data-state="differs"]) { --c: var(--tm-indigo); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-chip.is-pay:has([data-state="missing"]) { --c: var(--tm-amber); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-chip.is-pay:has(.tm-pay:empty) { display: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-chip .tm-from-hint:empty { display: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-chip .tm-from-hint { grid-column: 2; line-height: 1.35; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-chip .tm-from input,
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-chip .tm-from input:focus { width: 136px; height: 30px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-chip .tm-pay { flex: none; line-height: 1.35; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-from { display: flex; align-items: center; gap: 8px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-from > span { color: var(--py-muted); font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-from input,
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-from input:focus { box-sizing: border-box; width: 140px; height: 32px; min-height: 0; margin: 0; padding: 0 8px; border: 1.5px solid var(--py-line); border-radius: 9px; background: var(--py-surface); box-shadow: none; color: var(--py-ink); font: inherit; font-size: 12.5px; font-weight: 700; color-scheme: light dark; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-from input:focus { outline: 0; border-color: var(--py-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--py-brand) 16%, transparent); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-from.is-set input:not(:focus) { border-color: color-mix(in srgb, var(--tm-indigo) 55%, var(--py-line)); color: var(--tm-indigo); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-from.is-bad input { border-color: var(--tm-red); }
+html:root[data-theme=dark] body.admin-payroll-page #thirteenthMonthDialog .tm-from.is-set input:not(:focus) { border-color: #3b82f6 !important; color: var(--tm-indigo) !important; }
+html:root[data-theme=dark] body.admin-payroll-page #thirteenthMonthDialog .tm-from.is-bad input { border-color: var(--tm-red) !important; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-from-hint { color: var(--py-muted); font-size: 12px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-from.is-bad + .tm-from-hint { color: var(--tm-red); font-weight: 700; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-pay { flex: 1 1 100%; font-size: 12.5px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-pay:empty { display: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-pay > span { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-pay > span::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-pay > span[data-state="paid"] { color: var(--tm-green); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-pay > span[data-state="next"] { color: var(--py-muted); font-weight: 600; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-pay > span[data-state="differs"] { color: var(--tm-indigo); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-pay > span[data-state="missing"] { color: var(--tm-amber); }
+
+/* loading, nothing, an error */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-state { display: grid; justify-items: center; gap: 4px; margin: 48px auto; max-width: 420px; color: var(--py-muted); font-size: 14px; line-height: 1.5; text-align: center; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-state b { display: block; color: var(--py-ink); font-size: 16px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-state.is-error b { color: var(--tm-red); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-empty-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 8px; border-radius: 16px; background: color-mix(in srgb, var(--tm-orange) 12%, transparent); color: var(--tm-orange); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-empty-icon svg { width: 24px; height: 24px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-spin { width: 22px; height: 22px; margin-bottom: 6px; border: 2.5px solid color-mix(in srgb, var(--py-brand) 22%, transparent); border-top-color: var(--py-brand); border-radius: 50%; animation: tm-spin .8s linear infinite; }
+@keyframes tm-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  html:root body.admin-payroll-page #thirteenthMonthDialog :is(.tm-items.is-rising .tm-item, .tm-detail) { animation: none; }
+}
+
+/* the foot: what happened, Undo and Save */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot { position: sticky; bottom: 0; z-index: 3; flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: auto; padding: 14px 22px; border-top: 1px solid var(--py-line); background: var(--py-surface); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-say { flex: 1 1 260px; margin: 0; color: var(--py-muted); font-size: 13px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-say[data-tone="error"] { color: var(--tm-red); font-weight: 700; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-say[data-tone="warn"] { color: var(--tm-orange); font-weight: 700; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-say[data-tone="good"] { color: var(--tm-green); font-weight: 700; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-btn,
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-btn:is(:hover, :focus, :active) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: 44px; min-height: 0; margin: 0; padding: 0 18px; border: 1.5px solid var(--py-line); border-radius: 12px;
+  background: var(--py-surface); box-shadow: var(--tm-shadow); color: var(--py-ink); font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; transform: none;
+  transition: border-color .15s ease, filter .15s ease, box-shadow .15s ease;
+}
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-btn[hidden] { display: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-btn svg { width: 17px; height: 17px; flex: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--py-brand) 45%, var(--py-line)); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-btn.is-primary { min-width: 120px; border-color: transparent; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); box-shadow: 0 8px 18px -10px #ea580c; color: #fff; }
+html:root[data-theme=dark] body.admin-payroll-page #thirteenthMonthDialog .tm-btn.is-primary { background: linear-gradient(135deg, #c2810f 0%, #b4470b 100%); box-shadow: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-btn.is-primary:hover:not(:disabled) { filter: brightness(1.06); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-btn:disabled { opacity: .5; cursor: default; box-shadow: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-btn:focus-visible { outline: 2px solid var(--py-brand); outline-offset: 2px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #ffffff38; font-size: 12px; font-weight: 800; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-count[hidden] { display: none; }
+
+/* --- phones: the window fills the screen; the year large; the line folds onto two rows --- */
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page .leave-request-dialog.payroll-panel-dialog.is-13th { width: 100vw; max-width: 100vw; height: calc(100dvh - 24px); max-height: calc(100dvh - 24px); }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-bar { display: grid; gap: 10px; padding: 16px 16px 12px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-year { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "title prev next"; align-items: center; gap: 8px; width: auto; min-width: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-year .payroll-month-step[data-tm-step="-1"] { grid-area: prev; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-year .payroll-month-step[data-tm-step="1"] { grid-area: next; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-year .payroll-month-step,
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-year .payroll-month-step:is(:hover, :focus, :active) { width: 42px; height: 42px; border-radius: 50%; background: var(--py-surface); box-shadow: inset 0 0 0 1.5px var(--py-line), var(--tm-shadow); color: var(--py-brand); }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-year .payroll-month-current,
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-year .payroll-month-current:hover { grid-area: title; justify-items: start; gap: 2px; min-width: 0; padding: 0; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-year .payroll-month-current > span { color: var(--py-muted); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-year .payroll-month-current > strong { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rule p { font-size: 13.5px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-how { padding: 10px 16px 12px 34px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-list { margin: 12px 14px 14px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item-head,
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item-head:is(:hover, :focus, :active) { grid-template-columns: auto minmax(0, 1fr) auto 16px; grid-template-areas: "face who amount caret" "face status status caret"; gap: 4px 12px; padding: 12px 14px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-face { grid-area: face; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-who { grid-area: who; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item-amount { grid-area: amount; font-size: 15.5px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item-status { grid-area: status; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-item-caret { grid-area: caret; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-chip { height: 22px; font-size: 11.5px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-detail { padding: 0 12px 14px; }
+  /* the card: the result keeps its row (the amount under the name when typing); the pay-before box goes under its words */
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result { grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; padding: 14px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result-icon { width: 40px; height: 40px; border-radius: 12px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result-amount { grid-column: 1 / -1; justify-items: start; text-align: left; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result-amount strong { font-size: 30px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-result .tm-box { width: 100%; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-receipt { padding: 4px 14px 2px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc-icon { width: 32px; height: 32px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc.is-input { grid-template-columns: 32px minmax(0, 1fr); margin: 6px -6px; padding: 10px 8px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc.is-input .tm-rc-value { grid-column: 1 / -1; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-rc.is-input .tm-box { flex: 1; width: auto; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-card-foot { padding: 10px 12px 12px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-chip { flex-basis: 100%; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-box { width: 150px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-box input, html:root body.admin-payroll-page #thirteenthMonthDialog .tm-box input:focus { height: 42px; font-size: 16px; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot { padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-say:empty { display: none; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-foot-actions { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-btn,
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-btn:is(:hover, :focus, :active) { width: 100%; height: 46px; padding: 0 10px; border-radius: 14px; }
+  /* the Payroll page's button: across the card, as Pay setup and Payslip records are */
+  html:root body.admin-payroll-page .payroll-head-btn.is-13th,
+  html:root body.admin-payroll-page .payroll-head-btn.is-13th:is(:hover, :focus, :active) { grid-column: 1 / -1; justify-content: center; }
+}
+
+/* ===== sending (2026-12-02, owner: "can you do like there's a option can be send the 13 month pay?"; chose "Send button +
+   on/off"): a bar under the tiles - where it goes (sent / by itself / not yet), the switch, Send - and the send window
+   (the payroll, everyone with a tick, the total) over the list ===== */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-send { --c: var(--tm-indigo); flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 16px 22px 0; padding: 12px 14px; border-radius: 16px; background: var(--py-surface); box-shadow: inset 0 0 0 1px var(--py-line), var(--tm-shadow); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-send[data-state="sent"] { --c: var(--tm-green); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-send[data-state="none"] { --c: var(--tm-amber); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-send-icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-send-icon svg { width: 19px; height: 19px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-send-text { display: grid; gap: 2px; flex: 1 1 220px; min-width: 0; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-send-text b { color: var(--py-ink); font-size: 14px; font-weight: 800; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-send-text small { color: var(--py-muted); font-size: 12px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-send-btn svg { width: 16px; height: 16px; }
+/* the switch */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-switch { position: relative; display: inline-flex; align-items: center; gap: 9px; cursor: pointer; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-switch[hidden] { display: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-switch-track { position: relative; flex: none; width: 40px; height: 24px; border-radius: 999px; background: color-mix(in srgb, var(--py-muted) 35%, transparent); transition: background-color .2s ease; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-switch-track i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-switch input:checked + .tm-switch-track { background: var(--tm-green); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-switch input:checked + .tm-switch-track i { transform: translateX(16px); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-switch input:focus-visible + .tm-switch-track { outline: 2px solid var(--py-brand); outline-offset: 2px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-switch input:disabled + .tm-switch-track { opacity: .5; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-switch-label { color: var(--py-ink); font-size: 12.5px; font-weight: 700; }
+/* the send window */
+html:root body.admin-payroll-page .payroll-panel-dialog.is-13th .payroll-panel-body { position: relative; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-wrap { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgba(15, 23, 42, .45); animation: tm-fade .18s ease; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-wrap[hidden] { display: none; }
+@keyframes tm-fade { from { opacity: 0; } to { opacity: 1; } }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet { display: flex; flex-direction: column; width: min(540px, 100%); max-height: min(640px, 100%); border-radius: 20px; background: var(--py-surface); box-shadow: 0 30px 60px -20px rgba(15, 23, 42, .5), 0 0 0 1px var(--py-line); overflow: hidden; animation: tm-open .22s cubic-bezier(.2, .8, .2, 1); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-head { display: flex; align-items: center; gap: 12px; padding: 16px 18px 12px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%); color: #fff; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-icon svg { width: 19px; height: 19px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-head > div { flex: 1 1 auto; min-width: 0; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-head h4 { margin: 0; color: var(--py-ink); font-size: 17px; font-weight: 800; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-head p { margin: 2px 0 0; color: var(--py-muted); font-size: 12.5px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-x,
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-x:is(:hover, :focus, :active) { display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--py-soft); box-shadow: inset 0 0 0 1px var(--py-line); color: var(--py-ink); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; transform: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-field { display: grid; gap: 6px; padding: 0 18px 12px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-field > span { color: var(--py-muted); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-field select { width: 100%; height: 42px; margin: 0; padding: 0 12px; border: 1.5px solid var(--py-line); border-radius: 11px; background: var(--py-surface); color: var(--py-ink); font: inherit; font-size: 14px; font-weight: 700; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-picks { display: none; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-list { flex: 1 1 auto; min-height: 0; margin: 0; padding: 4px 10px; overflow-y: auto; border-top: 1px solid var(--py-line); border-bottom: 1px solid var(--py-line); list-style: none; background: var(--py-soft); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-list li label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 8px; border-bottom: 1px dashed var(--py-line); cursor: pointer; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-list li:last-child label { border-bottom: 0; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-list li.is-off label { cursor: default; opacity: .6; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-list input { width: 18px; height: 18px; margin: 0; accent-color: #ea580c; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-who { display: grid; gap: 1px; min-width: 0; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-who b { overflow: hidden; color: var(--py-ink); font-size: 13.5px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-who small { color: var(--py-muted); font-size: 11.5px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-amt { color: var(--py-ink); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px 16px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-foot p { margin: 0; color: var(--py-muted); font-size: 13px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-foot p b { color: var(--py-ink); }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-foot > div { display: flex; gap: 8px; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-error { color: var(--tm-red); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { html:root body.admin-payroll-page #thirteenthMonthDialog :is(.tm-sheet-wrap, .tm-sheet) { animation: none; } html:root body.admin-payroll-page #thirteenthMonthDialog .tm-switch-track i { transition: none; } }
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-send { margin: 12px 14px 0; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-send-btn { flex: 1 1 100%; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-wrap { place-items: end stretch; padding: 0; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet { width: 100%; max-height: 88dvh; border-radius: 22px 22px 0 0; }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-foot > div { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+}
+
+/* ===== 13th month pay in the dashboard-picture style (owner 2026-12-04, with a picture of this window: "redesign this as
+   well"; chose "Navy bars + teal") =====
+   The sending card ("Goes on the Dec 15th payslips by itself", the switch, Send 13th month pay) as a navy bar with white
+   words, its icon on a light tile, the switch teal when on; each person a white line with a thin line (a teal edge under
+   the pointer); in a person's card the 13th month pay on a navy bar, the receipt and the foot with thin lines; the send
+   window's title on a navy bar; Save, Send 13th month pay and Send solid teal, Undo and Cancel white with a thin line.
+   Computers only; phones keep their look. */
+@media (min-width: 701px) {
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) { --thin: color-mix(in srgb, var(--py-muted) 22%, var(--py-line)); }
+
+  /* the top: the year and the rule */
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-bar { border-bottom-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-year { box-shadow: inset 0 0 0 1px var(--thin); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-how { border-bottom-color: var(--thin); }
+
+  /* the sending card: a navy bar */
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-send { background: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); box-shadow: 0 14px 30px -24px #0f1e3d99; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-send { background: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); box-shadow: inset 0 0 0 1px #ffffff12; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-send-icon { background: color-mix(in srgb, var(--c) 16%, #fff); }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-send-icon { background: color-mix(in srgb, var(--c) 26%, #ffffff0f); box-shadow: inset 0 0 0 1px #ffffff1f; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-send-text b,
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-switch-label { color: #fff; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-send-text small { color: #c9d6ea; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-switch-track { background: #ffffff33; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-switch input:checked + .tm-switch-track { background: #14b8a6; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-switch input:focus-visible + .tm-switch-track,
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-send .tm-btn:focus-visible { outline-color: #5eead4; }
+
+  /* each person: a white line with a thin line, a teal edge under the pointer */
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-item { box-shadow: inset 0 0 0 1px var(--thin), var(--tm-shadow); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-item:not(.is-open):has(> .tm-item-head:hover) { box-shadow: inset 0 0 0 1px color-mix(in srgb, #0d9488 45%, var(--py-line)), var(--tm-shadow); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-item.is-open { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #0d9488 45%, var(--py-line)), 0 10px 24px -18px rgba(16, 24, 40, .4); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-item-head:hover { background: color-mix(in srgb, #0d9488 6%, transparent); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-item-head:focus-visible { outline-color: #0d9488; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-item-head:focus-visible { outline-color: #5eead4; }
+
+  /* a person's card: the 13th month pay on a navy bar */
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-card { box-shadow: inset 0 0 0 1px var(--thin), var(--tm-shadow); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-result { border-bottom: 0; background: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-result { background: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-result-label { color: #fdba74; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-result-text small { color: #c9d6ea; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-result-amount strong { color: #fff; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-result-amount small { color: #b9c6db; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-result .tm-use,
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-result .tm-use:is(:hover, :focus, :active) { color: #5eead4; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-result .tm-use:focus-visible { outline-color: #5eead4; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-result .tm-changed { background: #fdba7433; color: #fed7aa; }
+  /* the receipt and the foot: thin lines */
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-rc { border-bottom-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-rc.is-total { border-top-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-card-foot { border-top-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-foot-chip { box-shadow: inset 0 0 0 1px var(--thin); }
+
+  /* the foot: Save solid teal, Undo changes white with a thin line (Send 13th month pay, Send and Cancel the same) */
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-foot { border-top-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-btn,
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-btn:is(:hover, :focus, :active) { border-width: 1px; border-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-btn:not(.is-primary):hover:not(:disabled) { border-color: color-mix(in srgb, #0d9488 45%, var(--py-line)); background: color-mix(in srgb, #0d9488 6%, var(--py-surface)); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-btn.is-primary,
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-btn.is-primary:is(:hover, :focus, :active) { border-color: transparent; background: linear-gradient(135deg, #0f766e, #0d9488); box-shadow: 0 10px 22px -12px #0d9488; color: #fff; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-btn.is-primary,
+  html[data-theme=dark]:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-btn.is-primary:is(:hover, :focus, :active) { box-shadow: none; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-btn.is-primary:hover:not(:disabled) { filter: brightness(1.06); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-btn:disabled { box-shadow: none; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-btn:focus-visible { outline-color: #0d9488; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-btn:focus-visible { outline-color: #5eead4; }
+
+  /* the send window: its title on a navy bar, the ticks teal */
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet { box-shadow: 0 30px 60px -20px rgba(15, 23, 42, .5), 0 0 0 1px var(--thin); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-head { margin-bottom: 14px; padding: 16px 18px; background: linear-gradient(120deg, #0f1e3d 0%, #12306a 55%, #0f5f6b 100%); }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-head { background: linear-gradient(120deg, #0a1834 0%, #10264d 55%, #0f3b56 100%); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-head h4 { color: #fff; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-head p { color: #c9d6ea; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-x,
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-x:is(:focus, :active) { background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff2e; color: #fff; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-x:hover { background: #ffffff26; box-shadow: inset 0 0 0 1px #ffffff4d; color: #fff; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-x:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+  /* (owner 2026-12-04, a picture of the send window: "redesign this as well"; chose "White row cards"): each person a
+     white card with a thin line and a small gap between - ticked: a teal edge, left out: faded; the total in bold.
+     (owner 2026-12-04, a picture of the open payroll list: "this one as well"; chose "Payroll cards"): no list to open -
+     the payrolls side by side as white cards with a thin line, each with its 15 / 30 tile, its payday and "Payslips
+     made"; the chosen one solid teal (like Print payslips' 15th / 30th payroll), a teal edge under the pointer. Three
+     side by side put the tile above the words. thirteenth-month.js keeps the <select> for phones. */
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-field { gap: 8px; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-field select { display: none; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-picks { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick,
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick:is(:hover, :focus, :focus-visible, :active) {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-width: 0; height: auto; min-height: 62px; margin: 0; padding: 10px 12px;
+    border: 1px solid var(--thin); border-radius: 14px; outline: 0; background: var(--py-surface); box-shadow: none; color: var(--py-ink); font: inherit; text-align: left; transform: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+  }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick > i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: color-mix(in srgb, var(--py-ink) 8%, transparent); color: var(--py-muted); font-size: 13.5px; font-style: normal; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; transition: background-color .15s ease, color .15s ease; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick > span { display: grid; justify-items: start; gap: 1px; min-width: 0; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick b { color: inherit; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick small { color: var(--py-muted); font-size: 11.5px; font-weight: 600; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick em { margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, #0d9488 12%, transparent); color: #0f766e; font-size: 10.5px; font-style: normal; font-weight: 800; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick em { background: color-mix(in srgb, #14b8a6 18%, transparent); color: #5eead4; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick[aria-checked="false"]:hover { border-color: color-mix(in srgb, #0d9488 45%, var(--py-line)); background: color-mix(in srgb, #0d9488 6%, var(--py-surface)); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick[aria-checked="true"],
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick[aria-checked="true"]:is(:hover, :focus, :focus-visible, :active) { border-color: transparent; background: linear-gradient(135deg, #0f766e, #0d9488); box-shadow: 0 10px 22px -12px #0d9488; color: #fff; cursor: default; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick[aria-checked="true"],
+  html[data-theme=dark]:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick[aria-checked="true"]:is(:hover, :focus, :focus-visible, :active) { box-shadow: none; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick[aria-checked="true"] > i { background: #ffffff2e; color: #fff; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick[aria-checked="true"] small { color: #ccfbf1; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick[aria-checked="true"] em { background: #ffffff26; color: #fff; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-pick:focus-visible { outline-color: #5eead4; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-picks:has(> :nth-child(3)) .tm-sheet-pick { grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; gap: 8px; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-list { display: grid; align-content: start; gap: 6px; padding: 10px 12px; border-color: var(--thin); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-list li label { padding: 10px 12px; border: 1px solid var(--thin); border-radius: 12px; background: var(--py-surface); transition: border-color .15s ease, background-color .15s ease; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-list li:not(.is-off) label:has(input:checked) { border-color: color-mix(in srgb, #0d9488 55%, var(--py-line)); background: color-mix(in srgb, #0d9488 4%, var(--py-surface)); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-list li:not(.is-off) label:hover { border-color: color-mix(in srgb, #0d9488 75%, var(--py-line)); background: color-mix(in srgb, #0d9488 7%, var(--py-surface)); }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-list li:not(.is-off) label:has(input:not(:checked)) :is(.tm-sheet-who, .tm-sheet-amt) { opacity: .5; transition: opacity .15s ease; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-list input:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+  html[data-theme=dark]:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-list input:focus-visible { outline-color: #5eead4; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-foot p { color: var(--py-ink); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  html:root body.admin-payroll-page dialog#thirteenthMonthDialog:not(#_) .tm-sheet-list input { accent-color: #0d9488; }
+}
+
+/* ===== the send window closes smoothly (owner 2026-12-04: "when clicking the x button add a animation on it"; chose
+   "Window closes smoothly"): with the ×, Cancel, Escape or a click beside it, the window shrinks a little and fades out
+   with the dim layer (on phones it slides down) - thirteenth-month.js (closeSend) waits for it before emptying it ===== */
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-wrap.is-closing { pointer-events: none; animation: tm-fade-out .19s ease forwards; }
+html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-wrap.is-closing .tm-sheet { animation: tm-sheet-out .19s cubic-bezier(.4, 0, 1, 1) forwards; }
+@keyframes tm-fade-out { to { opacity: 0; } }
+@keyframes tm-sheet-out { to { transform: translateY(8px) scale(.95); } }
+@keyframes tm-sheet-down { to { transform: translateY(100%); } }
+@media (max-width: 700px) {
+  html:root body.admin-payroll-page #thirteenthMonthDialog .tm-sheet-wrap.is-closing .tm-sheet { animation-name: tm-sheet-down; }
+}

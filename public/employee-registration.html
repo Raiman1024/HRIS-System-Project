@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="/auth-guard.js?v=same-person-1"></script>
+    <title>HRIS</title><link rel="icon" type="image/png" href="/favicon.png?v=teal-1" /><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=teal-1" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/employee-registration.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <script src="/employee-registration-embed.js?v=4"></script><script src="/theme.js?v=instant-switch-1"></script><link rel="stylesheet" href="/theme.css?v=look-3" />
+  <link rel="stylesheet" href="/close-buttons.css" /><link rel="stylesheet" href="/blocks-picture.css?v=no-satpay-1" />
+<link rel="stylesheet" href="/employee-mobile-header.css?v=look-3" /><link rel="stylesheet" href="/topbar.css?v=no-box-1" /><link rel="stylesheet" href="/employee-registration-mobile.css?v=blocks-1" /><link rel="stylesheet" href="/employee-registration-web.css?v=look-1" /><link rel="stylesheet" href="/notification-panel-web.css?v=no-satpay-1" /><link rel="stylesheet" href="/profile-menu-web.css?v=look-4" />
+<link rel="stylesheet" href="/account-sheets-phone.css?v=menu-straight-1" /><!-- (phones: the account sheets in navy + white cards, owner 2026-12-09) -->
+</head>
+  <body class="registration-redesign app-mobile-header">
+    <div class="app-shell">
+      <aside class="sidebar workspace-sidebar">
+        <div class="brand">
+          <a href="/admin-dashboard.html" class="brand-link" aria-label="Go to dashboard">
+            <img src="/logo.png?v=teal-1" alt="HRIS logo" class="sidebar-logo" />
+          </a>
+        </div>
+        <nav><div class="sidebar-section-label">WORKSPACE</div>
+          <a href="/admin-dashboard.html">Overview</a>
+          
+          <a href="/admin-employees.html">Employees</a>
+          <a href="/admin-announcements.html">Announcements</a>
+        </nav>
+      </aside>
+      <main class="main-content">
+        <div class="dashboard page-shell">
+          <div class="topbar">
+            <div class="topbar-header-row">
+              <div class="topbar-left-actions">
+                <button id="sidebarToggle" class="icon-button icon-button-compact" type="button" aria-label="Toggle sidebar" aria-expanded="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 17h16" />
+                  </svg>
+                </button>
+              </div>
+              <div class="topbar-center-actions">
+                <div class="topbar-search">
+                  <button type="button" class="topbar-search-toggle" id="topbarSearchToggle" aria-label="Search employees">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                  </button>
+                  <svg class="topbar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                  <input type="search" id="topbarSearch" autocomplete="off" placeholder="Search employees by name or email..." aria-label="Search employees by name or email" />
+                  <div class="topbar-search-results" id="topbarSearchResults" hidden></div>
+                </div>
+              </div>
+
+          <div class="topbar-user topbar-user-compact">
+            <div class="topbar-meta">
+              <div class="topbar-pill topbar-pill-outline">
+                <span class="topbar-pill-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <path d="M16 2v4" />
+                    <path d="M8 2v4" />
+                    <path d="M3 10h18" />
+                  </svg>
+                  Today
+                </span>
+                <strong id="currentDate">Loading...</strong>
+              </div>
+              <div class="topbar-pill-divider" aria-hidden="true"></div>
+              <div class="topbar-pill topbar-pill-outline topbar-pill-clock">
+                <span class="topbar-pill-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  Time
+                </span>
+                <strong id="liveClock">00:00:00</strong>
+              </div>
+            </div>
+            <div class="notification-menu-wrapper">
+              <button id="notificationToggle" class="icon-button" type="button" aria-label="Open notifications" aria-haspopup="true" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                <span class="notification-dot is-hidden"></span>
+              </button>
+              <div id="notificationDropdown" class="notification-dropdown" hidden>
+                <div class="notification-dropdown-title">Notifications</div>
+                <a class="notification-item" href="/announcements.html?message=welcome">
+                  <strong>Welcome</strong>
+                  <span>Get started with employee registration.</span>
+                </a>
+              </div>
+            </div>
+            <div class="profile-menu-wrapper">
+              <button id="profileMenuToggle" class="avatar avatar-user" type="button" aria-label="Open profile menu" aria-haspopup="true" aria-expanded="false"></button>
+              <div id="profileDropdown" class="notification-dropdown" hidden>
+                <div class="notification-dropdown-title">Profile Menu</div>
+                <a href="/login.html">Logout</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reg-header">
+        <div class="reg-header-left">
+          <div class="reg-header-icon"><i class="bi bi-person-plus-fill"></i></div>
+          <div>
+            <h1 data-admin-text="New account">Add Employee</h1>
+            <!-- (no line under the title: "Enter the employee's details and create a new account." / "Enter their details and
+                 create the account." removed - owner, 2026-11-13: "removed this"; computers and phones, both versions) -->
+          </div>
+        </div>
+        <div class="tab-nav reg-stepper" role="tablist" aria-label="Employee registration sections">
+          <button class="tab active" data-tab="employee" role="tab" aria-selected="true">
+            <span class="reg-step-circle">1</span>
+            <span class="reg-step-label">Personal Info</span>
+          </button>
+          <span class="reg-step-line" aria-hidden="true"></span>
+          <button class="tab" data-tab="account" role="tab" aria-selected="false">
+            <span class="reg-step-circle">2</span>
+            <span class="reg-step-label">Account Creation</span>
+          </button>
+        </div>
+      </div>
+      <div id="alertBanner" role="status" hidden style="align-items:center; justify-content:space-between; gap:1rem; margin:1rem 1.5rem 0; padding:0.9rem 1.25rem; border:1px solid transparent; border-radius:10px; font-weight:600;"></div>
+      <div class="accordion" id="registrationAccordion">
+        <section class="accordion-item" data-section="personal" data-employee-only data-static>
+          <div class="accordion-header">
+            <div class="accordion-title">
+              <span class="section-icon"><i class="bi bi-person-fill"></i></span>
+              <div>
+                <strong>Personal Information</strong>
+                <span data-admin-text="Name and email are enough for an administrator.">Collect employee identity and emergency details.</span>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-panel">
+            <!-- (Role first since 2026-10-27: an administrator account needs only a name, email and username - the owner:
+                 the admin has no attendance, so no birth date, emergency contact, TIN or SSS) -->
+            <label class="form-field">
+              <span>Role</span>
+              <select id="roleField">
+                <option value="Employee">Employee</option>
+                <option value="Administrator">Administrator</option>
+                <option value="Developer">Developer</option>
+              </select>
+              <p class="field-help" id="roleHelp" hidden>Administrator: only the name, email and username are needed.</p>
+            </label>
+  <div class="form-grid four-column">
+              <label class="form-field">
+                <span>First Name <span class="required-mark">*</span></span>
+                <div class="field-icon-wrap"><i class="bi bi-person"></i><input type="text" id="firstName" placeholder="Enter first name" required /></div>
+              </label>
+              <label class="form-field">
+                <span>Middle Name</span>
+                <div class="field-icon-wrap"><i class="bi bi-person"></i><input type="text" id="middleName" placeholder="Enter middle name" /></div>
+              </label>
+              <label class="form-field">
+                <span>Last Name <span class="required-mark">*</span></span>
+                <div class="field-icon-wrap"><i class="bi bi-person"></i><input type="text" id="lastName" placeholder="Enter last name" required /></div>
+              </label>
+              <label class="form-field">
+                <span>Suffix</span>
+                <div class="field-icon-wrap"><i class="bi bi-tag"></i><select id="suffix">
+                  <option value="">Jr., Sr., III, etc.</option>
+                  <option value="Jr.">Jr.</option>
+                  <option value="Sr.">Sr.</option>
+                  <option value="II">II</option>
+                  <option value="III">III</option>
+                  <option value="IV">IV</option>
+                </select></div>
+              </label>
+            </div>
+
+            <div class="form-grid four-column">
+              <label class="form-field">
+                <span>Age <span class="required-mark">*</span></span>
+                <div class="field-icon-wrap"><i class="bi bi-123"></i><input type="number" id="age" placeholder="e.g. 25" min="16" max="99" required /></div>
+              </label>
+              <label class="form-field">
+                <span>Birth Date <span class="required-mark">*</span></span>
+                <div class="field-icon-wrap"><i class="bi bi-calendar3"></i><input type="date" id="birthDate" required /></div>
+              </label>
+              <label class="form-field radio-group">
+                <span>Gender <span class="required-mark">*</span></span>
+                <div class="radio-row">
+                  <label><input type="radio" name="gender" value="Male" checked /> Male</label>
+                  <label><input type="radio" name="gender" value="Female" /> Female</label>
+                </div>
+              </label>
+              <label class="form-field">
+                <span>Civil Status <span class="required-mark">*</span></span>
+                <div class="field-icon-wrap"><i class="bi bi-person-badge"></i><select id="civilStatus" required>
+                  <option value="">Select civil status</option>
+                  <option value="Single">Single</option>
+                  <option value="Married">Married</option>
+                  <option value="Widowed">Widowed</option>
+                </select></div>
+              </label>
+            </div>
+
+            <div class="form-grid two-column">
+              <label class="form-field">
+                <span>Mobile Number <span class="required-mark">*</span></span>
+                <div class="field-icon-wrap"><i class="bi bi-telephone"></i><input type="tel" id="mobileNumber" placeholder="09XX XXX XXXX" inputmode="tel" required /></div>
+              </label>
+              <label class="form-field">
+                <span>Email Address <span class="required-mark">*</span></span>
+                <div class="field-icon-wrap"><i class="bi bi-envelope"></i><input type="email" id="emailAddress" placeholder="name@example.com" required /></div>
+              </label>
+            </div>
+
+            <label class="form-field">
+              <span>Complete Address <span class="required-mark">*</span></span>
+              <div class="field-icon-wrap"><i class="bi bi-geo-alt"></i><textarea id="addressField" placeholder="Street, Barangay, City, Province" rows="3" required></textarea></div>
+            </label>
+
+            <div class="form-grid two-column">
+              <label class="form-field">
+                <span>Emergency Contact Name <span class="required-mark">*</span></span>
+                <div class="field-icon-wrap"><i class="bi bi-person"></i><input type="text" id="emergencyContactName" placeholder="Emergency contact name" required /></div>
+              </label>
+              <label class="form-field">
+                <span>Relationship <span class="required-mark">*</span></span>
+                <div class="field-icon-wrap"><i class="bi bi-people"></i><select id="emergencyRelationship" required>
+                  <option value="">Select relationship</option>
+                  <option value="Parent">Parent</option>
+                  <option value="Spouse">Spouse</option>
+                  <option value="Sibling">Sibling</option>
+                  <option value="Child">Child</option>
+                  <option value="Friend">Friend</option>
+                  <option value="Other">Other</option>
+                </select></div>
+              </label>
+            </div>
+
+            <label class="form-field">
+              <span>Emergency Contact Number <span class="required-mark">*</span></span>
+              <div class="field-icon-wrap"><i class="bi bi-telephone"></i><input type="tel" id="emergencyContactNumber" placeholder="09XX XXX XXXX" inputmode="tel" required /></div>
+            </label>
+          </div>
+        </section>
+
+        <section class="accordion-item" data-section="benefits" data-employee-only data-static>
+          <div class="accordion-header">
+            <div class="accordion-title">
+              <span class="section-icon"><i class="bi bi-shield-check"></i></span>
+              <div>
+                <strong>Government &amp; Identification Details</strong>
+                <span>Enter government IDs and other required numbers.</span>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-panel">
+            <div class="form-grid four-column">
+              <label class="form-field">
+                <!-- (TIN and SSS may be left empty, like PhilHealth and Pag-IBIG - owner, 2026-11-13: "sometimes employee don't
+                     have a tin number or sss number yet"; a number typed is still checked) -->
+                <span>TIN Number</span>
+                <div class="field-icon-wrap"><i class="bi bi-credit-card-2-front"></i><input type="text" id="tinNumber" placeholder="000-000-000-000" inputmode="numeric" /></div>
+              </label>
+              <label class="form-field">
+                <span>SSS Number</span>
+                <div class="field-icon-wrap"><i class="bi bi-credit-card-2-front"></i><input type="text" id="sssNumber" placeholder="00-0000000-0" inputmode="numeric" /></div>
+              </label>
+              <label class="form-field">
+                <span>PhilHealth Number</span>
+                <div class="field-icon-wrap"><i class="bi bi-file-earmark-medical"></i><input type="text" id="philhealthNumber" placeholder="00-000000000-0" inputmode="numeric" /></div>
+              </label>
+              <label class="form-field">
+                <span>Pag-IBIG Number</span>
+                <div class="field-icon-wrap"><i class="bi bi-house-door"></i><input type="text" id="pagibigNumber" placeholder="0000-0000-0000" inputmode="numeric" /></div>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="accordion-item" data-section="documents" data-employee-only data-static>
+          <div class="accordion-header">
+            <div class="accordion-title">
+              <span class="section-icon"><i class="bi bi-paperclip"></i></span>
+              <div>
+                <strong>File Attachments</strong>
+                <span>Upload required documents (optional).</span>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-panel">
+            <div class="document-grid">
+              <div class="document-card" data-document="nbiClearance">
+                <div class="document-card-title">
+                  <p>📄 NBI Clearance</p>
+                  <span>PDF, JPG, PNG • Max 5MB</span>
+                </div>
+                <div class="upload-zone" data-doc-zone="nbiClearance">
+                  <i class="bi bi-upload"></i>
+                  <span>Choose File</span>
+                  <input type="file" hidden data-doc-input="nbiClearance" accept="application/pdf,image/png,image/jpeg" />
+                </div>
+                <div class="document-actions" hidden>
+                  <div class="document-preview">
+                    <img class="document-thumb" id="thumb-nbiClearance" alt="" hidden />
+                    <div class="document-file-icon" id="fileicon-nbiClearance" hidden><i class="bi bi-file-earmark-pdf"></i></div>
+                    <span class="document-name" id="label-nbiClearance"></span>
+                  </div>
+                  <div>
+
+                    <button type="button" class="btn btn-outline-primary document-button" data-replace="nbiClearance">Replace</button>
+                    <button type="button" class="btn btn-secondary document-button" data-remove="nbiClearance">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="document-card" data-document="barangayClearance">
+                <div class="document-card-title">
+                  <p>📄 Barangay Clearance</p>
+                  <span>PDF, JPG, PNG • Max 5MB</span>
+                </div>
+                <div class="upload-zone" data-doc-zone="barangayClearance">
+                  <i class="bi bi-upload"></i>
+                  <span>Choose File</span>
+                  <input type="file" hidden data-doc-input="barangayClearance" accept="application/pdf,image/png,image/jpeg" />
+                </div>
+                <div class="document-actions" hidden>
+                  <div class="document-preview">
+                    <img class="document-thumb" id="thumb-barangayClearance" alt="" hidden />
+                    <div class="document-file-icon" id="fileicon-barangayClearance" hidden><i class="bi bi-file-earmark-pdf"></i></div>
+                    <span class="document-name" id="label-barangayClearance"></span>
+                  </div>
+                  <div>
+
+                    <button type="button" class="btn btn-outline-primary document-button" data-replace="barangayClearance">Replace</button>
+                    <button type="button" class="btn btn-secondary document-button" data-remove="barangayClearance">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="document-card" data-document="policeClearance">
+                <div class="document-card-title">
+                  <p>📄 Police Clearance</p>
+                  <span>PDF, JPG, PNG • Max 5MB</span>
+                </div>
+                <div class="upload-zone" data-doc-zone="policeClearance">
+                  <i class="bi bi-upload"></i>
+                  <span>Choose File</span>
+                  <input type="file" hidden data-doc-input="policeClearance" accept="application/pdf,image/png,image/jpeg" />
+                </div>
+                <div class="document-actions" hidden>
+                  <div class="document-preview">
+                    <img class="document-thumb" id="thumb-policeClearance" alt="" hidden />
+                    <div class="document-file-icon" id="fileicon-policeClearance" hidden><i class="bi bi-file-earmark-pdf"></i></div>
+                    <span class="document-name" id="label-policeClearance"></span>
+                  </div>
+                  <div>
+
+                    <button type="button" class="btn btn-outline-primary document-button" data-replace="policeClearance">Replace</button>
+                    <button type="button" class="btn btn-secondary document-button" data-remove="policeClearance">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="document-card" data-document="resume">
+                <div class="document-card-title">
+                  <p>📄 Resume</p>
+                  <span>PDF, JPG, PNG • Max 5MB</span>
+                </div>
+                <div class="upload-zone" data-doc-zone="resume">
+                  <i class="bi bi-upload"></i>
+                  <span>Choose File</span>
+                  <input type="file" hidden data-doc-input="resume" accept="application/pdf,image/png,image/jpeg" />
+                </div>
+                <div class="document-actions" hidden>
+                  <div class="document-preview">
+                    <img class="document-thumb" id="thumb-resume" alt="" hidden />
+                    <div class="document-file-icon" id="fileicon-resume" hidden><i class="bi bi-file-earmark-pdf"></i></div>
+                    <span class="document-name" id="label-resume"></span>
+                  </div>
+                  <div>
+
+                    <button type="button" class="btn btn-outline-primary document-button" data-replace="resume">Replace</button>
+                    <button type="button" class="btn btn-secondary document-button" data-remove="resume">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 201 file (owner, 2026-11-19): the employee's personnel file, one document like the clearances -->
+              <div class="document-card" data-document="file201">
+                <div class="document-card-title">
+                  <p>📄 201 File</p>
+                  <span>PDF, JPG, PNG • Max 7MB</span>
+                </div>
+                <div class="upload-zone" data-doc-zone="file201">
+                  <i class="bi bi-upload"></i>
+                  <span>Choose File</span>
+                  <input type="file" hidden data-doc-input="file201" accept="application/pdf,image/png,image/jpeg" />
+                </div>
+                <div class="document-actions" hidden>
+                  <div class="document-preview">
+                    <img class="document-thumb" id="thumb-file201" alt="" hidden />
+                    <div class="document-file-icon" id="fileicon-file201" hidden><i class="bi bi-file-earmark-pdf"></i></div>
+                    <span class="document-name" id="label-file201"></span>
+                  </div>
+                  <div>
+
+                    <button type="button" class="btn btn-outline-primary document-button" data-replace="file201">Replace</button>
+                    <button type="button" class="btn btn-secondary document-button" data-remove="file201">Remove</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="reg-actions" data-employee-only data-static>
+              <a href="/admin-employees.html" class="btn btn-outline-primary">Cancel</a>
+              <button type="button" class="btn btn-primary" id="addEmployeeSubmitButton">Next: Account Creation <i class="bi bi-arrow-right"></i></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="accordion-item" data-section="account" data-account-only>
+          <div class="accordion-header">
+            <div class="accordion-title">
+              <span class="section-icon"><i class="bi bi-person-badge"></i></span>
+              <div>
+                <strong>Account Creation</strong>
+                <span>Set up login credentials and employment details.</span>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-panel">
+            <div class="form-grid two-column">
+              <label class="form-field">
+                <span>Employee ID</span>
+                <input type="text" id="employeeId" readonly />
+              </label>
+              <label class="form-field">
+                <span>Username <strong>*</strong></span>
+                <div class="input-with-icon">
+                  <input type="text" id="username" placeholder="Enter username" required />
+                  <span class="status-icon" id="usernameStatus"><i class="bi bi-question-circle"></i></span>
+                </div>
+                <p class="field-help">Must be unique within the HR system.</p>
+              </label>
+            </div>
+
+            <!-- (no password typed here since 2026-10-20: saving makes a one-time password to give the employee, who chooses
+                 their own at the first sign-in; the fields stay, hidden, for the page's script) -->
+            <p class="field-help first-password-note"><i class="bi bi-key"></i> <span data-admin-text="A one-time password is made when you save. Give it to them: they sign in with it once and choose their own password.">A one-time password is made when you save. Give it to the employee: they sign in with it once and choose their own password.</span></p>
+            <div class="form-grid two-column" hidden>
+              <label class="form-field">
+                <span>Password <strong>*</strong></span>
+                <div class="input-with-action">
+                  <input type="password" id="password" placeholder="Create password" />
+                  <button type="button" class="action-button" id="togglePassword" aria-label="Show or hide password"><i class="bi bi-eye"></i></button>
+                </div>
+              </label>
+              <label class="form-field">
+                <span>Confirm Password <strong>*</strong></span>
+                <div class="input-with-action">
+                  <input type="password" id="confirmPassword" placeholder="Confirm password" />
+                  <button type="button" class="action-button" id="toggleConfirmPassword" aria-label="Show or hide confirm password"><i class="bi bi-eye"></i></button>
+                </div>
+              </label>
+            </div>
+            <div class="password-strength" id="passwordStrength" hidden>
+              <div class="password-strength-row">
+                <span>Password strength</span>
+                <strong id="passwordStrengthLabel">Very weak</strong>
+              </div>
+              <div class="password-strength-bar" id="passwordStrengthBar">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <label class="form-field">
+              <span>Position</span>
+              <select id="position">
+                <option value="Admin Assistant">Admin Assistant</option>
+                <option value="Technical">Technical</option>
+                <option value="Finance">Finance</option>
+                <option value="Logistic">Logistic</option>
+              </select>
+            </label>
+
+            <div class="form-grid two-column">
+              <label class="form-field">
+                <span>Date Hired</span>
+                <input type="date" id="dateHired" />
+              </label>
+            </div>
+
+            <div class="reg-actions" id="accountSubmitRow" data-account-only style="display:none;">
+              <button type="button" class="btn btn-outline-primary" id="backToPersonalButton"><i class="bi bi-arrow-left"></i> Back</button>
+              <button type="button" class="btn btn-primary" id="accountSubmitButton">Create Account</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+    <div class="modal-backdrop" id="previewModal" hidden>
+      <div class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+        <div class="preview-header">
+          <h2 id="previewModalTitle">Preview document</h2>
+          <button type="button" class="icon-button" id="closePreview"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="preview-body" id="previewContent"></div>
+      </div>
+    </div>
+
+    <script src="/app.js?v=slide-down-1" defer></script>
+    <script src="/gov-numbers.js?v=1"></script>
+    <script src="/employee-registration.js?v=no-role-help-1" defer></script>
+  </body>
+</html>
+
+
